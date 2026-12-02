@@ -133,7 +133,7 @@ retrieved = 2026-12-02
 
 [[other]]
 id = "transactions"
-text = "The rule prohibits some covered data transactions (data brokerage, 202.301), allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations."
-citation = "28 CFR 202.301; 202.401; part 202 subparts E and G"
+text = "The rule prohibits some covered data transactions (data brokerage, 202.301; onward transfers, 202.302; transactions giving access to bulk human 'omic data or biospecimens, 202.303), allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations."
+citation = "28 CFR 202.301-202.303; 202.401; part 202 subparts E and G"
 source_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202"
 retrieved = 2026-12-02

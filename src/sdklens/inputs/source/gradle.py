@@ -461,6 +461,7 @@ class BuildFile:
     dependencies: list[Dependency] = field(default_factory=list)
     unresolved_accessors: int = 0
     local_files: bool = False
+    capped: bool = False  # more than MAX_DECLARATIONS declarations; the rest were not read
     application_id: str | None = None
     version_name: str | None = None
     is_application: bool = False
@@ -524,6 +525,7 @@ def parse_build_file(
             continue
         accessor_hits.append((match.start(), match["conf"], match["acc"], bool(match["bom"])))
     out.local_files = bool(_RE_FILES.search(masked))
+    out.capped = len(found) >= MAX_DECLARATIONS or len(accessor_hits) >= MAX_DECLARATIONS
     positions = [f[0] for f in found] + [a[0] for a in accessor_hits]
     contexts = _contexts(clean, masked, positions)
 

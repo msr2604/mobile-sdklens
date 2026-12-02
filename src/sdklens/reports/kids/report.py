@@ -1,11 +1,13 @@
 """The kids report: ad, analytics, attribution and tracking SDKs found, their settings for
-child-directed treatment, what their own iOS privacy manifests declare about tracking, and
-the rule text it cites.
+children's data (child-directed flags and other data-collection switches), what their own iOS
+privacy manifests declare about tracking, and the rule text it cites.
 
 It lists third parties and checks settings. It does not decide whether an app is directed to
 children or whether a rule applies, and it says so. Settings are described as found at the
-value the registry documents for child-directed use, differing from it, not found in the
-build, or set in code: never as "safe" or "unsafe". An SDK with no settings in the registry is
+more protective value the vendor documents, differing from it, not found in the
+build, or set in code: never as "safe" or "unsafe". Only a setting the vendor documents for
+children or COPPA is called child-directed (sdklens.core.settings.purpose_of); the others are
+at "the more protective value per the vendor's docs". An SDK with no settings in the registry is
 "no documented settings", never zero issues.
 """
 
@@ -29,6 +31,7 @@ from sdklens.core import (
     SdkFinding,
     SettingResult,
 )
+from sdklens.core.settings import purpose_of
 from sdklens.core.text import link, md
 from sdklens.core.wording import (
     CHECKED,
@@ -36,11 +39,12 @@ from sdklens.core.wording import (
     FOUND_IN_SOURCE,
     NOT_FOUND,
     NOT_VISIBLE,
+    PURPOSE_TEXT,
     SETTING_STATUSES,
-    SETTING_TEXT,
     detection,
     setting_note,
     setting_status,
+    setting_text,
     settings_table,
 )
 
@@ -48,15 +52,17 @@ HELP_URI = "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-sche
 RULE_DIFFERS = SarifRule(
     "sdklens/kids/setting-differs",
     "KidsSettingNotAtDocumentedValue",
-    "A setting the SDK's documentation describes for child-directed use was found with a value "
-    "other than the documented one. Evidence for review, not legal advice.",
+    "A setting with a more protective value in the SDK's documentation (a child-directed flag "
+    "or a data-collection switch) was found with another value. Evidence for review, not "
+    "legal advice.",
     HELP_URI,
 )
 RULE_NOT_FOUND = SarifRule(
     "sdklens/kids/setting-not-found",
     "KidsSettingNotFound",
-    "A setting the SDK's documentation describes for child-directed use was not found in the "
-    "build, so the SDK's default applies. Evidence for review, not legal advice.",
+    "A setting with a more protective value in the SDK's documentation (a child-directed flag "
+    "or a data-collection switch) was not found in the build, so the SDK's default applies. "
+    "Evidence for review, not legal advice.",
     HELP_URI,
 )
 RULES = (RULE_DIFFERS, RULE_NOT_FOUND)
@@ -76,9 +82,11 @@ def _setting(item: SettingResult) -> dict[str, Any]:
         "key": s.key,
         "where": s.where,
         "status": status,
-        "status_text": SETTING_TEXT[status],
+        "status_text": setting_text(item),
+        "purpose": purpose_of(s),
         "value": item.value,
         "documented_value": s.safe_value,
+        "default_value": s.default_value,
         "location": item.location,
         "doc_url": s.doc_url,
         "note": setting_note(item),
@@ -140,7 +148,13 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
         },
         "sdks": sdks,
         "age_signals": [
-            {"id": a.sdk_id, "name": a.name, "found": a.found, "kind": a.kind}
+            {
+                "sdk_id": a.sdk_id,
+                "name": a.name,
+                "found": a.found,
+                "kind": a.kind,
+                "below_min_confidence": a.below_min_confidence,
+            }
             for a in result.age_signals
         ],
         "data_reach": [
@@ -163,7 +177,15 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
             }
             for r in data["rule"]
         ],
-        "rules_not_shown": None if sdks else data["not_shown"],
+        "rules_not_shown": None
+        if sdks
+        else data["not_shown"]
+        if not context.hidden_findings
+        else (
+            "The COPPA context is not shown: no ad, analytics, attribution or tracking SDK at or "
+            f"above `{context.min_confidence.value}` confidence was found, and "
+            f"{len(context.hidden_findings)} SDK(s) below it are hidden."
+        ),
     }
 
 
@@ -184,8 +206,9 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
                 SarifResult(
                     rule,
                     level,
-                    f"{sdk['name']}: {s['name']} ({s['key']}): {s['status_text']}. Documented "
-                    f"value for child-directed use: {s['documented_value']}. Docs: "
+                    f"{sdk['name']}: {s['name']} ({s['key']}): {s['status_text']}. More "
+                    f"protective value per the vendor's docs: {s['documented_value']} "
+                    f"(purpose: {PURPOSE_TEXT[s['purpose']]}). Docs: "
                     f"{s['doc_url']}. Evidence for review, not legal advice.",
                     {**props, "setting": s["key"], "status": s["status"]},
                 )
@@ -193,16 +216,30 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
     return tuple(out)
 
 
+def none_found(data: dict[str, Any]) -> str:
+    """Why the report lists no SDK. With --min-confidence, SDKs below it were left out, so
+    the report cannot say that none was found."""
+    hidden = data["hidden_below_min_confidence"]
+    if hidden:
+        return (
+            "no ad, analytics, attribution or tracking SDK at or above "
+            f"`{data['min_confidence']}` confidence; {hidden} SDK(s) hidden below the chosen "
+            "confidence (they may include such SDKs; scan without --min-confidence to see them)"
+        )
+    return "no ad, analytics, attribution or tracking SDK from the registry found"
+
+
 def summary_line(data: dict[str, Any]) -> str:
     """One line for the scan's executive summary."""
     s = data["summary"]
     if not s["sdks"]:
-        return "no ad, analytics, attribution or tracking SDK from the registry found"
+        return none_found(data)
     parts = [
         f"{s['sdks']} ad, analytics, attribution or tracking SDK(s)",
         f"settings: {s['checked']} checked in the build ({s['at_documented_value']} at the "
-        f"documented child-directed value, {s[DIFFERS]} differ), {s[NOT_FOUND]} not found in "
-        f"the build, {s['not_visible']} set in code or elsewhere (not visible)",
+        f"more protective value per the vendor's docs, {s[DIFFERS]} differ), "
+        f"{s[NOT_FOUND]} not found in the build, {s['not_visible']} set in code or elsewhere "
+        "(not visible)",
     ]
     if s[FOUND_IN_SOURCE]:
         parts.append(f"{s[FOUND_IN_SOURCE]} found in the source")

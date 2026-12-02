@@ -32,7 +32,12 @@ First public release.
 - **Reports.** The `origin` report (owner, parent chain, countries, and the DOJ 28 CFR 202.601
   and PADFA country lists) and the `kids` report (ad and tracking SDKs, settings that relate to children,
   age-signal APIs). Output as JSON (versioned schema), Markdown and SARIF 2.1.0.
-  `--reports`, `--min-confidence`, `--country-lists` and a `sdklens.toml` config file.
+  `--reports`, `--min-confidence`, `--country-lists` and a `sdklens.toml` config file. Every
+  country fact is printed with its own source; sources last read more than 12 months before
+  the scan are marked; every report says how to report a wrong fact. Settings are called
+  child-directed only when the vendor documents them for children or COPPA.
+- **Batch.** `sdklens batch` scans many apps with per-app time and memory limits, and records
+  the registry version and hash.
 - **Registry.** 77 SDKs with detection signals and settings, and sourced, dated ownership facts
   or an explicit `owner_unknown`.
 - **React Native.** Module paths from plain JS bundles and the string table of Hermes bytecode

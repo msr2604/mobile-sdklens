@@ -52,6 +52,7 @@ control_type = "contractual_vie"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -64,6 +65,7 @@ note = "Xiaomi Corporation is a Cayman Islands company. Its control of Xiaomi In
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -75,6 +77,7 @@ note = "Voting power, not economic ownership. The same report says Lei Jun owns 
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -86,6 +89,7 @@ entity_id = "2549001ACVFAZRNMKL32"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -96,6 +100,7 @@ scope = "Xiaomi Inc. (小米科技有限责任公司)"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -107,6 +112,7 @@ entity_id = "2549001ACVFAZRNMKL32"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]

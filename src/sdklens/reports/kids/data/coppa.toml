@@ -18,7 +18,7 @@ reach = [
     "advertising_id",
 ]
 
-scope_note = "This report lists third parties and their settings for child-directed treatment. It does not decide whether your app is directed to children or whether any rule applies to it."
+scope_note = "This report lists third parties and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children or whether any rule applies to it."
 
 # Printed in place of the rules when the report lists no SDK.
 not_shown = "The COPPA context is not shown: no ad, analytics, attribution or tracking SDK from the registry was found."

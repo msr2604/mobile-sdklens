@@ -41,8 +41,10 @@ from pathlib import Path
 from typing import IO, Any
 
 from sdklens import __version__
+from sdklens.cli.config import ConfigError, config_registry
 from sdklens.cli.messages import say
 from sdklens.core import run as runinfo
+from sdklens.registry import RegistryError, default_root, load
 
 PARSER: dict[str, Any] = {
     "help": "scan many apps (a folder or a list file), each in its own process",
@@ -215,13 +217,16 @@ def find_apps(source: Path) -> list[App]:
     raise FileNotFoundError(f"{source}: no such folder or list file")
 
 
-def _done(path: Path) -> bool:
-    """True when an app's JSON is a finished scan (written whole, with its run manifest)."""
+def _done(path: Path, registry_hash: str | None = None) -> bool:
+    """True when an app's JSON is a finished scan (written whole, with its run manifest), and,
+    with `registry_hash`, made with that registry."""
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    return isinstance(doc, dict) and isinstance(doc.get("run"), dict)
+    if not isinstance(doc, dict) or not isinstance(doc.get("run"), dict):
+        return False
+    return registry_hash is None or doc["run"].get("registry_content_hash") == registry_hash
 
 
 def _limit_memory(mib: int) -> None:  # pragma: no cover - runs in the child process
@@ -284,21 +289,33 @@ def _finish(batch: _Batch, running: _Running, timed_out: bool) -> None:
     batch.outcomes.append(_Outcome(running.app, status, code, duration, text[-STDERR_TAIL:]))
 
 
+# Output files never fail on text they cannot encode (a lone surrogate in a file name).
+_TEXT: dict[str, Any] = {"encoding": "utf-8", "errors": "replace"}
+_CSV: dict[str, Any] = {**_TEXT, "newline": ""}
+
+
 def _run_all(batch: _Batch, todo: Sequence[App], jobs: int) -> None:
     queue = list(todo)
     running: list[_Running] = []
     while queue or running:
         while queue and len(running) < jobs:
             running.append(_start(batch, queue.pop(0)))
-        time.sleep(POLL)
+        # Wake at the next deadline at the latest, so a scan is checked when its time is up.
+        now = time.monotonic()
+        next_deadline = min(item.started + batch.timeout for item in running)
+        time.sleep(max(0.0, min(POLL, next_deadline - now)))
         still: list[_Running] = []
         for item in running:
-            if item.process.poll() is not None:
-                _finish(batch, item, timed_out=False)
-            elif time.monotonic() - item.started > batch.timeout:
-                item.process.kill()
+            # The time limit first: a scan seen to have exited only after its deadline did
+            # not finish in time (it may have exited between two checks, but not provably).
+            over = time.monotonic() - item.started > batch.timeout
+            if over:
+                if item.process.poll() is None:
+                    item.process.kill()
                 item.process.wait()
                 _finish(batch, item, timed_out=True)
+            elif item.process.poll() is not None:
+                _finish(batch, item, timed_out=False)
             else:
                 still.append(item)
         running = still
@@ -372,17 +389,19 @@ def _tables(batch: _Batch, apps: Sequence[App]) -> tuple[int, int]:
     scanned = failed = 0
     with contextlib.ExitStack() as stack:
         apps_csv = csv.DictWriter(
-            stack.enter_context((batch.out / "apps.csv").open("w", newline="", encoding="utf-8")),
+            stack.enter_context((batch.out / "apps.csv").open("w", **_CSV)),
             fieldnames=APP_COLUMNS,
         )
         findings_csv = csv.DictWriter(
             stack.enter_context(
-                (batch.out / "findings.csv").open("w", newline="", encoding="utf-8")
+                (batch.out / "findings.csv").open(
+                    "w", newline="", encoding="utf-8", errors="replace"
+                )
             ),
             fieldnames=FINDING_COLUMNS,
         )
-        jsonl = stack.enter_context((batch.out / "findings.jsonl").open("w", encoding="utf-8"))
-        errors = stack.enter_context((batch.out / "errors.jsonl").open("w", encoding="utf-8"))
+        jsonl = stack.enter_context((batch.out / "findings.jsonl").open("w", **_TEXT))
+        errors = stack.enter_context((batch.out / "errors.jsonl").open("w", **_TEXT))
         apps_csv.writeheader()
         findings_csv.writeheader()
         for app in apps:
@@ -428,10 +447,26 @@ def run(args: argparse.Namespace) -> int:
     for flag, value in (("--registry", args.registry), ("--config", args.config)):
         if value is not None:
             scan_args += [flag, str(value.resolve())]
+    try:  # the registry the scans will use, as `sdklens scan` resolves it
+        root = args.registry or config_registry(args.config, Path.cwd()) or default_root()
+        registry = load(root)
+    except (ConfigError, RegistryError) as e:
+        say(str(e))
+        return USAGE
+    registry_hash = registry.content_hash or None
     batch = _Batch(out, args.timeout, args.max_memory, scan_args)
     started_at = runinfo.iso(runinfo.utc_now())
     started = time.monotonic()
-    todo = [a for a in apps if not (args.resume and _done(out / "apps" / f"{a.name}.json"))]
+    todo, stale = [], 0
+    for app in apps:
+        target = out / "apps" / f"{app.name}.json"
+        if not args.resume or not _done(target):
+            todo.append(app)
+        elif not _done(target, registry_hash):
+            todo.append(app)  # a finished scan, but made with another registry
+            stale += 1
+    if stale:
+        say(f"{stale} app(s) were scanned with another registry; scanning them again")
     skipped = len(apps) - len(todo)
     for app in todo:
         (out / "apps" / f"{app.name}.json").unlink(missing_ok=True)
@@ -443,6 +478,9 @@ def run(args: argparse.Namespace) -> int:
         "platform": runinfo.host(),
         "started_at": started_at,
         "duration_seconds": round(time.monotonic() - started, 3),
+        "registry_version": registry.version or None,
+        "registry_content_hash": registry_hash,
+        "registry_sdks": len(registry.sdks),
         "options": {
             "jobs": args.jobs,
             "timeout": args.timeout,

@@ -3,11 +3,11 @@ and Carthage `Cartfile.resolved`."""
 
 from __future__ import annotations
 
-import json
 import re
 from typing import Any
 
 from sdklens.core.source import Dependency, Ecosystem, Scope
+from sdklens.core.text import json_loads
 from sdklens.inputs.source.lines import quoted_lines
 from sdklens.inputs.source.yamlish import loads
 
@@ -96,7 +96,7 @@ def parse_package_resolved(text: str, path: str) -> list[Dependency]:
     """Version 1 (`object.pins[].package/repositoryURL`) and versions 2 and 3
     (`pins[].identity/location`). Raises ValueError on an unreadable file."""
     try:
-        data: Any = json.loads(text)
+        data: Any = json_loads(text)
     except RecursionError:
         raise ValueError("nested too deeply") from None
     if not isinstance(data, dict):

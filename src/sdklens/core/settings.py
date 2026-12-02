@@ -1,14 +1,39 @@
 """SDK settings read from the finished app: the registry says where a setting lives (a
-manifest <meta-data> key, an Info.plist key, or code) and which value is safer for children's
-data; this compares that with what the app holds."""
+manifest <meta-data> key, an Info.plist key, or code) and the more protective value the
+vendor's doc gives; this compares that with what the app holds.
+
+What the setting is for (`purpose_of`): only a setting the vendor documents for children or
+COPPA is called child-directed in any output. Most settings in the registry are general
+data-collection switches (turn off analytics, do not collect the advertising ID); their value
+is "the more protective value per the vendor's docs", never a child-directed one. The
+registry can say so with `purpose`; without it, a setting is child-directed only when its
+name, key or doc URL names children, COPPA, an age restriction or under-age users."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 from sdklens.core.app import REFERENCE, MetaData
 from sdklens.core.result import SdkFinding, SettingResult, SettingStatus
 from sdklens.registry.schema import Setting
+
+CHILD_DIRECTED = "child_directed"
+PRIVACY = "privacy"
+
+_CHILD_WORDS = re.compile(
+    r"(?i)child|coppa|kids?\b|kids?[_ -]?(apps?|compliance)|under[ _-]?13|under[ _-]?age|"
+    r"age[ _-]?restricted|families"
+)
+
+
+def purpose_of(setting: Setting) -> str:
+    """CHILD_DIRECTED or PRIVACY: the registry's `purpose`, else inferred from the setting's
+    own name, key and doc URL."""
+    if setting.purpose in (CHILD_DIRECTED, PRIVACY):
+        return setting.purpose
+    text = " ".join((setting.name, setting.key, setting.doc_url))
+    return CHILD_DIRECTED if _CHILD_WORDS.search(text) else PRIVACY
 
 
 def settings(

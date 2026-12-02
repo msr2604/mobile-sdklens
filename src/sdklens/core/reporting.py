@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import dataclasses
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any, Protocol
 
 from sdklens.core.data_reach import BUNDLE_PREFIX, DataReach
@@ -44,6 +45,8 @@ class ReportContext:
     country_lists: tuple[CountryList, ...] = ()  # only the lists the user chose to apply
     min_confidence: Confidence = Confidence.LOW
     hidden_findings: tuple[str, ...] = ()  # SDK ids left out because of min_confidence
+    # The scan's date (UTC): facts read more than 12 months before it are marked as such.
+    today: date | None = None
 
     def country_name(self, code: str) -> str:
         for country in self.countries:

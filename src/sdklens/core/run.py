@@ -29,12 +29,13 @@ INCOMPLETE = "incomplete"  # some parts could not be read (see `unreadable`)
 
 @dataclass(frozen=True, slots=True)
 class InputFile:
-    """One scanned path. Folders (a .app, a project's source) have no hash of their own."""
+    """One scanned path. A folder (a split-APK set, a .app, a project's source) gets a tree
+    hash (`folder_hash`) when it is small enough to hash."""
 
     name: str  # the file or folder name, never a full path
     kind: str  # "file" or "folder"
-    size: int | None  # bytes, for a file
-    sha256: str | None  # for a file
+    size: int | None  # bytes: the file, or every file in the folder
+    sha256: str | None  # the file's SHA-256, or the folder's tree hash
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,7 +83,8 @@ def input_file(path: Path) -> InputFile:
     except OSError:
         return InputFile(path.name, "missing", None, None)
     if stat.S_ISDIR(info.st_mode):
-        return InputFile(path.name, "folder", None, None)
+        size, digest = folder_hash(path)
+        return InputFile(path.name, "folder", size, digest)
     if not stat.S_ISREG(info.st_mode):
         return InputFile(path.name, "other", None, None)
     try:
@@ -90,6 +92,44 @@ def input_file(path: Path) -> InputFile:
     except OSError:
         digest = None
     return InputFile(path.name, "file", info.st_size, digest)
+
+
+# A folder is hashed only up to these, so a large source tree does not slow every scan.
+MAX_HASHED_FILES = 20_000
+MAX_HASHED_BYTES = 1 << 30
+
+
+def folder_hash(root: Path) -> tuple[int | None, str | None]:
+    """The total size and a SHA-256 over every regular file under `root`: each file's path
+    relative to `root` and its own SHA-256, in sorted path order, so the same files give the
+    same hash on every machine. Symbolic links are not followed. (None, None) when the folder
+    holds more than MAX_HASHED_FILES files or MAX_HASHED_BYTES bytes, or cannot be read."""
+    files: list[tuple[str, Path]] = []
+    total = 0
+    try:
+        for folder, dirs, names in os.walk(root, onerror=_raise):
+            dirs.sort()
+            for name in names:
+                path = Path(folder) / name
+                info = os.lstat(path)
+                if not stat.S_ISREG(info.st_mode):
+                    continue
+                total += info.st_size
+                files.append((path.relative_to(root).as_posix(), path))
+                if len(files) > MAX_HASHED_FILES or total > MAX_HASHED_BYTES:
+                    return None, None
+        digest = hashlib.sha256()
+        for rel, path in sorted(files):
+            raw = rel.encode("utf-8", "surrogateescape")
+            digest.update(len(raw).to_bytes(4, "big") + raw)
+            digest.update(bytes.fromhex(sha256_file(path)))
+    except OSError:
+        return None, None
+    return total, digest.hexdigest()
+
+
+def _raise(error: OSError) -> None:
+    raise error
 
 
 def tree_hash(root: Path, pattern: str = "**/*.toml") -> str | None:

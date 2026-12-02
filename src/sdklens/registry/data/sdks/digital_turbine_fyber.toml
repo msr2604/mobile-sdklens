@@ -78,6 +78,7 @@ entity_id = "549300D0WZR1VI2QGB24"
 source_url = "https://www.sec.gov/Archives/edgar/data/317788/000162828026038115/form10-kxexhibit211fy2026.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -92,6 +93,7 @@ note = "Sellers named: Tennor Holding B.V., Advert Finance B.V. and Lars Windhor
 source_url = "https://www.sec.gov/Archives/edgar/data/317788/000162828022016294/apps-20220331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2022-03-31
 confidence = "high"
 
 [[facts]]
@@ -104,6 +106,7 @@ lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/894500D5B6A8E1W0VL50"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-11-01
 confidence = "high"
 
 [[facts]]
@@ -116,6 +119,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/549300D0WZR1VI2QGB24"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-08-17
 confidence = "high"
 
 [[facts]]
@@ -127,6 +131,7 @@ note = "GLEIF reports no company that consolidates Digital Turbine, Inc."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300D0WZR1VI2QGB24/direct-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-08-17
 confidence = "high"
 
 [[facts]]
@@ -137,6 +142,7 @@ scope = "Digital Turbine (IL) Ltd. (Israel)"
 source_url = "https://www.sec.gov/Archives/edgar/data/317788/000162828026038115/form10-kxexhibit211fy2026.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -148,6 +154,7 @@ entity_id = "549300D0WZR1VI2QGB24"
 source_url = "https://www.sec.gov/Archives/edgar/data/317788/000162828026038115/apps-20260331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -159,6 +166,7 @@ entity_id = "549300D0WZR1VI2QGB24"
 source_url = "https://www.sec.gov/Archives/edgar/data/317788/000162828026038115/apps-20260331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -167,7 +175,9 @@ value = "NL"
 statement = "Fyber N.V. is registered in the Netherlands (jurisdiction NL) per its lapsed GLEIF record."
 scope = "Fyber N.V. (Netherlands)"
 entity_id = "894500D5B6A8E1W0VL50"
+lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/894500D5B6A8E1W0VL50"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-11-01
 confidence = "high"

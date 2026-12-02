@@ -391,9 +391,19 @@ def _segment(bundle_ids: tuple[str, ...]) -> Registry:
 
 
 def test_one_ios_framework_is_one_source() -> None:
-    (finding,) = match(_ios_app("com.segment.analytics"), _segment(())).findings
+    (finding,) = match(_ios_app("com.segment.analytics"), _segment(("com.segment.",))).findings
     assert finding.confidence is Confidence.MEDIUM
     assert finding.sources == ("ios:Segment",)
+
+
+def test_generic_framework_name_without_bundle_ids_is_only_possible() -> None:
+    # Segment.framework could be the app maker's segmented control: with no vendor bundle id
+    # in the registry to confirm it, the name alone is weak evidence (F-08).
+    app = _ios_app("com.mycorp.segmentedcontrol")
+    (finding,) = match(app, _segment(())).findings
+    assert finding.confidence is Confidence.LOW
+    # With the vendor's bundle ids the foreign framework is dropped altogether.
+    assert match(app, _segment(("com.segment.",))).findings == ()
 
 
 def _vendor_app(app_imports: bool) -> AppSignals:

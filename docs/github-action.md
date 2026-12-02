@@ -32,11 +32,11 @@ jobs:
       - uses: msr2604/mobile-sdklens@v0.1.0     # better: a full commit SHA
         with:
           path: app/build/outputs/apk/release/app-release.apk
-          install: sdklens==0.1.0                # pin the tool version too
 ```
 
-Pin the action to a commit SHA, and pin `install`, so a new release never changes your results
-without a pull request.
+By default the action installs sdklens from its own checkout, so the version you pin in `uses:`
+is the version that runs, and nothing is fetched from PyPI. Pin the action to a commit SHA so a
+new release never changes your results without a pull request.
 
 ### Inputs
 
@@ -44,12 +44,12 @@ without a pull request.
 |---|---|---|
 | `path` | (required) | The app or project to scan: `.apk`, `.aab`, `.ipa`, `.app` folder, or a project folder (lock files only) |
 | `reports` | `origin,kids` | Reports to add, comma-separated. Empty for none |
-| `min-confidence` | `low` | Leave out SDKs found with a lower confidence: `low`, `medium`, `high` |
+| `min-confidence` | `low` | Leave out SDKs found with a lower confidence: `low`, `medium`, `high`. `high` needs two independent sources (an app plus its project folder); **a scan of an Android app alone is `medium` at most, so `high` gives an empty SARIF for every APK** |
 | `fail-on` | `none` | Fail the step when the SARIF has a result at this level or above: `none` never fails, `warning` fails on warnings, `note` fails on any result |
 | `upload` | `true` | Upload the SARIF to code scanning. Set to `false` if code scanning is not available for the repository, and keep the file as an artifact instead |
 | `sarif-file` | `sdklens.sarif` | Where to write the SARIF file |
 | `python-version` | `3.13` | Python used to run sdklens (3.12 or newer) |
-| `install` | `sdklens` | What to `pip install`: a pinned version (`sdklens==0.1.0`) or a git URL |
+| `install` | empty | What to `pip install`. Empty: sdklens from the action's own checkout (the version in `uses:`). Or a package spec, such as `sdklens==0.1.0` once it is on PyPI |
 
 ### Outputs
 
@@ -66,7 +66,7 @@ without a pull request.
   `upload: false` and save the SARIF with `actions/upload-artifact`.
 - SARIF locations point at the scanned file. If that file is a build output, it is not in the
   repository, and code scanning shows the result without a line in the source.
-- Settings in a `sdklens.toml` file in the workspace are picked up as usual
+- Settings in a `sdklens.toml` file at the workspace root (the folder the action runs in) are picked up as usual
   ([configuration.md](configuration.md)). Command-line inputs from the action win.
 
 ## Other CI systems
@@ -74,7 +74,7 @@ without a pull request.
 sdklens is a plain command-line tool. In any CI:
 
 ```sh
-python -m pip install sdklens            # or a git URL until it is on PyPI
+python -m pip install sdklens            # after the first release; until then, from a clone: pip install .
 sdklens scan path/to/app.apk --format json,markdown,sarif -o sdklens
 # writes sdklens.json, sdklens.md and sdklens.sarif
 ```

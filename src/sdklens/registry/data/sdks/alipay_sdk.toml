@@ -54,6 +54,7 @@ note = "The filing uses the English name; the match to the SDK operator rests on
 source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -66,6 +67,7 @@ note = "Alibaba accounts for Ant Group under the equity method; the filing does 
 source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -85,9 +87,11 @@ value = "CN"
 statement = "GLEIF lists 蚂蚁科技集团股份有限公司 (LEI 30030071TC2VB5OCSC22) with jurisdiction CN and legal address in Hangzhou."
 scope = "Ant Group Co., Ltd."
 entity_id = "30030071TC2VB5OCSC22"
+lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/30030071TC2VB5OCSC22"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-03-12
 confidence = "high"
 
 [[facts]]
@@ -96,9 +100,11 @@ value = "CN"
 statement = "GLEIF lists the headquarters of 蚂蚁科技集团股份有限公司 at 西溪路543号-569号, Hangzhou, China."
 scope = "Ant Group Co., Ltd."
 entity_id = "30030071TC2VB5OCSC22"
+lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/30030071TC2VB5OCSC22"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-03-12
 confidence = "high"
 
 [[facts]]
@@ -111,6 +117,7 @@ lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/30030071TC2VB5OCSC22"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-03-12
 confidence = "high"
 
 [[facts]]

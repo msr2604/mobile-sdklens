@@ -60,7 +60,7 @@
     "next_steps": [
       "Review the ownership records of JPush (Jiguang push SDK) (which company, which rule, which source) with counsel, and confirm the vendor's current corporate structure in its contract.",
       "Ask the vendor of Sentry SDK about the owner or parent company, which the registry does not record.",
-      "Check the settings of Sentry SDK whose value differs from the documented child-directed value, if your app is directed to children or has child users.",
+      "Check the settings of Sentry SDK whose value differs from the more protective value in the vendor's docs, if your app is directed to children or has child users.",
       "Confirm in source how the settings of Google Mobile Ads SDK (AdMob) and Sentry SDK are made: some are set in code or were not found in the build.",
       "Check which server Sentry SDK is set up to send data to: an SDK that can be self-hosted may send data to a server the app maker runs, so its owner's country may not say where data goes.",
       "Check data flows with a network traffic test: sdklens sees what the app can reach, not what it sends.",
@@ -236,7 +236,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-05-05",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -260,7 +260,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-12-31",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -284,7 +284,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-05-05",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -308,7 +308,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2026-09-17",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -332,7 +332,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2026-09-17",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -528,7 +528,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-12-31",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -552,7 +552,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-12-31",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -576,7 +576,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-12-31",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -600,7 +600,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-12-31",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -624,7 +624,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-12-31",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -648,7 +648,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-12-31",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -687,8 +687,8 @@
             "id": null,
             "field": "owner",
             "value": "Aurora Mobile Limited",
-            "statement": "As alleged in the FTC's complaint against Apitor (N.D. Cal. 3:25-cv-07363, filed 2025-09-02), para. 18, 'JPush is offered by Jiguang (also known as Aurora Mobile Ltd.), a Chinese mobile developer and analytics provider.'",
-            "scope": null,
+            "statement": "Aurora Mobile's 2025 Form 20-F says the company provides developer services to mobile app developers in mainland China, including push notification, calls 'Jiguang' its brand, and offers downloadable SDKs on its website Jiguang.cn.",
+            "scope": "Jiguang developer services (group level)",
             "entity_id": "aurora-mobile",
             "entity_key": "aurora-mobile",
             "control_type": null,
@@ -696,16 +696,16 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": "2025-09-02",
+            "as_of": "2025-12-31",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
             "disputed": false,
-            "note": "An allegation in a case against an app maker, not against Jiguang. The complaint uses the brand name; the legal entities are in the filings above. The Premom complaint (2023) also calls Jiguang the marketer of JPush.",
-            "source_url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Apitor-Complaint.pdf",
-            "source_type": "government",
-            "retrieved": "2026-12-01",
-            "confidence": "medium"
+            "note": "The 20-F names the brand and the group, not JPush by name; the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the FTC's complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact.",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
+            "source_type": "official_filing",
+            "retrieved": "2026-12-02",
+            "confidence": "high"
           },
           {
             "id": null,
@@ -889,7 +889,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2026-01-12",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -913,7 +913,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2026-01-12",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -937,7 +937,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2026-01-12",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -990,8 +990,10 @@
       "key": "setAgeRestrictedTreatment",
       "status": "set_in_code",
       "status_text": "set in code: not visible in a built app",
+      "purpose": "child_directed",
       "value": null,
       "documented_value": "AgeRestrictedTreatment.CHILD",
+      "default_value": null,
       "location": null,
       "doc_url": "https://developers.google.com/admob/android/targeting",
       "note": null
@@ -1003,8 +1005,10 @@
       "key": "setTagForChildDirectedTreatment",
       "status": "set_in_code",
       "status_text": "set in code: not visible in a built app",
+      "purpose": "child_directed",
       "value": null,
       "documented_value": "TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE",
+      "default_value": null,
       "location": null,
       "doc_url": "https://developers.google.com/admob/android/targeting",
       "note": null
@@ -1015,9 +1019,11 @@
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.send-default-pii",
       "status": "differs_from_documented_value",
-      "status_text": "setting found; value differs from the documented child-directed value",
+      "status_text": "setting found; value differs from the more protective value per the vendor's docs",
+      "purpose": "privacy",
       "value": "true",
       "documented_value": "false",
+      "default_value": null,
       "location": "AndroidManifest.xml <application>",
       "doc_url": "https://docs.sentry.io/platforms/android/configuration/options/#sendDefaultPii",
       "note": null
@@ -1028,9 +1034,11 @@
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.data-collection.user-info",
       "status": "not_found",
-      "status_text": "not found in build (the SDK's default applies)",
+      "status_text": "not found in build (the SDK's default applies; default not recorded)",
+      "purpose": "privacy",
       "value": null,
       "documented_value": "false",
+      "default_value": null,
       "location": null,
       "doc_url": "https://docs.sentry.io/platforms/android/configuration/options/#dataCollection",
       "note": null
@@ -1041,9 +1049,11 @@
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.auto-init",
       "status": "at_documented_value",
-      "status_text": "setting found, at the value documented for child-directed use",
+      "status_text": "setting found, at the more protective value per the vendor's docs",
+      "purpose": "privacy",
       "value": "false",
       "documented_value": "false",
+      "default_value": null,
       "location": "AndroidManifest.xml <application>",
       "doc_url": "https://docs.sentry.io/platforms/android/manual-setup/",
       "note": "This setting turns automatic start on or off. With automatic start off, the app may still start the SDK in its own code; check the code."
@@ -1054,9 +1064,11 @@
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.session-replay.mask-all-text",
       "status": "not_found",
-      "status_text": "not found in build (the SDK's default applies)",
+      "status_text": "not found in build (the SDK's default applies; default not recorded)",
+      "purpose": "privacy",
       "value": null,
       "documented_value": "true",
+      "default_value": null,
       "location": null,
       "doc_url": "https://docs.sentry.io/platforms/android/session-replay/",
       "note": null
@@ -1067,9 +1079,11 @@
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.session-replay.mask-all-images",
       "status": "not_found",
-      "status_text": "not found in build (the SDK's default applies)",
+      "status_text": "not found in build (the SDK's default applies; default not recorded)",
+      "purpose": "privacy",
       "value": null,
       "documented_value": "true",
+      "default_value": null,
       "location": null,
       "doc_url": "https://docs.sentry.io/platforms/android/session-replay/",
       "note": null
@@ -1161,6 +1175,7 @@
   "reports": {
     "origin": {
       "limits": "Not legal advice; evidence for review. Owner facts come from the sdklens registry, each with its source, the day it was read and, where known, the date its source describes; they can be out of date. The report shows which lists name a country; it does not say that any rule applies to your app or that any company is a covered person.",
+      "corrections_url": "https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md",
       "min_confidence": "low",
       "hidden_below_min_confidence": 0,
       "rule_set": {
@@ -1403,14 +1418,16 @@
                   "source_type": "vendor_site",
                   "retrieved": "2026-12-01",
                   "as_of": null,
-                  "confidence": "medium"
+                  "confidence": "medium",
+                  "stale": false
                 },
                 {
                   "url": "https://developers.google.com/admob/terms",
                   "source_type": "vendor_site",
                   "retrieved": "2026-12-01",
                   "as_of": null,
-                  "confidence": "medium"
+                  "confidence": "medium",
+                  "stale": false
                 }
               ]
             },
@@ -1428,8 +1445,9 @@
                   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm",
                   "source_type": "official_filing",
                   "retrieved": "2026-12-01",
-                  "as_of": null,
-                  "confidence": "high"
+                  "as_of": "2025-12-31",
+                  "confidence": "high",
+                  "stale": false
                 }
               ]
             },
@@ -1447,16 +1465,19 @@
                   "url": "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent",
                   "source_type": "lei_registry",
                   "retrieved": "2026-12-01",
-                  "as_of": null,
-                  "confidence": "high"
+                  "as_of": "2025-05-05",
+                  "confidence": "high",
+                  "stale": false
                 }
               ]
             }
           ],
           "countries": [
             {
+              "id": null,
               "field": "country_incorporation",
               "value": "US",
+              "statement": "Google LLC and Alphabet Inc. are both registered in Delaware (US-DE) per GLEIF.",
               "scope": "Google LLC and Alphabet Inc. (Delaware)",
               "entity": "Google LLC",
               "entity_id": "7ZW8QJWVPR4P1J1KQY45",
@@ -1470,15 +1491,18 @@
                 "url": "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18",
                 "source_type": "lei_registry",
                 "retrieved": "2026-12-01",
-                "as_of": null,
-                "confidence": "high"
+                "as_of": "2026-09-17",
+                "confidence": "high",
+                "stale": false
               },
               "name": "United States",
               "lists": []
             },
             {
+              "id": null,
               "field": "country_hq",
               "value": "US",
+              "statement": "GLEIF lists Alphabet Inc.'s headquarters in Mountain View, US.",
               "scope": "Alphabet Inc.",
               "entity": "Alphabet Inc.",
               "entity_id": "5493006MHB84DD0ZWV18",
@@ -1492,8 +1516,9 @@
                 "url": "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18",
                 "source_type": "lei_registry",
                 "retrieved": "2026-12-01",
-                "as_of": null,
-                "confidence": "high"
+                "as_of": "2026-09-17",
+                "confidence": "high",
+                "stale": false
               },
               "name": "United States",
               "lists": []
@@ -1689,26 +1714,28 @@
                   "source_type": "vendor_site",
                   "retrieved": "2026-12-01",
                   "as_of": null,
-                  "confidence": "medium"
+                  "confidence": "medium",
+                  "stale": false
                 }
               ]
             },
             {
               "role": "owner",
               "value": "Aurora Mobile Limited",
-              "scope": null,
+              "scope": "Jiguang developer services (group level)",
               "entity": "Aurora Mobile Limited",
               "entity_id": "aurora-mobile",
               "control_type": null,
-              "note": "An allegation in a case against an app maker, not against Jiguang. The complaint uses the brand name; the legal entities are in the filings above. The Premom complaint (2023) also calls Jiguang the marketer of JPush.",
+              "note": "The 20-F names the brand and the group, not JPush by name; the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the FTC's complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact.",
               "disputed": false,
               "sources": [
                 {
-                  "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Apitor-Complaint.pdf",
-                  "source_type": "government",
-                  "retrieved": "2026-12-01",
-                  "as_of": "2025-09-02",
-                  "confidence": "medium"
+                  "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
+                  "source_type": "official_filing",
+                  "retrieved": "2026-12-02",
+                  "as_of": "2025-12-31",
+                  "confidence": "high",
+                  "stale": false
                 }
               ]
             },
@@ -1726,15 +1753,17 @@
                   "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
                   "source_type": "official_filing",
                   "retrieved": "2026-12-01",
-                  "as_of": null,
-                  "confidence": "high"
+                  "as_of": "2025-12-31",
+                  "confidence": "high",
+                  "stale": false
                 },
                 {
                   "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm",
                   "source_type": "official_filing",
                   "retrieved": "2026-12-01",
-                  "as_of": null,
-                  "confidence": "high"
+                  "as_of": "2025-12-31",
+                  "confidence": "high",
+                  "stale": false
                 }
               ]
             },
@@ -1752,8 +1781,9 @@
                   "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
                   "source_type": "official_filing",
                   "retrieved": "2026-12-01",
-                  "as_of": null,
-                  "confidence": "high"
+                  "as_of": "2025-12-31",
+                  "confidence": "high",
+                  "stale": false
                 }
               ]
             },
@@ -1771,16 +1801,19 @@
                   "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
                   "source_type": "official_filing",
                   "retrieved": "2026-12-01",
-                  "as_of": null,
-                  "confidence": "high"
+                  "as_of": "2025-12-31",
+                  "confidence": "high",
+                  "stale": false
                 }
               ]
             }
           ],
           "countries": [
             {
+              "id": null,
               "field": "country_incorporation",
               "value": "CN",
+              "statement": "Aurora Mobile's 2025 20-F calls Aurora Mobile Limited 'our Cayman Islands holding company' and lists Hexun Huagu as incorporated in mainland China.",
               "scope": "Shenzhen Hexun Huagu (operating entity)",
               "entity": "深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.)",
               "entity_id": null,
@@ -1794,8 +1827,9 @@
                 "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm",
                 "source_type": "official_filing",
                 "retrieved": "2026-12-01",
-                "as_of": null,
-                "confidence": "high"
+                "as_of": "2025-12-31",
+                "confidence": "high",
+                "stale": false
               },
               "name": "China",
               "lists": [
@@ -1804,8 +1838,10 @@
               ]
             },
             {
+              "id": null,
               "field": "country_incorporation",
               "value": "KY",
+              "statement": "Aurora Mobile's 2025 20-F calls Aurora Mobile Limited 'our Cayman Islands holding company' and lists Hexun Huagu as incorporated in mainland China.",
               "scope": "Aurora Mobile Limited (holding company)",
               "entity": "Aurora Mobile Limited",
               "entity_id": "aurora-mobile",
@@ -1819,15 +1855,18 @@
                 "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm",
                 "source_type": "official_filing",
                 "retrieved": "2026-12-01",
-                "as_of": null,
-                "confidence": "high"
+                "as_of": "2025-12-31",
+                "confidence": "high",
+                "stale": false
               },
               "name": "Cayman Islands",
               "lists": []
             },
             {
+              "id": null,
               "field": "country_hq",
               "value": "CN",
+              "statement": "SEC EDGAR lists Aurora Mobile Ltd's business address in Nanshan District, Shenzhen, China, with state of incorporation code E9 (Cayman Islands).",
               "scope": "Aurora Mobile Limited",
               "entity": "Aurora Mobile Limited",
               "entity_id": "aurora-mobile",
@@ -1842,7 +1881,8 @@
                 "source_type": "official_filing",
                 "retrieved": "2026-12-01",
                 "as_of": null,
-                "confidence": "high"
+                "confidence": "high",
+                "stale": false
               },
               "name": "China",
               "lists": [
@@ -1973,22 +2013,26 @@
                   "source_type": "vendor_site",
                   "retrieved": "2026-12-01",
                   "as_of": null,
-                  "confidence": "medium"
+                  "confidence": "medium",
+                  "stale": false
                 },
                 {
                   "url": "https://sentry.io/privacy/",
                   "source_type": "vendor_site",
                   "retrieved": "2026-12-01",
                   "as_of": null,
-                  "confidence": "medium"
+                  "confidence": "medium",
+                  "stale": false
                 }
               ]
             }
           ],
           "countries": [
             {
+              "id": null,
               "field": "country_incorporation",
               "value": "US",
+              "statement": "Functional Software, Inc. is registered in Delaware (jurisdiction US-DE) per GLEIF.",
               "scope": "Functional Software, Inc. (Delaware)",
               "entity": "Functional Software, Inc.",
               "entity_id": "254900HAQRSOM0F0QT50",
@@ -2002,15 +2046,18 @@
                 "url": "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50",
                 "source_type": "lei_registry",
                 "retrieved": "2026-12-01",
-                "as_of": null,
-                "confidence": "high"
+                "as_of": "2026-01-12",
+                "confidence": "high",
+                "stale": false
               },
               "name": "United States",
               "lists": []
             },
             {
+              "id": null,
               "field": "country_hq",
               "value": "US",
+              "statement": "GLEIF lists Functional Software, Inc.'s headquarters at 45 Fremont Street, San Francisco, US.",
               "scope": "Functional Software, Inc.",
               "entity": "Functional Software, Inc.",
               "entity_id": "254900HAQRSOM0F0QT50",
@@ -2024,8 +2071,9 @@
                 "url": "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50",
                 "source_type": "lei_registry",
                 "retrieved": "2026-12-01",
-                "as_of": null,
-                "confidence": "high"
+                "as_of": "2026-01-12",
+                "confidence": "high",
+                "stale": false
               },
               "name": "United States",
               "lists": []
@@ -2139,8 +2187,8 @@
           },
           {
             "id": "transactions",
-            "text": "The rule prohibits some covered data transactions (data brokerage, 202.301), allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations.",
-            "citation": "28 CFR 202.301; 202.401; part 202 subparts E and G",
+            "text": "The rule prohibits some covered data transactions (data brokerage, 202.301; onward transfers, 202.302; transactions giving access to bulk human 'omic data or biospecimens, 202.303), allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations.",
+            "citation": "28 CFR 202.301-202.303; 202.401; part 202 subparts E and G",
             "source_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202",
             "retrieved": "2026-12-02"
           }
@@ -2149,7 +2197,7 @@
       "doj_not_shown": null
     },
     "kids": {
-      "scope_note": "This report lists third parties and their settings for child-directed treatment. It does not decide whether your app is directed to children or whether any rule applies to it.",
+      "scope_note": "This report lists third parties and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children or whether any rule applies to it.",
       "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
       "min_confidence": "low",
       "hidden_below_min_confidence": 0,
@@ -2187,8 +2235,10 @@
               "where": "code: RequestConfiguration.Builder.setAgeRestrictedTreatment()",
               "status": "set_in_code",
               "status_text": "set in code: not visible in a built app",
+              "purpose": "child_directed",
               "value": null,
               "documented_value": "AgeRestrictedTreatment.CHILD",
+              "default_value": null,
               "location": null,
               "doc_url": "https://developers.google.com/admob/android/targeting",
               "note": null
@@ -2199,8 +2249,10 @@
               "where": "code: RequestConfiguration.Builder.setTagForChildDirectedTreatment()",
               "status": "set_in_code",
               "status_text": "set in code: not visible in a built app",
+              "purpose": "child_directed",
               "value": null,
               "documented_value": "TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE",
+              "default_value": null,
               "location": null,
               "doc_url": "https://developers.google.com/admob/android/targeting",
               "note": null
@@ -2211,10 +2263,11 @@
       ],
       "age_signals": [
         {
-          "id": "google_play_age_signals",
+          "sdk_id": "google_play_age_signals",
           "name": "Google Play Age Signals API",
           "found": false,
-          "kind": "sdk"
+          "kind": "sdk",
+          "below_min_confidence": false
         }
       ],
       "data_reach": [
@@ -2267,7 +2320,7 @@
     "readytoship_version": "0.5.2",
     "registry_path": "(built in)",
     "registry_version": "2026.12.1",
-    "registry_content_hash": "sha256:9813b778b0647540c6d0b1b4469b82ac1effcac69b6e81d067fa07ff9c2d8baa",
+    "registry_content_hash": "sha256:2868ad484a977317b5f12ee3880bee690817643a7c37dfae3a412c065f007592",
     "registry_sdks": 77,
     "config_path": null,
     "config_sha256": null,
@@ -2276,12 +2329,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1227,
-        "sha256": "a4b6ce7b7080ed1a91af4bbda10c53e375099ae9d312abfb90bbd29429b47ccf"
+        "sha256": "e131a6d17220f6f749252acb6fb22376a246c8020c97be718c5997cc88753985"
       }
     ],
-    "started_at": "2026-12-02T09:53:23Z",
-    "duration_seconds": 0.189,
-    "peak_rss_bytes": 42598400,
+    "started_at": "2026-12-02T11:31:15Z",
+    "duration_seconds": 0.074,
+    "peak_rss_bytes": 40288256,
     "status": "complete",
     "findings": 3,
     "unreadable": 0

@@ -54,6 +54,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-05-04
 confidence = "high"
 
 [[facts]]
@@ -65,6 +66,7 @@ entity_id = "5493006MHB84DD0ZWV18"
 source_url = "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -76,6 +78,7 @@ entity_id = "5493006MHB84DD0ZWV18"
 source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2025-05-05
 confidence = "high"
 
 [[facts]]
@@ -87,6 +90,7 @@ entity_id = "7ZW8QJWVPR4P1J1KQY45"
 source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-05-04
 confidence = "high"
 
 [[facts]]
@@ -98,4 +102,5 @@ entity_id = "5493006MHB84DD0ZWV18"
 source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-09-17
 confidence = "high"

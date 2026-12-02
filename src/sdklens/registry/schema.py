@@ -156,8 +156,14 @@ class Setting:
     platform: Platform
     where: str
     key: str
-    safe_value: str
+    safe_value: str  # the more protective value, as the vendor's doc gives it
     doc_url: str
+    # Optional. "child_directed" when the vendor's doc describes the setting for children or
+    # COPPA; "privacy" for a general data-collection setting. Unset: reports infer it from the
+    # setting's name, key and doc URL (sdklens.core.settings.purpose_of).
+    purpose: str | None = None
+    # Optional. The value the SDK uses when the app does not set it, per the vendor's doc.
+    default_value: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

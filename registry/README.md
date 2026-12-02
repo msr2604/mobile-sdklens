@@ -66,12 +66,16 @@ ios_bundle_ids = ["com.example.ads."]            # the vendor frameworks' CFBund
 lockfile_names = ["maven:com.example:ads", "pod:ExampleAds", "spm:example-ads",
                   "pub:example_ads", "npm:example-ads"]   # ecosystem, a colon, the name
 
-[[settings]]                        # optional; known settings such as child-safe flags
+[[settings]]                        # optional; documented settings of the SDK
 name = "Automatic event logging"
 platform = "android"
 where = "manifest meta-data in <application>"   # or "code: ..." for settings made in code
 key = "com.example.ads.AutoLog"
-safe_value = "false"                # the value that is safer for children's data
+safe_value = "false"                # the more protective value, per the vendor's docs
+purpose = "privacy"                 # optional: "child_directed" (the vendor documents it for
+                                    # children or COPPA) or "privacy"; guessed from name, key
+                                    # and doc_url when left out
+default_value = "true"              # optional: the SDK's default when the key is absent
 doc_url = "https://example.com/docs/settings"   # the vendor page that defines it
 
 [[facts]]                           # one fact per checkable statement
@@ -107,24 +111,60 @@ confidence = "medium"               # high, medium or low
 
 | field | means | counts as ownership |
 |---|---|---|
-| `owner` | the company that provides or operates the SDK (developer terms, the vendor's own privacy policy, a filing) | yes |
+| `owner` | the company that provides or operates the SDK (developer terms, the vendor's own privacy policy, a filing); see the rule below for regional companies | yes |
 | `parent`, `ultimate_parent` | a company above the owner; say how in `control_type` | yes |
 | `ownership_percent` | a share as the source states it (equity or voting power) | yes |
 | `country_incorporation`, `country_hq` | a country code from `countries.toml`; the entity goes in `scope` | – |
 | `lei` | an LEI, or `not found` after a GLEIF search | – |
 | `data_controller` | a company a privacy notice names as controller or processor for a region or service | no |
-| `publisher` | a company named only in a copyright line, licence or footer | no |
+| `publisher` | a company named only in a copyright line, licence or footer, or only as the provider of the SDK service in one region in an SDK privacy policy (see below) | no |
 
 `data_controller` and `publisher` facts are shown apart and never count as ownership: a data
 controller in a privacy notice or a name in a copyright footer is not proof of who owns the
 SDK. An SDK needs at least one `owner` or `publisher` fact, or `owner_unknown = true`.
 
+### Owners, publishers and regional companies
+
+One rule decides the field for every company a vendor names, so two vendors with the same kind
+of evidence get the same treatment:
+
+1. **Contracting entities are owners.** A company the app maker contracts with for the SDK
+   (developer terms, licence, platform offer) is an `owner`. When the terms name a different
+   company per region, record each as an `owner` with the region in `scope`.
+2. **The SDK's provider is an owner.** A company an SDK privacy policy or a filing names as the
+   provider or operator of the SDK, with no region (or as the group that runs the SDK), is an
+   `owner`.
+3. **A regional provider named in an SDK privacy policy is a publisher.** When an SDK privacy
+   policy (a notice to end users, not a contract) names a company only as the provider of the
+   SDK service in one region or market, and another company provides the SDK elsewhere, that
+   company is a `publisher` with the region in `scope` (for example the mainland-China operator
+   of 穿山甲 CSJ in `pangle`).
+4. **A company named only for processing personal data is a data controller.** When a privacy
+   notice or entity list names a company only as controller, processor or the party "responsible
+   for processing" the personal data of people in a region (个人信息处理者 and the like), it is a
+   `data_controller` with the region in `scope` (for example the PRC companies in `mintegral`).
+   Name one company per fact, each with its own `entity_id`, so each keeps its own country.
+
+A report's status rests only on `owner`, `parent` and `ultimate_parent` facts; the group above
+a company comes from filings or registries (`parent`, `ultimate_parent`), never from a regional
+company named in a privacy policy. A shareholder that holds a stake without control (the filing
+does not call it a controlling shareholder or parent) is an `ownership_percent` fact, not a
+`parent`; a former controlling shareholder stays as a `parent` with `valid_to`.
+
 ### `as_of` and dates
 
 `retrieved` is when we read the source; `as_of` is the date the source content describes: a
-filing's period end, a news report's date, the last update of a registry record. Give `as_of`
-for news, for old filings, and for every fact read from a lapsed or retired GLEIF record (its
-`lastUpdateDate`). `as_of` may not be after `retrieved`.
+filing's period end, a news report's date, the last update of a registry record. `as_of` may
+not be after `retrieved`. Give `as_of`:
+
+- for every `lei_registry` fact read from a GLEIF record: the record's
+  `registration.lastUpdateDate`; for a parent relationship, the relationship record's
+  `lastUpdateDate`; for a reporting exception, the child record's. (A GLEIF search has none.)
+  Set `lei_status` too when the record is not ISSUED. The staleness warning below runs only on
+  facts that have both;
+- for every high-confidence `official_filing` fact: the period end of an annual or interim
+  report, or the date of an announcement or 8-K;
+- for news, and for any other source that dates what it says.
 
 `valid_to` turns a fact into history. When the source only shows the relation was still true on
 some day (an archive copy, the date of a news report, the day a record lapsed), set
@@ -245,7 +285,8 @@ Fact confidence follows REQUIREMENTS.md section 7:
   interest entity, or VIE) is `contractual_vie`. Scope a VIE fact to the entity the contracts
   cover; a VIE elsewhere in a group says nothing about an SDK operator held by shares.
 - **Say who and where.** When the operating company depends on the customer's region, record
-  each company with a `scope`.
+  each company with a `scope`, in the field the rule in "Owners, publishers and regional
+  companies" gives it.
 - **Sources disagree: show both.** Keep each side as its own fact with its own source, and link
   them with `conflicts_with`. Reports then say "sources disagree" instead of picking one. Do not
   link facts that agree on two different things: a company that states a head office in one
@@ -254,10 +295,12 @@ Fact confidence follows REQUIREMENTS.md section 7:
 - **Both sides of a dispute.** When news reports something the vendor denies, record the
   vendor's own statement as its own fact, scope each fact to the entity it is about, and give
   each its `as_of` date. News and low-confidence facts are "reported, not confirmed".
-- **Court and agency complaints.** A complaint states allegations, not findings. Use one as an
-  ownership source only when it states the ownership itself; write the statement as "As alleged
-  in the FTC's complaint against {defendant}, …", rate it `government` / medium, and prefer a
-  filing by the company when there is one.
+- **Court and agency complaints.** A complaint states allegations, not findings. A complaint
+  against someone else (for example an app maker that used the SDK) is never an ownership source
+  for the SDK's vendor: at most mention it in a `note`, worded "As alleged in the FTC's complaint
+  against {defendant}, …". A complaint against the company itself may back an ownership fact
+  only when it states the ownership and no filing by the company does; rate it `government` /
+  medium.
 - **Dated.** Every fact has the day it was read. Former owners stay, with `valid_to`, so the
   history is visible and never shown as current.
 - **Corrections.** If a fact is wrong or out of date, see [CORRECTIONS.md](../CORRECTIONS.md).

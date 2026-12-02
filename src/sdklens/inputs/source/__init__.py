@@ -157,6 +157,11 @@ def _read_gradle(reader: _Reader, found: ProjectFiles) -> None:
         reader.unresolved_accessors += parsed.unresolved_accessors
         if parsed.local_files:
             reader.local_files.append(rel.as_posix())
+        if parsed.capped:
+            reader.notes.append(
+                f"{rel.as_posix()}: only the first {gradle.MAX_DECLARATIONS:,} dependency "
+                "declarations were read; the rest of the file was not"
+            )
         if (
             parsed.application_id
             and (parsed.is_application or reader.app_id is None)
@@ -331,6 +336,12 @@ def _read_tree(reader: _Reader, path: Path) -> None:
         deps, notes = tree.parse_tree(text, path.name)
     except _ERRORS as e:
         raise UnreadableInputError(f"{path.name}: not a readable Gradle report ({e})") from e
+    if not deps:
+        # Most likely the wrong file: an empty report would look like "no third-party SDKs".
+        raise UnsupportedInputError(
+            f"{path.name}: no dependency was read from it (--gradle-deps needs a saved "
+            "`./gradlew :app:dependencies` report)"
+        )
     reader.add(path.name, "gradle dependencies output", deps)
     reader.notes.extend(notes)
 
@@ -437,7 +448,7 @@ def read(
         ("code_files_searched", searched),
         ("code_setting_hits", len(hits)),
     ]
-    name = root.resolve().name if root is not None else gradle_deps.name if gradle_deps else ""
+    name = root.resolve().name if root is not None else ""  # no folder with --gradle-deps alone
     return SourceSignals(
         root=name,
         files=tuple(reader.files),

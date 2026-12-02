@@ -10,6 +10,7 @@ from typing import Any
 
 from report_helpers import context, registry, scan_result
 from sdklens.core import NOTE, Confidence, visible
+from sdklens.core.text import md
 from sdklens.registry.schema import Fact, FactConfidence, FactField, SourceType
 from sdklens.reports.origin import STATUSES, OriginReport, build_data
 from sdklens.reports.origin.report import rule_data
@@ -316,11 +317,17 @@ def test_wording_has_no_labels() -> None:
     out = OriginReport().build(scan_result(FOUR), context())
     text = "\n".join(out.markdown) + json.dumps(out.data, ensure_ascii=False)
     own = re.sub(r"https://\S+", "", text)
-    for sdk_id in FOUR:
-        for fact in registry().sdk(sdk_id).facts:
-            for quoted in (fact.value, fact.scope, fact.note):
-                if quoted:
-                    own = own.replace(quoted, "")
+    quoted = {
+        form
+        for sdk_id in FOUR
+        for fact in registry().sdk(sdk_id).facts
+        for text_ in (fact.value, fact.scope, fact.note, fact.statement)
+        if text_
+        # as printed in Markdown and in JSON
+        for form in (text_, md(text_), json.dumps(text_, ensure_ascii=False)[1:-1])
+    }
+    for form in sorted(quoted, key=len, reverse=True):  # a value can be inside a statement
+        own = own.replace(form, "")
     own = own.replace("controlled by a foreign adversary", "")  # PADFA's defined term, quoted
     own = own.replace("foreign adversary countries", "").replace("foreign-adversary-control", "")
     assert not FORBIDDEN.search(own), FORBIDDEN.findall(own)
@@ -359,3 +366,25 @@ def test_sarif_only_for_what_needs_review() -> None:
     assert all(r.level == NOTE for r in out.results)
     assert {r.rule_id for r in out.results} <= {rule.id for rule in out.rules}
     assert all("not legal advice" in r.message for r in out.results)
+
+
+def test_every_country_fact_prints_its_own_source() -> None:
+    """F-01: a country fact that sets the status is shown with its own source, not the owner
+    fact's; where sources disagree, the vendor's own statement is shown too."""
+    out = OriginReport().build(scan_result(["pushwoosh", "flurry", "tencent_gdt"]), context())
+    text = "\n".join(out.markdown)
+    for sdk in out.data["sdks"]:
+        for c in sdk["countries"]:
+            assert c["source"]["url"] in text, (sdk["sdk_id"], c["id"])
+    pushwoosh = registry().sdk("pushwoosh")
+    vendor = next(f for f in pushwoosh.facts if f.id == "inc_us_vendor")
+    assert vendor.source_url in text and md(vendor.statement) in text
+
+
+def test_old_sources_are_marked_and_reports_point_to_corrections() -> None:
+    old = dataclasses.replace(context(), today=date(2099, 1, 1))
+    text = "\n".join(OriginReport().build(scan_result(["flurry"]), old).markdown)
+    assert "last checked more than 12 months before this scan" in text
+    out = OriginReport().build(scan_result(["flurry"]), context())
+    assert "last checked more than 12 months" not in "\n".join(out.markdown)
+    assert out.data["corrections_url"].endswith("CORRECTIONS.md")  # the scan footer links it

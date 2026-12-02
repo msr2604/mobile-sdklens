@@ -35,39 +35,166 @@ retrieved = 2026-12-01
 as_of = 2025-12-31
 confidence = "high"
 
-# The entity list names companies that process personal data per region: data controllers, not
-# owners.
 
-[[facts]]
-field = "data_controller"
-value = "Mintegral North America Inc.; 聚移国际有限公司 Mintegral International Limited; Adlogic Technology Pte. Ltd.; MINTEGRAL PTE. LTD."
-statement = "Mintegral's 2026 entity list, linked from its privacy policy (dated 2026-05-14), names these four companies as jointly responsible for processing personal data of people in areas other than mainland China and the US."
-scope = "Areas other than mainland China and the United States"
-note = "Addresses given: Palo Alto (US); North Point, Hong Kong; and two in Singapore."
-source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
-source_type = "vendor_site"
-retrieved = 2026-12-01
-confidence = "medium"
+# Regional companies. Mintegral's entity list names, per region, the companies responsible for
+# processing personal data: data controllers, not owners (see "Owners, publishers and regional
+# companies" in registry/README.md). One fact per company, so each keeps its own country.
 
 [[facts]]
 field = "data_controller"
 value = "Mintegral North America Inc."
-statement = "Mintegral's 2026 entity list names Mintegral North America Inc., 1001 Page Mill Road, Palo Alto, CA, for processing personal data of United States persons."
-scope = "United States persons"
+statement = "Mintegral's 2026 entity list, linked from its privacy policy (dated 2026-05-14), names Mintegral North America Inc. among the four companies jointly responsible for processing personal data of people in areas other than mainland China and the US, and alone for United States persons."
+scope = "United States persons; areas other than mainland China and the US (jointly)"
+entity_id = "mintegral-north-america"
 source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
 source_type = "vendor_site"
-retrieved = 2026-12-01
+retrieved = 2026-12-02
 confidence = "medium"
 
 [[facts]]
 field = "data_controller"
-value = "广州汇世信息科技有限公司; 武汉汇量信息科技有限公司; 北京汇量山河信息科技有限公司"
-statement = "Mintegral's 2026 entity list names 广州汇世信息科技有限公司 (Guangzhou), 武汉汇量信息科技有限公司 (Wuhan) and 北京汇量山河信息科技有限公司 (Beijing) for processing personal data of people in the People's Republic of China."
-scope = "Natural persons located in the PRC"
+value = "聚移国际有限公司 Mintegral International Limited"
+statement = "Mintegral's 2026 entity list names 聚移国际有限公司 Mintegral International Limited among the four companies jointly responsible for processing personal data of people in areas other than mainland China and the US."
+scope = "Areas other than mainland China and the US (jointly)"
+entity_id = "mintegral-international"
 source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
 source_type = "vendor_site"
-retrieved = 2026-12-01
+retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "Adlogic Technology Pte. Ltd."
+statement = "Mintegral's 2026 entity list names Adlogic Technology Pte. Ltd. among the four companies jointly responsible for processing personal data of people in areas other than mainland China and the US."
+scope = "Areas other than mainland China and the US (jointly)"
+entity_id = "adlogic-technology-sg"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "MINTEGRAL PTE. LTD."
+statement = "Mintegral's 2026 entity list names MINTEGRAL PTE. LTD. among the four companies jointly responsible for processing personal data of people in areas other than mainland China and the US."
+scope = "Areas other than mainland China and the US (jointly)"
+entity_id = "mintegral-pte"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "广州汇世信息科技有限公司"
+statement = "Mintegral's 2026 entity list names 广州汇世信息科技有限公司 among the companies for processing personal data of natural persons located in the People's Republic of China."
+scope = "Natural persons located in the PRC"
+entity_id = "huishi-guangzhou"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "武汉汇量信息科技有限公司"
+statement = "Mintegral's 2026 entity list names 武汉汇量信息科技有限公司 among the companies for processing personal data of natural persons located in the People's Republic of China."
+scope = "Natural persons located in the PRC"
+entity_id = "huiliang-wuhan"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "北京汇量山河信息科技有限公司"
+statement = "Mintegral's 2026 entity list names 北京汇量山河信息科技有限公司 among the companies for processing personal data of natural persons located in the People's Republic of China."
+scope = "Natural persons located in the PRC"
+entity_id = "huiliang-shanhe-beijing"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Mintegral's 2026 entity list gives Mintegral North America Inc.'s address as 1001 Page Mill Road, Building One, Suite 200, Palo Alto, CA 94304."
+scope = "Mintegral North America Inc."
+entity_id = "mintegral-north-america"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "HK"
+statement = "Mintegral's 2026 entity list gives 聚移国际有限公司 Mintegral International Limited's address as Room 2001, 20/F, Java Road 108 Commercial Centre, No. 108 Java Road, Hong Kong."
+scope = "Mintegral International Limited"
+entity_id = "mintegral-international"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "SG"
+statement = "Mintegral's 2026 entity list gives Adlogic Technology Pte. Ltd.'s address as 16 Collyer Quay, Collyer Quay Centre, Level 13, Singapore 049318."
+scope = "Adlogic Technology Pte. Ltd."
+entity_id = "adlogic-technology-sg"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "SG"
+statement = "Mintegral's 2026 entity list gives MINTEGRAL PTE. LTD.'s address as One Raffles Quay North Tower #09-06, Singapore 048583."
+scope = "MINTEGRAL PTE. LTD."
+entity_id = "mintegral-pte"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Mintegral's 2026 entity list gives 广州汇世信息科技有限公司's address in Tianhe District, Guangzhou."
+scope = "广州汇世信息科技有限公司"
+entity_id = "huishi-guangzhou"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Mintegral's 2026 entity list gives 武汉汇量信息科技有限公司's address in the East Lake High-tech Development Zone, Wuhan."
+scope = "武汉汇量信息科技有限公司"
+entity_id = "huiliang-wuhan"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Mintegral's 2026 entity list gives 北京汇量山河信息科技有限公司's address in Chaoyang District, Beijing."
+scope = "北京汇量山河信息科技有限公司"
+entity_id = "huiliang-shanhe-beijing"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+# Group: Mobvista Inc. holds the Mintegral companies by shares (annual report, Note 13).
 
 [[facts]]
 field = "parent"
@@ -79,6 +206,7 @@ control_type = "equity"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -91,6 +219,7 @@ control_type = "equity"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -104,29 +233,139 @@ note = "Mintegral North America Inc., 广州汇世 and 武汉汇量 are not in t
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
 field = "ultimate_parent"
 value = "Mobvista Inc. (汇量科技有限公司)"
-statement = "Mobvista's 2025 annual report says the Company was incorporated in the Cayman Islands on 2018-04-16 as an exempted company, is listed in Hong Kong (stock code 01860), and launched Mintegral, its programmatic advertising platform, in 2015."
+statement = "Mobvista's announcement of 2026-06-05 says Seamless Technology Limited, its single largest shareholder (20.96% of issued shares), is no longer a controlling shareholder under the Listing Rules, and that Mr. Duan Wei is no longer deemed interested in the shares Seamless holds."
+scope = "Mobvista Inc."
 entity_id = "655600AW50D7VN363G24"
 control_type = "equity"
+note = "Mobvista Inc. is the top company of the chain because no filing since names a controlling party: the 2026 interim report (period to 2026-06-30, published 2026-09-18) lists Seamless at 20.17% and repeats that Seamless and Guangzhou Mobvista are no longer controlled by Mr. Duan from 2026-06-02. Until then the 2025 annual report named Seamless and Mr. Duan as controlling parties (history facts below)."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0605/2026060500511.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-06-05
+confidence = "high"
+
+# Shareholders above Mobvista Inc. Seamless (BVI), wholly owned by Guangzhou Mobvista (PRC), was the
+# controlling shareholder until 2026; it is now the largest shareholder without control. Its stake
+# is recorded as a percentage, not as a parent, because no current filing says it controls the
+# Company.
+
+[[facts]]
+field = "ownership_percent"
+value = "20.17% of issued shares"
+statement = "Mobvista's 2026 interim report says that at 2026-06-30 Seamless Technology Limited held 339,855,895 shares (20.17% of issued shares) and that Seamless is wholly owned by Guangzhou Mobvista, which is therefore deemed interested in those shares."
+scope = "Seamless Technology Limited (BVI), in Mobvista Inc."
+entity_id = "549300XQ1BJDBFKDWF24"
+note = "Largest shareholder, not a controlling shareholder: the 2026-06-05 announcement says Seamless is no longer a controlling shareholder under the Listing Rules."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0918/2026091801490.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "100%"
+statement = "Mobvista's 2026 interim report defines Seamless as Seamless Technology Limited, a business company incorporated in the BVI on 2014-11-24 and wholly-owned by Guangzhou Mobvista (Mobvista Co., Ltd., 廣州匯量網絡科技股份有限公司)."
+scope = "Guangzhou Mobvista (廣州匯量網絡科技股份有限公司), in Seamless Technology Limited"
+entity_id = "guangzhou-mobvista"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0918/2026091801490.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "VG"
+statement = "Mobvista's 2026 interim report says Seamless Technology Limited is a business company incorporated in the BVI with limited liability on 2014-11-24."
+scope = "Seamless Technology Limited"
+entity_id = "549300XQ1BJDBFKDWF24"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0918/2026091801490.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Mobvista's 2026 interim report says Guangzhou Mobvista (Mobvista Co., Ltd., 廣州匯量網絡科技股份有限公司) was established in the PRC as a joint stock limited company on 2015-07-15."
+scope = "Guangzhou Mobvista (廣州匯量網絡科技股份有限公司)"
+entity_id = "guangzhou-mobvista"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0918/2026091801490.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300XQ1BJDBFKDWF24"
+statement = "GLEIF lists LEI 549300XQ1BJDBFKDWF24 for Seamless Technology Limited, jurisdiction VG (Road Town), headquarters address in Tianhe District, Guangzhou, registration status LAPSED (renewal was due 2019-10-25), direct parent reported as NO_LEI."
+scope = "Seamless Technology Limited"
+entity_id = "549300XQ1BJDBFKDWF24"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300XQ1BJDBFKDWF24"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2023-08-03
+confidence = "medium"
+
+# History: the controlling parties the 2025 annual report named, no longer controlling by June 2026.
+
+[[facts]]
+field = "parent"
+value = "Seamless Technology Limited"
+statement = "Note 32 of Mobvista's 2025 annual report says the directors consider the immediate controlling party of the Company to be Seamless Technology Limited, incorporated in the BVI; the report gives its holding as 594,928,287 shares (37.79% of issued shares) at 2025-12-31."
+scope = "Mobvista Inc."
+entity_id = "549300XQ1BJDBFKDWF24"
+control_type = "equity"
+valid_to = 2026-03-11
+valid_to_approx = true
+note = "History, not current: valid_to is the date of the annual report ('as at the date of this report'), the last day a filing showed Seamless as controlling party. Mobvista's 2026-06-05 announcement says Seamless is no longer a controlling shareholder (20.96%). Seamless is wholly owned by Guangzhou Mobvista, a PRC company."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-02
+as_of = 2026-03-11
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Mr. DUAN Wei"
+statement = "Note 32 of Mobvista's 2025 annual report names Mr. Duan (DUAN Wei, a co-founder and executive Director) as the ultimate controlling party of the Company; the report says he was deemed interested in 56.69% of Guangzhou Mobvista, which wholly owns Seamless."
+scope = "Mobvista Inc."
+entity_id = "duan-wei"
+control_type = "equity"
+valid_to = 2026-06-02
+note = "History, not current: Mobvista's 2026 interim report says Seamless and Guangzhou Mobvista are no longer controlled by Mr. Duan from 2026-06-02. A natural person named as the filing names him; no residence is recorded."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-03-11
 confidence = "high"
 
 [[facts]]
 field = "ownership_percent"
 value = "37.79% of issued shares"
-statement = "Mobvista's 2025 annual report says Seamless Technology Limited holds 594,928,287 shares (37.79% of issued shares) and is wholly owned by Guangzhou Mobvista (廣州匯量網絡科技股份有限公司), in which Mr. DUAN Wei is deemed interested in 56.69%."
+statement = "Mobvista's 2025 annual report says Seamless Technology Limited held 594,928,287 shares (37.79% of issued shares) at 2025-12-31 and is wholly owned by Guangzhou Mobvista (廣州匯量網絡科技股份有限公司), in which Mr. DUAN Wei was deemed interested in 56.69%."
 scope = "Seamless Technology Limited (BVI), in Mobvista Inc."
-note = "Seamless also has a short position in 16.20% of issued shares; the report says an investor requested delivery of those shares under a derivative agreement in 2025."
+entity_id = "549300XQ1BJDBFKDWF24"
+valid_to = 2025-12-31
+valid_to_approx = true
+note = "History: the 2026 interim report gives 20.17% at 2026-06-30. Seamless also had a short position in 16.20% of issued shares at 2025-12-31; an investor had requested delivery of those shares under a derivative agreement."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
+
+# Countries of Mobvista and the Mintegral companies.
 
 [[facts]]
 field = "country_incorporation"
@@ -137,6 +376,7 @@ entity_id = "655600AW50D7VN363G24"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -148,6 +388,7 @@ entity_id = "mintegral-international"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -155,27 +396,19 @@ field = "country_incorporation"
 value = "CN"
 statement = "Mobvista's 2025 annual report lists Beijing Huiliang Shanhe Information Technology Company Limited as a limited liability company in Chinese Mainland."
 scope = "北京汇量山河信息科技有限公司"
+entity_id = "huiliang-shanhe-beijing"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
-field = "country_hq"
-value = "US"
-statement = "Mintegral's 2026 entity list gives Mintegral North America Inc.'s address as 1001 Page Mill Road, Building One, Suite 200, Palo Alto, CA 94304."
-scope = "Mintegral North America Inc."
-source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
-source_type = "vendor_site"
-retrieved = 2026-12-01
-confidence = "medium"
-
-[[facts]]
-field = "country_hq"
+field = "country_incorporation"
 value = "SG"
-statement = "Mobvista's 2025 annual report gives its headquarters as 1 Raffles Quay #09-06, North Tower, Singapore 048583, and says Singapore is the Group's global headquarter and key operating region."
-scope = "Mobvista Inc."
-entity_id = "655600AW50D7VN363G24"
+statement = "Note 13 of Mobvista's 2025 annual report gives Singapore as the place of incorporation of Mintegral Pte. Ltd."
+scope = "MINTEGRAL PTE. LTD."
+entity_id = "mintegral-pte"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-02
@@ -185,8 +418,21 @@ confidence = "high"
 [[facts]]
 field = "country_incorporation"
 value = "SG"
-statement = "Note 13 of Mobvista's 2025 annual report gives Singapore as the place of incorporation of Mintegral Pte. Ltd. and Adlogic Technology Pte. Ltd."
-scope = "Mintegral Pte. Ltd. and Adlogic Technology Pte. Ltd."
+statement = "Note 13 of Mobvista's 2025 annual report gives Singapore as the place of incorporation of Adlogic Technology Pte. Ltd."
+scope = "Adlogic Technology Pte. Ltd."
+entity_id = "adlogic-technology-sg"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "SG"
+statement = "Mobvista's 2025 annual report gives its headquarters as 1 Raffles Quay #09-06, North Tower, Singapore 048583, and says Singapore is the Group's global headquarter and key operating region."
+scope = "Mobvista Inc."
+entity_id = "655600AW50D7VN363G24"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-02

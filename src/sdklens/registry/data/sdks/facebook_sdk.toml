@@ -104,6 +104,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/BQ4BKCS1HXDV9HN80Z93"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-14
 confidence = "high"
 
 [[facts]]
@@ -115,6 +116,7 @@ note = "GLEIF reports no parent above Meta Platforms, Inc."
 source_url = "https://api.gleif.org/api/v1/lei-records/BQ4BKCS1HXDV9HN80Z93/direct-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-14
 confidence = "high"
 
 [[facts]]
@@ -127,6 +129,7 @@ lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/635400IRYI5QC7GUYI75"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-04-15
 confidence = "high"
 
 [[facts]]
@@ -138,6 +141,7 @@ entity_id = "BQ4BKCS1HXDV9HN80Z93"
 source_url = "https://api.gleif.org/api/v1/lei-records/635400IRYI5QC7GUYI75/direct-parent"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-04-16
 confidence = "high"
 
 [[facts]]
@@ -149,6 +153,7 @@ entity_id = "BQ4BKCS1HXDV9HN80Z93"
 source_url = "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-12312025x10kexhibit211.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -160,6 +165,7 @@ entity_id = "BQ4BKCS1HXDV9HN80Z93"
 source_url = "https://api.gleif.org/api/v1/lei-records/BQ4BKCS1HXDV9HN80Z93"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-14
 confidence = "high"
 
 [[facts]]
@@ -171,6 +177,7 @@ entity_id = "BQ4BKCS1HXDV9HN80Z93"
 source_url = "https://api.gleif.org/api/v1/lei-records/BQ4BKCS1HXDV9HN80Z93"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-14
 confidence = "high"
 
 [[facts]]

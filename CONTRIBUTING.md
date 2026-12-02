@@ -131,7 +131,9 @@ Ownership facts can harm a company if they are wrong, so they have the strictest
   statement word for word.
 - A fact needs **two** reviewers when it names a country on a country list in
   `src/sdklens/registry/data/countries.toml` (today CN, HK, MO, RU, IR, KP, CU, VE) or when it is marked
-  `confidence = "high"` and changes an owner, parent or country.
+  `confidence = "high"` and changes an owner, parent or country. Until the project has two
+  maintainers, such a change instead stays open as a pull request for at least 7 days before
+  it is merged, and the pull request says so.
 - The reviewer opens the source; a link that cannot be opened is not a source.
 
 ## Corrections

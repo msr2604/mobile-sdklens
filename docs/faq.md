@@ -30,12 +30,16 @@ There are two separate levels.
 
 | Level | Meaning |
 |---|---|
-| high | Two or more different strong kinds of evidence agree, for example class names and a manifest component, or a lock file and class names |
-| medium | One strong kind of evidence, for example the SDK's own package prefix |
-| low | Only weak evidence, such as a string match or a `<queries>` entry |
+| high | Strong evidence from two independent sources, for example the app's code and the project's lock file |
+| medium | Strong evidence from one source, however many kinds of it, for example the SDK's classes and its manifest component |
+| low (shown as *possible*) | Only weak evidence, such as a string match, a `<queries>` entry, or an iOS framework with a common-word name (Segment, Heap) that the registry cannot confirm by its vendor's bundle id |
 
-A weak signal never raises the level. A lock file and a build file from the same project count
-as one source, not two.
+sdklens counts sources, not kinds of signal. Everything one Android library brings into a build
+(classes, manifest entries, native libraries, version files) is one source, so a scan of an
+Android app alone is medium at most. An iOS framework, its link and its classes are one source;
+a vendor's frameworks that ship together count once. A lock file and a build file from the same
+project count as one source. A weak signal never raises the level. The rules are in
+`src/sdklens/core/confidence.py`.
 
 **Source confidence** belongs to each ownership fact in the registry and says how strong its
 source is:
@@ -46,8 +50,9 @@ source is:
 | medium | The company's own site, terms or policy |
 | low | News or another secondary source |
 
-These levels are a design, not yet a measured result. Accuracy against apps with known answers
-will be published per SDK and per signal.
+Detection accuracy is measured on synthetic and F-Droid apps in [accuracy.md](accuracy.md),
+per SDK, with its limits. Binary-only Android scans are medium at most, so the benchmark's
+findings are medium.
 
 ## Why is the version "unknown"?
 
@@ -88,8 +93,19 @@ knows your obligations.
 
 From primary sources where possible: company registries and filings, LEI records from GLEIF,
 government publications, and the company's own terms and policies. Every fact has a link, a
-source type, the date it was read, and a confidence level. Facts older than 12 months are
-flagged for re-checking. See [registry/README.md](../registry/README.md).
+source type, the date it was read, and a confidence level. Reports print each fact's own
+source and mark a source last checked more than 12 months before the scan; the registry
+validator warns maintainers about the same facts. See [registry/README.md](../registry/README.md).
+
+## Why is a group I think of as based in country X not shown with country X?
+
+The origin report uses recorded facts only: where each company is incorporated and where its
+records say it is headquartered, for the owner, its parent and its ultimate parent. Many groups
+put their top company in another country (for example a Cayman Islands holding company), and
+company registries often give the registered office as the headquarters. In that case the
+report shows the registered country, even if the group's main operations are elsewhere. Other
+companies the vendor names, such as a regional publisher or data controller, are listed
+separately and do not set the status. Read the facts and their sources, not only the status.
 
 ## How do I dispute a fact?
 

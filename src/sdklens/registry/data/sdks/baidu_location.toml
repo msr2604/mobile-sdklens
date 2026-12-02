@@ -43,6 +43,7 @@ control_type = "contractual_vie"
 source_url = "https://www.sec.gov/Archives/edgar/data/1329099/000119312526109289/d38065d20f.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -55,6 +56,7 @@ note = "Control of the operating entity (Baidu Netcom) is by VIE contracts, not 
 source_url = "https://www.sec.gov/Archives/edgar/data/1329099/000119312526109289/d38065d20f.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -66,6 +68,7 @@ note = "Voting power, not economic ownership."
 source_url = "https://www.sec.gov/Archives/edgar/data/1329099/000119312526109289/d38065d20f.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -77,6 +80,7 @@ entity_id = "254900AL64IANZYI1E02"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900AL64IANZYI1E02"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-28
 confidence = "high"
 
 [[facts]]
@@ -88,6 +92,7 @@ entity_id = "254900AL64IANZYI1E02"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900AL64IANZYI1E02"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-28
 confidence = "high"
 
 [[facts]]
@@ -113,6 +118,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900AL64IANZYI1E02"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-28
 confidence = "high"
 
 [[facts]]

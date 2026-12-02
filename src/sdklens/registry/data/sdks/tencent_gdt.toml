@@ -45,6 +45,7 @@ control_type = "contractual_vie"
 source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -57,6 +58,7 @@ control_type = "contractual_vie"
 source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -69,6 +71,7 @@ note = "Tencent Holdings Limited is a Cayman Islands company. Its control of Ten
 source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -80,6 +83,7 @@ note = "Legal registered capital of the operating entity, held by individuals; T
 source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -91,6 +95,7 @@ entity_id = "3003003GL29VJ4WRJJ64"
 source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -115,6 +120,7 @@ entity_id = "254900N4SLUMW4XUYY11"
 source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -128,6 +134,7 @@ note = "The same report also gives a principal place of business in Hong Kong (T
 source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -141,6 +148,7 @@ note = "This is the address the annual report calls its principal place of busin
 source_url = "https://api.gleif.org/api/v1/lei-records/254900N4SLUMW4XUYY11"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-09
 confidence = "high"
 
 [[facts]]
@@ -153,6 +161,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900N4SLUMW4XUYY11"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-09
 confidence = "high"
 
 [[facts]]

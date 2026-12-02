@@ -48,6 +48,7 @@ note = "The 100% is the combined direct and indirect effective interest; the sam
 source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -59,6 +60,7 @@ entity_id = "vk-mkpao"
 source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -71,6 +73,7 @@ note = "Note 23 of the same statements says that at 31 Dec 2025 the Russian Fede
 source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -82,6 +85,7 @@ note = "Highest entity named in the filing. The filing does not name a controlli
 source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -93,6 +97,7 @@ entity_id = "vk-mkpao"
 source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -138,6 +143,7 @@ note = "Before redomiciliation the group's top company was VK Company Limited, a
 source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -152,6 +158,7 @@ note = "Jurisdiction British Virgin Islands and HQ Cyprus (see the country facts
 source_url = "https://api.gleif.org/api/v1/lei-records/2138009IXUP41SPL5B50"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-26
 confidence = "high"
 
 [[facts]]

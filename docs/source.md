@@ -121,5 +121,6 @@ as a whole word. This is a token search, not a parser:
   argument); computed values are reported as found, without a value.
 
 Such settings get status `in_source` with `file:line` (the kids report: `found_in_source`)
-instead of "not visible in a built app". sdklens does not judge whether the value is the safer
-one: compare it with the documented child-directed value (`safe_value` in the registry) and the vendor's `doc_url`.
+instead of "not visible in a built app". sdklens does not judge the value
+in the code: compare it with the more protective value the vendor documents (`safe_value` in
+the registry) and the vendor's `doc_url`.

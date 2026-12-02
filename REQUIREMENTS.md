@@ -11,7 +11,8 @@ receive an app's data, or on what an app discloses to third parties:
 - **28 CFR Part 202** (the Justice Department's Data Security Program, in force since April 8,
   2025). It limits giving "countries of concern" or companies they own access to bulk US
   sensitive data. For example, precise location from more than 1,000 US devices in 12 months
-  counts as bulk. The rule judges ownership (50% or more), not where servers sit.
+  counts as bulk. Its covered-person test includes ownership (50% or more) and place of
+  organization or principal place of business (28 CFR 202.211), not where servers sit.
 - **The amended COPPA Rule** (16 CFR Part 312; effective 2025-06-23, compliance required by
   2026-04-22). For operators covered by COPPA, it requires separate verifiable parental consent
   to disclose a child's personal information to third parties, unless the disclosure is

@@ -40,6 +40,7 @@ note = "Altaba Inc. (formerly Yahoo! Inc.) reported in an 8-K that on 2017-06-13
 source_url = "https://www.sec.gov/Archives/edgar/data/1011006/000119312515066560/d826131d10k.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2014-12-31
 confidence = "high"
 
 [[facts]]
@@ -64,6 +65,7 @@ scope = "Flurry, Inc. (Delaware)"
 source_url = "https://www.sec.gov/Archives/edgar/data/1011006/000119312515066560/d826131dex211.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2014-12-31
 confidence = "high"
 
 [[facts]]

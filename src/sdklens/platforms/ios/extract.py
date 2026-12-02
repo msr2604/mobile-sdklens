@@ -19,6 +19,8 @@ commands, the symbol table and the code signature.
 
 from __future__ import annotations
 
+import dataclasses
+import importlib
 import plistlib
 import re
 import zipfile
@@ -114,16 +116,20 @@ class IosExtractor:
     def extract(self, paths: Sequence[Path], kind: InputKind) -> AppSignals:
         if len(paths) != 1:
             raise UnsupportedInputError("scan one iOS app at a time")
-        check_size(paths[0])
+        skipped = check_size(paths[0])
         try:
-            app = load_ios(paths)
+            app = _load_without(paths[0], skipped) if skipped else load_ios(paths)
         except LoadError as e:
             raise UnreadableInputError(str(e)) from e
         try:
             with open_app(paths[0]) as files:
-                return _extract(app, files, kind, paths[0])
+                signals = _extract(app, files, kind, paths[0])
         except (zipfile.BadZipFile, OSError) as e:
             raise UnreadableInputError(f"cannot read {paths[0].name}: {e}") from e
+        if not skipped:
+            return signals
+        notes = tuple(note for _, note in sorted(skipped.items()))
+        return dataclasses.replace(signals, unreadable=notes + signals.unreadable)
 
     @contextmanager
     def open_files(self, paths: Sequence[Path], kind: InputKind) -> Iterator[AppFiles]:
@@ -151,9 +157,12 @@ def _maybe_binary(name: str) -> bool:
     return "." not in base or base.endswith(".dylib")
 
 
-def check_size(path: Path) -> None:
-    """Raises UnreadableInputError, before anything is inflated, when reading the app would
-    take more memory than a real app needs."""
+def check_size(path: Path) -> dict[str, str]:
+    """Checks, before anything is inflated, that reading the app takes no more memory than a
+    real app needs. Returns the .ipa entries that inflate suspiciously much (name -> note):
+    they are skipped, like such entries in an APK. Raises UnreadableInputError when the
+    binaries left add up to more than MAX_BINARIES."""
+    skipped: dict[str, str] = {}
     if path.is_dir():
         total = sum(
             p.stat().st_size
@@ -166,15 +175,44 @@ def check_size(path: Path) -> None:
                 infos = [i for i in zf.infolist() if not i.is_dir()]
         except (zipfile.BadZipFile, OSError) as e:
             raise UnreadableInputError(f"cannot open {path.name}: {e}") from e
-        for info in infos:
-            if inflates_too_much(info):
-                raise UnreadableInputError(f"{path.name}: {ratio_note(info.filename, info)}")
-        total = sum(i.file_size for i in infos if _maybe_binary(i.filename))
+        skipped = {i.filename: ratio_note(i.filename, i) for i in infos if inflates_too_much(i)}
+        total = sum(
+            i.file_size for i in infos if _maybe_binary(i.filename) and i.filename not in skipped
+        )
     if total > MAX_BINARIES:
         raise UnreadableInputError(
             f"{path.name}: the app has {total >> 20} MiB of binaries, more than the "
             f"{MAX_BINARIES >> 20} MiB sdklens reads; not scanned"
         )
+    return skipped
+
+
+def _load_without(path: Path, skipped: Mapping[str, str]) -> IosApp:
+    """readytoship's reading of the .ipa at `path`, as if the `skipped` entries were not in it.
+
+    readytoship has no public option to leave files out, so this uses its zip reader with a
+    filtered listing. If its internals ever change, the app is refused as before."""
+    rts_load = importlib.import_module("readytoship.ios.load")  # the module, not load()
+    build, zip_source, app_root = (
+        getattr(rts_load, "_build", None),
+        getattr(rts_load, "_Zip", None),
+        getattr(rts_load, "_app_root", None),
+    )
+    if build is None or zip_source is None or app_root is None:
+        raise UnreadableInputError(f"{path.name}: {next(iter(skipped.values()))}")
+
+    try:
+        with zipfile.ZipFile(path) as zf:
+            root: str = app_root(path, [n for n in zf.namelist() if n not in skipped])
+            source = zip_source(zf, root)
+            names = [n for n in source.names() if root + n not in skipped]
+            source.names = lambda: names
+            app: IosApp = build(path, source)
+            return app
+    except LoadError:
+        raise
+    except ZIP_ERRORS as e:
+        raise LoadError(f"unreadable archive: {e}") from e
 
 
 # --- helpers ----------------------------------------------------------------------------------

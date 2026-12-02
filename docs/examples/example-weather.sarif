@@ -65,13 +65,13 @@
               "id": "sdklens/kids/setting-differs",
               "name": "KidsSettingNotAtDocumentedValue",
               "shortDescription": {
-                "text": "A setting the SDK's documentation describes for child-directed use was found with a value other than the documented one. Evidence for review, not legal advice."
+                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was found with another value. Evidence for review, not legal advice."
               },
               "fullDescription": {
-                "text": "A setting the SDK's documentation describes for child-directed use was found with a value other than the documented one. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was found with another value. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
               },
               "help": {
-                "text": "A setting the SDK's documentation describes for child-directed use was found with a value other than the documented one. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was found with another value. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
               },
               "defaultConfiguration": {
                 "level": "note"
@@ -82,13 +82,13 @@
               "id": "sdklens/kids/setting-not-found",
               "name": "KidsSettingNotFound",
               "shortDescription": {
-                "text": "A setting the SDK's documentation describes for child-directed use was not found in the build, so the SDK's default applies. Evidence for review, not legal advice."
+                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was not found in the build, so the SDK's default applies. Evidence for review, not legal advice."
               },
               "fullDescription": {
-                "text": "A setting the SDK's documentation describes for child-directed use was not found in the build, so the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was not found in the build, so the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
               },
               "help": {
-                "text": "A setting the SDK's documentation describes for child-directed use was not found in the build, so the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was not found in the build, so the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
               },
               "defaultConfiguration": {
                 "level": "note"
@@ -148,7 +148,7 @@
           "readytoship_version": "0.5.2",
           "registry_path": "(built in)",
           "registry_version": "2026.12.1",
-          "registry_content_hash": "sha256:9813b778b0647540c6d0b1b4469b82ac1effcac69b6e81d067fa07ff9c2d8baa",
+          "registry_content_hash": "sha256:2868ad484a977317b5f12ee3880bee690817643a7c37dfae3a412c065f007592",
           "registry_sdks": 77,
           "config_path": null,
           "config_sha256": null,
@@ -157,12 +157,12 @@
               "name": "example-weather.apk",
               "kind": "file",
               "size": 1227,
-              "sha256": "a4b6ce7b7080ed1a91af4bbda10c53e375099ae9d312abfb90bbd29429b47ccf"
+              "sha256": "e131a6d17220f6f749252acb6fb22376a246c8020c97be718c5997cc88753985"
             }
           ],
-          "started_at": "2026-12-02T09:53:23Z",
-          "duration_seconds": 0.189,
-          "peak_rss_bytes": 42598400,
+          "started_at": "2026-12-02T11:31:15Z",
+          "duration_seconds": 0.074,
+          "peak_rss_bytes": 40288256,
           "status": "complete",
           "findings": 3,
           "unreadable": 0

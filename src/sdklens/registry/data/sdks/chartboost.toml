@@ -71,6 +71,7 @@ note = "The end date is the date of the news report on LoopMe's purchase, not a 
 source_url = "https://www.sec.gov/Archives/edgar/data/1439404/000156459022007217/znga-10k_20211231.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2021-12-31
 confidence = "high"
 
 [[facts]]
@@ -84,6 +85,7 @@ valid_to_approx = true
 source_url = "https://www.sec.gov/Archives/edgar/data/1439404/000156459022007217/znga-10k_20211231.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2021-12-31
 confidence = "high"
 
 [[facts]]
@@ -99,6 +101,7 @@ note = "The end date is the date of the news report on LoopMe's purchase of Char
 source_url = "https://www.sec.gov/Archives/edgar/data/946581/000162828023019851/ttwo-20230331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2023-03-31
 confidence = "high"
 
 [[facts]]
@@ -113,6 +116,7 @@ conflicts_with = ["parent_loopme"]
 source_url = "https://www.sec.gov/Archives/edgar/data/946581/000162828026037434/ex-21103312026.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]

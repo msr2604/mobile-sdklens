@@ -61,6 +61,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/894500GEMYP8TVC1H032"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2025-12-18
 confidence = "high"
 
 [[facts]]
@@ -73,6 +74,7 @@ note = "GLEIF reports no consolidating parent entity for Content Square."
 source_url = "https://api.gleif.org/api/v1/lei-records/894500GEMYP8TVC1H032/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2025-12-18
 confidence = "high"
 
 [[facts]]
@@ -84,6 +86,7 @@ entity_id = "894500GEMYP8TVC1H032"
 source_url = "https://api.gleif.org/api/v1/lei-records/894500GEMYP8TVC1H032"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2025-12-18
 confidence = "high"
 
 [[facts]]
@@ -95,4 +98,5 @@ entity_id = "894500GEMYP8TVC1H032"
 source_url = "https://api.gleif.org/api/v1/lei-records/894500GEMYP8TVC1H032"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2025-12-18
 confidence = "high"

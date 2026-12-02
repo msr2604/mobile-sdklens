@@ -32,8 +32,9 @@ from sdklens.core import (
     ownership,
     signal_counts,
 )
-from sdklens.core.ownership import COUNTRIES, counts
-from sdklens.core.text import cell, code, json_safe, md, terminal_safe
+from sdklens.core.ownership import counts
+from sdklens.core.settings import purpose_of
+from sdklens.core.text import cell, code, json_safe, link, md, terminal_safe
 from sdklens.core.wording import (
     CHECKED,
     CONFIDENCE_EXPLAINED,
@@ -42,10 +43,10 @@ from sdklens.core.wording import (
     NOT_VISIBLE,
     POSSIBLE,
     SET_IN_CODE,
-    SETTING_TEXT,
     detection,
     setting_note,
     setting_status,
+    setting_text,
     settings_table,
 )
 from sdklens.reports.scan.privacy import manifest_dict, manifest_markdown, short, who
@@ -56,6 +57,10 @@ MARKDOWN_ROOTS = 15  # Markdown lists this many unmatched roots; JSON lists them
 MARKDOWN_EVIDENCE = 3  # evidence items shown per SDK in Markdown
 MARKDOWN_PACKAGES = 30  # Markdown lists this many packages per framework; JSON lists them all
 MAX_NEXT_STEPS = 8
+CORRECTIONS_URL = "https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md"
+CORRECTION_ISSUE_URL = (
+    "https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml"
+)
 LEGAL_BLOCK = "**Not legal advice; evidence for review.**"
 
 
@@ -158,9 +163,11 @@ def _setting(item: SettingResult) -> dict[str, Any]:
         "where": s.where,
         "key": s.key,
         "status": status,
-        "status_text": SETTING_TEXT[status],
+        "status_text": setting_text(item),
+        "purpose": purpose_of(s),
         "value": item.value,
         "documented_value": s.safe_value,
+        "default_value": s.default_value,
         "location": item.location,
         "doc_url": s.doc_url,
         "note": setting_note(item),
@@ -220,11 +227,12 @@ def _report(reports: Sequence[ReportOutput], name: str) -> dict[str, Any] | None
     return next((r.data for r in reports if r.name == name), None)
 
 
-def _names(items: Sequence[str], limit: int = 3) -> str:
-    """'A', 'A and B', 'A, B and C', 'A, B, C and 2 more'."""
+def _names(items: Sequence[str], limit: int = 10) -> str:
+    """'A', 'A and B', 'A, B and C'; past `limit` names, '..., J and 2 more (see the SDKs
+    table)'. An action item names every SDK it covers when it can."""
     shown = list(items[:limit])
     if len(items) > limit:
-        shown.append(f"{len(items) - limit} more")
+        shown.append(f"{len(items) - limit} more (see the SDKs table)")
     return shown[0] if len(shown) == 1 else ", ".join(shown[:-1]) + " and " + shown[-1]
 
 
@@ -293,8 +301,18 @@ def next_steps(result: ScanResult, reports: Sequence[ReportOutput]) -> list[str]
     differs = by_status.get(DIFFERS, [])
     if differs:
         steps.append(
-            f"Check the settings of {_names(differs)} whose value differs from the documented "
-            "child-directed value, if your app is directed to children or has child users."
+            f"Check the settings of {_names(differs)} whose value differs from the more "
+            "protective value in the vendor's docs, if your app is directed to children or has "
+            "child users."
+        )
+    kids = _report(reports, "kids")
+    undocumented = [s["name"] for s in kids["sdks"] if not s["documented_settings"]] if kids else []
+    if undocumented:
+        steps.append(
+            f"Check the vendor documentation of {_names(undocumented)} for child-directed, age "
+            "or data-collection settings, if your app is directed to children or has child "
+            "users: the registry records none for "
+            f"{'it' if len(undocumented) == 1 else 'them'} (unknown, not zero)."
         )
     in_code = by_status.get(SET_IN_CODE, []) + by_status.get(NOT_FOUND, [])
     if in_code:
@@ -459,15 +477,28 @@ def _owner_cell(item: SdkFinding, origin_sdk: dict[str, Any] | None) -> str:
     owned = ownership(item.sdk)
     if not owned.owners:
         return "no counting owner fact"
-    countries = {
-        code_
-        for r in owned.rules
-        if r.rule.level.value == "owner" and r.state == COUNTRIES
-        for code_ in r.countries
-    }
-    first = md(owned.owners[0]) + (f" ({', '.join(sorted(countries))})" if countries else "")
-    more = len(owned.owners) - 1
-    return first + (f" and {more} more (see details)" if more else "")
+    # Each owner with its own countries: a country is never shown next to another company.
+    by_entity: dict[str, list[str]] = {}
+    for r in owned.rules:
+        if r.rule.level.value != "owner":
+            continue
+        for key in r.entities:
+            codes = by_entity.setdefault(key, [])
+            for fact in r.facts:
+                entity = owned.entity_of(fact)
+                if entity is not None and entity.key == key and fact.value not in codes:
+                    codes.append(fact.value)
+    if not by_entity:
+        return md(owned.owners[0]) + (
+            f" and {len(owned.owners) - 1} more (see details)" if len(owned.owners) > 1 else ""
+        )
+    parts = []
+    for key, codes in list(by_entity.items())[:2]:
+        entity = owned.entity(key)
+        name = md(entity.name if entity else key)
+        parts.append(name + (f" ({', '.join(sorted(codes))})" if codes else ""))
+    more = len(by_entity) - 2
+    return "; ".join(parts) + (f"; and {more} more (see details)" if more > 0 else "")
 
 
 def _settings_cell(sdk_id: str, settings: Sequence[dict[str, Any]]) -> str:
@@ -542,8 +573,9 @@ def _summary_md(
             line = (
                 f"- **Kids:** {k['sdks']} ad, analytics, attribution or tracking SDK(s). "
                 f"Settings: {k['checked']} checked in the build ({k['at_documented_value']} at "
-                f"the documented child-directed value, {k[DIFFERS]} differ), {k[NOT_FOUND]} not "
-                f"found in the build, {k['not_visible']} set in code or not visible"
+                f"the more protective value per the vendor's docs, {k[DIFFERS]} differ), "
+                f"{k[NOT_FOUND]} not found in the build, {k['not_visible']} set in code or not "
+                "visible"
             )
             if k["found_in_source"]:
                 line += f", {k['found_in_source']} found in the source"
@@ -554,9 +586,7 @@ def _summary_md(
                 )
             out.append(line + ".")
         else:
-            out.append(
-                "- **Kids:** no ad, analytics, attribution or tracking SDK from the registry found."
-            )
+            out.append(f"- **Kids:** {_kids_none_found(kids)}.")
     coverage = coverage_note(result)
     if result.unreadable:
         line = (
@@ -572,6 +602,19 @@ def _summary_md(
         out += [f"{i}. {md(step)}" for i, step in enumerate(summary["next_steps"], 1)]
         out.append("")
     return out
+
+
+def _kids_none_found(kids: dict[str, Any]) -> str:
+    """The Kids line when the report lists no SDK (as in sdklens.reports.kids): with
+    --min-confidence, hidden SDKs may be ad or analytics SDKs, so it never says "none found"."""
+    hidden = kids.get("hidden_below_min_confidence") or 0
+    if hidden:
+        return (
+            "no ad, analytics, attribution or tracking SDK at or above "
+            f"{code(kids['min_confidence'])} confidence; {hidden} SDK(s) hidden below the "
+            "chosen confidence (they may include such SDKs)"
+        )
+    return "no ad, analytics, attribution or tracking SDK from the registry found"
 
 
 def _sdk_table(
@@ -745,7 +788,14 @@ def _appendix_md(result: ScanResult) -> list[str]:
 def _footer(result: ScanResult, tool_version: str) -> list[str]:
     run = result.run
     if run is None:
-        return ["---", "", f"sdklens {md(tool_version)}; registry of {result.registry_size} SDKs."]
+        return [
+            "---",
+            "",
+            f"sdklens {md(tool_version)}; registry of {result.registry_size} SDKs.",
+            "",
+            f"To report a wrong or outdated fact: {link(CORRECTIONS_URL, 'CORRECTIONS.md')}, or "
+            f"open a {link(CORRECTION_ISSUE_URL, 'registry correction issue')}.",
+        ]
     digest = (run.registry_content_hash or "").removeprefix("sha256:")[:12] or "no hash"
     return [
         "---",
@@ -753,8 +803,12 @@ def _footer(result: ScanResult, tool_version: str) -> list[str]:
         f"sdklens {md(run.sdklens_version)}; registry {md(run.registry_version or 'unversioned')}"
         f" (sha256 {md(digest)}, {run.registry_sdks} SDKs); scanned {md(run.started_at)} in "
         f"{run.duration_seconds} s; scan {md(run.status)}. Facts reflect their sources as of the "
-        "dates shown. sdklens is not affiliated with or endorsed by any SDK vendor or "
-        "government; names are used only to identify the SDKs.",
+        "dates shown; a source last checked more than 12 months before the scan is marked. "
+        "sdklens is not affiliated with or endorsed by any SDK vendor or government; names are "
+        "used only to identify the SDKs.",
+        "",
+        f"To report a wrong or outdated fact: {link(CORRECTIONS_URL, 'CORRECTIONS.md')}, or open "
+        f"a {link(CORRECTION_ISSUE_URL, 'registry correction issue')}.",
     ]
 
 
@@ -772,7 +826,7 @@ def render_markdown(
         version += f" ({app.version_code})"
     limits = result.limits.replace("This is evidence for review, not legal advice.", "").strip()
     out = [
-        f"# sdklens scan: {md(app.app_id)}",
+        f"# sdklens scan: {md(app.app_id or ', '.join(app.files) or 'source')}",
         "",
         f"> {LEGAL_BLOCK} {md(limits)}",
         "",

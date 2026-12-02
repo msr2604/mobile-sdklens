@@ -285,3 +285,63 @@ def test_stderr_shows_control_characters(capsys: pytest.CaptureFixture[str]) -> 
     say("bad\x1b]0;pwned\x07name‮.apk")
     err = capsys.readouterr().err
     assert "\x1b" not in err and "‮" not in err and "\\x1b]0;pwned" in err
+
+
+def test_output_to_a_device_or_pipe(tmp_path: Path) -> None:
+    # /dev/null cannot get a temporary file next to it, so it is written directly.
+    assert main(["scan", str(_app(tmp_path)), "-o", os.devnull]) == 0
+
+
+def test_output_file_keeps_the_umask_permissions(tmp_path: Path) -> None:
+    out = tmp_path / "r.json"
+    assert main(["scan", str(_app(tmp_path)), "-o", str(out)]) == 0
+    umask = os.umask(0o022)
+    os.umask(umask)
+    assert out.stat().st_mode & 0o777 == 0o666 & ~umask
+    assert not list(tmp_path.glob(".*sdklens-tmp"))
+
+
+def test_format_error_names_the_flag_typed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["scan", str(_app(tmp_path)), "--format", "html"]) == 2
+    err = capsys.readouterr().err
+    assert "--format: unknown format html" in err and "--formats" not in err
+
+
+@pytest.mark.skipif(sys.platform == "win32" or os.geteuid() == 0, reason="needs a non-root POSIX")
+def test_unreadable_folder_is_named(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    locked = tmp_path / "noperm"
+    locked.mkdir()
+    locked.chmod(0)
+    try:
+        assert main(["scan", str(locked)]) == 3
+    finally:
+        locked.chmod(0o700)
+    err = capsys.readouterr().err
+    assert "noperm" in err and "Info.plist" not in err
+
+
+def test_folder_inputs_are_hashed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    folder = tmp_path / "split"
+    folder.mkdir()
+    _app(tmp_path).rename(folder / "base.apk")
+    assert main(["scan", str(folder)]) == 0
+    (entry,) = json.loads(capsys.readouterr().out)["run"]["inputs"]
+    assert entry["kind"] == "folder" and entry["size"] == (folder / "base.apk").stat().st_size
+    assert entry["sha256"] and len(entry["sha256"]) == 64
+    assert main(["scan", str(folder)]) == 0  # the same files give the same hash
+    assert json.loads(capsys.readouterr().out)["run"]["inputs"][0]["sha256"] == entry["sha256"]
+
+
+def test_min_confidence_high_says_what_it_hid(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = ["scan", str(_app(tmp_path)), "--min-confidence", "high", "--format", "markdown"]
+    assert main(args) == 0
+    captured = capsys.readouterr()
+    assert "hid all" in captured.err
+    out = captured.out
+    assert "no ad, analytics, attribution or tracking SDK from the registry found" not in out
+    assert "hidden below the chosen confidence" in out
+    assert "SDK(s) below it are hidden" in out  # the COPPA context line

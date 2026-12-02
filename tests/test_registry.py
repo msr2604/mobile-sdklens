@@ -392,6 +392,58 @@ def test_repo_registry_records_disagreement_control_and_history() -> None:
     assert [f.value for f in lapsed] == ["635400IRYI5QC7GUYI75"]
 
 
+def test_repo_mintegral_chain_follows_the_filings() -> None:
+    facts = load().sdk("mintegral").facts
+    # Note 32 of the 2025 annual report: controlling parties until 2026, now history
+    seamless = [f for f in facts if f.field is FactField.PARENT and f.value.startswith("Seamless")]
+    assert len(seamless) == 1 and seamless[0].historical
+    assert seamless[0].control_type is ControlType.EQUITY
+    duan = [f for f in facts if f.field is FactField.ULTIMATE_PARENT and "DUAN" in f.value]
+    assert len(duan) == 1 and duan[0].valid_to == date(2026, 6, 2)
+    # no controlling party since June 2026: Mobvista Inc. tops the current chain
+    current_top = [f for f in facts if f.field is FactField.ULTIMATE_PARENT and not f.historical]
+    assert [f.value for f in current_top] == ["Mobvista Inc. (汇量科技有限公司)"]
+    stakes = {f.value for f in facts if f.field is FactField.OWNERSHIP_PERCENT and not f.historical}
+    assert stakes == {"20.17% of issued shares", "100%"}
+    countries = {
+        (f.entity_id, f.value) for f in facts if f.field is FactField.COUNTRY_INCORPORATION
+    }
+    assert {("549300XQ1BJDBFKDWF24", "VG"), ("guangzhou-mobvista", "CN")} <= countries
+    # one company per data-controller fact, each with its own entity and country
+    controllers = [f for f in facts if f.field is FactField.DATA_CONTROLLER]
+    assert all(";" not in f.value and f.entity_id for f in controllers)
+    hq = {
+        f.entity_id: f.value for f in facts if f.field is FactField.COUNTRY_HQ and not f.historical
+    }
+    assert hq["mintegral-international"] == "HK" and hq["mintegral-pte"] == "SG"
+
+
+def test_repo_regional_operators_follow_one_rule() -> None:
+    registry = load()
+    csj = [f for f in registry.sdk("pangle").facts if f.entity_id == "ocean-engine-beijing"]
+    assert {f.field for f in csj} == {FactField.PUBLISHER, FactField.COUNTRY_INCORPORATION}
+    mintegral_cn = [
+        f
+        for f in registry.sdk("mintegral").facts
+        if f.scope == "Natural persons located in the PRC"
+    ]
+    assert mintegral_cn and {f.field for f in mintegral_cn} == {FactField.DATA_CONTROLLER}
+
+
+def test_repo_no_ownership_fact_rests_on_a_complaint_against_someone_else() -> None:
+    jpush = load().sdk("jpush").facts
+    assert not [f for f in jpush if f.source_type is SourceType.GOVERNMENT]
+    owners = {f.value: f.source_type for f in jpush if f.field is FactField.OWNER}
+    assert owners["Aurora Mobile Limited"] is SourceType.OFFICIAL_FILING
+
+
+def test_repo_registry_lei_record_facts_have_as_of() -> None:
+    for sdk in load().sdks:
+        for f in sdk.facts:
+            if f.source_type is SourceType.LEI_REGISTRY and "lei-records/" in f.source_url:
+                assert f.as_of is not None, (sdk.id, f.field, f.value)
+
+
 def test_repo_country_lists_are_kept_apart() -> None:
     registry = load()
     doj = registry.country_list("doj_28cfr202_601")

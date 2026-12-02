@@ -8,13 +8,13 @@ memory."""
 from __future__ import annotations
 
 import bisect
-import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
 from sdklens.core.source import Dependency, Ecosystem, Scope
+from sdklens.core.text import json_loads
 from sdklens.inputs.source.gradle import parse_coordinate
 from sdklens.inputs.source.lines import LineIndex, quoted_lines, yaml_keys
 from sdklens.inputs.source.yamlish import loads
@@ -38,7 +38,7 @@ def _strings(value: Any) -> dict[str, str]:
 def _json(text: str) -> Any:
     """json.loads, with too-deep nesting as a ValueError."""
     try:
-        return json.loads(text)
+        return json_loads(text)
     except RecursionError:
         raise ValueError("nested too deeply") from None
 

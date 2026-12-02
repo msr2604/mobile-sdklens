@@ -10,19 +10,21 @@ result types in sdklens.core.result.
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Iterable, Sequence
 
 from sdklens.core.age import age_checks
 from sdklens.core.android import is_platform_version_file, package_evidence, unmatched_roots
 from sdklens.core.app import AppSignals
-from sdklens.core.confidence import make_finding
+from sdklens.core.confidence import STRONG_KINDS, make_finding
 from sdklens.core.data_reach import APP_LEVEL_NOTE, IOS_NOTE, data_reach, declared_reach
-from sdklens.core.evidence import Signal, SignalKind
+from sdklens.core.evidence import Confidence, Signal, SignalKind
 from sdklens.core.framework import FrameworkSignals, framework_evidence, framework_results
 from sdklens.core.index import SignalIndex, build_index
 from sdklens.core.ios import (
     bundle_owner,
     foreign_frameworks,
+    generic_names,
     objc_evidence,
     own_bundles,
     unmatched_bundles,
@@ -129,9 +131,14 @@ def match(
             continue
         sdk = registry.sdk(sdk_id)
         version, source = _version(index, signals, sdk)
-        findings.append(
-            SdkFinding(make_finding(sdk_id, version, signals, own_bundles(sdk)), sdk, source)
-        )
+        finding = make_finding(sdk_id, version, signals, own_bundles(sdk))
+        generic = generic_names(sdk)
+        if generic and all(
+            s.kind in _NAMED_KINDS and s.value in generic for s in signals if s.kind in STRONG_KINDS
+        ):
+            # Only a common-word framework name the registry cannot confirm by bundle id.
+            finding = dataclasses.replace(finding, confidence=Confidence.LOW)
+        findings.append(SdkFinding(finding, sdk, source))
 
     found_ids = {f.sdk_id for f in findings}
     declared = tuple(DeclaredPrivacy(m, attribute(index, m)) for m in app.privacy_manifests)

@@ -64,6 +64,7 @@ note = "The GLEIF HQ address is in Dover, Delaware; the vendor terms give San Fr
 source_url = "https://api.gleif.org/api/v1/lei-records/984500EF02C13E5A8E29"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-02-20
 confidence = "high"
 
 [[facts]]
@@ -75,6 +76,7 @@ note = "GLEIF reports no parent entity above Instabug, Inc."
 source_url = "https://api.gleif.org/api/v1/lei-records/984500EF02C13E5A8E29/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-02-20
 confidence = "high"
 
 [[facts]]
@@ -86,6 +88,7 @@ entity_id = "984500EF02C13E5A8E29"
 source_url = "https://api.gleif.org/api/v1/lei-records/984500EF02C13E5A8E29"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-02-20
 confidence = "high"
 
 [[facts]]

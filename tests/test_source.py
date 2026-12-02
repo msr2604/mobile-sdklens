@@ -787,7 +787,8 @@ def test_read_project(tmp_path: Path) -> None:
 
 def test_read_with_gradle_report_only() -> None:
     signals = source.read(None, FIXTURES / "gradle-dependencies.txt")
-    assert signals.root == "gradle-dependencies.txt"
+    assert signals.root == ""  # no project folder
+    assert [f.path for f in signals.files] == ["gradle-dependencies.txt"]
     assert signals.platform == "android"
     assert all(d.how == tree.HOW for d in signals.dependencies)
 
@@ -840,3 +841,11 @@ def test_looks_like_project(tmp_path: Path) -> None:
     (tmp_path / "android" / "app" / "build.gradle").write_text("")
     assert source.looks_like_project(tmp_path)
     assert source.looks_like_project(FIXTURES / "android_app")
+
+
+def test_gradle_declaration_cap_is_noted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(gradle, "MAX_DECLARATIONS", 3)
+    lines = "\n".join(f'    implementation "com.example:lib{i}:1.0"' for i in range(10))
+    (tmp_path / "build.gradle").write_text(f"dependencies {{\n{lines}\n}}\n")
+    signals = source.read(tmp_path)
+    assert any("only the first 3 dependency declarations" in n for n in signals.notes)

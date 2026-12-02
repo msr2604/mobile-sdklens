@@ -459,11 +459,12 @@ def source_only(source: SourceResult, registry: Registry) -> ScanResult:
     age = age_checks(platform, registry, found)
     identity = AppIdentity(
         platform=platform,
-        app_id=signals.app_id or _SAFE_ID.sub("_", signals.root) or "source",
+        # A project folder's name stands in for the app id; a Gradle report alone has none.
+        app_id=signals.app_id or _SAFE_ID.sub("_", signals.root) or None,
         version_name=signals.version_name,
         version_code=None,
         input_kind=InputKind.SOURCE,
-        files=(signals.root,),
+        files=(signals.root,) if signals.root else tuple(f.path for f in signals.files),
     )
     return ScanResult(
         identity=identity,

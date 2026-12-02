@@ -8,14 +8,14 @@
 
 - **SDKs:** 3 from the registry: 3 found, 0 possible (weak evidence only). By category: ads 1, crash 1, push 1. Detection confidence: high 0, medium 3, low 0.
 - **Owner countries** (rule set: owner, parent and ultimate parent; incorporation and headquarters; lists: DOJ 28 CFR 202.601 list, PADFA list): 1 with a country on a chosen list, 1 not on a chosen list, 1 parent not recorded, 0 owner not recorded.
-- **Kids:** 1 ad, analytics, attribution or tracking SDK(s). Settings: 0 checked in the build (0 at the documented child-directed value, 0 differ), 0 not found in the build, 2 set in code or not visible.
+- **Kids:** 1 ad, analytics, attribution or tracking SDK(s). Settings: 0 checked in the build (0 at the more protective value per the vendor's docs, 0 differ), 0 not found in the build, 2 set in code or not visible.
 - **Unreadable parts:** none.
 
 ### Next steps
 
 1. Review the ownership records of JPush (Jiguang push SDK) (which company, which rule, which source) with counsel, and confirm the vendor's current corporate structure in its contract.
 2. Ask the vendor of Sentry SDK about the owner or parent company, which the registry does not record.
-3. Check the settings of Sentry SDK whose value differs from the documented child-directed value, if your app is directed to children or has child users.
+3. Check the settings of Sentry SDK whose value differs from the more protective value in the vendor's docs, if your app is directed to children or has child users.
 4. Confirm in source how the settings of Google Mobile Ads SDK (AdMob) and Sentry SDK are made: some are set in code or were not found in the build.
 5. Check which server Sentry SDK is set up to send data to: an SDK that can be self-hosted may send data to a server the app maker runs, so its owner's country may not say where data goes.
 6. Check data flows with a network traffic test: sdklens sees what the app can reach, not what it sends.
@@ -26,7 +26,7 @@
 | SDK | Category | Detection | Owner (owner's countries) | Owner-country status | Settings |
 |---|---|---|---|---|---|
 | Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | found (medium) | Google LLC (US) | not on a chosen list | 2 in code or not visible |
-| JPush (Jiguang push SDK) (`jpush`) | push | found (medium) | 深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.) (CN, KY) and 1 more (see details) | on a chosen list | none documented in the registry |
+| JPush (Jiguang push SDK) (`jpush`) | push | found (medium) | 深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.) (CN); Aurora Mobile Limited (CN, KY) | on a chosen list | none documented in the registry |
 | Sentry SDK (`sentry`) | crash | found (medium) | Functional Software, Inc. (US) | parent not recorded | 2 checked (1 differ), 3 not found |
 
 ## Details
@@ -36,26 +36,31 @@
 - Detection: **found**, confidence medium (independent sources: android\_library). Version: not visible in the build.
 - Evidence: class\_prefix `com.google.android.gms.ads` in `classes.dex` (2 classes in 1 packages); manifest\_component `com.google.android.gms.ads.AdActivity` in `AndroidManifest.xml` (\<activity\>); meta\_data `com.google.android.gms.ads.APPLICATION_ID` in `AndroidManifest.xml <application>` (ca-app-pub-0000000000000000\~0000000000).
 - Owner-country status: **no country recorded for the owner or its parents is on a chosen list**.
-- Owner: Google LLC; incorporated US (United States). Source: [policies.google.com](<https://policies.google.com/terms?hl=en&gl=us>) (vendor site, read 2026-12-01, fact confidence medium); [developers.google.com](<https://developers.google.com/admob/terms>) (vendor site, read 2026-12-01, fact confidence medium).
-- Parent: Alphabet Inc. (Google LLC); HQ US (United States). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm>) (official filing, read 2026-12-01, fact confidence high).
-- Ultimate parent: Alphabet Inc. (Google LLC); HQ US (United States). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent>) (lei registry, read 2026-12-01, fact confidence high).
+- Owner: Google LLC. Source: [policies.google.com](<https://policies.google.com/terms?hl=en&gl=us>) (vendor site, read 2026-12-01, fact confidence medium); [developers.google.com](<https://developers.google.com/admob/terms>) (vendor site, read 2026-12-01, fact confidence medium).
+  - Incorporated: US (United States) (Google LLC and Alphabet Inc. (Delaware)). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18>) (lei registry, read 2026-12-01, reported as of 2026-09-17, fact confidence high).
+- Parent: Alphabet Inc. (Google LLC). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm>) (official filing, read 2026-12-01, reported as of 2025-12-31, fact confidence high).
+  - HQ: US (United States) (Alphabet Inc.). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18>) (lei registry, read 2026-12-01, reported as of 2026-09-17, fact confidence high).
+- Ultimate parent: Alphabet Inc. (Google LLC). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent>) (lei registry, read 2026-12-01, reported as of 2025-05-05, fact confidence high).
 - Countries by rule: owner incorporation US; owner HQ not recorded; parent incorporation not recorded; parent HQ US; ultimate parent incorporation not recorded; ultimate parent HQ US.
 
-| Setting | Key | Status | Value | Documented value |
-|---|---|---|---|---|
-| [Child age treatment for ad requests](<https://developers.google.com/admob/android/targeting>) | `setAgeRestrictedTreatment` | set in code: not visible in a built app | - | `AgeRestrictedTreatment.CHILD` |
-| [Child-directed treatment tag (deprecated)](<https://developers.google.com/admob/android/targeting>) | `setTagForChildDirectedTreatment` | set in code: not visible in a built app | - | `TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE` |
+| Setting | Key | Purpose | Status | Value | More protective value (vendor docs) |
+|---|---|---|---|---|---|
+| [Child age treatment for ad requests](<https://developers.google.com/admob/android/targeting>) | `setAgeRestrictedTreatment` | child-directed | set in code: not visible in a built app | - | `AgeRestrictedTreatment.CHILD` |
+| [Child-directed treatment tag (deprecated)](<https://developers.google.com/admob/android/targeting>) | `setTagForChildDirectedTreatment` | child-directed | set in code: not visible in a built app | - | `TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE` |
 
 ### JPush (Jiguang push SDK) (`jpush`)
 
 - Detection: **found**, confidence medium (independent sources: android\_library). Version: not visible in the build.
 - Evidence: class\_prefix `cn.jpush.android.api` in `classes.dex` (1 classes in 1 packages).
 - Owner-country status: **a country in the owner chain is on a chosen list**.
-- Owner: 深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.); incorporated CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list**. Source: [jiguang.cn](<https://www.jiguang.cn/license/privacy>) (vendor site, read 2026-12-01, fact confidence medium).
-- Owner: Aurora Mobile Limited; incorporated KY (Cayman Islands); HQ CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list**. Source: [ftc.gov](<https://www.ftc.gov/system/files/ftc_gov/pdf/Apitor-Complaint.pdf>) (government, read 2026-12-01, reported as of 2025-09-02, fact confidence medium).
-- Parent: Aurora Mobile Limited (Shenzhen Hexun Huagu; control by contracts (VIE), not shares); incorporated KY (Cayman Islands); HQ CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list**. Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, fact confidence high); [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm>) (official filing, read 2026-12-01, fact confidence high).
-- Ultimate parent: Aurora Mobile Limited (control by contracts (VIE), not shares); incorporated KY (Cayman Islands); HQ CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list**. Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, fact confidence high).
-- Ownership: 76.2% of voting power (Weidong Luo, in Aurora Mobile Limited). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, fact confidence high).
+- Owner: 深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.). Source: [jiguang.cn](<https://www.jiguang.cn/license/privacy>) (vendor site, read 2026-12-01, fact confidence medium).
+  - Incorporated: CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list** (Shenzhen Hexun Huagu (operating entity)). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm>) (official filing, read 2026-12-01, reported as of 2025-12-31, fact confidence high).
+- Owner: Aurora Mobile Limited (Jiguang developer services (group level)). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-02, reported as of 2025-12-31, fact confidence high).
+  - Incorporated: KY (Cayman Islands) (Aurora Mobile Limited (holding company)). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm>) (official filing, read 2026-12-01, reported as of 2025-12-31, fact confidence high).
+  - HQ: CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list** (Aurora Mobile Limited). Source: [data.sec.gov](<https://data.sec.gov/submissions/CIK0001737339.json>) (official filing, read 2026-12-01, fact confidence high).
+- Parent: Aurora Mobile Limited (Shenzhen Hexun Huagu; control by contracts (VIE), not shares). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, reported as of 2025-12-31, fact confidence high); [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm>) (official filing, read 2026-12-01, reported as of 2025-12-31, fact confidence high).
+- Ultimate parent: Aurora Mobile Limited (control by contracts (VIE), not shares). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, reported as of 2025-12-31, fact confidence high).
+- Ownership: 76.2% of voting power (Weidong Luo, in Aurora Mobile Limited). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, reported as of 2025-12-31, fact confidence high).
 - Countries by rule: owner incorporation CN, KY; owner HQ CN; parent incorporation KY; parent HQ CN; ultimate parent incorporation KY; ultimate parent HQ CN.
 - Control by contracts (VIE) for Shenzhen Hexun Huagu: Aurora Mobile Limited controls Shenzhen Hexun Huagu through contracts, not shares. Other entities in this chain may be held by shares.
 - Settings: no documented settings in the registry for this SDK.
@@ -65,17 +70,19 @@
 - Detection: **found**, confidence medium (independent sources: android\_library). Version: not visible in the build.
 - Evidence: class\_prefix `io.sentry` in `classes.dex` (2 classes in 2 packages); manifest\_component `io.sentry.android.core.SentryInitProvider` in `AndroidManifest.xml` (\<provider\>); meta\_data `io.sentry.auto-init` in `AndroidManifest.xml <application>` (false); and 1 more (see the JSON).
 - Owner-country status: **owner's country is not on a chosen list; parent company or its country not recorded**.
-- Owner: Functional Software, Inc.; incorporated US (United States); HQ US (United States). Source: [sentry.io](<https://sentry.io/terms/>) (vendor site, read 2026-12-01, fact confidence medium); [sentry.io](<https://sentry.io/privacy/>) (vendor site, read 2026-12-01, fact confidence medium).
+- Owner: Functional Software, Inc. Source: [sentry.io](<https://sentry.io/terms/>) (vendor site, read 2026-12-01, fact confidence medium); [sentry.io](<https://sentry.io/privacy/>) (vendor site, read 2026-12-01, fact confidence medium).
+  - Incorporated: US (United States) (Functional Software, Inc. (Delaware)). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50>) (lei registry, read 2026-12-01, reported as of 2026-01-12, fact confidence high).
+  - HQ: US (United States) (Functional Software, Inc.). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50>) (lei registry, read 2026-12-01, reported as of 2026-01-12, fact confidence high).
 - Countries by rule: owner incorporation US; owner HQ US; parent incorporation none recorded; parent HQ none recorded; ultimate parent incorporation none recorded; ultimate parent HQ none recorded.
 - Hosting: This SDK can send data to a server the app maker runs; the owner's country may not say where data goes. Source: [develop.sentry.dev](<https://develop.sentry.dev/self-hosted/>).
 
-| Setting | Key | Status | Value | Documented value |
-|---|---|---|---|---|
-| [Send default PII (deprecated; replaced by Data Collection)](<https://docs.sentry.io/platforms/android/configuration/options/#sendDefaultPii>) | `io.sentry.send-default-pii` | setting found; value differs from the documented child-directed value | `true` | `false` |
-| [Data Collection: user info](<https://docs.sentry.io/platforms/android/configuration/options/#dataCollection>) | `io.sentry.data-collection.user-info` | not found in build (the SDK's default applies) | - | `false` |
-| [Automatic SDK initialization](<https://docs.sentry.io/platforms/android/manual-setup/>) | `io.sentry.auto-init` | setting found, at the value documented for child-directed use. This setting turns automatic start on or off. With automatic start off, the app may still start the SDK in its own code; check the code. | `false` | `false` |
-| [Session Replay: mask all text](<https://docs.sentry.io/platforms/android/session-replay/>) | `io.sentry.session-replay.mask-all-text` | not found in build (the SDK's default applies) | - | `true` |
-| [Session Replay: mask all images](<https://docs.sentry.io/platforms/android/session-replay/>) | `io.sentry.session-replay.mask-all-images` | not found in build (the SDK's default applies) | - | `true` |
+| Setting | Key | Purpose | Status | Value | More protective value (vendor docs) |
+|---|---|---|---|---|---|
+| [Send default PII (deprecated; replaced by Data Collection)](<https://docs.sentry.io/platforms/android/configuration/options/#sendDefaultPii>) | `io.sentry.send-default-pii` | data collection | setting found; value differs from the more protective value per the vendor's docs | `true` | `false` |
+| [Data Collection: user info](<https://docs.sentry.io/platforms/android/configuration/options/#dataCollection>) | `io.sentry.data-collection.user-info` | data collection | not found in build (the SDK's default applies; default not recorded) | - | `false` |
+| [Automatic SDK initialization](<https://docs.sentry.io/platforms/android/manual-setup/>) | `io.sentry.auto-init` | data collection | setting found, at the more protective value per the vendor's docs. This setting turns automatic start on or off. With automatic start off, the app may still start the SDK in its own code; check the code. | `false` | `false` |
+| [Session Replay: mask all text](<https://docs.sentry.io/platforms/android/session-replay/>) | `io.sentry.session-replay.mask-all-text` | data collection | not found in build (the SDK's default applies; default not recorded) | - | `true` |
+| [Session Replay: mask all images](<https://docs.sentry.io/platforms/android/session-replay/>) | `io.sentry.session-replay.mask-all-images` | data collection | not found in build (the SDK's default applies; default not recorded) | - | `true` |
 
 ## What the app can reach
 
@@ -113,11 +120,11 @@ The DOJ rule (28 CFR part 202) prohibits or restricts certain covered data trans
 - Combined data: a set holding more than one of these categories, or a listed identifier linked to another category, counts as bulk when any one data type reaches the lowest threshold among them. (28 CFR 202.205(g))
 - Government-related data (precise geolocation in areas on the Government-Related Location Data List, or sensitive personal data marketed as linked to current or recent former U.S. Government employees or contractors, or former senior officials) is covered regardless of volume. (28 CFR 202.222)
 - Human 'omic data has its own thresholds (more than 1,000 U.S. persons; human genomic data more than 100). App permissions do not reach it, so sdklens does not check for it. (28 CFR 202.205(a))
-- The rule prohibits some covered data transactions (data brokerage, 202.301), allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations. (28 CFR 202.301; 202.401; part 202 subparts E and G)
+- The rule prohibits some covered data transactions (data brokerage, 202.301; onward transfers, 202.302; transactions giving access to bulk human 'omic data or biospecimens, 202.303), allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations. (28 CFR 202.301-202.303; 202.401; part 202 subparts E and G)
 
 ## Children's data: rule context
 
-This report lists third parties and their settings for child-directed treatment. It does not decide whether your app is directed to children or whether any rule applies to it.
+This report lists third parties and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children or whether any rule applies to it.
 
 - COPPA's rule binds operators of websites or online services directed to children, and operators with actual knowledge that they collect or maintain personal information from a child. (16 CFR 312.3, [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.3>))
 - For such operators, the amended rule (effective 2025-06-23; compliance required by 2026-04-22) says an operator must give the parent the option to consent to the collection and use of the child's personal information without consenting to its disclosure to third parties, unless the disclosure is integral to the website or online service, and must obtain separate verifiable parental consent to such disclosure. (16 CFR 312.5(a)(2); 90 FR 16918, [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5>))
@@ -131,4 +138,6 @@ This report lists third parties and their settings for child-directed treatment.
 
 ---
 
-sdklens 0.1.0; registry 2026.12.1 (sha256 9813b778b064, 77 SDKs); scanned 2026-12-02T09:53:23Z in 0.189 s; scan complete. Facts reflect their sources as of the dates shown. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
+sdklens 0.1.0; registry 2026.12.1 (sha256 2868ad484a97, 77 SDKs); scanned 2026-12-02T11:31:15Z in 0.074 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
+
+To report a wrong or outdated fact: [CORRECTIONS.md](<https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md>), or open a [registry correction issue](<https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml>).

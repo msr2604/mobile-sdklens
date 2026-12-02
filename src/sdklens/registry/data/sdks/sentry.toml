@@ -113,6 +113,7 @@ note = "GLEIF reports parent reporting exception NON_PUBLIC (direct and ultimate
 source_url = "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-12
 confidence = "high"
 
 [[facts]]
@@ -124,6 +125,7 @@ entity_id = "254900HAQRSOM0F0QT50"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-12
 confidence = "high"
 
 [[facts]]
@@ -135,4 +137,5 @@ entity_id = "254900HAQRSOM0F0QT50"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-12
 confidence = "high"

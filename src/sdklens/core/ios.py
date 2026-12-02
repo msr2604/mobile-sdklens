@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from sdklens.core.app import AppSignals, ObjcClass
 from sdklens.core.evidence import Signal, SignalKind
 from sdklens.registry.schema import Registry, Sdk
+from sdklens.registry.validator import GENERIC_FRAMEWORK_WORDS
 
 if TYPE_CHECKING:
     from sdklens.core.index import SignalIndex
@@ -113,6 +114,17 @@ def bundle_id_of(signal: Signal) -> str | None:
 def vendor_ids(sdk: Sdk) -> tuple[str, ...]:
     """The bundle-identifier prefixes the registry gives for an SDK's frameworks."""
     return sdk.signals.ios_bundle_ids
+
+
+def generic_names(sdk: Sdk) -> frozenset[str]:
+    """The SDK's framework names that are common words (Segment, Heap, Clarity), when the
+    registry gives no bundle-identifier prefix to confirm them. Such a name alone can be the
+    app maker's own module, so a finding resting only on it is `possible` (LOW)."""
+    if vendor_ids(sdk):
+        return frozenset()
+    return frozenset(
+        n for n in sdk.signals.ios_frameworks if n.casefold() in GENERIC_FRAMEWORK_WORDS
+    )
 
 
 def foreign_frameworks(owner: dict[Signal, str], registry: Registry) -> set[str]:

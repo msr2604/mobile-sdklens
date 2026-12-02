@@ -7,6 +7,13 @@ authors:
     given-names: Mayuresh
 version: 0.1.0
 repository-code: "https://github.com/msr2604/mobile-sdklens"
+url: "https://github.com/msr2604/mobile-sdklens"
+abstract: >-
+  sdklens reads a built Android or iOS app, or its project's lock files, lists the third-party
+  SDKs inside with the evidence and a detection confidence, and links each SDK to its owner,
+  parent companies and countries from an open registry in which every fact has a dated source.
+  It reports the documented settings of each SDK that matter for children's data. It is not
+  legal advice.
 license:
   - Apache-2.0   # code
   - CC-BY-4.0    # registry data

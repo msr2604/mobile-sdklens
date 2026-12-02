@@ -110,6 +110,7 @@ note = "GLEIF parent reporting exception: NO_KNOWN_PERSON (direct and ultimate),
 source_url = "https://api.gleif.org/api/v1/lei-records/8945003LC1L49MPP4N85"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-11-04
 confidence = "high"
 
 [[facts]]
@@ -118,9 +119,11 @@ value = "US"
 statement = "SmartBear Software, Inc. is registered in Delaware (jurisdiction US-DE) per its GLEIF record, which is LAPSED."
 scope = "SmartBear Software, Inc. (Delaware)"
 entity_id = "8945003LC1L49MPP4N85"
+lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/8945003LC1L49MPP4N85"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-11-04
 confidence = "high"
 
 [[facts]]

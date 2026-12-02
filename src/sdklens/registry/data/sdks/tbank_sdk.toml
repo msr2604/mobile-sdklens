@@ -50,6 +50,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-09-08
 confidence = "high"
 
 [[facts]]
@@ -63,6 +64,7 @@ note = "GLEIF reports accounting consolidation; it does not state the share perc
 source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76/direct-parent"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-05-05
 confidence = "high"
 
 [[facts]]
@@ -75,6 +77,7 @@ note = "Top entity per GLEIF, which reports reason NO_KNOWN_PERSON for МКПА�
 source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76/ultimate-parent"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-05-05
 confidence = "high"
 
 [[facts]]
@@ -99,6 +102,7 @@ entity_id = "2534000KL0PLD6KG7T76"
 source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-09-08
 confidence = "high"
 
 [[facts]]
@@ -110,4 +114,5 @@ entity_id = "2534000KL0PLD6KG7T76"
 source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-09-08
 confidence = "high"

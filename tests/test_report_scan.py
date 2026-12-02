@@ -193,7 +193,9 @@ def test_json_summary_and_ownership_view() -> None:
 def test_footer_names_versions_and_hash(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = apk(tmp_path / "a.apk", manifest_tree(), {"classes.dex": dex(["com.example.app.A"])})
     assert main(["scan", str(path), "--format", "markdown"]) == 0
-    last = capsys.readouterr().out.rstrip().split("\n")[-1]
+    lines = capsys.readouterr().out.rstrip().split("\n")
+    assert "CORRECTIONS.md" in lines[-1] and "registry-correction.yml" in lines[-1]
+    last = lines[-3]
     assert re.match(
         r"sdklens \d+\.\d+\.\d+; registry \S+ \(sha256 [0-9a-f]{12}, \d+ SDKs\); scanned "
         r"\d{4}-\d\d-\d\dT",
@@ -209,3 +211,74 @@ def test_coverage_is_in_the_summary() -> None:
     summary = text[text.index("## Summary") : text.index("### Next steps")]
     assert "Coverage: 76% of classes (760 of 1000)" in summary
     assert to_dict(shrunk, "test")["summary"]["coverage_note"].startswith("76% of classes")
+
+
+# --- final legal and engineering review fixes -------------------------------------------------
+
+
+def test_only_child_directed_settings_are_called_child_directed() -> None:
+    from sdklens.core import SettingStatus
+
+    result = scan_result(
+        ["firebase_analytics", "google_mobile_ads"],
+        settings={
+            "firebase_analytics_collection_enabled": SettingStatus.SAFE,
+            "setAgeRestrictedTreatment": SettingStatus.NOT_SAFE,
+        },
+    )
+    settings = {s["key"]: s for s in to_dict(result, "test")["settings"]}
+    firebase = settings["firebase_analytics_collection_enabled"]
+    assert firebase["purpose"] == "privacy"
+    assert "child" not in firebase["status_text"]
+    assert "more protective value per the vendor's docs" in firebase["status_text"]
+    admob = settings["setAgeRestrictedTreatment"]
+    assert admob["purpose"] == "child_directed"
+    assert "the vendor documents for child-directed use" in admob["status_text"]
+
+
+def test_not_found_setting_states_the_default_when_recorded() -> None:
+    from sdklens.core import SettingStatus
+    from sdklens.core.result import SettingResult
+    from sdklens.core.wording import setting_text
+    from sdklens.registry.schema import Platform, Setting
+
+    setting = Setting("Auto log", Platform.ANDROID, "manifest meta-data", "k", "false", "https://x")
+    plain = SettingResult("s", setting, SettingStatus.NOT_SET, None, None)
+    assert (
+        setting_text(plain)
+        == "not found in build (the SDK's default applies; default not recorded)"
+    )
+    known = dataclasses.replace(plain, setting=dataclasses.replace(setting, default_value="true"))
+    assert setting_text(known) == "not found in build (the SDK's default applies: true)"
+
+
+def test_owner_cell_puts_each_country_with_its_own_company() -> None:
+    result = scan_result(["pangle"])
+    reports = [OriginReport().build(result, context())]
+    text = render_markdown(result, "test", reports)
+    row = next(line for line in text.splitlines() if line.startswith("| Pangle"))
+    # the CN entity's country is never shown next to the Singapore company's name
+    assert "Bytedance Pte. Ltd. (SG)" in row and "(CN, SG)" not in row
+
+
+def test_kids_next_steps_name_sdks_without_documented_settings() -> None:
+    result = scan_result(["appsflyer", "unity_ads", "firebase_analytics"])
+    reports = [KidsReport().build(result, context())]
+    steps = to_dict(result, "test", reports)["summary"]["next_steps"]
+    step = next(s for s in steps if "registry records none" in s)
+    assert "AppsFlyer" in step and "Unity Ads" in step
+
+
+def test_next_steps_name_every_sdk_up_to_ten() -> None:
+    ids = ["mytarget", "vk_sdk", "yandex_appmetrica", "yandex_mobile_ads"]
+    result = scan_result(ids)
+    reports = [OriginReport().build(result, context())]
+    steps = to_dict(result, "test", reports)["summary"]["next_steps"]
+    step = next(s for s in steps if s.startswith("Review the ownership records"))
+    assert "more" not in step.split("(which company")[0]
+
+
+def test_sarif_artifact_uris_are_percent_encoded() -> None:
+    from sdklens.reports.scan.sarif import uri
+
+    assert uri("sp dir/my app#1.apk") == "sp%20dir/my%20app%231.apk"

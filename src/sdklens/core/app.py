@@ -45,7 +45,7 @@ class AppIdentity:
     # "android" or "ios"; "unknown" (core.result.PLATFORM_UNKNOWN) only for a source-only
     # scan whose dependency files are for neither in particular (a JS or Dart project)
     platform: str
-    app_id: str  # package name or bundle identifier
+    app_id: str | None  # package name or bundle identifier; None for a Gradle report alone
     version_name: str | None
     version_code: str | None
     input_kind: InputKind

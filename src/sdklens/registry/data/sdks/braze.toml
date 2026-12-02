@@ -62,6 +62,7 @@ entity_id = "9845007B9EDBFD37C277"
 source_url = "https://www.sec.gov/Archives/edgar/data/1676238/000167623826000013/brze-20260131.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-01-31
 confidence = "high"
 
 [[facts]]
@@ -73,6 +74,7 @@ entity_id = "9845007B9EDBFD37C277"
 source_url = "https://www.sec.gov/Archives/edgar/data/1676238/000167623826000013/brze-20260131.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-01-31
 confidence = "high"
 
 [[facts]]
@@ -84,6 +86,7 @@ entity_id = "9845007B9EDBFD37C277"
 source_url = "https://www.sec.gov/Archives/edgar/data/1676238/000167623826000013/brze-20260131.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-01-31
 confidence = "high"
 
 [[facts]]
@@ -95,6 +98,7 @@ entity_id = "9845007B9EDBFD37C277"
 source_url = "https://api.gleif.org/api/v1/lei-records/9845007B9EDBFD37C277"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-02-07
 confidence = "high"
 
 [[facts]]
@@ -106,4 +110,5 @@ note = "Braze, Inc. is a NASDAQ-listed SEC registrant (CIK 0001676238)."
 source_url = "https://api.gleif.org/api/v1/lei-records/9845007B9EDBFD37C277/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-02-07
 confidence = "high"

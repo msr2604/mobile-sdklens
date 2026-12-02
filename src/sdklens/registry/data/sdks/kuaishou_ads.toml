@@ -37,6 +37,7 @@ note = "Not one of the entities Kuaishou controls through Contractual Arrangemen
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -48,6 +49,7 @@ entity_id = "300300FCDZBE6UP9ED24"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -61,6 +63,7 @@ control_type = "contractual_vie"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -73,6 +76,7 @@ note = "HKEX stock code 01024. Top of the consolidated group."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -84,6 +88,7 @@ note = "Voting power, not economic ownership."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -95,6 +100,7 @@ note = "Voting power, not economic ownership."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -106,6 +112,7 @@ entity_id = "kuaishou-ads-beijing"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -117,6 +124,7 @@ entity_id = "300300FCDZBE6UP9ED24"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -129,6 +137,7 @@ entity_id = "300300FCDZBE6UP9ED24"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -142,6 +151,7 @@ note = "This is the Hong Kong principal place of business named in the annual re
 source_url = "https://api.gleif.org/api/v1/lei-records/300300FCDZBE6UP9ED24"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-11-25
 confidence = "high"
 
 [[facts]]
@@ -154,6 +164,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/300300FCDZBE6UP9ED24"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-11-25
 confidence = "high"
 
 [[facts]]

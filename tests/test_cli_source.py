@@ -111,6 +111,17 @@ def test_gradle_deps_alone(capsys: pytest.CaptureFixture[str]) -> None:
     ids = {f["sdk_id"] for f in doc["findings"]}  # type: ignore[attr-defined]
     assert {"google_mobile_ads", "google_ump", "sentry"} <= ids
     assert "mixpanel" not in ids  # test classpath only
+    app = doc["app"]
+    assert isinstance(app, dict) and app["id"] is None  # a Gradle report alone names no app
+
+
+def test_gradle_deps_with_no_dependency_is_a_usage_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    empty = tmp_path / "deps.txt"
+    empty.write_text("")
+    assert main(["scan", "--gradle-deps", str(empty)]) == 2
+    assert "no dependency was read" in capsys.readouterr().err
 
 
 def test_source_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

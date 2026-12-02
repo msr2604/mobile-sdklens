@@ -120,10 +120,11 @@ def test_age_apis_and_kid_data_reach() -> None:
     data = build_data(result, context())
     assert data["age_signals"] == [
         {
-            "id": "google_play_age_signals",
+            "sdk_id": "google_play_age_signals",
             "name": "Google Play Age Signals API",
             "found": True,
             "kind": "sdk",
+            "below_min_confidence": False,
         }
     ]
     reach = [r["category"] for r in data["data_reach"]]

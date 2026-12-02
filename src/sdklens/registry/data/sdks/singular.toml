@@ -57,6 +57,7 @@ entity_id = "254900NW67YMKTVRJ069"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900NW67YMKTVRJ069"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-02-18
 confidence = "high"
 
 [[facts]]
@@ -68,6 +69,7 @@ note = "GLEIF reports no parent that consolidates Singular Labs, Inc."
 source_url = "https://api.gleif.org/api/v1/lei-records/254900NW67YMKTVRJ069/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-02-18
 confidence = "high"
 
 [[facts]]
@@ -79,6 +81,7 @@ entity_id = "254900NW67YMKTVRJ069"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900NW67YMKTVRJ069"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-02-18
 confidence = "high"
 
 [[facts]]

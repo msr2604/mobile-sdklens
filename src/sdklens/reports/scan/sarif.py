@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import urllib.parse
 from collections.abc import Sequence
 from typing import Any
 
@@ -22,6 +23,15 @@ HELP_SUFFIX = (
     " sdklens reads the finished app without running it; it shows evidence for review, not "
     "legal advice, and never decides whether a rule applies."
 )
+
+
+def uri(path: str) -> str:
+    """A path as a relative URI reference (SARIF 2.1.0 3.10.2, RFC 3986): spaces, `#`, `%`,
+    `?`, control and non-ASCII characters percent-encoded, `/` kept."""
+    try:  # a file name read from disk keeps undecodable bytes as surrogates: encode them back
+        return urllib.parse.quote(path, safe="/", errors="surrogateescape")
+    except UnicodeEncodeError:
+        return urllib.parse.quote(path, safe="/", errors="replace")
 
 
 def fingerprint(result: SarifResult) -> str:
@@ -60,9 +70,10 @@ def to_sarif(
             if rule.help_uri:
                 entry["helpUri"] = rule.help_uri
             rules.append(entry)
+    uris = [uri(path) for path in artifacts]
     locations = [
-        {"physicalLocation": {"artifactLocation": {"uri": path, "index": i}}}
-        for i, path in enumerate(artifacts)
+        {"physicalLocation": {"artifactLocation": {"uri": u, "index": i}}}
+        for i, u in enumerate(uris)
     ]
     results = [
         {
@@ -91,7 +102,7 @@ def to_sarif(
                         "rules": rules,
                     }
                 },
-                "artifacts": [{"location": {"uri": path}} for path in artifacts],
+                "artifacts": [{"location": {"uri": u}} for u in uris],
                 "results": results,
                 "properties": {
                     "app_id": result.identity.app_id,

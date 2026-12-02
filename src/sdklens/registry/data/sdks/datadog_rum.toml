@@ -66,6 +66,7 @@ note = "GLEIF still shows jurisdiction US-DE; SEC filings show redomicile to Nev
 source_url = "https://api.gleif.org/api/v1/lei-records/549300F6JNO0KRPO1K63"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-14
 confidence = "high"
 
 [[facts]]
@@ -77,6 +78,7 @@ note = "GLEIF reports no parent that consolidates Datadog, Inc."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300F6JNO0KRPO1K63/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-14
 confidence = "high"
 
 [[facts]]
@@ -90,6 +92,7 @@ valid_from = 2026-04-21
 source_url = "https://www.sec.gov/Archives/edgar/data/1561550/000119312526168261/d81305d8k.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-04-22
 confidence = "high"
 
 [[facts]]
@@ -102,6 +105,7 @@ valid_to = 2026-04-21
 source_url = "https://www.sec.gov/Archives/edgar/data/1561550/000162828026008819/ddog-20251231.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -113,4 +117,5 @@ entity_id = "549300F6JNO0KRPO1K63"
 source_url = "https://www.sec.gov/Archives/edgar/data/1561550/000162828026070292/ddog-20260930.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-09-30
 confidence = "high"

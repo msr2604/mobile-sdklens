@@ -6,9 +6,9 @@ are not. Measured on 2026-12-02 with the registry in this repository.
 Two ground truths are used, because neither is enough alone:
 
 1. **Synthetic Android apps** (primary, `bench/`): 177 APKs built on purpose with 54 registry
-   SDKs (ads, attribution, analytics, crash, push, payments, CN and RU vendors) at pinned
-   versions, with and without R8. The answer is known exactly. The apps are small and have no
-   real app code.
+   SDKs (ads, attribution, analytics, crash, push, payments and others) at pinned versions,
+   with and without R8. The answer is known exactly. The apps are small and have no real app
+   code.
 2. **The F-Droid corpus** (31 real FOSS apps): a false-positive control. It has almost no
    commercial SDKs, so it cannot measure recall for the SDKs that matter most.
 
@@ -16,6 +16,10 @@ A small iOS bundle-structure test is added at the end. How the apps were made, a
 limit, is in [bench/README.md](../bench/README.md).
 
 Intervals are Wilson 95% intervals. A "miss" is a declared SDK with no finding at any level.
+The units are not independent: the same 54 SDKs appear in the plain, r8 and r8agg variants and
+again in the mixes. So the intervals are indicative and too narrow, not exact. Counted once per
+SDK (n=54), recall after R8 is 51/54 = 0.944 [0.85, 0.98]: 51 SDKs were found in at least one R8
+app; 50/54 = 0.926 [0.82, 0.97] were found in every R8 app they were built into.
 
 ## Synthetic Android apps (54 commercial and OSS SDKs)
 
@@ -33,11 +37,16 @@ app that calls each SDK's init method, `aapt2`, D8 or R8 9.5.34, `apksigner`. 17
 SDKs covered, by registry category: ads 14 (AdMob, UMP, AppLovin, Unity Ads, ironSource/LevelPlay,
 Yandex Mobile Ads, myTarget, Pangle, Mintegral, Tencent GDT, Liftoff/Vungle, InMobi, Chartboost,
 DT FairBid), analytics 13, crash 8, push 7, attribution 5, payments 2, other 2, auth, social and
-platform 1 each. 20 of the 54 have a CN or RU country in their registry owner facts: Yandex
-Mobile Ads, AppMetrica, myTarget, myTracker, VK, Pangle, Mintegral, Tencent GDT, Bugly, WeChat,
-Umeng, Sensors Data, ByteDance AppLog, Baidu Location, AMap, Alipay, Huawei HMS, JPush, Getui,
-Pushwoosh. Exact versions are in `bench/sdks.toml`; every SDK's init call compiled against
-its pinned version.
+platform 1 each. With registry 2026.12.1, 20 of the 54 have a country on the DOJ list (28 CFR
+202.601) somewhere in their registry facts, for any company, date, confidence or source. For 16
+of them that country is in the owner chain and sets the origin report's status. For the other 4
+it does not: Pushwoosh's is only in 2022 news reports at low confidence; Pangle's only in the
+company named for its mainland-China service, which the registry records outside the owner
+chain; Mintegral's only in companies outside the owner chain and in history; and ByteDance
+AppLog's only in its publisher.
+These counts change as the registry changes; `bench/origin_counts.py` recomputes them from the
+same code the report uses. Exact versions are in `bench/sdks.toml`; every SDK's init call
+compiled against its pinned version.
 
 ### Overall
 
@@ -81,6 +90,10 @@ Recall after R8 by the share of classes R8 renamed in the app:
 | MEDIUM | 367 | 367/367 = 1.000 [0.99, 1.00] | plain 177, r8 167, r8agg 23 |
 | LOW | 0 | n/a |  |
 
+This 1.000 is measured on synthetic apps that contain little besides the SDKs the registry
+chose, plus 11 negative and decoy apps. It is not a real-world precision. For false positives in
+real apps, see the F-Droid control below (6/6, [0.61, 1.00]).
+
 Every finding in a binary-only Android scan is MEDIUM: by design (`core/confidence.py`) all
 Android binary evidence is one origin, so HIGH needs a second, independent origin such as a lock
 file. So the binary scans can only test that MEDIUM is precise (367/367, including the transitive
@@ -123,7 +136,11 @@ the library was packaged; whether the app uses them cannot be told from that fil
 ### Per SDK
 
 Cells: found / built (confidence counts: M = MEDIUM). "Evidence kinds left after R8" lists what
-carried the finding in R8 builds.
+carried the finding in R8 builds. "init" is how the synthetic app calls the SDK: `snippet` means
+it runs the SDK's init code from `bench/sdks.toml`; `class-ref` would mean that code did not
+compile and the app only references one SDK class (no SDK needed this). Sentry has 2 plain
+builds but 1 R8 build because its second plain build is `decoy-prefix-sentry-plain`, and the
+decoy apps are built plain only.
 
 | SDK | plain | R8 | R8 aggressive | evidence kinds left after R8 | version exact | init |
 |---|---|---|---|---|---|---|
@@ -229,6 +246,10 @@ Exodus Privacy's tracker code signatures (428 with a code signature; a copy date
 read locally and not stored in this repository, ODbL) matched against the class names in each
 APK's DEX files, as Exodus does. Only SDKs for which Exodus has a tracker are counted.
 
+This is a check of one matching rule, not of Exodus. The comparison uses our own
+re-implementation of Exodus's code-signature matching, not the Exodus tool, which also uses
+network signatures. The decoy apps were written for this test, to probe string-prefix matching.
+
 | variant | declared SDKs with an Exodus tracker | sdklens recall | Exodus-style recall |
 |---|---|---|---|
 | plain | 119 | 119/119 = 1.000 [0.97, 1.00] | 106/119 = 0.891 [0.82, 0.94] |
@@ -256,16 +277,18 @@ Exodus-style hits on negative/decoy apps: decoy-prefix-plain: Adjust, AppLovin (
 
 ## F-Droid corpus (31 FOSS apps): false-positive control
 
-`bench/fdroid_eval.py`. Expected SDKs are the registry SDKs whose `lockfile_names` match a
+`bench/fdroid_eval.py`. The corpus is 31 F-Droid packages, listed in the corpus's
+`manifest.json`, which the script reads; this page gives totals only, not findings per named
+app. Expected SDKs are the registry SDKs whose `lockfile_names` match a
 dependency the app ships (runtime or transitive, not removed by the F-Droid recipe).
 
 | | Count |
 |---|---|
 | Apps | 31 (13 native, 6 Flutter, 6 React Native, 2 KMP, 2 Capacitor, 2 Cordova) |
-| Findings | 6, all MEDIUM: sentry (pretixSCAN, Euria), matomo (Euria), countly (Unchained), acra (NewPipe, Goodtime) |
+| Findings | 6, all MEDIUM, in 5 apps: sentry 2, matomo 1, countly 1, acra 2 |
 | Found and declared | 6 |
 | Found but not declared (false positives) | **0** |
-| Declared in another flavour or removed by F-Droid, correctly absent | 8 (sentry in Saber, firebase_analytics and firebase_crashlytics in Jitsi and qBitController, revenuecat in Goodtime, google_mobile_ads and google_ump in Acode) |
+| Declared in another flavour or removed by F-Droid, correctly absent | 8 (sentry 1, firebase_analytics 2, firebase_crashlytics 2, revenuecat 1, google_mobile_ads 1, google_ump 1) |
 | Declared and shipped, not found | 2, see below |
 
 Precision on this corpus: 6/6 = 1.00 [0.61, 1.00]. The interval is wide because there are only
@@ -275,12 +298,12 @@ SDKs.
 
 The two declared-but-not-found entries:
 
-- **Thunderbird, glean**: a corpus truth error. The F-Droid recipe deletes the Glean module
-  from `settings.gradle.kts` (the corpus notes say so) but the dependency line in
-  `feature/telemetry/glean` was not flagged as removed. The APK has no Glean code.
-- **Jitsi Meet, amplitude**: a probable real miss, still open. F-Droid removes Amplitude's
-  native Android code, but `@amplitude/analytics-react-native` is a JavaScript dependency, and
-  the React Native bundle contains the string `api2.amplitude.com` twice. The registry already
+- **glean, in one native app**: a corpus truth error. The F-Droid recipe deletes the Glean
+  module from `settings.gradle.kts` (the corpus notes say so) but the dependency line was not
+  flagged as removed. The APK has no Glean code.
+- **amplitude, in one React Native app**: a probable real miss, still open. F-Droid removes
+  Amplitude's native Android code, but `@amplitude/analytics-react-native` is a JavaScript
+  dependency, and the React Native bundle contains the string `api2.amplitude.com` twice. The registry already
   lists `npm:@amplitude/analytics-react-native` and `npm:@amplitude/react-native` (both
   checked on npm, published from Amplitude's repositories), but sdklens names npm packages in a
   bundle only from module paths and error strings, which release bundles mostly drop. It does
@@ -393,7 +416,8 @@ and Facebook and OneSignal were HIGH.
    the F-Droid corpus they add evidence to the two Sentry findings, and the 5 other
    SDK Index files there (kotlinx-serialization, AboutLibraries, Landscapist) match no registry
    SDK.
-7. **Exodus-style matching over-matches on string prefixes.** On the decoy app it named 9
+7. **Exodus-style matching over-matches on string prefixes** (our re-implementation of its
+   code-signature rule; see above). On the decoy app, written for this test, it named 9
    trackers (Adjust, AppLovin, AppsFlyer, Bugsnag, Flurry, Mixpanel, OneSignal, Sentry,
    myTarget) from look-alike packages such as `com.applovinx.core`; sdklens named none. It also
    names Pangle in ByteDance AppLog apps (signature `com.bytedance`) and Firebase Analytics in an
@@ -404,9 +428,8 @@ and Facebook and OneSignal were HIGH.
    component declared by several libraries, losing Firebase's per-library registrar meta-data
    (Crashlytics then had no manifest evidence). 71 APKs were rebuilt; all numbers above are from
    the rebuilt set.
-9. **Tooling note:** during this run `sdklens scan` with the default reports failed with
-   `KeyError: 'list_labels'` in `reports/origin` (work in progress elsewhere). The benchmark scans
-   with `reports = []` (`bench/scan-config.toml`); reports do not change findings.
+9. **Tooling note:** the benchmark scans with `reports = []` (`bench/scan-config.toml`)
+   because reports do not change findings.
 
 ## Limits of these numbers
 

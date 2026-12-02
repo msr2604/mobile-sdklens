@@ -60,6 +60,7 @@ note = "AppLovin's 10-K for 2025 (filed 2026-02-19) incorporates this Exhibit 21
 source_url = "https://www.sec.gov/Archives/edgar/data/1751008/000175100825000018/exhibit2112024123110k.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2024-12-31
 confidence = "high"
 
 [[facts]]
@@ -73,6 +74,7 @@ entity_id = "549300LLVXMUAOL3SQ07"
 source_url = "https://www.sec.gov/Archives/edgar/data/1751008/000119312521207659/d129117d8ka.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2021-04-20
 confidence = "high"
 
 [[facts]]
@@ -86,6 +88,7 @@ note = "No filing read states the ownership percentage. AppLovin's 2025 sale of 
 source_url = "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000010/app-20251231.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -159,4 +162,5 @@ entity_id = "549300LLVXMUAOL3SQ07"
 source_url = "https://api.gleif.org/api/v1/lei-records/549300LLVXMUAOL3SQ07"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-02-11
 confidence = "high"

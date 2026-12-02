@@ -52,6 +52,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900ZA9VCFI5XMQR82"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-06-15
 confidence = "high"
 
 [[facts]]
@@ -63,6 +64,7 @@ entity_id = "ZXTILKJKG63JELOEG630"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900ZA9VCFI5XMQR82/ultimate-parent"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-06-15
 confidence = "high"
 
 [[facts]]
@@ -74,6 +76,7 @@ entity_id = "254900ZA9VCFI5XMQR82"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900ZA9VCFI5XMQR82"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-06-15
 confidence = "high"
 
 [[facts]]
@@ -85,6 +88,7 @@ entity_id = "ZXTILKJKG63JELOEG630"
 source_url = "https://api.gleif.org/api/v1/lei-records/ZXTILKJKG63JELOEG630"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-16
 confidence = "high"
 
 [[facts]]
@@ -96,6 +100,7 @@ entity_id = "ZXTILKJKG63JELOEG630"
 source_url = "https://api.gleif.org/api/v1/lei-records/ZXTILKJKG63JELOEG630"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-16
 confidence = "high"
 
 [[facts]]
@@ -107,4 +112,5 @@ entity_id = "ZXTILKJKG63JELOEG630"
 source_url = "https://api.gleif.org/api/v1/lei-records/ZXTILKJKG63JELOEG630"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-16
 confidence = "high"

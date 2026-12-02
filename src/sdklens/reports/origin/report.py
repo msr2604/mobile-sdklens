@@ -10,9 +10,11 @@ whether a rule applies, whether a threshold is met, or whether a company is a co
 
 from __future__ import annotations
 
+import re
 import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 from functools import cache
 from importlib import resources
 from typing import Any
@@ -151,13 +153,19 @@ def _date(value: object) -> str | None:
     return value.isoformat() if value is not None and hasattr(value, "isoformat") else None
 
 
-def _source(fact: Fact) -> dict[str, Any]:
+CORRECTIONS_URL = "https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md"
+STALE_AFTER_DAYS = 365  # as the registry validator: a fact read longer ago is re-checked
+
+
+def _source(fact: Fact, today: date | None) -> dict[str, Any]:
     return {
         "url": fact.source_url,
         "source_type": fact.source_type.value,
         "retrieved": fact.retrieved.isoformat(),
         "as_of": _date(fact.as_of),
         "confidence": fact.confidence.value,
+        # The source was last read more than 12 months before this scan.
+        "stale": today is not None and (today - fact.retrieved).days > STALE_AFTER_DAYS,
     }
 
 
@@ -176,8 +184,10 @@ def _lists_for(code: str, chosen: Sequence[CountryList]) -> list[str]:
 
 def _fact_entry(fact: Fact, owned: Ownership, context: ReportContext) -> dict[str, Any]:
     entry: dict[str, Any] = {
+        "id": fact.id,
         "field": fact.field.value,
         "value": fact.value,
+        "statement": fact.statement,
         "scope": fact.scope,
         "entity": _entity_name(owned, fact),
         "entity_id": fact.entity_id,
@@ -187,7 +197,7 @@ def _fact_entry(fact: Fact, owned: Ownership, context: ReportContext) -> dict[st
         "valid_to_approx": fact.valid_to_approx,
         "disputed": _disputed(fact, owned),
         "note": fact.note,
-        "source": _source(fact),
+        "source": _source(fact, context.today),
     }
     if fact.field in (FactField.COUNTRY_INCORPORATION, FactField.COUNTRY_HQ):
         entry["name"] = context.country_name(fact.value)
@@ -195,7 +205,7 @@ def _fact_entry(fact: Fact, owned: Ownership, context: ReportContext) -> dict[st
     return entry
 
 
-def _chain(owned: Ownership) -> list[dict[str, Any]]:
+def _chain(owned: Ownership, today: date | None) -> list[dict[str, Any]]:
     """Current counting owner-chain facts, owner first, grouped when several sources state
     the same thing."""
     entries: dict[tuple[str, str, str | None, str | None], dict[str, Any]] = {}
@@ -219,7 +229,7 @@ def _chain(owned: Ownership) -> list[dict[str, Any]]:
                     "disputed": False,
                     "sources": [],
                 }
-            entry["sources"].append(_source(fact))
+            entry["sources"].append(_source(fact, today))
             entry["disputed"] = entry["disputed"] or _disputed(fact, owned)
     return list(entries.values())
 
@@ -335,7 +345,7 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
         ]
         if known
         else [],
-        "owner_chain": _chain(owned) if known else [],
+        "owner_chain": _chain(owned, context.today) if known else [],
         "countries": countries,
         "reported": reported,
         "other_entities": others,
@@ -419,6 +429,7 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
     data = rule_data()
     return {
         "limits": LIMITS,
+        "corrections_url": CORRECTIONS_URL,
         "min_confidence": context.min_confidence.value,
         "hidden_below_min_confidence": len(context.hidden_findings),
         "rule_set": {"id": "default", "rules": list(DEFAULT_RULES), "text": RULE_SET_TEXT},
@@ -505,7 +516,10 @@ def source_md(source: dict[str, Any]) -> str:
     if source.get("as_of"):
         parts.append(f"reported as of {source['as_of']}")
     parts.append(f"fact confidence {source['confidence']}")
-    return f"{link(str(source['url']))} ({', '.join(md(p) for p in parts)})"
+    text = f"{link(str(source['url']))} ({', '.join(md(p) for p in parts)})"
+    if source.get("stale"):
+        text += " **(last checked more than 12 months before this scan)**"
+    return text
 
 
 def _when(entry: dict[str, Any]) -> str:
@@ -530,34 +544,82 @@ def _country_text(code: str, name: str, lists: Sequence[str], data: dict[str, An
     return text
 
 
-def _entity_countries(sdk: dict[str, Any], entity: str | None, data: dict[str, Any]) -> str:
-    parts = []
-    for c in sdk["countries"]:
-        if c["entity"] != entity:
+def _stop(line: str) -> str:
+    """`line` ending in one full stop (a value such as "Pushwoosh Inc." already has one)."""
+    return line if line.endswith(".") else line + "."
+
+
+def _country_lines(
+    sdk: dict[str, Any], entity: str | None, data: dict[str, Any], shown: set[int]
+) -> list[str]:
+    """The entity's country facts, each with its own source (and, where sources disagree, its
+    statement), so the source of every fact that sets the status is visible."""
+    out = []
+    for i, c in enumerate(sdk["countries"]):
+        if c["entity"] != entity or i in shown:
             continue
-        kind = "incorporated" if c["field"] == FactField.COUNTRY_INCORPORATION.value else "HQ"
-        parts.append(f"{kind} {_country_text(c['value'], c['name'], c['lists'], data)}")
-    return "; ".join(dict.fromkeys(parts))
+        shown.add(i)
+        kind = "Incorporated" if c["field"] == FactField.COUNTRY_INCORPORATION.value else "HQ"
+        line = f"  - {kind}: {_country_text(c['value'], c['name'], c['lists'], data)}"
+        if c.get("scope"):
+            line += f" ({md(c['scope'])})"
+        line = _stop(line) + f" Source: {source_md(c['source'])}."
+        if sdk["sources_disagree"] or c["disputed"]:
+            line += f" Statement: {md(c['statement'])}"
+        if c["disputed"]:
+            line += " **Sources disagree on this.**"
+        out.append(line)
+    return out
+
+
+_NOTE_SOURCES = {"government", "news"}  # a filing or article about something else: show why
+
+
+_GLEIF_EXCEPTION = re.compile(r"\(GLEIF: ([A-Z_]+)\)")
+_GLEIF_REASONS = {
+    "NON_CONSOLIDATING": "the parent does not consolidate it in its accounts",
+    "NO_LEI": "the parent has no LEI",
+    "NATURAL_PERSONS": "it is controlled by natural persons",
+    "NON_PUBLIC": "the parent's identity is not disclosed",
+    "NO_KNOWN_PERSON": "no known controlling person",
+}
 
 
 def _chain_md(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
     out = []
+    shown: set[int] = set()
     for e in sdk["owner_chain"]:
         role = FactField(e["role"])
+        exception = _GLEIF_EXCEPTION.search(e["value"])
+        if exception:
+            # Not a company: GLEIF's reason for naming no parent.
+            code_ = exception.group(1)
+            whose = f"{md(e['scope'])}'s" if e["scope"] else "the company's"
+            out.append(
+                _stop(
+                    f"- {ROLE_LABEL[role]}: GLEIF names none; its reporting exception for "
+                    f"{whose} {ROLE_LABEL[role].lower()} is {md(code_)}"
+                    + (f" ({_GLEIF_REASONS[code_]})" if code_ in _GLEIF_REASONS else "")
+                )
+                + " Source: "
+                + "; ".join(source_md(s) for s in e["sources"])
+                + "."
+            )
+            continue
         line = f"- {ROLE_LABEL[role]}: {md(e['value'])}"
         extras = [md(e["scope"])] if e["scope"] else []
         if e["control_type"]:
             extras.append(CONTROL_TEXT[ControlType(e["control_type"])])
         if extras:
             line += f" ({'; '.join(extras)})"
-        if role is not FactField.OWNERSHIP_PERCENT:
-            where = _entity_countries(sdk, e["entity"], data)
-            if where:
-                line += f"; {where}"
-        line += ". Source: " + "; ".join(source_md(s) for s in e["sources"]) + "."
+        line = _stop(line) + " Source: " + "; ".join(source_md(s) for s in e["sources"]) + "."
+        if e.get("note") and any(s["source_type"] in _NOTE_SOURCES for s in e["sources"]):
+            line += f" Note: {md(e['note'])}"
         if e["disputed"]:
             line += " **Sources disagree on this.**"
         out.append(line)
+        if role is not FactField.OWNERSHIP_PERCENT:
+            out += _country_lines(sdk, e["entity"], data, shown)
     return out
 
 
@@ -573,14 +635,16 @@ def _rules_md(sdk: dict[str, Any]) -> str:
     return "; ".join(parts)
 
 
-def _fact_md(entry: dict[str, Any], label: str) -> str:
+def _fact_md(entry: dict[str, Any], label: str, statement: bool = False) -> str:
     line = f"  - {label}: {md(entry['value'])}"
     if entry.get("scope"):
         line += f" ({md(entry['scope'])})"
     when = _when(entry)
     if when:
         line += f", {when}"
-    line += f". Source: {source_md(entry['source'])}."
+    line = _stop(line) + f" Source: {source_md(entry['source'])}."
+    if statement and entry.get("statement"):
+        line += f" Statement: {md(entry['statement'])}"
     if entry.get("note"):
         line += f" Note: {md(entry['note'])}"
     if entry.get("disputed"):
@@ -608,11 +672,14 @@ def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
             )
             + "."
         )
-    for v in sdk["vie"]:
+    by_scope: dict[str, list[str]] = {}
+    for v in sdk["vie"]:  # one line per controlled company, naming every parent
+        by_scope.setdefault(v["scope"], []).append(md(v["parent"]))
+    for scope, parents in by_scope.items():
         out.append(
-            f"- Control by contracts (VIE) for {md(v['scope'])}: {md(v['parent'])} controls "
-            f"{md(v['scope'])} through contracts, not shares. Other entities in this chain may "
-            "be held by shares."
+            f"- Control by contracts (VIE) for {md(scope)}: {' and '.join(parents)} "
+            f"{'controls' if len(parents) == 1 else 'control'} {md(scope)} through contracts, "
+            "not shares. Other entities in this chain may be held by shares."
         )
     if sdk["sources_disagree"]:
         out.append(
@@ -625,7 +692,8 @@ def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
     if sdk["reported"]:
         out.append("- Reported, not confirmed (news or low-confidence sources; never sets a "
                    "status):")  # fmt: skip
-        out += [_fact_md(r, ROLE_LABEL[FactField(r["field"])]) for r in sdk["reported"]]
+        disputed = sdk["sources_disagree"]
+        out += [_fact_md(r, ROLE_LABEL[FactField(r["field"])], disputed) for r in sdk["reported"]]
     if sdk["other_entities"]:
         out.append("- Other companies named (not ownership):")
         out += [_fact_md(r, ROLE_LABEL[FactField(r["field"])]) for r in sdk["other_entities"]]

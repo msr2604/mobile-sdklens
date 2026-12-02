@@ -143,6 +143,15 @@ def _check(where: str, key: str, values: Sequence[str], allowed: Sequence[str]) 
         )
 
 
+def config_registry(config_flag: Path | None, cwd: Path) -> Path | None:
+    """The registry folder a config file sets (the one `resolve` would use), if any."""
+    path = find_config(config_flag, cwd)
+    if path is None:
+        return None
+    value = _values(path, _load_toml(path, _config_bytes(path))).get("registry")
+    return value if isinstance(value, Path) else None
+
+
 def resolve(
     flags: Mapping[str, Any],
     report_names: Sequence[str],
@@ -157,9 +166,12 @@ def resolve(
         digest = hashlib.sha256(raw).hexdigest()
         config = _values(config_path, _load_toml(config_path, raw))
 
+    # The flag a user types, where its name differs from the option's key.
+    flag_names = {"formats": "--format"}
+
     def pick(key: str, default: Any) -> tuple[Any, str]:
         if flags.get(key) is not None:
-            return flags[key], "--" + key.replace("_", "-")
+            return flags[key], flag_names.get(key, "--" + key.replace("_", "-"))
         if key in config:
             return config[key], str(config_path)
         return default, "default"

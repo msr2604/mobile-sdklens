@@ -1,7 +1,8 @@
 """Words every output uses the same way: setting statuses, "found" versus "possible", and how
 confidence is explained. Neutral by rule: no output calls a setting or an SDK "safe",
-"unsafe" or a "violation"; a setting is at the value the registry documents for child-directed
-use, differs from it, was not found, or is set in code.
+"unsafe" or a "violation"; a setting is at the more protective value the vendor documents,
+differs from it, was not found, or is set in code. Only a setting the vendor documents for
+children or COPPA (sdklens.core.settings.purpose_of) is called child-directed.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ import re
 
 from sdklens.core.evidence import Confidence
 from sdklens.core.result import SettingResult, SettingStatus
+from sdklens.core.settings import CHILD_DIRECTED, purpose_of
 from sdklens.core.text import cell, code, link, md
 
 # Output ids of a setting's status (JSON `settings[].status`, `reports.kids...status`).
@@ -34,15 +36,37 @@ SETTING_STATUSES: tuple[str, ...] = (
 )
 
 SETTING_TEXT: dict[str, str] = {
-    AT_DOCUMENTED: "setting found, at the value documented for child-directed use",
-    DIFFERS: "setting found; value differs from the documented child-directed value",
-    NOT_FOUND: "not found in build (the SDK's default applies)",
+    AT_DOCUMENTED: "setting found, at the more protective value per the vendor's docs",
+    DIFFERS: "setting found; value differs from the more protective value per the vendor's docs",
+    NOT_FOUND: "not found in build (the SDK's default applies; default not recorded)",
     SET_IN_CODE: "set in code: not visible in a built app",
     FOUND_IN_SOURCE: "set in code: the call was found in the source code",
     SERVER_SIDE: "a server-side setting: not visible in the app",
     UNRESOLVED: "set from a resource sdklens does not resolve",
     NOT_CHECKED: "not checked by sdklens",
 }
+# For a setting the vendor documents for children or COPPA.
+_CHILD_TEXT: dict[str, str] = {
+    AT_DOCUMENTED: "setting found, at the value the vendor documents for child-directed use",
+    DIFFERS: "setting found; value differs from the value the vendor documents for "
+    "child-directed use",
+}
+PURPOSE_TEXT: dict[str, str] = {
+    CHILD_DIRECTED: "child-directed (the vendor's doc names children or COPPA)",
+    "privacy": "data collection (the vendor's doc does not describe it for children)",
+}
+
+
+def setting_text(item: SettingResult) -> str:
+    """The status of one setting in words, with its purpose and, when the registry records
+    it, the SDK's default value."""
+    status = setting_status(item)
+    if status == NOT_FOUND and item.setting.default_value is not None:
+        return f"not found in build (the SDK's default applies: {item.setting.default_value})"
+    if purpose_of(item.setting) == CHILD_DIRECTED and status in _CHILD_TEXT:
+        return _CHILD_TEXT[status]
+    return SETTING_TEXT[status]
+
 
 # Statuses where sdklens read the value in the build.
 CHECKED: frozenset[str] = frozenset({AT_DOCUMENTED, DIFFERS})
@@ -85,7 +109,8 @@ def setting_note(item: SettingResult) -> str | None:
 # --- detection -----------------------------------------------------------------------------
 
 FOUND = "found"  # strong evidence (medium or high detection confidence)
-POSSIBLE = "possible"  # weak evidence only (low): a string, a <queries> entry, an entitlement
+POSSIBLE = "possible"  # weak evidence only (low): a string, a <queries> entry, an entitlement,
+# or an iOS framework with a common-word name (Segment, Heap) the registry cannot confirm
 
 
 def detection(level: Confidence) -> str:
@@ -104,9 +129,15 @@ CONFIDENCE_EXPLAINED: tuple[str, ...] = (
 )
 
 
+_PURPOSE_SHORT = {CHILD_DIRECTED: "child-directed", "privacy": "data collection"}
+
+
 def settings_table(settings: list[dict[str, object]]) -> list[str]:
     """A compact Markdown table of settings (JSON setting objects), with escaping."""
-    rows = ["| Setting | Key | Status | Value | Documented value |", "|---|---|---|---|---|"]
+    rows = [
+        "| Setting | Key | Purpose | Status | Value | More protective value (vendor docs) |",
+        "|---|---|---|---|---|---|",
+    ]
     for s in settings:
         value = code(s["value"]) if s.get("value") is not None else "-"
         status = str(s["status_text"]) + (f". {s['note']}" if s.get("note") else "")
@@ -117,6 +148,7 @@ def settings_table(settings: list[dict[str, object]]) -> list[str]:
                 for c in (
                     link(str(s["doc_url"]), str(s["name"])),
                     code(s["key"]),
+                    md(_PURPOSE_SHORT.get(str(s.get("purpose")), "-")),
                     md(status),
                     value,
                     code(s["documented_value"]),

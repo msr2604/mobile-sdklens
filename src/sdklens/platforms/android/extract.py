@@ -423,7 +423,7 @@ def _signals(paths: Sequence[Path], kind: InputKind, scan: _Scan) -> AppSignals:
         packages=packages,
         permissions=permissions,
         meta_data=tuple(dict.fromkeys(meta_data)),
-        own_namespaces=_own_namespaces(manifest, identity.app_id),
+        own_namespaces=_own_namespaces(manifest, identity.app_id or ""),
         unreadable=tuple(unreadable),
         notes=tuple(notes),
         stats=stats,

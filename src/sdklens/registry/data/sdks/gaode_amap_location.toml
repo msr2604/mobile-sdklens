@@ -41,6 +41,7 @@ note = "The filing names the Amap business, not 北京高德图强科技有限�
 source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -54,6 +55,7 @@ note = "The exhibit does not say whether Amap Software Co., Ltd. is a subsidiary
 source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-ex8_1.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -65,6 +67,7 @@ entity_id = "5493001NTNQJDH60PM02"
 source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -76,6 +79,7 @@ entity_id = "5493001NTNQJDH60PM02"
 source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-04-28
 confidence = "high"
 
 [[facts]]
@@ -86,6 +90,7 @@ scope = "Amap Software Co., Ltd."
 source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-ex8_1.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
@@ -109,6 +114,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-04-28
 confidence = "high"
 
 [[facts]]

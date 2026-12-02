@@ -280,7 +280,7 @@ def _bomb_entry(zf: zipfile.ZipFile, name: str, mib: int) -> None:
             f.write(chunk)
 
 
-def test_ipa_bomb_is_refused_before_inflating(
+def test_ipa_bomb_entry_is_skipped_not_inflated(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     files = kids_game()
@@ -296,8 +296,26 @@ def test_ipa_bomb_is_refused_before_inflating(
             for _ in range(64):
                 f.write(b"\0" * (1 << 20))
     with budget(2.0):
-        assert main(["scan", str(ipa)]) == 3
-    assert "zip bomb" in capsys.readouterr().err
+        assert main(["scan", str(ipa), "--format", "json"]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    # Like an APK: the entry is skipped and listed, the rest of the app is still read.
+    assert any("zip bomb" in u for u in doc["unreadable"])
+    assert doc["findings"]
+
+
+def test_ipa_over_the_binary_cap_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from sdklens.platforms.ios import extract
+
+    monkeypatch.setattr(extract, "MAX_BINARIES", 1024)
+    ipa = tmp_path / "big.ipa"
+    with zipfile.ZipFile(ipa, "w") as zf:
+        for name, data in kids_game().items():
+            padding = b"\1" * 2048 if name == "KidsGame" else b""
+            zf.writestr(f"Payload/KidsGame.app/{name}", data + padding)
+    assert main(["scan", str(ipa)]) == 3
+    assert "MiB of binaries" in capsys.readouterr().err
 
 
 def test_apk_dex_bomb_entries_are_not_inflated(
@@ -315,3 +333,49 @@ def test_apk_dex_bomb_entries_are_not_inflated(
         assert main(["scan", str(path), "--reports", ""]) == 0
     doc = json.loads(capsys.readouterr().out)
     assert sum("zip bomb" in u for u in doc["unreadable"]) == 4
+
+
+# --- lone UTF-16 surrogates (final engineering review F-01) -----------------------------------
+
+
+@pytest.mark.parametrize("fmt", ["json", "markdown", "sarif"])
+def test_lone_surrogate_in_package_json(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], fmt: str
+) -> None:
+    project = tmp_path / "p"
+    project.mkdir()
+    # json.loads turns the escape into a lone surrogate, which UTF-8 cannot encode.
+    (project / "package.json").write_text('{"dependencies": {"\\ud800evil": "1.0.0"}}')
+    out = tmp_path / f"out.{fmt}"
+    assert main(["scan", str(project), "--format", fmt, "-o", str(out)]) == 0
+    out.read_text(encoding="utf-8")  # valid UTF-8 throughout
+    capsys.readouterr()
+
+
+@pytest.mark.parametrize("fmt", ["json", "markdown", "sarif"])
+def test_lone_surrogate_in_capacitor_plugins(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], fmt: str
+) -> None:
+    plugins = b'[{"pkg": "\\ud800cap", "classpath": "com.example.\\udfffPlugin"}]'
+    path = apk(
+        tmp_path / "cap.apk",
+        manifest_tree(),
+        {
+            "classes.dex": dex(["com.example.app.Main"]),
+            "assets/capacitor.config.json": b"{}",
+            "assets/capacitor.plugins.json": plugins,
+        },
+    )
+    assert main(["scan", str(path), "--format", fmt]) == 0
+    text = capsys.readouterr().out
+    text.encode("utf-8")  # no lone surrogate left
+    if fmt == "json":
+        assert "�cap" in json.dumps(json.loads(text), ensure_ascii=False)
+
+
+def test_text_helpers_never_leave_a_surrogate() -> None:
+    from sdklens.core.text import json_loads, json_safe, terminal_safe, visible
+
+    assert json_loads('{"\\ud800": ["\\udfff"]}') == {"�": ["�"]}
+    for text in (visible("a\ud800b"), json_safe("a\ud800b"), terminal_safe("a\ud800b\n")):
+        text.encode("utf-8")

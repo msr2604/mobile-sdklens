@@ -90,6 +90,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/984500EZ87C703978858"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-03-15
 confidence = "high"
 
 [[facts]]
@@ -101,6 +102,7 @@ note = "GLEIF reports no consolidating parent entity for Amplitude, Inc."
 source_url = "https://api.gleif.org/api/v1/lei-records/984500EZ87C703978858/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-03-15
 confidence = "high"
 
 [[facts]]
@@ -112,6 +114,7 @@ entity_id = "984500EZ87C703978858"
 source_url = "https://api.gleif.org/api/v1/lei-records/984500EZ87C703978858"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-03-15
 confidence = "high"
 
 [[facts]]
@@ -123,4 +126,5 @@ entity_id = "984500EZ87C703978858"
 source_url = "https://api.gleif.org/api/v1/lei-records/984500EZ87C703978858"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-03-15
 confidence = "high"

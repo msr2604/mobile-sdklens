@@ -52,6 +52,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/549300AB8FY2HQILL804"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2025-12-19
 confidence = "high"
 
 [[facts]]
@@ -65,6 +66,7 @@ note = "The SEC 8-K of 2023-11-08 says New Relic became a wholly-owned subsidiar
 source_url = "https://api.gleif.org/api/v1/lei-records/549300AB8FY2HQILL804/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2025-12-19
 confidence = "high"
 
 [[facts]]
@@ -80,6 +82,7 @@ conflicts_with = ["gleif_no_parent"]
 source_url = "https://www.sec.gov/Archives/edgar/data/1448056/000119312523273042/d469974d8k.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2023-11-08
 confidence = "high"
 
 [[facts]]
@@ -95,6 +98,7 @@ note = "Merger closed 2023-11-08 per the 8-K filed that day, which names an inve
 source_url = "https://www.sec.gov/Archives/edgar/data/1448056/000119312523198641/d531460d8k.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2023-07-31
 confidence = "high"
 
 [[facts]]
@@ -109,6 +113,7 @@ note = "The main chain: New Relic, Inc. -> Crewline Buyer -> Crewline Intermedia
 source_url = "https://api.gleif.org/api/v1/lei-records/254900VES9Z58NOV0D44/ultimate-parent"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-08
 confidence = "high"
 
 [[facts]]
@@ -120,6 +125,7 @@ entity_id = "549300AB8FY2HQILL804"
 source_url = "https://api.gleif.org/api/v1/lei-records/549300AB8FY2HQILL804"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2025-12-19
 confidence = "high"
 
 [[facts]]
@@ -131,4 +137,5 @@ entity_id = "549300AB8FY2HQILL804"
 source_url = "https://api.gleif.org/api/v1/lei-records/549300AB8FY2HQILL804"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2025-12-19
 confidence = "high"

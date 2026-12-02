@@ -43,6 +43,7 @@ control_type = "contractual_vie"
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -55,6 +56,7 @@ control_type = "contractual_vie"
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -67,6 +69,7 @@ note = "Aurora Mobile Limited is a Cayman Islands company. Its control of the op
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -78,6 +81,7 @@ note = "Voting power, not economic ownership."
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -88,6 +92,7 @@ scope = "Shenzhen Hexun Huagu (operating entity)"
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -99,6 +104,7 @@ entity_id = "aurora-mobile"
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -115,14 +121,15 @@ confidence = "high"
 [[facts]]
 field = "owner"
 value = "Aurora Mobile Limited"
-statement = "As alleged in the FTC's complaint against Apitor (N.D. Cal. 3:25-cv-07363, filed 2025-09-02), para. 18, 'JPush is offered by Jiguang (also known as Aurora Mobile Ltd.), a Chinese mobile developer and analytics provider.'"
+statement = "Aurora Mobile's 2025 Form 20-F says the company provides developer services to mobile app developers in mainland China, including push notification, calls 'Jiguang' its brand, and offers downloadable SDKs on its website Jiguang.cn."
+scope = "Jiguang developer services (group level)"
 entity_id = "aurora-mobile"
-note = "An allegation in a case against an app maker, not against Jiguang. The complaint uses the brand name; the legal entities are in the filings above. The Premom complaint (2023) also calls Jiguang the marketer of JPush."
-source_url = "https://www.ftc.gov/system/files/ftc_gov/pdf/Apitor-Complaint.pdf"
-source_type = "government"
-retrieved = 2026-12-01
-as_of = 2025-09-02
-confidence = "medium"
+note = "The 20-F names the brand and the group, not JPush by name; the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the FTC's complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact."
+source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
 
 [[facts]]
 field = "lei"

@@ -103,6 +103,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/300300G4NLFHF8PDPY52"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-09-22
 confidence = "high"
 
 [[facts]]
@@ -116,6 +117,7 @@ note = "Huawei's 2024 annual report consolidates this company as a 100% subsidia
 source_url = "https://api.gleif.org/api/v1/lei-records/300300G4NLFHF8PDPY52/direct-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-09-22
 confidence = "high"
 
 [[facts]]

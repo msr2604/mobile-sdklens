@@ -79,7 +79,10 @@ _HOSTING_KEYS = {"modes", "statement", "source_url", "retrieved"}
 _INFO_KEYS = {"version", "built", "shared_signal_ok", "short_objc_prefix_ok"}
 _SHARED_KEYS = {"field", "value", "sdks", "reason"}
 _SHORT_PREFIX_KEYS = {"sdk", "prefix", "reason"}
-_SETTING_KEYS = {"name", "platform", "where", "key", "safe_value", "doc_url"}
+_SETTING_KEYS = {
+    "name", "platform", "where", "key", "safe_value", "doc_url", "purpose", "default_value"
+}  # fmt: skip
+SETTING_PURPOSES = {"child_directed", "privacy"}
 _FACT_KEYS = {
     "field",
     "value",
@@ -511,6 +514,10 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
             out.text(file, where, setting, key)
         out.choice(file, where, setting, "platform", allowed_platforms)
         out.url(file, where, setting, "doc_url")
+        if "purpose" in setting:
+            out.choice(file, where, setting, "purpose", SETTING_PURPOSES)
+        if "default_value" in setting:
+            out.text(file, where, setting, "default_value")
 
     has_owner = False
     facts = _tables(file, "facts", data.get("facts"), out)
@@ -637,7 +644,8 @@ def _cross_sdk(
                 out.warning(
                     file,
                     f"signals.ios_frameworks {name!r} is a common word; add the vendor's "
-                    "signals.ios_bundle_ids so a match can require them",
+                    "signals.ios_bundle_ids so a match can require them; until then a match on the "
+                    "name alone is reported as possible (low)",
                 )
     used: set[tuple[str, str]] = set()
     for key, owners in sorted(claims.items()):

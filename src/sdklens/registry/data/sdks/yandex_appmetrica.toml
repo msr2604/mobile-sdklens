@@ -115,6 +115,7 @@ lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-02
 confidence = "high"
 
 [[facts]]
@@ -127,6 +128,7 @@ control_type = "equity"
 source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -138,6 +140,7 @@ entity_id = "yandex-mkpao"
 source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -149,6 +152,7 @@ note = "Top of the consolidated group. The report names no controlling party."
 source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -160,6 +164,7 @@ entity_id = "253400QS6NB20B1EVG74"
 source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-02
 confidence = "high"
 
 [[facts]]
@@ -171,6 +176,7 @@ entity_id = "253400QS6NB20B1EVG74"
 source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-02
 confidence = "high"
 
 [[facts]]
@@ -181,6 +187,7 @@ scope = "YANDEX LLC"
 source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74/direct-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-10-02
 confidence = "high"
 
 [[facts]]
@@ -194,6 +201,7 @@ note = "Former ultimate parent. It has had no interest since 2024-07-15. The buy
 source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000151384524000018/yndx-20240715xex99d1.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
+as_of = 2024-07-15
 confidence = "high"
 
 [[facts]]
@@ -206,6 +214,7 @@ valid_to = 2024-07-15
 source_url = "https://api.gleif.org/api/v1/lei-records/549300GGZHJ5Q1B18P93"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-09-16
 confidence = "high"
 
 [[facts]]

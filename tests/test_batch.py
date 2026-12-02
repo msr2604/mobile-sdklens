@@ -111,3 +111,25 @@ def test_batch_usage_errors(tmp_path: Path) -> None:
     empty.mkdir()
     assert main(["batch", str(empty), "--out", str(tmp_path / "o")]) == 2
     assert main(["batch", str(empty), "--out", str(tmp_path / "o"), "--jobs", "0"]) == 2
+
+
+def test_batch_summary_names_the_registry_and_resume_rescans_on_change(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    apps = _apps(tmp_path / "apps")
+    (apps / "broken.apk").unlink()
+    out = tmp_path / "out"
+    assert main(["batch", str(apps), "--out", str(out)]) == 0
+    summary = json.loads((out / "batch.json").read_text())
+    assert summary["registry_content_hash"].startswith("sha256:")
+    assert summary["registry_sdks"] > 0
+    done = out / "apps" / "org.example.clean_2.json"
+    doc = json.loads(done.read_text())
+    assert doc["run"]["registry_content_hash"] == summary["registry_content_hash"]
+    doc["run"]["registry_content_hash"] = "sha256:other"
+    done.write_text(json.dumps(doc))
+    capsys.readouterr()
+    assert main(["batch", str(apps), "--out", str(out), "--resume"]) == 0
+    assert "another registry" in capsys.readouterr().err
+    summary = json.loads((out / "batch.json").read_text())
+    assert (summary["skipped_already_done"], summary["scanned"]) == (1, 2)

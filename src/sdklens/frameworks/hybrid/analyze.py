@@ -16,7 +16,6 @@ packages exactly, so they are strong evidence (NPM_PACKAGE).
 
 from __future__ import annotations
 
-import json
 import re
 
 from sdklens.core import (
@@ -28,6 +27,7 @@ from sdklens.core import (
     SignalKind,
 )
 from sdklens.core.framework import NPM
+from sdklens.core.text import json_loads
 
 ROOTS = ("assets/", "")  # Android, iOS
 MAX_FILE = 4 << 20  # plugin lists are a few KiB
@@ -153,7 +153,7 @@ def _capacitor_plugins(
     if text is None:
         return []
     try:
-        value = json.loads(text)
+        value = json_loads(text)
     except ValueError as e:
         unreadable.append(f"{files.location(name)}: not valid JSON ({e})")
         return []

@@ -14,7 +14,10 @@ inputs:
     required: false
     default: origin,kids
   min-confidence:
-    description: Leave out SDKs found with a lower confidence (low, medium, high).
+    description: >-
+      Leave out SDKs found with a lower confidence (low, medium, high). `high` needs two
+      independent sources, such as an app plus its project folder; a scan of an Android app
+      alone is `medium` at most, so `high` hides every SDK it finds.
     required: false
     default: low
   fail-on:
@@ -37,11 +40,11 @@ inputs:
     default: "3.13"
   install:
     description: >-
-      What to pip-install. The default is the latest release on PyPI. Pin it for repeatable
-      results, for example `sdklens==0.1.0`, or use a git URL such as
-      `git+https://github.com/msr2604/mobile-sdklens@v0.1.0`.
+      What to pip-install. Empty (the default) installs sdklens from the action's own checkout,
+      so the version is the one you pinned in `uses:`. Or name a package, for example
+      `sdklens==0.1.0` once it is on PyPI.
     required: false
-    default: sdklens
+    default: ""
 
 outputs:
   sarif-file:
@@ -64,7 +67,8 @@ runs:
         SDKLENS_INSTALL: ${{ inputs.install }}
       run: |
         python -m venv "$RUNNER_TEMP/sdklens-venv"
-        "$RUNNER_TEMP/sdklens-venv/bin/python" -m pip install --disable-pip-version-check --quiet "$SDKLENS_INSTALL"
+        # Empty: the action's own checkout (the version pinned in `uses:`), not PyPI.
+        "$RUNNER_TEMP/sdklens-venv/bin/python" -m pip install --disable-pip-version-check --quiet "${SDKLENS_INSTALL:-$GITHUB_ACTION_PATH}"
         "$RUNNER_TEMP/sdklens-venv/bin/sdklens" --version
 
     - name: Scan

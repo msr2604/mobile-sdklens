@@ -146,6 +146,8 @@ def _sdk(data: dict[str, Any]) -> Sdk:
             key=s["key"],
             safe_value=s["safe_value"],
             doc_url=s["doc_url"],
+            purpose=s.get("purpose"),
+            default_value=s.get("default_value"),
         )
         for s in data.get("settings", ())
     )

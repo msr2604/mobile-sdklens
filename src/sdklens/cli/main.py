@@ -6,6 +6,7 @@ import argparse
 import dataclasses
 import os
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -121,7 +122,11 @@ def _parser() -> argparse.ArgumentParser:
         "--min-confidence",
         choices=MIN_CONFIDENCE,
         default=None,
-        help="leave out SDKs found with a lower confidence (default: low, show all)",
+        help=(
+            "leave out SDKs found with a lower confidence (default: low, show all). `high` "
+            "needs two independent sources (an app plus --source, or some iOS cases): a scan "
+            "of an Android app alone is medium at most, so `high` hides all its SDKs"
+        ),
     )
     scan.add_argument(
         "--country-lists",
@@ -180,6 +185,7 @@ def _context(registry: Registry, options: Options, hidden: tuple[str, ...]) -> R
         country_lists=tuple(known[x] for x in options.country_lists),
         min_confidence=options.min_confidence,
         hidden_findings=hidden,
+        today=runinfo.utc_now().date(),
     )
 
 
@@ -208,6 +214,10 @@ def output_path(output: Path, fmt: str, several: bool) -> Path:
     return output.with_name(output.name + EXTENSIONS[fmt])
 
 
+_UMASK = os.umask(0o022)
+os.umask(_UMASK)
+
+
 def _write(texts: dict[str, str], output: Path | None) -> None:
     """Writes every format, or none: each goes to a temporary file next to its target first,
     and the files are renamed into place only when all of them were written."""
@@ -217,15 +227,30 @@ def _write(texts: dict[str, str], output: Path | None) -> None:
         sys.stdout.write(next(iter(texts.values())))
         return
     staged: list[tuple[Path, Path]] = []
+    direct: list[tuple[Path, str]] = []
     try:
         for fmt, text in texts.items():
             target = output_path(output, fmt, len(texts) > 1)
-            temp = target.with_name(f".{target.name}.sdklens-tmp")
+            if target.exists() and not target.is_file() and not target.is_dir():
+                direct.append((target, text))  # /dev/null, /dev/stdout, a pipe: no rename
+                continue
             try:
-                temp.write_text(text, encoding="utf-8")
+                fd, name = tempfile.mkstemp(
+                    prefix=f".{target.name}.", suffix=".sdklens-tmp", dir=target.parent
+                )
+                temp = Path(name)
+                staged.append((temp, target))
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write(text)
+                os.chmod(temp, 0o666 & ~_UMASK)  # mkstemp makes it 0600
             except OSError as e:
                 raise ConfigError(f"cannot write {target}: {e.strerror or e}") from e
-            staged.append((temp, target))
+        for target, text in direct:
+            try:
+                with target.open("w", encoding="utf-8") as f:
+                    f.write(text)
+            except OSError as e:
+                raise ConfigError(f"cannot write {target}: {e.strerror or e}") from e
         for _, target in staged:
             if target.is_dir():
                 raise ConfigError(f"cannot write {target}: it is a folder")
@@ -245,11 +270,14 @@ def _write(texts: dict[str, str], output: Path | None) -> None:
 
 def _is_project(path: Path) -> bool:
     """A folder to read as source: build files, and nothing that makes it an app folder."""
-    if not path.is_dir() or path.suffix.lower() == ".app" or (path / "Info.plist").is_file():
-        return False
-    if any(p.suffix.lower() == ".apk" for p in path.iterdir()):
-        return False
-    return source.looks_like_project(path)
+    try:
+        if not path.is_dir() or path.suffix.lower() == ".app" or (path / "Info.plist").is_file():
+            return False
+        if any(p.suffix.lower() == ".apk" for p in path.iterdir()):
+            return False
+        return source.looks_like_project(path)
+    except OSError as e:
+        raise UnreadableInputError(f"cannot read the folder {path}: {e.strerror or e}") from e
 
 
 def _scan_all(
@@ -357,6 +385,11 @@ def _scan(args: argparse.Namespace) -> int:
         full, run=_run_info(full, registry, options, inputs, started, started_at)
     )
     result, hidden = visible(full, options.min_confidence)
+    if hidden and not result.findings:
+        say(
+            f"--min-confidence {options.min_confidence.value} hid all {len(hidden)} SDK(s) "
+            "found; the reports list none of them"
+        )
     try:
         context = _context(registry, options, hidden)
         outputs = tuple(table[name].build(result, context) for name in options.reports)

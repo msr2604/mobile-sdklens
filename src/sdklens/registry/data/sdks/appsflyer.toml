@@ -60,6 +60,7 @@ note = "GLEIF gives the legal name in Hebrew only."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300RVX0S7WMD63273"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-08-13
 confidence = "high"
 
 [[facts]]
@@ -71,6 +72,7 @@ note = "GLEIF reports no parent that consolidates AppsFlyer Ltd."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300RVX0S7WMD63273/direct-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-08-13
 confidence = "high"
 
 [[facts]]
@@ -82,6 +84,7 @@ entity_id = "254900RU66UQ9NIK7Z38"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900RU66UQ9NIK7Z38"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-16
 confidence = "high"
 
 [[facts]]
@@ -93,6 +96,7 @@ entity_id = "549300RVX0S7WMD63273"
 source_url = "https://api.gleif.org/api/v1/lei-records/254900RU66UQ9NIK7Z38/direct-parent"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-01-16
 confidence = "high"
 
 [[facts]]
@@ -104,6 +108,7 @@ entity_id = "549300RVX0S7WMD63273"
 source_url = "https://api.gleif.org/api/v1/lei-records/549300RVX0S7WMD63273"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-08-13
 confidence = "high"
 
 [[facts]]
@@ -115,4 +120,5 @@ entity_id = "549300RVX0S7WMD63273"
 source_url = "https://api.gleif.org/api/v1/lei-records/549300RVX0S7WMD63273"
 source_type = "lei_registry"
 retrieved = 2026-12-01
+as_of = 2026-08-13
 confidence = "high"
