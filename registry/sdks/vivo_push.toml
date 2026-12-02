@@ -1,0 +1,55 @@
+id = "vivo_push"
+name = "vivo Push SDK (vivo推送)"
+category = "push"
+platforms = ["android"]
+
+# Signals: vivo push client SDK integration guide https://dev.vivo.com.cn/documentCenter/doc/365
+# (Maven repo repos.vivo.com.cn, 'vivo:vpush'; manifest service
+# com.vivo.push.sdk.service.CommandClientService; ProGuard keeps com.vivo.push.**).
+# The guide's meta-data keys 'api_key' and 'app_id' are too generic to use as signals.
+[signals]
+android_packages = ["com.vivo.push"]
+android_manifest = ["com.vivo.push.sdk.service.CommandClientService"]
+lockfile_names = ["maven:vivo:vpush"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "维沃移动通信有限公司 (vivo Mobile Communication Co., Ltd.)"
+statement = "The vivo push client SDK integration guide (updated 2026-10-27) names the SDK provider (提供主体) of the vivo推送SDK as 维沃移动通信有限公司."
+note = "The English name is a rendering of the Chinese name."
+source_url = "https://dev.vivo.com.cn/documentCenter/doc/365"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "维沃移动通信有限公司 (vivo Mobile Communication Co., Ltd.)"
+statement = "The vivo推送隐私政策 (effective 2026-06-04) says it applies to the push notification service provided by 维沃移动通信有限公司 and its affiliates, and gives the registered address 广东省东莞市长安镇维沃路1号."
+source_url = "https://dev.vivo.com.cn/documentCenter/doc/652"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The vivo推送隐私政策 page gives 维沃移动通信有限公司's registered address (注册地址) as 广东省东莞市长安镇维沃路1号, Dongguan, Guangdong."
+scope = "维沃移动通信有限公司"
+source_url = "https://dev.vivo.com.cn/documentCenter/doc/652"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for '维沃移动通信有限公司' and 'vivo Mobile' on 2026-12-01 found only other vivo entities (维沃移动通信（深圳）有限公司 and VIVO MOBILE INDIA PRIVATE LIMITED), no record for 维沃移动通信有限公司."
+scope = "维沃移动通信有限公司"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E7%BB%B4%E6%B2%83%E7%A7%BB%E5%8A%A8%E9%80%9A%E4%BF%A1%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

@@ -1,0 +1,56 @@
+id = "branch"
+name = "Branch SDK"
+category = "attribution"
+platforms = ["android", "ios"]
+
+[signals]
+android_packages = ["io.branch"]
+android_manifest = ["io.branch.sdk.BranchKey", "io.branch.sdk.BranchKey.test", "io.branch.sdk.TestMode"]
+ios_frameworks = ["BranchSDK", "Branch"]
+ios_objc_prefixes = ["BNC"]
+lockfile_names = [
+    "maven:io.branch.sdk.android:library",
+    "pod:BranchSDK",
+    "pod:Branch",
+    "spm:ios-branch-sdk-spm",
+    "spm:ios-branch-deep-linking-attribution",
+    "npm:react-native-branch",
+]
+
+[[settings]]
+name = "Consumer protection attribution level"
+platform = "android"
+where = "code: Branch.getInstance().setConsumerProtectionAttributionLevel(Defines.BranchAttributionLevel)"
+key = "setConsumerProtectionAttributionLevel"
+safe_value = "NONE"
+doc_url = "https://help.branch.io/developers-hub/docs/consumer-protection-preferences"
+
+[[settings]]
+name = "Consumer protection attribution level"
+platform = "ios"
+where = "code: Branch.getInstance().setConsumerProtectionAttributionLevel(_:)"
+key = "setConsumerProtectionAttributionLevel"
+safe_value = "none"
+doc_url = "https://help.branch.io/developers-hub/docs/consumer-protection-preferences"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "Branch Metrics, Inc."
+statement = "Branch's SaaS Privacy Policy (last updated 2025-09-15) is issued by Branch Metrics, Inc., 1975 W El Camino Real Ste. 102, Mountain View, CA 94040, USA."
+source_url = "https://legal.branch.io/saas/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Branch's SaaS Privacy Policy gives the contact address of Branch Metrics, Inc. as Mountain View, CA, USA."
+scope = "Branch Metrics, Inc."
+source_url = "https://legal.branch.io/saas/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"

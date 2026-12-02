@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from typing import Any
 
 from sdklens.core import (
+    Confidence,
     DataReach,
     Fact,
     Ownership,
     PackageRoot,
+    ReportOutput,
     ScanResult,
     SdkFinding,
     SettingResult,
@@ -124,8 +127,16 @@ def _root(item: PackageRoot) -> dict[str, Any]:
     }
 
 
-def to_dict(result: ScanResult, tool_version: str) -> dict[str, Any]:
-    """The JSON document, schema version 1. docs/output-schema.md describes every field."""
+def to_dict(
+    result: ScanResult,
+    tool_version: str,
+    reports: Sequence[ReportOutput] = (),
+    min_confidence: Confidence = Confidence.LOW,
+    hidden: Sequence[str] = (),
+) -> dict[str, Any]:
+    """The JSON document, schema version 1. docs/output-schema.md describes every field.
+    `reports` are the outputs of the reports chosen; `hidden` the SDK ids left out of
+    `findings` because their confidence is below `min_confidence`."""
     app = result.identity
     return {
         "schema_version": SCHEMA_VERSION,
@@ -176,11 +187,24 @@ def to_dict(result: ScanResult, tool_version: str) -> dict[str, Any]:
         "notes": list(result.notes),
         "stats": dict(result.stats),
         "limits": result.limits,
+        "display": {
+            "min_confidence": min_confidence.value,
+            "hidden_findings": len(hidden),
+            "hidden_sdk_ids": list(hidden),
+        },
+        "reports": {r.name: r.data for r in reports},
     }
 
 
-def render_json(result: ScanResult, tool_version: str) -> str:
-    return json.dumps(to_dict(result, tool_version), indent=2, ensure_ascii=False) + "\n"
+def render_json(
+    result: ScanResult,
+    tool_version: str,
+    reports: Sequence[ReportOutput] = (),
+    min_confidence: Confidence = Confidence.LOW,
+    hidden: Sequence[str] = (),
+) -> str:
+    doc = to_dict(result, tool_version, reports, min_confidence, hidden)
+    return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
 
 
 # --- Markdown -------------------------------------------------------------------------------
@@ -248,7 +272,14 @@ def _ownership_lines(item: SdkFinding) -> list[str]:
     return out + [""]
 
 
-def render_markdown(result: ScanResult, tool_version: str) -> str:
+def render_markdown(
+    result: ScanResult,
+    tool_version: str,
+    reports: Sequence[ReportOutput] = (),
+    min_confidence: Confidence = Confidence.LOW,
+    hidden: Sequence[str] = (),
+) -> str:
+    """The scan summary, then each chosen report as its own section."""
     app = result.identity
     out = [f"# sdklens scan: {app.app_id}", ""]
     version = app.version_name or "unknown"
@@ -263,6 +294,12 @@ def render_markdown(result: ScanResult, tool_version: str) -> str:
         f"> {result.limits}",
         "",
     ]
+    if hidden:
+        out += [
+            f"{len(hidden)} SDK(s) found with confidence below {min_confidence.value} are not "
+            f"shown: {', '.join(f'`{h}`' for h in hidden)}.",
+            "",
+        ]
     if result.unreadable:
         out += [
             "## Not read: check this first",
@@ -389,4 +426,6 @@ def render_markdown(result: ScanResult, tool_version: str) -> str:
         out.append("")
     if result.notes:
         out += ["## Notes", ""] + [f"- {n}" for n in result.notes] + [""]
+    for report in reports:
+        out += [*report.markdown, ""]
     return "\n".join(out).rstrip("\n") + "\n"

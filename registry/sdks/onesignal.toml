@@ -1,0 +1,85 @@
+id = "onesignal"
+name = "OneSignal SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+[signals]
+android_packages = ["com.onesignal"]
+android_manifest = [
+    "com.onesignal.core.activities.PermissionsActivity",
+    "com.onesignal.core.services.SyncJobService",
+]
+ios_frameworks = [
+    "OneSignalFramework", "OneSignalCore", "OneSignalOSCore", "OneSignalOutcomes",
+    "OneSignalExtension", "OneSignalNotifications", "OneSignalUser", "OneSignalLiveActivities",
+    "OneSignalLocation", "OneSignalInAppMessages",
+]
+ios_objc_prefixes = ["OneSignal"]
+lockfile_names = [
+    "maven:com.onesignal:OneSignal",
+    "maven:com.onesignal:core",
+    "pod:OneSignalXCFramework",
+    "pod:OneSignal",
+    "spm:OneSignal-XCFramework",
+    "pub:onesignal_flutter",
+    "npm:react-native-onesignal",
+]
+
+[[settings]]
+name = "Require privacy consent before collecting data"
+platform = "android"
+where = "code: OneSignal.consentRequired (Java: OneSignal.setConsentRequired(boolean))"
+key = "consentRequired"
+safe_value = "true"
+doc_url = "https://documentation.onesignal.com/docs/en/mobile-sdk-reference"
+
+[[settings]]
+name = "Location sharing"
+platform = "android"
+where = "code: OneSignal.Location.isShared (Java: OneSignal.getLocation().setShared(boolean))"
+key = "isShared"
+safe_value = "false"
+doc_url = "https://documentation.onesignal.com/docs/en/mobile-sdk-reference"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "OneSignal, Inc."
+statement = "OneSignal's Privacy Policy (last updated 2024-04-12) states 'OneSignal, Inc. is a U.S. company located at 201 S. B Street, San Mateo, CA 94401'."
+source_url = "https://onesignal.com/privacy_policy"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "984500C0487DC79DA566"
+lei_status = "lapsed"
+statement = "GLEIF lists LEI 984500C0487DC79DA566 for ONESIGNAL, INC., jurisdiction US-DE, registered as 4977858, headquarters San Mateo, CA; registration status LAPSED."
+scope = "OneSignal, Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/984500C0487DC79DA566"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "OneSignal, Inc. is registered in Delaware (jurisdiction US-DE) per GLEIF (record LAPSED)."
+scope = "OneSignal, Inc. (Delaware)"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500C0487DC79DA566"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "OneSignal's Privacy Policy gives the address of OneSignal, Inc. as San Mateo, CA."
+scope = "OneSignal, Inc."
+source_url = "https://onesignal.com/privacy_policy"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"

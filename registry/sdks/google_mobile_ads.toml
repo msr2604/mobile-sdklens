@@ -12,6 +12,7 @@ android_manifest = [
     "com.google.android.gms.ads.APPLICATION_ID",
 ]
 ios_frameworks = ["GoogleMobileAds"]
+ios_bundles = ["GoogleMobileAdsResources.bundle"]
 ios_objc_prefixes = ["GAD"]
 lockfile_names = [
     "maven:com.google.android.gms:play-services-ads",

@@ -1,0 +1,127 @@
+id = "xiaomi_push"
+name = "Xiaomi Mi Push SDK (小米推送)"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals: Android client SDK guide https://dev.mi.com/console/doc/detail?pId=41
+# (com.xiaomi.mipush.sdk.MiPushClient, manifest services/receivers below; SDK is a JAR/AAR
+# download, no official Maven coordinates) and iOS guide https://dev.mi.com/console/doc/detail?pId=98
+# (static library, MiPushSDK class).
+[signals]
+android_packages = ["com.xiaomi.mipush.sdk", "com.xiaomi.push"]
+android_manifest = [
+    "com.xiaomi.push.service.XMPushService",
+    "com.xiaomi.push.service.XMJobService",
+    "com.xiaomi.mipush.sdk.PushMessageHandler",
+    "com.xiaomi.mipush.sdk.MessageHandleService",
+    "com.xiaomi.mipush.sdk.NotificationClickedActivity",
+    "com.xiaomi.push.service.receivers.NetworkStatusReceiver",
+]
+ios_objc_prefixes = ["MiPushSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "Xiaomi and its affiliated companies"
+statement = "The MI PUSH PRIVACY POLICY on Xiaomi's developer platform says Mi Push is a platform through which 'Xiaomi and its affiliated companies' provide push notification services for third-party applications."
+note = "The policy names no single operating entity. Its contact list gives Xiaomi Singapore Pte. Ltd. (Beijing address), Xiaomi Singapore Private Limited (Singapore), Xiaomi Technology India Private Limited (India users) and Xiaomi Technology Netherlands B.V. (EEA users); countries SG, IN and NL are not in countries.toml."
+source_url = "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1697"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "小米科技有限责任公司 (Xiaomi Inc.)"
+statement = "The footer of Xiaomi's developer platform pages, including the Mi Push privacy policy page, reads '小米科技有限责任公司 Copyright© mi.com'."
+note = "A copyright line on the platform that hosts the SDK, not a statement that this entity operates Mi Push."
+source_url = "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1697"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "low"
+
+[[facts]]
+field = "parent"
+value = "Xiaomi Corporation"
+statement = "Xiaomi Corporation's 2025 Annual Report defines Xiaomi Inc. (小米科技有限責任公司) as a Consolidated Affiliated Entity and, in note 11(a), lists it among controlled structured entities that the Company controls through Contractual Arrangements without legal ownership of their equity."
+scope = "Xiaomi Inc. (小米科技有限责任公司)"
+control_type = "contractual_vie"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Xiaomi Corporation"
+statement = "Xiaomi Corporation's 2025 Annual Report says Lei Jun is the ultimate controlling shareholder of the Company, which is controlled through weighted voting rights."
+control_type = "contractual_vie"
+note = "Xiaomi Corporation is a Cayman Islands company. Its control of Xiaomi Inc. is by contracts, not shares."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "about 61.0% of voting rights"
+statement = "Xiaomi's 2025 Annual Report says that as of 2025-12-31 Lei Jun beneficially owned 4,063,148,182 Class A Shares, about 61.0% of the voting rights on resolutions other than Reserved Matters."
+scope = "Lei Jun, in Xiaomi Corporation"
+note = "Voting power, not economic ownership. The same report says Lei Jun owns 77.80% of the registered equity of Xiaomi Inc."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Xiaomi's 2025 Annual Report says Xiaomi Corporation was incorporated in the Cayman Islands on January 5, 2010."
+scope = "Xiaomi Corporation (holding company)"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Xiaomi's 2025 Annual Report describes Xiaomi Inc. as a limited liability company established under the laws of the Chinese Mainland on March 3, 2010."
+scope = "Xiaomi Inc. (小米科技有限责任公司)"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Xiaomi's 2025 Annual Report gives its Head Office and Principal Place of Business in the Chinese Mainland as Xiaomi Campus, Anningzhuang Road, Haidian District, Beijing."
+scope = "Xiaomi Corporation"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "2549001ACVFAZRNMKL32"
+statement = "GLEIF lists LEI 2549001ACVFAZRNMKL32 for Xiaomi Corporation, legal address Grand Cayman (KY), headquarters Beijing, status LAPSED."
+scope = "Xiaomi Corporation"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/2549001ACVFAZRNMKL32"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for '小米科技有限责任公司' and 'Xiaomi Inc' on 2026-12-01 returned no LEI record."
+scope = "Xiaomi Inc. (小米科技有限责任公司)"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Xiaomi%20Inc"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

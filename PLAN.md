@@ -63,11 +63,17 @@ target is the developer's own unencrypted build.
 
 ## Phase 3: shared reports (after 1 and 2)
 
+Status: 3.1 to 3.3 built. `reports/origin` and `reports/kids` import only the core; they plug
+in through a small report interface (`core/reporting.py`) and a table in the command line.
+Output as JSON (`reports.origin`, `reports.kids`), Markdown sections and SARIF 2.1.0. Rule
+thresholds and citations are data files under `src/sdklens/reports/<name>/data/`. Options from
+flags or `sdklens.toml` (docs/configuration.md). 3.4 (registry growth) is in progress.
+
 | # | Step |
 |---|---|
 | 3.1 | `origin` report: owner chain, percentages, both DOJ and PADFA country lists, the DOJ thresholds explained in plain words, "evidence for review, not legal advice" |
 | 3.2 | `kids` report: ad and tracking SDKs, flags found / not found / not visible statically, age-signal API use |
-| 3.3 | Config file and `--reports` choice; JSON + Markdown output |
+| 3.3 | Config file and `--reports` choice; JSON + Markdown output (SARIF added early) |
 | 3.4 | Grow the registry to 50–100 SDKs |
 
 **MVP = phases 0–3.**

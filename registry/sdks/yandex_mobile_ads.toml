@@ -5,7 +5,14 @@ platforms = ["android", "ios"]
 
 [signals]
 android_packages = ["com.yandex.mobile.ads"]
-ios_frameworks = ["YandexMobileAds"]
+ios_frameworks = [
+    "YandexMobileAds", "YandexMobileAdsNativeOnly", "YandexMobileAdsInstream",
+    "YandexMobileAdsFeed", "YandexMobileAdsConsentManagement",
+]
+ios_bundles = [
+    "MobileAdsBundle.bundle", "YandexMobileAdsPackage_YandexMobileAdsWrapper.bundle",
+    "YandexMobileAdsPackage_YandexMobileAdsNativeOnlyWrapper.bundle",
+]
 ios_objc_prefixes = ["YMA"]
 lockfile_names = ["maven:com.yandex.android:mobileads", "pod:YandexMobileAds"]
 

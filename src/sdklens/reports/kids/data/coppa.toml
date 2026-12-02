@@ -1,0 +1,33 @@
+# Data for the kids report: which SDKs it lists, which data-reach categories it shows, and the
+# rule it cites. Data, not code: every citation has its source and the day it was read.
+
+# Registry categories the report lists. SDKs whose own iOS privacy manifest says
+# NSPrivacyTracking = true are listed too, whatever their category.
+categories = ["ads", "analytics", "attribution"]
+
+# Data-reach categories (src/sdklens/core/data/data_reach.toml) shown in the report.
+reach = [
+    "location_precise",
+    "location_approximate",
+    "location_background",
+    "contacts",
+    "camera",
+    "microphone",
+    "advertising_id",
+]
+
+scope_note = "This report helps you list third parties and check their settings. It does not decide whether your app is directed to children."
+
+[[rule]]
+id = "coppa_separate_consent"
+text = "The amended COPPA Rule needs separate verifiable parental consent before an operator discloses a child's personal information to third parties (for example for targeted advertising), unless the disclosure is integral to the service."
+citation = "16 CFR 312.5(a)(2)"
+source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5"
+retrieved = 2026-12-01
+
+[[rule]]
+id = "ftc_2025_release"
+text = "FTC press release of January 16, 2025 announcing the final changes to the COPPA Rule, including separate consent for disclosure to third parties."
+citation = "FTC press release, 2025-01-16"
+source_url = "https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-finalizes-changes-childrens-privacy-rule-limiting-companies-ability-monetize-kids-data"
+retrieved = 2026-12-01

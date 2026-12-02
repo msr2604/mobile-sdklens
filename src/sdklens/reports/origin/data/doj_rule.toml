@@ -1,0 +1,97 @@
+# Data for the origin report: short names for the registry's country lists, the ownership tests
+# behind each list, and the DOJ Data Security Program's sensitive-data categories and bulk
+# thresholds. Data, not code: every entry has its source and the day it was read.
+# The report never decides whether a threshold is met: it cannot know how many users an app has.
+
+# Short names for the lists in registry/countries.toml, by list id. The report prints these.
+[list_labels]
+doj_28cfr202_601 = "DOJ 28 CFR 202.601 list"
+padfa = "PADFA list"
+
+# The ownership test that goes with each list, by list id.
+[[ownership_test]]
+list = "doj_28cfr202_601"
+percent = 50
+text = "Under the DOJ rule, a covered person includes a foreign entity that is 50% or more owned, directly or indirectly, individually or in the aggregate, by countries of concern or covered persons, or that is organized under the laws of, or has its principal place of business in, a country of concern."
+citation = "28 CFR 202.211(a)(1)"
+source_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.211"
+retrieved = 2026-12-01
+
+[[ownership_test]]
+list = "padfa"
+percent = 20
+text = "Under PADFA, control includes an entity in which persons domiciled in, headquartered in, with their principal place of business in, or organized under the laws of a listed country directly or indirectly own at least a 20 percent stake, as well as entities subject to their direction or control."
+citation = "15 U.S.C. 9901(c)(2)"
+source_url = "https://www.law.cornell.edu/uscode/text/15/9901"
+retrieved = 2026-12-01
+
+# The DOJ rule's bulk thresholds (28 CFR 202.205), each with the data-reach categories
+# (src/sdklens/core/data/data_reach.toml) that can reach that kind of data. "All over 12 months":
+# the rule counts data collected or kept at any point in the preceding 12 months.
+[bulk]
+list = "doj_28cfr202_601"
+window = "at any point in the preceding 12 months"
+citation = "28 CFR 202.205"
+source_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.205"
+retrieved = 2026-12-01
+
+[[threshold]]
+id = "precise_geolocation"
+label = "Precise geolocation data"
+more_than = 1000
+counted = "US devices"
+reach = ["location_precise", "location_background"]
+definition = "28 CFR 202.242 (location within 1,000 meters)"
+definition_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.242"
+
+[[threshold]]
+id = "biometric"
+label = "Biometric identifiers"
+more_than = 1000
+counted = "US persons"
+reach = []
+note = "No permission maps to biometric identifiers on its own. Camera and microphone access are in the data reach list."
+definition = "28 CFR 202.204"
+definition_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.204"
+
+[[threshold]]
+id = "health"
+label = "Personal health data"
+more_than = 10000
+counted = "US persons"
+reach = ["health_sensors", "physical_activity"]
+definition = "28 CFR 202.241"
+definition_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.241"
+
+[[threshold]]
+id = "financial"
+label = "Personal financial data"
+more_than = 10000
+counted = "US persons"
+reach = ["financial", "purchases"]
+definition = "28 CFR 202.240"
+definition_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.240"
+
+[[threshold]]
+id = "covered_personal_identifiers"
+label = "Covered personal identifiers (for example advertising IDs and device IDs, combined with other identifiers)"
+more_than = 100000
+counted = "US persons"
+reach = ["advertising_id", "phone_device_ids", "user_id", "contact_info", "accounts", "call_log"]
+definition = "28 CFR 202.212 and 202.234"
+definition_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.234"
+
+# Kinds of data the rule names that the report does not tie to a threshold.
+[[other]]
+id = "omic"
+text = "Human 'omic data (including genomic data) has its own thresholds, but mobile app permissions do not reach it, so sdklens does not check for it."
+citation = "28 CFR 202.205(a)"
+source_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.205"
+retrieved = 2026-12-01
+
+[[other]]
+id = "government_related"
+text = "Government-related data (for example precise location in listed government areas, or data marketed as linked to US government staff) counts regardless of volume: there is no threshold."
+citation = "28 CFR 202.222"
+source_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.222"
+retrieved = 2026-12-01

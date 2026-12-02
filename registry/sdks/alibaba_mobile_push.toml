@@ -1,0 +1,103 @@
+id = "alibaba_mobile_push"
+name = "Alibaba Cloud EMAS Mobile Push SDK (阿里云移动推送)"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals: https://help.aliyun.com/document_detail/434660.html (Maven
+# com.aliyun.ams:alicloud-android-push; register() takes com.alibaba.sdk.android.push.CommonCallback) and
+# https://help.aliyun.com/zh/document_detail/30072.html (pod 'AlicloudPush'; CloudPushSDK.xcframework;
+# CloudPushSDK class).
+# Not used: meta-data com.alibaba.app.appkey / appsecret (shared by several EMAS SDKs), the bundled
+# accs_sdk_taobao and UTDID / AlicloudELS libraries (shared with other Alibaba SDKs).
+[signals]
+android_packages = ["com.alibaba.sdk.android.push"]
+ios_frameworks = ["CloudPushSDK"]
+ios_objc_prefixes = ["CloudPushSDK"]
+lockfile_names = ["maven:com.aliyun.ams:alicloud-android-push", "pod:AlicloudPush"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "杭州阿里云智能科技有限公司 (Hangzhou Alibaba Cloud Intelligence Technology Co., Ltd.)"
+statement = "The EMAS隐私权政策 (updated 2026-07-22, effective 2026-07-29) names 杭州阿里云智能科技有限公司 as '我们', says it applies to the SDK services EMAS provides, and lists 移动推送 (mobile push) among them."
+note = "English name is our translation. The policy gives no registered address."
+source_url = "https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud202112071754_83380.html"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Alibaba Group Holding Limited"
+statement = "The Alibaba Cloud website legal statement and privacy policy (updated 2023-05-26) defines 阿里云 as 阿里云计算有限公司 and 阿里云的关联公司 as the affiliates disclosed in the latest annual report of 阿里巴巴集团控股有限公司 Alibaba Group Holding Limited."
+control_type = "unknown"
+note = "Neither this page nor the filings checked name 杭州阿里云智能科技有限公司; the chain of companies between it and Alibaba Group Holding Limited was not found."
+source_url = "https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201902141711_54837.html"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Alibaba Group Holding Limited"
+statement = "Alibaba's FY2026 Form 20-F (filed 2026-05-20) names Alibaba Cloud Computing Ltd. as a representative VIE, primarily involved in the operation of Cloud Intelligence Group, and says the company and its shareholders do not own any equity interests in the VIEs."
+scope = "Alibaba Cloud Computing Ltd. (阿里云计算有限公司)"
+control_type = "contractual_vie"
+note = "This is the Alibaba Cloud entity named in Alibaba's filing, not the EMAS policy's operator 杭州阿里云智能科技有限公司. The Chinese name is from the Alibaba Cloud legal statement and is matched by name only."
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Alibaba's FY2026 Form 20-F states 'Alibaba Group Holding Limited is a Cayman Islands holding company' that does not directly engage in business operations itself."
+scope = "Alibaba Group Holding Limited"
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "HK"
+statement = "GLEIF lists Alibaba Group Holding Limited's headquarters at Times Square, Causeway Bay, Hong Kong."
+scope = "Alibaba Group Holding Limited"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The Alibaba Cloud legal statement gives 阿里云计算有限公司's registered address as 浙江省杭州市西湖区三墩镇灯彩街1008号云谷园区, Hangzhou, Zhejiang, China."
+scope = "阿里云计算有限公司 (Alibaba Cloud Computing Ltd.)"
+source_url = "https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201902141711_54837.html"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "5493001NTNQJDH60PM02"
+statement = "GLEIF lists LEI 5493001NTNQJDH60PM02 for Alibaba Group Holding Limited, jurisdiction KY, registration status ISSUED."
+scope = "Alibaba Group Holding Limited"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches for '阿里云智能', '阿里云计算' and 'Alibaba Cloud Computing' on 2026-12-01 returned no matching LEI record."
+scope = "杭州阿里云智能科技有限公司 and 阿里云计算有限公司"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E9%98%BF%E9%87%8C%E4%BA%91%E6%99%BA%E8%83%BD"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

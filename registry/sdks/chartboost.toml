@@ -1,0 +1,143 @@
+id = "chartboost"
+name = "Chartboost SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked against com.chartboost:chartboost-sdk 9.2.1 (Maven Central AAR) and the
+# ChartboostSDK 9.14.2 podspec and framework headers. The Chartboost Mediation SDK is a separate
+# product and is not covered by these signals.
+[signals]
+android_packages = ["com.chartboost.sdk"]
+android_manifest = ["com.chartboost.sdk.view.CBImpressionActivity"]
+ios_frameworks = ["ChartboostSDK"]
+# CHB: CHBInterstitial, CHBBanner, CHBRewarded, CHBDataUseConsent. Chartboost: the Chartboost class.
+ios_objc_prefixes = ["CHB", "Chartboost"]
+lockfile_names = ["maven:com.chartboost:chartboost-sdk", "pod:ChartboostSDK"]
+
+[[settings]]
+name = "COPPA data use consent"
+platform = "android"
+where = "code: Chartboost.addDataUseConsent(context, new COPPA(boolean))"
+key = "COPPA"
+safe_value = "true"
+doc_url = "https://docs.chartboost.com/en/monetization/integrate/android/sdk-privacy-methods"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+id = "owner_loopme"
+field = "owner"
+value = "LoopMe Ltd"
+statement = "Chartboost's Publisher Terms (last updated Nov 19, 2025) are with LoopMe Ltd, an English limited company (no. 07979184), London; services may be provided by its Affiliates, including Chartboost."
+source_url = "https://docs.chartboost.com/en/legal/terms-conditions/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Chartboost LLC"
+statement = "Chartboost's Publisher Terms define Chartboost as Chartboost LLC, registered office 251 Little Falls Drive, Wilmington, Delaware."
+source_url = "https://docs.chartboost.com/en/legal/terms-conditions/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+id = "parent_loopme"
+field = "parent"
+value = "LoopMe Ltd"
+statement = "ExchangeWire reported on Dec 11, 2024 that LoopMe announced its acquisition of Chartboost from Zynga Inc."
+scope = "Chartboost"
+valid_from = 2024-12-11
+note = "Date is the news report's date; no closing date was found. Not checked in a filing."
+conflicts_with = ["parent_ttwo_ex21"]
+source_url = "https://www.exchangewire.com/blog/2024/12/11/loopme-acquires-chartboost-from-zynga/"
+source_type = "news"
+retrieved = 2026-12-01
+confidence = "low"
+
+[[facts]]
+field = "parent"
+value = "Zynga Inc."
+statement = "Zynga's FY2021 10-K states: 'On August 4, 2021, we acquired 100% of all issued and outstanding share capital of Chartboost'."
+scope = "Chartboost, Inc."
+control_type = "equity"
+valid_from = 2021-08-04
+valid_to = 2024-12-11
+note = "The end date is the date of the news report on LoopMe's purchase, not a filing."
+source_url = "https://www.sec.gov/Archives/edgar/data/1439404/000156459022007217/znga-10k_20211231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "100"
+statement = "Zynga's FY2021 10-K states it acquired 100% of all issued and outstanding share capital of Chartboost on August 4, 2021."
+scope = "Chartboost, Inc., share capital held by Zynga Inc."
+valid_from = 2021-08-04
+valid_to = 2024-12-11
+source_url = "https://www.sec.gov/Archives/edgar/data/1439404/000156459022007217/znga-10k_20211231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Take-Two Interactive Software, Inc."
+statement = "Take-Two's FY2023 10-K states: 'On May 23, 2022, we completed our acquisition of Zynga Inc.'"
+scope = "Zynga Inc. (Chartboost's owner until the LoopMe sale)"
+control_type = "equity"
+valid_from = 2022-05-23
+valid_to = 2024-12-11
+note = "The end date is the date of the news report on LoopMe's purchase of Chartboost."
+source_url = "https://www.sec.gov/Archives/edgar/data/946581/000162828023019851/ttwo-20230331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+id = "parent_ttwo_ex21"
+field = "parent"
+value = "Take-Two Interactive Software, Inc."
+statement = "Take-Two's FY2026 10-K Exhibit 21.1 (filed May 22, 2026) lists Chartboost B.V. (Netherlands) and Chartboost Tech, S.L. (Spain) as subsidiaries."
+scope = "Chartboost B.V.; Chartboost Tech, S.L."
+note = "These entities are not the Chartboost LLC named in the current publisher terms; it is not clear whether they still relate to the SDK."
+conflicts_with = ["parent_loopme"]
+source_url = "https://www.sec.gov/Archives/edgar/data/946581/000162828026037434/ex-21103312026.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "Chartboost's Publisher Terms describe LoopMe Ltd as an English limited company (company no. 07979184)."
+scope = "LoopMe Ltd (England)"
+source_url = "https://docs.chartboost.com/en/legal/terms-conditions/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "GB"
+statement = "Chartboost's Publisher Terms give LoopMe Ltd's registered office as Second Floor, The Sans, 20 St. John's Square, London, EC1M 4AH."
+scope = "LoopMe Ltd"
+source_url = "https://docs.chartboost.com/en/legal/terms-conditions/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Chartboost's Publisher Terms give Chartboost LLC's registered office as 251 Little Falls Drive, Wilmington, Delaware."
+scope = "Chartboost LLC (Delaware)"
+note = "A registered office address; the terms do not state the state of formation in words."
+source_url = "https://docs.chartboost.com/en/legal/terms-conditions/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"

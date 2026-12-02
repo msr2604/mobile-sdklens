@@ -17,16 +17,31 @@ Phase 1 (Android). What exists today:
 - data reach from permissions, and SDK settings found in the manifest;
 - JSON output with a versioned schema ([docs/output-schema.md](docs/output-schema.md)) and
   Markdown output;
+- the `origin` and `kids` reports, SARIF output, and a `sdklens.toml` config file;
 - the SDK registry format, a validator, and the first SDKs (detection signals and settings;
   ownership facts are not added yet).
 
 ```
 python -m pip install -e ".[dev]"
-sdklens scan app.apk                       # JSON
-sdklens scan base.apk split_config.arm64_v8a.apk --format markdown
-sdklens scan app.aab -o result.json
+sdklens scan app.apk                       # JSON, with both reports
+sdklens scan app.ipa --format markdown     # for people to read
+sdklens scan app.aab --reports origin      # only the origin report
+sdklens scan app.apk --format sarif -o sdklens.sarif   # for code-scanning tools
+sdklens scan app.apk --min-confidence medium
 sdklens registry validate
 ```
+
+Two reports follow the scan summary:
+
+- `origin`: who owns each SDK (owner, parents, percentages, control by shares or by contracts),
+  the countries named for them with sources, and whether the DOJ 28 CFR 202.601 list or the
+  PADFA list names those countries. It also explains the DOJ rule's data thresholds in plain
+  words. Evidence for review, not legal advice.
+- `kids`: ad, analytics, attribution and tracking SDKs, their child-safety settings (safe,
+  not safe, not found, set in code), the age-signal APIs, and the data that matters for
+  children. It does not decide whether an app is for children.
+
+Options can also live in a `sdklens.toml` file; see [docs/configuration.md](docs/configuration.md).
 
 Exit codes: 0 when the scan ran, 2 for a usage error, 3 when the app cannot be read.
 

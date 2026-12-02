@@ -1,0 +1,74 @@
+id = "sensors_data"
+name = "Sensors Analytics SDK (神策数据)"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals: https://github.com/sensorsdata/sa-sdk-android (module manifests, package names)
+#          https://github.com/sensorsdata/sa-sdk-ios (SensorsAnalyticsSDK.podspec)
+#          https://central.sonatype.com/namespace/com.sensorsdata.analytics.android
+#          https://pub.dev/packages/sensors_analytics_flutter_plugin
+[signals]
+android_packages = ["com.sensorsdata.analytics"]
+android_manifest = [
+    "com.sensorsdata.analytics.android.sdk.data.SensorsDataContentProvider",
+    "com.sensorsdata.analytics.android.MainProcessName",
+    "com.sensorsdata.analytics.android.version",
+]
+ios_frameworks = ["SensorsAnalyticsSDK"]
+ios_objc_prefixes = ["SensorsAnalytics"]
+lockfile_names = [
+    "maven:com.sensorsdata.analytics.android:SensorsAnalyticsSDK",
+    "pod:SensorsAnalyticsSDK",
+    "pub:sensors_analytics_flutter_plugin",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "神策网络科技（北京）有限公司 (Sensors Data Network Technology (Beijing) Co., Ltd.)"
+statement = "The Sensors Data SDK privacy policy (effective 2026-11-19) names 神策网络科技（北京）有限公司 as the provider, registered at 北京市海淀区东北旺西路8号中关村软件园17号楼三层C301室."
+source_url = "https://manual.sensorsdata.cn/sa/docs/tech_sdk_client_privacy_policy/v0204"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Sensors Data Network Technology (Beijing) Co., Ltd."
+statement = "The English version of the Sensors Data SDK privacy policy (last modified 2024-12-27) names Sensors Data Network Technology (Beijing) Co., Ltd. as the provider."
+source_url = "https://manual.sensorsdata.cn/sa/docs/tech_sdk_client_privacy_policy_english/v0204"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The Sensors Data SDK privacy policy gives 神策网络科技（北京）有限公司's registered address in Haidian District, Beijing."
+scope = "神策网络科技（北京）有限公司"
+source_url = "https://manual.sensorsdata.cn/sa/docs/tech_sdk_client_privacy_policy/v0204"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The official sa-sdk-android README says Sensors Data (神策数据) belongs to 神策网络科技（北京）有限公司 and that the company is headquartered in Beijing."
+scope = "神策网络科技（北京）有限公司"
+source_url = "https://github.com/sensorsdata/sa-sdk-android"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-01 for 'Sensors Data', 'Sensors Network Technology' and the legal name 神策网络科技（北京）有限公司 returned no LEI record."
+scope = "神策网络科技（北京）有限公司"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Sensors%20Data"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

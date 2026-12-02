@@ -16,7 +16,16 @@ android_manifest = [
     "com.facebook.FacebookActivity",
     "com.facebook.sdk.ApplicationId",
 ]
-ios_frameworks = ["FBSDKCoreKit", "FBSDKLoginKit", "FBSDKShareKit", "FBAudienceNetwork"]
+ios_frameworks = [
+    "FBSDKCoreKit", "FBSDKLoginKit", "FBSDKShareKit", "FBAudienceNetwork", "FBSDKCoreKit_Basics",
+    "FBAEMKit", "FBSDKGamingServicesKit", "FacebookCore", "FacebookBasics", "FacebookAEM",
+    "FacebookLogin", "FacebookShare", "FacebookGamingServices",
+]
+ios_bundles = [
+    "FBAudienceNetwork.bundle", "Facebook_FacebookCore.bundle", "Facebook_FacebookBasics.bundle",
+    "Facebook_FacebookAEM.bundle", "Facebook_FacebookLogin.bundle",
+    "Facebook_FacebookShare.bundle",
+]
 ios_objc_prefixes = ["FBSDK"]
 lockfile_names = [
     "maven:com.facebook.android:facebook-android-sdk",

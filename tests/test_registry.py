@@ -349,7 +349,7 @@ def test_repo_registry_is_valid() -> None:
 def test_repo_registry_seed() -> None:
     registry = load()
     ids = {sdk.id for sdk in registry.sdks}
-    assert ids == {
+    assert ids >= {  # the seed; later SDK files add to it
         "firebase_analytics",
         "google_mobile_ads",
         "facebook_sdk",

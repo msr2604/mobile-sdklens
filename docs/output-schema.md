@@ -1,6 +1,7 @@
 # sdklens scan output (JSON, schema version 1)
 
-`sdklens scan APP --format json` prints one JSON object. This page describes every field.
+`sdklens scan APP --format json` prints one JSON object. Options are in
+[configuration.md](configuration.md). This page describes every field.
 Fields are never renamed or removed within a schema version. New fields may be added, and are
 marked here as added; programs should ignore fields they do not know.
 Programs reading the output should check `schema_version` first.
@@ -28,6 +29,8 @@ stable interface; use the JSON for tools.
 | `notes` | list of strings | Other things that affect the result (renamed code, Flutter or React Native code not read yet, no arm64 slice, how static iOS SDKs are found) |
 | `stats` | object | Counts. Android: `dex_files`, `classes`, `packages`, `renamed_classes`, `manifest_components`, `native_libraries`, `version_files`. iOS: `binaries`, `encrypted_binaries`, `frameworks`, `resource_bundles`, `privacy_manifests`, `objc_classes`, `objc_classes_imported`, `linked_libraries`, `usage_descriptions` |
 | `limits` | string | The limits of the scan, in plain words. Every output carries it |
+| `display` | object | `min_confidence` (the `--min-confidence` level), `hidden_findings` (how many SDKs found were left out of `findings` and the reports because their confidence is lower) and `hidden_sdk_ids`. Added within version 1 |
+| `reports` | object | One object per report chosen with `--reports`: `origin` and `kids`, described below. Empty when no report is chosen. Added within version 1 |
 
 ## `app`
 
@@ -78,7 +81,7 @@ empty when unused: `id`, `scope` (the entity or region the fact is about), `cont
 `historical` is `true` when the fact has a `valid_to`: it is kept for the record and left out
 of the summary lists. `disputed` is `true` when the fact is on either side of a disagreement.
 
-The `origin` report (phase 3) adds countries-of-concern checks on top of these facts.
+The `origin` report adds the country-list checks on top of these facts (see `reports.origin`).
 
 ### Evidence items
 
@@ -211,12 +214,91 @@ A root has two segments (`io.sentry`), plus one more while it is a namespace sha
 libraries (`com.google.android.gms.common`, `io.github.alice`). The lists are in
 `src/sdklens/core/data/namespaces.toml`.
 
+## `reports.origin`
+
+Added within version 1. For each SDK found: its current owner chain, the countries the registry
+names for it, and which chosen country lists name those countries. Evidence for review, not
+legal advice; it never says whether a rule applies.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `limits` | string | The report's limits note |
+| `min_confidence`, `hidden_below_min_confidence` | string, integer | As in `display` |
+| `country_lists` | list | The lists applied: `id`, `label` (`DOJ 28 CFR 202.601 list`, `PADFA list`), `citation`, `countries`, `note`, `source_url`, `source_type`, `retrieved`, `confidence` |
+| `ownership_tests` | list | The ownership test behind each list applied: `list`, `percent` (50 for the DOJ rule, 20 for PADFA), `text`, `citation`, `source_url`, `retrieved` |
+| `summary` | object | How many SDKs have each `status`: `listed`, `not_listed`, `owner_unknown`, `sources_disagree` |
+| `sdks` | list | One item per SDK found; see below |
+| `doj_context` | object or null | The DOJ rule's sensitive-data categories and bulk thresholds; `null` when the DOJ list is not applied; see below |
+
+Each `sdks[]` item:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `sdk_id`, `name`, `category`, `confidence` | string | As in `findings` |
+| `status` | string | `sources_disagree` when some facts disagree; else `listed` when a current country fact names a country on a chosen list; `not_listed` when none does; `owner_unknown` when the registry has no owner or country facts |
+| `owner_known` | boolean | `false` when the registry marks the owner as unknown |
+| `sources_disagree` | boolean | Some facts are marked as disagreeing; both sides are listed |
+| `contractual_control` | boolean | A parent in the current chain controls by contracts (VIE), not shares |
+| `lists` | list of strings | Ids of the chosen lists that name one of the SDK's current countries |
+| `owner_chain` | list | Current `owner`, `parent`, `ultimate_parent` and `ownership_percent` facts, in that order, grouped when several sources state the same: `role`, `value`, `scope`, `control_type`, `note`, `disputed`, `sources` (each `url`, `source_type`, `retrieved`, `confidence`) |
+| `countries` | list | Current country facts: `field` (`country_incorporation` or `country_hq`), `code`, `name`, `scope`, `lists` (each `id`, `label`, `citation`, `source_url`, `retrieved`), `disputed`, `note`, `source` |
+| `historical` | list | Facts with a `valid_to` (former owners and parents): `field`, `value`, `scope`, `valid_from`, `valid_to`, `note`, `source`. Never counted as current |
+
+`doj_context`: `note`, `window` (`at any point in the preceding 12 months`), `citation`,
+`source_url`, `retrieved`; `categories` (each `id`, `label`, `more_than`, `counted` (`US devices`
+or `US persons`), `applies_if` (the threshold in plain words), `app_can_reach`, `reach` (the
+`data_reach` categories behind it: `category`, `label`, `attributed_to`), `note`, `definition`,
+`definition_url`); and `other` (kinds of data with no threshold check: `id`, `text`, `citation`,
+`source_url`, `retrieved`). sdklens cannot know how many users an app has, so it never says
+whether a threshold is met. The thresholds are data, in
+`src/sdklens/reports/origin/data/doj_rule.toml`.
+
+## `reports.kids`
+
+Added within version 1. Ad, analytics, attribution and tracking SDKs, their child-safety
+settings, the age-signal APIs and the data that matters for children. It does not decide
+whether an app is directed to children.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `scope_note`, `limits` | string | What the report does and does not do |
+| `min_confidence`, `hidden_below_min_confidence` | string, integer | As in `display` |
+| `summary` | object | `sdks` (how many are listed) and a count per setting `status` |
+| `sdks` | list | SDKs whose registry category is `ads`, `analytics` or `attribution`, or whose own privacy manifest says `NSPrivacyTracking` is true: `sdk_id`, `name`, `category`, `confidence`, `reasons`, `settings`, `privacy_manifests` (`location`, `tracking`, `tracking_domains`, `error`) |
+| `age_signals` | list | `id`, `name`, `found`, `kind`, as in the top-level `age_signals` |
+| `data_reach` | list | Data-reach categories that matter for children (location, contacts, camera, microphone, advertising ID): `category`, `label`, `attributed_to`, `basis` |
+| `rules` | list | The rules cited: `id`, `text`, `citation`, `source_url`, `retrieved` (from `src/sdklens/reports/kids/data/coppa.toml`) |
+
+Each setting has `name`, `key`, `where`, `value`, `safe_value`, `location`, `doc_url`,
+`status_text` and `status`, one of: `found_safe`, `found_unsafe`, `not_found` (not in the build,
+so the SDK's default applies), `set_in_code` (not visible in a built app; see `doc_url`),
+`server_side` (the registry says it is set on a server), `unresolved`, `not_checked`.
+
+## SARIF
+
+`--format sarif` prints a SARIF 2.1.0 log with one run. Rules and results come from the reports
+chosen; every result's location is the scanned file (its path relative to the current folder,
+or its name). Levels are `note` or `warning`, never `error`.
+
+| Rule | Level | One result per |
+|---|---|---|
+| `sdklens/origin/listed-country` | warning | SDK whose owner's country is on a chosen list |
+| `sdklens/origin/sources-disagree` | warning | SDK whose sources disagree |
+| `sdklens/origin/owner-unknown` | note | SDK with no owner or country facts |
+| `sdklens/origin/not-listed` | note | other SDK found |
+| `sdklens/kids/third-party-sdk` | note | SDK listed by the kids report |
+| `sdklens/kids/unsafe-setting` | warning | child-safety setting set to a value that is not the safer one |
+| `sdklens/kids/missing-setting` | note | child-safety setting not found in the build |
+
+Each result's `properties` has `report`, `sdk_id` and `confidence` (and `setting` and `status`
+for settings).
+
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | 0 | The scan ran (whether or not SDKs were found) |
-| 2 | Usage error: bad arguments, a file that does not exist, an input kind sdklens does not read yet, or a registry with errors |
+| 2 | Usage error: bad arguments or config file (docs/configuration.md), a file that does not exist, an input kind sdklens does not read yet, or a registry with errors |
 | 3 | The app could not be read (not a zip, no manifest or Info.plist, corrupt manifest) |
 
 A part of the app that cannot be read (for example one malformed DEX file, or an iOS binary

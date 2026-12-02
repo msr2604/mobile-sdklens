@@ -5,7 +5,13 @@ platforms = ["android", "ios"]
 
 [signals]
 android_packages = ["com.pushwoosh"]
-ios_frameworks = ["Pushwoosh"]
+ios_frameworks = [
+    "Pushwoosh", "PushwooshFramework", "PushwooshCore", "PushwooshBridge",
+    "PushwooshLiveActivities", "PushwooshInboxKit", "PushwooshNotificationUI", "PushwooshInApp",
+    "PushwooshVoIP", "PushwooshForegroundPush", "PushwooshKeychain", "PushwooshGRPC",
+    "PushwooshGeozones",
+]
+ios_objc_prefixes = ["Pushwoosh"]
 lockfile_names = [
     "maven:com.pushwoosh:pushwoosh",
     "pod:Pushwoosh",

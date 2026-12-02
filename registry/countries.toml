@@ -51,6 +51,38 @@ name = "Israel"
 code = "KY"
 name = "Cayman Islands"
 
+[[country]]
+code = "DE"
+name = "Germany"
+
+[[country]]
+code = "FR"
+name = "France"
+
+[[country]]
+code = "GB"
+name = "United Kingdom"
+
+[[country]]
+code = "IN"
+name = "India"
+
+[[country]]
+code = "LU"
+name = "Luxembourg"
+
+[[country]]
+code = "NL"
+name = "Netherlands"
+
+[[country]]
+code = "NZ"
+name = "New Zealand"
+
+[[country]]
+code = "SG"
+name = "Singapore"
+
 [[list]]
 id = "doj_28cfr202_601"
 name = "Countries of concern under the DOJ Data Security Program (28 CFR 202.601)"

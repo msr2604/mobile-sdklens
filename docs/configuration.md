@@ -1,0 +1,55 @@
+# Configuring sdklens
+
+`sdklens scan` takes its options from three places. The first one that sets an option wins:
+
+1. command-line flags;
+2. a config file, `sdklens.toml`;
+3. the defaults below.
+
+The scan itself (reading the app, matching the registry) runs once, whichever reports are
+chosen.
+
+## Flags
+
+| Flag | Values | Default | Meaning |
+|---|---|---|---|
+| `--reports` | `origin`, `kids`, comma-separated | both | Reports to add after the scan summary |
+| `--format` | `json`, `markdown`, `sarif`, comma-separated | `json` | Output format(s). Several formats need `-o` |
+| `-o`, `--output` | a path | standard output | With one format, the file to write. With several, sdklens writes one file per format, replacing the suffix: `-o out` gives `out.json`, `out.md`, `out.sarif` |
+| `--min-confidence` | `low`, `medium`, `high` | `low` (show all) | Leave out SDKs found with a lower confidence. The JSON still says how many were left out (`display.hidden_findings`) |
+| `--country-lists` | `doj`, `padfa` (or the list ids in `registry/countries.toml`), comma-separated | both | Country lists the `origin` report applies |
+| `--registry` | a folder | `registry/` of this checkout | The registry to use |
+| `--config` | a path | see below | The config file to read |
+
+## The config file
+
+Without `--config`, sdklens looks for `sdklens.toml` in the current folder, then in the folder
+of the first app path given. Only the first file found is read.
+
+```toml
+# sdklens.toml
+reports = ["origin", "kids"]      # or ["origin"], ["kids"], []
+formats = ["markdown"]            # json, markdown, sarif
+min_confidence = "medium"         # low, medium, high
+registry = "../sdklens-registry"  # relative to this file's folder
+country_lists = ["doj", "padfa"]  # doj, padfa, or list ids from registry/countries.toml
+```
+
+Every key is optional. Lists may also be written as one comma-separated string
+(`reports = "origin,kids"`).
+
+## Errors
+
+sdklens exits with code 2 and says what is wrong when:
+
+- the config file is not valid TOML, has a key not listed above, or a value of the wrong type;
+- a report, format, confidence level or country list is not one sdklens knows;
+- `--config` names a file that does not exist, or the registry path has no valid registry;
+- several formats are asked for without `-o`.
+
+## Adding a report
+
+A report is a module under `src/sdklens/reports/<name>/` that imports only `sdklens.core`. It
+has a `name` and a `build(result, context)` method that returns a `ReportOutput` (a JSON object,
+Markdown lines, SARIF rules and results; see `src/sdklens/core/reporting.py`). Register it in
+`reports()` in `src/sdklens/cli/main.py`. The core does not change.

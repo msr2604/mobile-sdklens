@@ -447,21 +447,3 @@ def test_cli_scan_app_folder(tmp_path: Path, capsys: pytest.CaptureFixture[str])
     folder = write_app(tmp_path / "KidsGame.app", kids_game())
     assert main(["scan", str(folder)]) == 0
     assert json.loads(capsys.readouterr().out)["app"]["input_kind"] == "ios_app"
-
-
-def test_proposed_ios_signals_fit_the_registry() -> None:
-    """registry/proposed_ios_signals.toml names real SDK ids and real signal fields, keeps the
-    existing values, and gives an https source for every SDK."""
-    import tomllib
-
-    root = Path(__file__).parent.parent / "registry"
-    proposal = tomllib.loads((root / "proposed_ios_signals.toml").read_text("utf-8"))
-    registry = load(root)
-    fields = {"ios_frameworks", "ios_bundles", "ios_objc_prefixes"}
-    for sdk_id, entry in proposal.items():
-        current = registry.sdk(sdk_id).signals
-        assert set(entry) - {"sources", "notes"} <= fields, sdk_id
-        assert entry["sources"] and all(u.startswith("https://") for u in entry["sources"])
-        for name in fields & set(entry):
-            assert set(getattr(current, name)) <= set(entry[name]), (sdk_id, name)
-            assert all(len(p) > 2 for p in entry.get("ios_objc_prefixes", ())), sdk_id

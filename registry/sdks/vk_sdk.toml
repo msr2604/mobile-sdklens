@@ -1,0 +1,177 @@
+id = "vk_sdk"
+name = "VK ID SDK / VK SDK"
+category = "auth"
+platforms = ["android", "ios"]
+
+# Signals:
+#   https://github.com/VKCOM/vkid-android-sdk (com.vk.id:vkid; sources under com/vk/id)
+#   https://github.com/VKCOM/vk-android-sdk (com.vk:android-sdk-core, com.vk:android-sdk-api;
+#     sources under com/vk/api/sdk and com/vk/sdk)
+#   https://github.com/VKCOM/vkid-ios-sdk (pods VKID, VKIDCore; SPM products VKID, VKIDCore)
+#   https://github.com/VKCOM/vk-ios-sdk (legacy pod VK-ios-sdk, module VK_ios_sdk, VKSdkFramework)
+# Never the bare com.vk root.
+[signals]
+android_packages = ["com.vk.id", "com.vk.api.sdk", "com.vk.sdk"]
+ios_frameworks = ["VKID", "VKIDCore", "VK_ios_sdk", "VKSdkFramework"]
+lockfile_names = [
+    "maven:com.vk.id:vkid",
+    "maven:com.vk:android-sdk-core",
+    "maven:com.vk:android-sdk-api",
+    "pod:VKID",
+    "pod:VKIDCore",
+    "pod:VK-ios-sdk",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "VK LLC (ООО «ВК»)"
+statement = "The Offer on use of VK ID (version in force from 2026-08-19) is an offer of ООО «ВК» (OGRN 1027739850962, Leningradsky pr. 39, str. 79, Moscow) to the Partner."
+source_url = "https://id.vk.ru/about/business/go/legal/vkid/offer"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "VK LLC (ООО «ВК»)"
+statement = "The VK developer platform rules (revision of 2026-08-19) name ООО «ВК» as the platform operator and say that using a tool such as OAuth or VK ID also means accepting the VK ID offer."
+source_url = "https://dev.vk.ru/ru/rules"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "V Kontakte LLC (ООО «В Контакте»)"
+statement = "The VK ID Android SDK's MIT LICENSE reads 'Copyright © 2023 V Kontakte LLC'."
+valid_to = 2025-12-31
+note = "Former operator. MKPAO VK's 2025 IFRS statements (Note 10) say ООО «В Контакте» was merged into ООО «ВК» by 31 December 2025 (no exact date given). The MyTracker license page still says VK ID is provided by V Kontakte LLC (OGRN 1079847035179, St. Petersburg)."
+source_url = "https://github.com/VKCOM/vkid-android-sdk/blob/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "ООО «ВК» (VK LLC)"
+statement = "Note 10 of MKPAO VK's 2025 IFRS statements says that, as at 31 December 2025, ООО «В Контакте» was reorganised by merger into ООО «ВК»."
+scope = "ООО «В Контакте» (V Kontakte LLC)"
+control_type = "equity"
+valid_to = 2025-12-31
+note = "Before the merger the same note lists ООО «В Контакте» as a 100%-owned subsidiary at 31 Dec 2024."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "МКПАО «ВК» (VK IPJSC)"
+statement = "Note 10 of the audited 2025 IFRS consolidated statements of MKPAO VK, in VK's 2025 annual report, lists ООО «ВК» (online portal services, online games, social network) as a significant subsidiary with a 100.0% effective interest at 31 Dec 2025 and 2024."
+scope = "ООО «ВК» (VK LLC)"
+control_type = "equity"
+note = "The 100% is the combined direct and indirect effective interest; the same note lists ООО «Компания ВК» as a 100%-owned holding company."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "100.0% (effective, direct and indirect)"
+statement = "MKPAO VK's 2025 IFRS statements (Note 10) give a 100.0% combined direct and indirect effective interest in ООО «ВК» at 31 December 2025."
+scope = "МКПАО «ВК» in ООО «ВК»"
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "АО «МФ Технологии» (JSC MF Technologies)"
+statement = "Note 1 of MKPAO VK's 2025 IFRS statements says the parent company of MKPAO VK is АО «МФ Технологии», which has no single controlling shareholder."
+scope = "МКПАО «ВК»"
+control_type = "unknown"
+note = "Note 23 of the same statements says that at 31 Dec 2025 the Russian Federation has significant influence over АО «СОГАЗ», one of the shareholders of АО «МФ Технологии», and controls another group of its shareholders; decisions on significant matters of АО «МФ Технологии» need the consent of both shareholder groups."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "АО «МФ Технологии» (JSC MF Technologies)"
+statement = "MKPAO VK's 2025 IFRS statements name АО «МФ Технологии» as the parent company of MKPAO VK and say it has no single controlling shareholder."
+control_type = "unknown"
+note = "Highest entity named in the filing. The filing does not name a controlling party above it."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "MKPAO VK's 2025 IFRS statements say it was registered on 26 September 2023 as an international public joint-stock company under Russian law, at Oktyabrskaya ul. 12, Kaliningrad."
+scope = "МКПАО «ВК»"
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "VK's partner offer (effective 2026-10-01) names ООО «ВК» (OGRN 1027739850962), Leningradsky pr. 39/79, Moscow, РФ (Russian Federation)."
+scope = "ООО «ВК» (VK LLC)"
+source_url = "https://help.mail.ru/legal/terms/adsvk/partners-doc-offer-for-residents/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "VK's partner offer (effective 2026-10-01) gives ООО «ВК»'s address as 125167, Leningradsky pr. 39/79, Moscow, Russian Federation."
+scope = "ООО «ВК» (VK LLC)"
+source_url = "https://help.mail.ru/legal/terms/adsvk/partners-doc-offer-for-residents/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-01 by registration number 1027739850962 and by name for ООО «ВК», МКПАО «ВК» and АО «МФ Технологии» returned no LEI record."
+scope = "ООО «ВК», МКПАО «ВК», АО «МФ Технологии»"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[entity.registeredAs]=1027739850962"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "VK Company Limited (formerly Mail.ru Group Limited)"
+statement = "VK's 2025 annual report says the Company was registered in Russia in 2023 on completing its redomiciliation from the British Virgin Islands; its IFRS statements give the Russian registration date as 26 September 2023."
+valid_to = 2023-09-26
+note = "Before redomiciliation the group's top company was VK Company Limited, a British Virgin Islands company (VG is not in countries.toml). It is the same company, now МКПАО «ВК», not a separate former owner."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "2138009IXUP41SPL5B50"
+statement = "GLEIF lists LEI 2138009IXUP41SPL5B50 (registration status RETIRED, entity INACTIVE) for VK COMPANY LIMITED, previous legal name MAIL.RU GROUP LIMITED, jurisdiction VG (Road Town), headquarters Limassol, Cyprus."
+scope = "VK Company Limited, former top company"
+lei_status = "retired"
+valid_to = 2023-09-26
+note = "Jurisdiction British Virgin Islands and HQ Cyprus; VG and CY are not in countries.toml."
+source_url = "https://api.gleif.org/api/v1/lei-records/2138009IXUP41SPL5B50"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

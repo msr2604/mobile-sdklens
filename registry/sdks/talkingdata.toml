@@ -1,0 +1,55 @@
+id = "talkingdata"
+name = "TalkingData SDK (App Analytics)"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals: official TalkingData GitHub wrappers, which import the native SDK classes:
+#   https://github.com/TalkingData/TalkingDataSDK_ReactNative (com.tendcloud.tenddata.TalkingDataSDK; iOS TalkingDataSDK.h)
+#   https://github.com/TalkingData/AppAnalytics_SDK_ReactNative (com.tendcloud.tenddata.TCAgent; iOS TalkingData.h)
+# The native SDK is downloaded from https://www.talkingdata.com/spa/sdk/ ; no Maven/CocoaPods coordinates
+# were found in official sources, so no lockfile names are listed.
+[signals]
+android_packages = ["com.tendcloud.tenddata"]
+ios_objc_prefixes = ["TalkingData"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "北京腾云天下科技有限公司 (Beijing Tendcloud Tianxia Technology Co., Ltd.)"
+statement = "The TalkingData SDK privacy policy (Chinese, last updated 2026-06-12) names 北京腾云天下科技有限公司 as the SDK provider and lists 苏州腾云天下数据科技有限公司 as an affiliate."
+source_url = "https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Beijing Tendcloud Tianxia Technology Co., Ltd."
+statement = "TalkingData's SDK compliance guideline names 'Beijing Tengyun Tianxia Technology Co., Ltd.' in its privacy-policy template and 'Beijing Tendcloud Tianxia Technology Co., Ltd.' in its footer."
+note = "Two English renderings of the same Chinese name 北京腾云天下科技有限公司."
+source_url = "https://www.talkingdata.com/safety.jsp"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The TalkingData SDK privacy policy names 北京腾云天下科技有限公司 (a Beijing company) as provider and shows Beijing ICP filing 京ICP备12005794号."
+scope = "北京腾云天下科技有限公司"
+source_url = "https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-01 for 'TalkingData', 'Tendcloud', 'Tengyun Tianxia' and the legal name 北京腾云天下科技有限公司 returned no LEI record."
+scope = "北京腾云天下科技有限公司"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=TalkingData"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

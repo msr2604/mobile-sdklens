@@ -5,7 +5,8 @@ platforms = ["android", "ios"]
 
 [signals]
 android_packages = ["cn.jpush", "cn.jiguang"]
-ios_objc_prefixes = ["JPUSHService"]
+ios_frameworks = ["JPush"]
+ios_objc_prefixes = ["JPUSHService", "JPUSH", "JPush"]
 lockfile_names = [
     "maven:cn.jiguang.sdk:jpush",
     "pod:JPush",

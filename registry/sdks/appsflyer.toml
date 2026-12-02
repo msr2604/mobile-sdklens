@@ -6,6 +6,7 @@ platforms = ["android", "ios"]
 [signals]
 android_packages = ["com.appsflyer"]
 ios_frameworks = ["AppsFlyerLib"]
+ios_bundles = ["AppsFlyerLib_Privacy.bundle"]
 ios_objc_prefixes = ["AppsFlyer"]
 lockfile_names = [
     "maven:com.appsflyer:af-android-sdk",

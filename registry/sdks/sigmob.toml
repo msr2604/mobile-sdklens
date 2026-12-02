@@ -1,0 +1,59 @@
+id = "sigmob"
+name = "Sigmob ad SDK (WindSDK)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals:
+# - Android packages and iOS frameworks: the SDK table in Sigmob's own privacy policy (updated
+#   2026-07-07), which lists "com.czhj.sdk（公用 common 库）和 com.sigmob.sdk（sigmob 库）" for Android
+#   and "WindFoundation.xcframework和WindSDK" for iOS:
+#   https://sig-com-docs.oss-cn-beijing.aliyuncs.com/privacy-policy/prod/sigmob/index.md
+#   (the policy text loaded by https://www.sigmob.com/ policy page)
+# - iOS pod: CocoaPods trunk podspec SigmobAd-iOS 5.2.0 (homepage https://www.sigmob.com/, author
+#   @sigmob.com), https://trunk.cocoapods.org/api/v1/pods/SigmobAd-iOS
+[signals]
+android_packages = ["com.sigmob.sdk", "com.czhj.sdk"]
+ios_frameworks = ["WindSDK", "WindFoundation"]
+lockfile_names = ["pod:SigmobAd-iOS"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "北京创智汇聚科技股份有限公司 (Beijing Chuangzhi Huiju Technology Co., Ltd.)"
+statement = "Sigmob's privacy policy (updated 2026-07-07, effective 2026-09-10) names 北京创智汇聚科技股份有限公司 ('我们' or 'Sigmob') as provider of its products including the Sigmob广告SDK, registered at 北京市石景山区料仓路6号院15号楼7层101B室."
+note = "English rendering is ours; the policy gives only the Chinese name."
+source_url = "https://sig-com-docs.oss-cn-beijing.aliyuncs.com/privacy-policy/prod/sigmob/index.md"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "北京创智汇聚科技股份有限公司"
+statement = "The sigmob.com site footer reads '© 2017-2024 Sigmob 北京创智汇聚科技股份有限公司' and shows ICP filing 京ICP备18001193号-1."
+source_url = "https://www.sigmob.com/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Sigmob's privacy policy gives the registered address of 北京创智汇聚科技股份有限公司 in Shijingshan District, Beijing, and says personal information collected in the PRC is stored in the PRC."
+scope = "北京创智汇聚科技股份有限公司"
+source_url = "https://sig-com-docs.oss-cn-beijing.aliyuncs.com/privacy-policy/prod/sigmob/index.md"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches on 2026-12-01 for 'Sigmob', '创智汇聚' and 'Chuangzhi Huiju' returned no LEI record."
+scope = "北京创智汇聚科技股份有限公司"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Sigmob"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

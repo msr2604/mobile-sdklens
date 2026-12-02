@@ -64,7 +64,7 @@ def _app(tmp_path: Path) -> Path:
                     "com.google.android.gms.ads.MobileAds",
                     "com.google.android.gms.measurement.AppMeasurement",
                     "com.example.app.App",
-                    "io.sentry.Sentry",
+                    "io.exampletrack.Tracker",
                 ]
             ),
             "play-services-ads-lite.properties": b"version=24.0.0\n",
@@ -94,7 +94,11 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         "notes",
         "stats",
         "limits",
+        "display",
+        "reports",
     }
+    assert set(doc["reports"]) == {"origin", "kids"}  # both reports by default
+    assert doc["display"] == {"min_confidence": "low", "hidden_findings": 0, "hidden_sdk_ids": []}
     assert doc["app"]["id"] == "com.example.app" and doc["app"]["files"] == ["app.apk"]
     found = {f["sdk_id"]: f for f in doc["findings"]}
     assert set(found) == {"google_mobile_ads", "firebase_analytics"}
@@ -115,7 +119,7 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert settings["firebase_analytics_collection_enabled"] == "safe"
     assert settings["google_analytics_adid_collection_enabled"] == "not_set"
     assert settings["setAgeRestrictedTreatment"] == "not_visible"
-    assert [r["root"] for r in doc["unmatched"]["package_roots"]] == ["io.sentry"]
+    assert [r["root"] for r in doc["unmatched"]["package_roots"]] == ["io.exampletrack"]
     assert [c["category"] for c in doc["data_reach"]["categories"]] == ["location_precise"]
     assert doc["age_signals"] == [
         {
@@ -139,7 +143,7 @@ def test_scan_markdown_to_file(tmp_path: Path) -> None:
     assert "- Countries named: US" in text
     assert "Source: https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45" in text
     assert "not visible in the manifest; set in code" in text
-    assert "`io.sentry`" in text
+    assert "`io.exampletrack`" in text
 
 
 def test_scan_unreadable_input_exits_3(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

@@ -1,0 +1,183 @@
+id = "mintegral"
+name = "Mintegral ad SDK (MBridge)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals:
+# - Android package and Maven coordinates: Google's open-source Mintegral mediation adapter
+#   (imports com.mbridge.msdk.*, depends on com.mbridge.msdk.oversea:mbridge_android_sdk from
+#   https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea):
+#   https://github.com/googleads/googleads-mobile-android-mediation/tree/main/ThirdPartyAdapters/mintegral
+# - iOS: Mintegral's official repo https://github.com/Mintegral-official/MintegralAdSDK-iOS-new and the
+#   CocoaPods trunk podspec MintegralAdSDK 8.1.9 (MTGSDK*.xcframework, MTGResources bundle),
+#   https://trunk.cocoapods.org/api/v1/pods/MintegralAdSDK
+[signals]
+android_packages = ["com.mbridge.msdk"]
+ios_frameworks = [
+    "MTGSDK", "MTGSDKBidding", "MTGSDKNewInterstitial", "MTGSDKInterstitialVideo",
+    "MTGSDKReward", "MTGSDKBanner", "MTGSDKSplash", "MTGSDKNativeAdvanced",
+]
+ios_bundles = ["MTGResources.bundle"]
+lockfile_names = ["maven:com.mbridge.msdk.oversea:mbridge_android_sdk", "pod:MintegralAdSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "Mintegral North America Inc.; 聚移国际有限公司 Mintegral International Limited; Adlogic Technology Pte. Ltd.; MINTEGRAL PTE. LTD."
+statement = "Mintegral's 2026 entity list, linked from its privacy policy (dated 2026-05-14), names these four companies as jointly responsible for processing personal data of people in areas other than mainland China and the US."
+scope = "Areas other than mainland China and the United States"
+note = "Addresses given: Palo Alto (US); North Point, Hong Kong; and two in Singapore (Singapore needs country code SG, not in countries.toml)."
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Mintegral North America Inc."
+statement = "Mintegral's 2026 entity list names Mintegral North America Inc., 1001 Page Mill Road, Palo Alto, CA, for processing personal data of United States persons."
+scope = "United States persons"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "广州汇世信息科技有限公司; 武汉汇量信息科技有限公司; 北京汇量山河信息科技有限公司"
+statement = "Mintegral's 2026 entity list names 广州汇世信息科技有限公司 (Guangzhou), 武汉汇量信息科技有限公司 (Wuhan) and 北京汇量山河信息科技有限公司 (Beijing) for processing personal data of people in the People's Republic of China."
+scope = "Natural persons located in the PRC"
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Mobvista Inc. (汇量科技有限公司)"
+statement = "Mobvista's 2025 annual report defines Mintegral International Limited as incorporated in Hong Kong on 2013-05-24 and an indirect wholly-owned subsidiary of the Company, and lists it (formerly Dime Freak Technology Limited) with 100% indirect ownership."
+scope = "Mintegral International Limited"
+control_type = "equity"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Mobvista Inc. (汇量科技有限公司)"
+statement = "Note 13 of Mobvista's 2025 annual report lists Mintegral Pte. Ltd. and Adlogic Technology Pte. Ltd. (both Singapore, advertising technology services) as subsidiaries with 100% indirect ownership."
+scope = "Mintegral Pte. Ltd. and Adlogic Technology Pte. Ltd."
+control_type = "equity"
+note = "Place of incorporation is Singapore (needs country code SG, not in countries.toml)."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Mobvista Inc. (汇量科技有限公司)"
+statement = "Note 13 of Mobvista's 2025 annual report lists Beijing Huiliang Shanhe Information Technology Company Limited (Chinese Mainland, limited liability company, advertising technology services) with 100% indirect ownership."
+scope = "北京汇量山河信息科技有限公司 (Beijing Huiliang Shanhe)"
+control_type = "equity"
+note = "Mintegral North America Inc., 广州汇世 and 武汉汇量 are not in the report's list of principal subsidiaries. The report's only VIE (Mobvista Cloud (Beijing)) runs a DevOps platform, not Mintegral."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Mobvista Inc. (汇量科技有限公司)"
+statement = "Mobvista's 2025 annual report says the Company was incorporated in the Cayman Islands on 2018-04-16 as an exempted company, is listed in Hong Kong (stock code 01860), and launched Mintegral, its programmatic advertising platform, in 2015."
+control_type = "equity"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "37.79% of issued shares"
+statement = "Mobvista's 2025 annual report says Seamless Technology Limited holds 594,928,287 shares (37.79% of issued shares) and is wholly owned by Guangzhou Mobvista (廣州匯量網絡科技股份有限公司), in which Mr. DUAN Wei is deemed interested in 56.69%."
+scope = "Seamless Technology Limited (BVI), in Mobvista Inc."
+note = "Seamless also has a short position in 16.20% of issued shares; the report says an investor requested delivery of those shares under a derivative agreement in 2025."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Mobvista's 2025 annual report says Mobvista Inc. was incorporated in the Cayman Islands, registered office P.O. Box 309, Ugland House, Grand Cayman."
+scope = "Mobvista Inc."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "HK"
+statement = "Mobvista's 2025 annual report says Mintegral International Limited was incorporated in Hong Kong with limited liability on 2013-05-24."
+scope = "Mintegral International Limited"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Mobvista's 2025 annual report lists Beijing Huiliang Shanhe Information Technology Company Limited as a limited liability company in Chinese Mainland."
+scope = "北京汇量山河信息科技有限公司"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042905634.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Mintegral's 2026 entity list gives Mintegral North America Inc.'s address as 1001 Page Mill Road, Building One, Suite 200, Palo Alto, CA 94304."
+scope = "Mintegral North America Inc."
+source_url = "https://assets-official.mintegral.com/mintegral/privacy/entities_list_2026.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "GLEIF lists the headquarters address of Mobvista Inc. (汇量科技有限公司) in Tianhe District, Guangzhou, but the record has been LAPSED since 2022."
+scope = "Mobvista Inc."
+note = "Out of date: Mobvista's 2025 annual report gives its headquarters as 1 Raffles Quay, Singapore, and calls Singapore the Group's global headquarter (needs country code SG, not in countries.toml)."
+source_url = "https://api.gleif.org/api/v1/lei-records/655600AW50D7VN363G24"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "655600AW50D7VN363G24"
+statement = "GLEIF lists LEI 655600AW50D7VN363G24 for Mobvista Inc. (汇量科技有限公司), jurisdiction KY, registration status LAPSED (next renewal was due 2022-08-23)."
+scope = "Mobvista Inc."
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/655600AW50D7VN363G24"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-01 for 'Mintegral' and 'Mintegral International' returned no LEI record."
+scope = "Mintegral entities"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Mintegral"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

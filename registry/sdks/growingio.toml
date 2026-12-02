@@ -1,0 +1,108 @@
+id = "growingio"
+name = "GrowingIO SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals: https://github.com/growingio/growingio-sdk-android-autotracker (packages com.growingio.android.*, com.growingio.sdk.*)
+#          https://central.sonatype.com/namespace/com.growingio.android (autotracker, tracker, vds-android-agent)
+#          https://github.com/growingio/growingio-sdk-ios-autotracker (GrowingAnalytics.podspec)
+#          https://github.com/growingio/GrowingSDK-iOS-GrowingCoreKit and GrowingSDK-iOS-GrowingAutoTrackKit (v2 pods)
+[signals]
+android_packages = ["com.growingio.android", "com.growingio.sdk"]
+ios_frameworks = ["GrowingAnalytics", "GrowingCoreKit", "GrowingAutoTrackKit"]
+ios_objc_prefixes = ["GrowingAutotracker", "GrowingTracker"]
+lockfile_names = [
+    "maven:com.growingio.android:autotracker",
+    "maven:com.growingio.android:tracker",
+    "maven:com.growingio.android:vds-android-agent",
+    "pod:GrowingAnalytics",
+    "pod:GrowingCoreKit",
+    "pod:GrowingAutoTrackKit",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "北京易数科技有限公司 (Beijing Yishu Technology Co., Ltd.)"
+statement = "The GrowingIO privacy policy linked from the official Android SDK docs as the 'SDK隐私政策' (updated and effective 2024-11-14) names 北京易数科技有限公司 as the company providing the GIO services; its contact address is 浙江省杭州市余杭区良睦路1399号梦想小镇互联网村15幢 and its contact email is at startdt.com."
+note = "English rendering is a transliteration; the policy gives no English name."
+source_url = "https://accounts.growingio.com/user-privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "杭州比智科技有限公司 (StartDT Technology Co., Ltd., brand 奇点云)"
+statement = "36Kr's company profile lists 杭州比智科技有限公司 as the 100% shareholder of 北京易数科技有限公司 (GrowingIO), and lists a 2022-12 merger/acquisition with 奇点云."
+scope = "北京易数科技有限公司"
+control_type = "equity"
+note = "Secondary source; not checked in the company registry. Reported dates differ: PEdaily (2022-11-28) says 奇点云 and GrowingIO merged in April 2022 to form the StartDT group brand; 36Kr lists 2022-12."
+source_url = "https://pitchhub.36kr.com/project/1678212127011844"
+source_type = "news"
+retrieved = 2026-12-01
+confidence = "low"
+
+[[facts]]
+field = "ownership_percent"
+value = "100% of equity"
+statement = "36Kr's company profile lists 杭州比智科技有限公司 holding 100% of 北京易数科技有限公司 (registered capital RMB 10 million)."
+scope = "杭州比智科技有限公司, in 北京易数科技有限公司"
+source_url = "https://pitchhub.36kr.com/project/1678212127011844"
+source_type = "news"
+retrieved = 2026-12-01
+confidence = "low"
+
+[[facts]]
+field = "parent"
+value = "StartDT (奇点云)"
+statement = "PEdaily reported on 2022-11-28 that in April that year 奇点云 and GrowingIO completed a merger and restructuring (并购重组) and formed the new group brand StartDT."
+scope = "GrowingIO"
+control_type = "unknown"
+note = "The article names brands, not legal entities."
+source_url = "https://news.pedaily.cn/20221128/47037.shtml"
+source_type = "news"
+retrieved = 2026-12-01
+confidence = "low"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "36Kr's profile gives 北京易数科技有限公司 as GrowingIO's registered entity, founded 2015-05-14 in Beijing."
+scope = "北京易数科技有限公司"
+source_url = "https://pitchhub.36kr.com/project/1678212127011844"
+source_type = "news"
+retrieved = 2026-12-01
+confidence = "low"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "36Kr's profile lists 杭州比智科技有限公司 (StartDT Technology Co., Ltd.), founded 2016-11-10, registered at 浙江省杭州市余杭区仓前街道良睦路1399号15幢101-12, with brands 奇点云 and GrowingIO."
+scope = "杭州比智科技有限公司"
+source_url = "https://pitchhub.36kr.com/project/1678378615387144"
+source_type = "news"
+retrieved = 2026-12-01
+confidence = "low"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The GrowingIO privacy policy gives a contact address in Yuhang District, Hangzhou, Zhejiang (浙江省杭州市余杭区良睦路1399号)."
+scope = "北京易数科技有限公司 (contact address)"
+source_url = "https://accounts.growingio.com/user-privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-01 for 'GrowingIO', 'StartDT', 'Hangzhou Bizhi' and the legal names 北京易数科技有限公司 and 杭州比智科技有限公司 returned no LEI record."
+scope = "北京易数科技有限公司 and 杭州比智科技有限公司"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=GrowingIO"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

@@ -1,0 +1,234 @@
+id = "firebase_crashlytics"
+name = "Firebase Crashlytics"
+category = "crash"
+platforms = ["android", "ios"]
+
+# Version files: sdklens derives them from the maven: names below. The legacy Fabric SDK shipped
+# com.crashlytics.sdk.android.crashlytics.properties, which does not follow from a Maven name;
+# Firebase's own 2019 get-started page (archived) lists it.
+# com.crashlytics is the legacy Fabric Crashlytics namespace (Maven group com.crashlytics.sdk.android).
+[signals]
+android_packages = ["com.google.firebase.crashlytics", "com.crashlytics"]
+android_manifest = [
+    "com.google.firebase.components:com.google.firebase.crashlytics.CrashlyticsRegistrar",
+    "com.google.firebase.components:com.google.firebase.crashlytics.ndk.CrashlyticsNdkRegistrar",
+]
+android_native_libs = [
+    "libcrashlytics.so", "libcrashlytics-common.so", "libcrashlytics-handler.so",
+    "libcrashlytics-trampoline.so",
+]
+android_version_files = ["com.crashlytics.sdk.android.crashlytics.properties"]
+ios_frameworks = ["FirebaseCrashlytics", "Crashlytics"]
+ios_objc_prefixes = ["FIRCrashlytics"]
+lockfile_names = [
+    "maven:com.google.firebase:firebase-crashlytics",
+    "maven:com.google.firebase:firebase-crashlytics-ktx",
+    "maven:com.google.firebase:firebase-crashlytics-ndk",
+    "maven:com.crashlytics.sdk.android:crashlytics",
+    "pod:FirebaseCrashlytics",
+    "pod:Crashlytics",
+    "pub:firebase_crashlytics",
+    "npm:@react-native-firebase/crashlytics",
+]
+
+[[settings]]
+name = "Automatic crash report collection"
+platform = "android"
+where = "manifest meta-data in <application>"
+key = "firebase_crashlytics_collection_enabled"
+safe_value = "false"
+doc_url = "https://firebase.google.com/docs/crashlytics/android/customize-crash-reports"
+
+[[settings]]
+name = "Automatic crash report collection"
+platform = "ios"
+where = "Info.plist"
+key = "FirebaseCrashlyticsCollectionEnabled"
+safe_value = "false"
+doc_url = "https://firebase.google.com/docs/crashlytics/ios/customize-crash-reports"
+
+[[settings]]
+name = "Crash report collection (runtime override)"
+platform = "android"
+where = "code: FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(...)"
+key = "setCrashlyticsCollectionEnabled"
+safe_value = "false"
+doc_url = "https://firebase.google.com/docs/crashlytics/android/customize-crash-reports"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "Google LLC"
+statement = "The Firebase Crashlytics and Firebase App Distribution Terms of Service (last updated 2023-06-01) are entered into by Google LLC for developers whose principal place of business or residence is outside EMEA and APAC."
+scope = "Developers outside EMEA and APAC"
+source_url = "https://firebase.google.com/terms/crashlytics"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Google Ireland Limited"
+statement = "The Firebase Crashlytics and Firebase App Distribution Terms of Service are entered into by Google Ireland Limited (Gordon House, Barrow Street, Dublin 4) for developers in Europe, the Middle East or Africa."
+scope = "Developers in EMEA"
+source_url = "https://firebase.google.com/terms/crashlytics"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Google Asia Pacific Pte. Ltd."
+statement = "The Firebase Crashlytics and Firebase App Distribution Terms of Service are entered into by Google Asia Pacific Pte. Ltd. (8 Marina View, Singapore) for developers in the Asia Pacific region."
+scope = "Developers in APAC"
+source_url = "https://firebase.google.com/terms/crashlytics"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Google LLC"
+statement = "Google announced on 2017-01-18 that it had signed an agreement to acquire Fabric from Twitter, and that Crashlytics was expected to become the main crash reporting offering for Firebase."
+valid_from = 2017-01-18
+note = "The date is the announcement of the signed agreement; a closing date was not found. Google was then Google Inc."
+source_url = "https://developers.googleblog.com/welcoming-fabric-to-google/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Twitter, Inc."
+statement = "Twitter's 10-Q for the quarter ended 2017-03-31 states that in January 2017 it divested certain assets related to its Fabric platform (the platform that included Crashlytics)."
+valid_to = 2017-01-18
+note = "Former owner. The filing gives only the month; valid_to uses the date Google announced the agreement."
+source_url = "https://www.sec.gov/Archives/edgar/data/1418091/000156459017008149/twtr-10q_20170331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "7ZW8QJWVPR4P1J1KQY45"
+statement = "GLEIF lists LEI 7ZW8QJWVPR4P1J1KQY45 for GOOGLE LLC, jurisdiction US-DE, status ISSUED."
+scope = "Google LLC"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "YYPPRNO5HB304LHFVG31"
+statement = "GLEIF lists LEI YYPPRNO5HB304LHFVG31 for GOOGLE IRELAND LIMITED, jurisdiction IE, status ISSUED."
+scope = "Google Ireland Limited"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/YYPPRNO5HB304LHFVG31"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "RXU43ANVI3MGLXA9UI89"
+statement = "GLEIF lists LEI RXU43ANVI3MGLXA9UI89 for GOOGLE ASIA PACIFIC PTE. LTD., jurisdiction SG, status ISSUED."
+scope = "Google Asia Pacific Pte. Ltd."
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/RXU43ANVI3MGLXA9UI89"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Alphabet Inc."
+statement = "GLEIF reports ALPHABET INC. (LEI 5493006MHB84DD0ZWV18) as the direct parent of GOOGLE LLC."
+scope = "Google LLC"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Alphabet Inc."
+statement = "GLEIF reports ALPHABET INC. (LEI 5493006MHB84DD0ZWV18) as the ultimate parent of GOOGLE LLC."
+scope = "Google LLC"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Alphabet Inc."
+statement = "Alphabet's 10-K for FY2025, Exhibit 21.01, lists Google LLC (Delaware) as a subsidiary of Alphabet Inc."
+scope = "Google LLC"
+source_url = "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Google LLC is registered in Delaware, USA (jurisdiction US-DE) per its GLEIF LEI record."
+scope = "Google LLC (Delaware)"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "Google Ireland Limited is registered in Ireland (jurisdiction IE) per its GLEIF LEI record."
+scope = "Google Ireland Limited (EMEA contracting entity)"
+source_url = "https://api.gleif.org/api/v1/lei-records/YYPPRNO5HB304LHFVG31"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "SG"
+statement = "Google Asia Pacific Pte. Ltd. is registered in Singapore (jurisdiction SG) per its GLEIF LEI record."
+scope = "Google Asia Pacific Pte. Ltd. (APAC contracting entity)"
+source_url = "https://api.gleif.org/api/v1/lei-records/RXU43ANVI3MGLXA9UI89"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "The Firebase Crashlytics Terms of Service give Google LLC's offices as 1600 Amphitheatre Parkway, Mountain View, California 94043."
+scope = "Google LLC"
+source_url = "https://firebase.google.com/terms/crashlytics"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "5493006MHB84DD0ZWV18"
+statement = "GLEIF lists LEI 5493006MHB84DD0ZWV18 for ALPHABET INC., jurisdiction US-DE, headquarters Mountain View, US."
+scope = "Alphabet Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Alphabet Inc. is registered in Delaware (US-DE) with headquarters in Mountain View, US, per its GLEIF record."
+scope = "Alphabet Inc., ultimate parent (Delaware)"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

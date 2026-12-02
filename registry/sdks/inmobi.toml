@@ -1,0 +1,63 @@
+id = "inmobi"
+name = "InMobi SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked against com.inmobi.monetization:inmobi-ads-kotlin 11.5.1 (Maven Central AAR;
+# inmobi-ads is the older artifact, last 10.1.4) and the InMobiSDK 11.5.0 podspec and framework.
+# The iOS public classes (IMSdk, IMBanner, ...) are Swift classes with mangled runtime names, and
+# "IM" is too short, so no ObjC prefix is listed.
+[signals]
+android_packages = ["com.inmobi"]
+android_manifest = [
+    "com.inmobi.ads.rendering.InMobiAdActivity",
+    "com.inmobi.ads.rendering.InMobiInAppBrowserActivity",
+]
+ios_frameworks = ["InMobiSDK"]
+lockfile_names = [
+    "maven:com.inmobi.monetization:inmobi-ads-kotlin",
+    "maven:com.inmobi.monetization:inmobi-ads",
+    "pod:InMobiSDK",
+]
+
+[[settings]]
+name = "Age-restricted (child-directed) requests"
+platform = "android"
+where = "code: InMobiSdk.setIsAgeRestricted(boolean)"
+key = "setIsAgeRestricted"
+safe_value = "true"
+doc_url = "https://support.inmobi.com/monetize/privacy/coppa"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "InMobi Technology Services Pte. Ltd."
+statement = "InMobi's publisher Terms of Service (effective Nov 7, 2024) define InMobi as InMobi Technology Services Pte. Ltd., incorporated in Singapore, 160 Robinson Road, #19-08, Singapore 068914, acting for itself and its Affiliates; the terms cover the InMobi SDK."
+note = "The terms say they do not apply to InMobi's China SDK."
+source_url = "https://advertising.inmobi.com/terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "SG"
+statement = "InMobi's publisher Terms of Service describe InMobi Technology Services Pte. Ltd. as incorporated under the laws of Singapore."
+scope = "InMobi Technology Services Pte. Ltd. (Singapore)"
+source_url = "https://advertising.inmobi.com/terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "SG"
+statement = "InMobi's publisher Terms of Service give InMobi Technology Services Pte. Ltd.'s registered office as 160 Robinson Road, #19-08 SBF Business Center, Singapore 068914."
+scope = "InMobi Technology Services Pte. Ltd."
+note = "A registered office address, not proof of where the business is run."
+source_url = "https://advertising.inmobi.com/terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"

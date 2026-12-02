@@ -5,8 +5,8 @@ platforms = ["android", "ios"]
 
 [signals]
 android_packages = ["com.umeng"]
-ios_frameworks = ["UMCommon"]
-ios_objc_prefixes = ["UMConfigure"]
+ios_frameworks = ["UMCommon", "UMCrash"]
+ios_objc_prefixes = ["UMConfigure", "MobClick"]
 lockfile_names = ["maven:com.umeng.umsdk:common", "pod:UMCommon"]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.

@@ -11,7 +11,9 @@ android_manifest = [
     "com.google.android.gms.measurement.AppMeasurementReceiver",
     "com.google.android.gms.measurement.AppMeasurementService",
 ]
-ios_frameworks = ["FirebaseAnalytics", "GoogleAppMeasurement"]
+ios_frameworks = [
+    "FirebaseAnalytics", "GoogleAppMeasurement", "GoogleAppMeasurementIdentitySupport",
+]
 ios_objc_prefixes = ["FIRAnalytics"]
 lockfile_names = [
     "maven:com.google.firebase:firebase-analytics",

@@ -505,6 +505,16 @@ def _unmatched_bundles(app: AppSignals, used: set[Signal]) -> tuple[Signal, ...]
     )
 
 
+def _is_setting_key_only(index: _Index, signal: Signal) -> bool:
+    """True when a signal points to an SDK only because it is one of the SDK's settings keys."""
+    return (
+        signal.kind is SignalKind.META_DATA
+        and signal.value in index.setting_keys
+        and signal.value not in index.manifest
+        and _by_prefix(index, signal.value) is None
+    )
+
+
 def match(app: AppSignals, registry: Registry) -> ScanResult:
     platform = app.identity.platform
     index = _index(registry, platform)
@@ -521,6 +531,10 @@ def match(app: AppSignals, registry: Registry) -> ScanResult:
     findings: list[SdkFinding] = []
     for sdk_id in sorted(evidence):
         signals = evidence[sdk_id]
+        if all(_is_setting_key_only(index, s) for s in signals):
+            # A settings key on its own (often one that turns the SDK off) is not proof the
+            # SDK is in the build: build tools can remove the SDK and leave its manifest keys.
+            continue
         version, source = _version(index, signals, registry.sdk(sdk_id))
         findings.append(
             SdkFinding(make_finding(sdk_id, version, signals), registry.sdk(sdk_id), source)

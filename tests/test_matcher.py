@@ -199,7 +199,7 @@ def test_meta_data_settings() -> None:
     assert match(app(meta=meta), registry(vendor)).settings == ()
 
 
-def test_setting_key_in_manifest_is_evidence() -> None:
+def test_setting_key_counts_only_with_other_evidence() -> None:
     fa = sdk(
         "fa",
         packages=("com.google.firebase.analytics",),
@@ -219,8 +219,12 @@ def test_setting_key_in_manifest_is_evidence() -> None:
             K.META_DATA, "firebase_analytics_collection_enabled", "AndroidManifest.xml", "false"
         ),
     )
-    (finding,) = match(app(signals=signals), registry(fa)).findings
-    assert finding.evidence[0].kind is K.META_DATA
+    # Alone, a settings key is not proof: build tools can strip the SDK and keep the key.
+    assert match(app(signals=signals), registry(fa)).findings == ()
+    # With code from the SDK, the key is part of its evidence.
+    with_code = app(signals=signals, packages={"com.google.firebase.analytics": 3})
+    (finding,) = match(with_code, registry(fa)).findings
+    assert K.META_DATA in {e.kind for e in finding.evidence}
 
 
 def test_discovery_meta_data_names_a_class_after_a_colon() -> None:

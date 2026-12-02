@@ -39,8 +39,35 @@ from sdklens.core.matcher import (
     match,
 )
 from sdklens.core.ownership import Fact, Ownership, ownership
+from sdklens.core.reporting import (
+    CONFIDENCE_ORDER,
+    NOTE,
+    WARNING,
+    Report,
+    ReportContext,
+    ReportOutput,
+    SarifResult,
+    SarifRule,
+    at_least,
+    visible,
+)
+from sdklens.registry.schema import ControlType, Country, CountryList, FactField
 
 __all__ = [
+    "CONFIDENCE_ORDER",
+    "NOTE",
+    "WARNING",
+    "ControlType",
+    "Country",
+    "CountryList",
+    "FactField",
+    "Report",
+    "ReportContext",
+    "ReportOutput",
+    "SarifResult",
+    "SarifRule",
+    "at_least",
+    "visible",
     "APP",
     "BUNDLE_PREFIX",
     "LIMITS",

@@ -6,7 +6,8 @@ platforms = ["android", "ios"]
 [signals]
 android_packages = ["com.unity3d.ads", "com.unity3d.services"]
 ios_frameworks = ["UnityAds"]
-ios_objc_prefixes = ["UnityAds"]
+ios_bundles = ["UnityAdsResources.bundle"]
+ios_objc_prefixes = ["UnityAds", "UADS", "USRV", "UANA"]
 lockfile_names = ["maven:com.unity3d.ads:unity-ads", "pod:UnityAds"]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.

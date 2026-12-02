@@ -1,0 +1,76 @@
+id = "airship"
+name = "Airship SDK (formerly Urban Airship)"
+category = "push"
+platforms = ["android", "ios"]
+
+[signals]
+android_packages = ["com.urbanairship"]
+android_manifest = [
+    "com.urbanairship.AirshipInitializer",
+    "com.urbanairship.push.NotificationProxyReceiver",
+    "com.urbanairship.push.NotificationProxyActivity",
+]
+ios_frameworks = [
+    "AirshipKit", "AirshipCore", "AirshipBasement", "AirshipAutomation", "AirshipMessageCenter",
+    "AirshipPreferenceCenter", "AirshipFeatureFlags", "AirshipNotificationServiceExtension",
+]
+ios_bundles = ["AirshipCoreResources.bundle"]
+lockfile_names = [
+    "maven:com.urbanairship.android:urbanairship-core",
+    "pod:Airship",
+    "pod:UrbanAirship-iOS-SDK",
+    "pub:airship_flutter",
+    "npm:@ua/react-native-airship",
+    "npm:urbanairship-react-native",
+]
+
+[[settings]]
+name = "Enabled features at startup (Privacy Manager)"
+platform = "android"
+where = "airshipconfig.properties (or AirshipConfigOptions.Builder.setEnabledFeatures in code)"
+key = "enabledFeatures"
+safe_value = "none"
+doc_url = "https://www.airship.com/docs/developer/sdk-integration/android/data-collection/privacy-manager/"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "Airship Group, Inc."
+statement = "Airship's Privacy Policy (effective 2026-06-26) is issued by 'Airship Group, Inc. and its affiliates, including, Apptimize, LLC.'"
+note = "The policy lists affiliates including Urban Airship UK Ltd. and Airship Global Pte. Ltd."
+source_url = "https://www.airship.com/legal/privacy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "254900B47YHDWK85HP13"
+statement = "GLEIF lists LEI 254900B47YHDWK85HP13 for AIRSHIP GROUP, INC., jurisdiction US-DE, headquarters 548 Market St., San Francisco, CA."
+scope = "Airship Group, Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900B47YHDWK85HP13"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Airship Group, Inc. is registered in Delaware (jurisdiction US-DE) per GLEIF."
+scope = "Airship Group, Inc. (Delaware)"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900B47YHDWK85HP13"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Airship Group, Inc.'s headquarters address in San Francisco, CA, US."
+scope = "Airship Group, Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900B47YHDWK85HP13"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

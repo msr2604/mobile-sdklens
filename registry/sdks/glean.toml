@@ -1,0 +1,93 @@
+id = "glean"
+name = "Mozilla Glean SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Native code: Glean releases up to about v51 shipped libglean_ffi.so. Newer glean-native AARs
+# ship libxul.so, a name shared with Gecko/GeckoView, so it is deliberately not listed.
+# Firefox apps may also carry Glean inside Application Services' libmegazord.so (not Glean-only).
+[signals]
+android_packages = ["mozilla.telemetry.glean"]
+android_manifest = ["mozilla.telemetry.glean.debug.GleanDebugActivity"]
+android_native_libs = ["libglean_ffi.so"]
+ios_frameworks = ["Glean"]
+lockfile_names = [
+    "maven:org.mozilla.telemetry:glean",
+    "maven:org.mozilla.telemetry:glean-native",
+    "spm:glean-swift",
+]
+
+[[settings]]
+name = "Telemetry collection and upload"
+platform = "android"
+where = "code: Glean.setCollectionEnabled(...)"
+key = "setCollectionEnabled"
+safe_value = "false"
+doc_url = "https://mozilla.github.io/glean/book/reference/general/initializing.html"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "Mozilla Corporation"
+statement = "The Glean book says Glean is built by the Glean Team at Mozilla, and its source is published under MPL-2.0 in the mozilla GitHub organization."
+note = "The source says 'Mozilla', not the legal entity name; Mozilla Corporation is Mozilla's product-publishing entity per mozilla.org."
+source_url = "https://mozilla.github.io/glean/book/index.html"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Mozilla Foundation"
+statement = "Mozilla states that the Mozilla Corporation was established in August 2005 as a wholly owned taxable subsidiary of the non-profit Mozilla Foundation."
+scope = "Mozilla Corporation"
+control_type = "equity"
+source_url = "https://www.mozilla.org/en-US/foundation/moco/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Mozilla Foundation"
+statement = "Mozilla states that the Mozilla Corporation is a wholly owned subsidiary of the Mozilla Foundation, a non-profit."
+scope = "Mozilla Corporation"
+control_type = "equity"
+note = "GLEIF reports no LEI for the parent (reporting exception NO_LEI)."
+source_url = "https://www.mozilla.org/en-US/foundation/moco/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300018LTJV5QRVC46"
+statement = "GLEIF lists LEI 549300018LTJV5QRVC46 for Mozilla Corporation, jurisdiction US-CA, headquarters San Francisco, status ISSUED."
+scope = "Mozilla Corporation"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300018LTJV5QRVC46"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Mozilla Corporation is registered in California (jurisdiction US-CA) per its GLEIF LEI record."
+scope = "Mozilla Corporation (California)"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300018LTJV5QRVC46"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF gives Mozilla Corporation's headquarters address in San Francisco, US."
+scope = "Mozilla Corporation"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300018LTJV5QRVC46"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

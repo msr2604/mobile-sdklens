@@ -1,0 +1,160 @@
+id = "mytarget"
+name = "myTarget SDK (VK)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals:
+#   https://github.com/myTargetSDK/mytarget-android (com.my.target:mytarget-sdk, package com.my.target)
+#   https://github.com/myTargetSDK/mytarget-ios (pod myTargetSDK; demo app does `import MyTargetSDK`;
+#     CHANGELOG names classes MTRGAdView, MTRGNativeAd, MTRGInterstitialAd)
+[signals]
+android_packages = ["com.my.target"]
+ios_frameworks = ["MyTargetSDK"]
+ios_objc_prefixes = ["MTRG"]
+lockfile_names = ["maven:com.my.target:mytarget-sdk", "pod:myTargetSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+# The myTarget site (target.vk.ru) now redirects to VK Ads (ads.vk.ru); no SDK-specific
+# license naming a licensor was found. The SDK repos are LGPL-3.0 with no named copyright holder.
+
+[[facts]]
+field = "owner"
+value = "VK LLC (ООО «ВК»)"
+statement = "VK's 'VK Ecosystem Services' page lists the legal entity for the myTarget service as VK LLC."
+source_url = "https://vk.ru/vk_ecosystem_services"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "VK LLC (ООО «ВК»)"
+statement = "The VK Ads offer for partners that own advertising placements (published and effective 2026-10-01) is an offer of ООО «ВК» (OGRN 1027739850962, Leningradsky pr. 39/79, Moscow)."
+scope = "VK Ads publisher (partner) offer, Russian residents"
+note = "The offer does not mention myTarget or an SDK by name; myTarget's site now redirects to VK Ads."
+source_url = "https://help.mail.ru/legal/terms/adsvk/partners-doc-offer-for-residents/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "МКПАО «ВК» (VK IPJSC)"
+statement = "Note 10 of the audited 2025 IFRS consolidated statements of MKPAO VK, in VK's 2025 annual report, lists ООО «ВК» (online portal services, online games, social network) as a significant subsidiary with a 100.0% effective interest at 31 Dec 2025 and 2024."
+scope = "ООО «ВК» (VK LLC)"
+control_type = "equity"
+note = "The 100% is the combined direct and indirect effective interest; the same note lists ООО «Компания ВК» as a 100%-owned holding company."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "100.0% (effective, direct and indirect)"
+statement = "MKPAO VK's 2025 IFRS statements (Note 10) give a 100.0% combined direct and indirect effective interest in ООО «ВК» at 31 December 2025."
+scope = "МКПАО «ВК» in ООО «ВК»"
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "АО «МФ Технологии» (JSC MF Technologies)"
+statement = "Note 1 of MKPAO VK's 2025 IFRS statements says the parent company of MKPAO VK is АО «МФ Технологии», which has no single controlling shareholder."
+scope = "МКПАО «ВК»"
+control_type = "unknown"
+note = "Note 23 of the same statements says that at 31 Dec 2025 the Russian Federation has significant influence over АО «СОГАЗ», one of the shareholders of АО «МФ Технологии», and controls another group of its shareholders; decisions on significant matters of АО «МФ Технологии» need the consent of both shareholder groups."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "АО «МФ Технологии» (JSC MF Technologies)"
+statement = "MKPAO VK's 2025 IFRS statements name АО «МФ Технологии» as the parent company of MKPAO VK and say it has no single controlling shareholder."
+control_type = "unknown"
+note = "Highest entity named in the filing. The filing does not name a controlling party above it."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "MKPAO VK's 2025 IFRS statements say it was registered on 26 September 2023 as an international public joint-stock company under Russian law, at Oktyabrskaya ul. 12, Kaliningrad."
+scope = "МКПАО «ВК»"
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "VK's partner offer (effective 2026-10-01) names ООО «ВК» (OGRN 1027739850962), Leningradsky pr. 39/79, Moscow, РФ (Russian Federation)."
+scope = "ООО «ВК» (VK LLC)"
+source_url = "https://help.mail.ru/legal/terms/adsvk/partners-doc-offer-for-residents/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "VK's partner offer (effective 2026-10-01) gives ООО «ВК»'s address as 125167, Leningradsky pr. 39/79, Moscow, Russian Federation."
+scope = "ООО «ВК» (VK LLC)"
+source_url = "https://help.mail.ru/legal/terms/adsvk/partners-doc-offer-for-residents/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-01 by registration number 1027739850962 and by name for ООО «ВК», МКПАО «ВК» and АО «МФ Технологии» returned no LEI record."
+scope = "ООО «ВК», МКПАО «ВК», АО «МФ Технологии»"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[entity.registeredAs]=1027739850962"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "VK Company Limited (formerly Mail.ru Group Limited)"
+statement = "VK's 2025 annual report says the Company was registered in Russia in 2023 on completing its redomiciliation from the British Virgin Islands; its IFRS statements give the Russian registration date as 26 September 2023."
+valid_to = 2023-09-26
+note = "Before redomiciliation the group's top company was VK Company Limited, a British Virgin Islands company (VG is not in countries.toml). It is the same company, now МКПАО «ВК», not a separate former owner."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "2138009IXUP41SPL5B50"
+statement = "GLEIF lists LEI 2138009IXUP41SPL5B50 (registration status RETIRED, entity INACTIVE) for VK COMPANY LIMITED, previous legal name MAIL.RU GROUP LIMITED, jurisdiction VG (Road Town), headquarters Limassol, Cyprus."
+scope = "VK Company Limited, former top company"
+lei_status = "retired"
+valid_to = 2023-09-26
+note = "Jurisdiction British Virgin Islands and HQ Cyprus; VG and CY are not in countries.toml."
+source_url = "https://api.gleif.org/api/v1/lei-records/2138009IXUP41SPL5B50"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "My.com B.V."
+statement = "An archived (2021-08-15) copy of the myTarget Data Sharing Addendum, which applies only to EU-based users, defines the Company (myTarget, My.com) as My.com B.V., Barbara Strozzilaan 201, Amsterdam, and refers to Contractors installing the myTarget SDK."
+scope = "myTarget, EU-based users (2021 Data Sharing Addendum)"
+valid_to = 2021-08-15
+note = "Earlier EU-facing operator, from an archived copy; valid_to is the date of that copy, not a dated change. Netherlands (NL is not in countries.toml). Its parent was not checked."
+source_url = "https://web.archive.org/web/20210815123645/https://legal.my.com/us/mytarget/DSA"
+source_type = "other"
+retrieved = 2026-12-01
+confidence = "low"

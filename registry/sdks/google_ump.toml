@@ -1,0 +1,93 @@
+id = "google_ump"
+name = "Google User Messaging Platform (UMP) SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked against com.google.android.ump:user-messaging-platform 4.0.0 (Google Maven AAR:
+# public classes in com.google.android.ump; its com.google.android.gms.internal classes are not
+# listed), the GoogleUserMessagingPlatform 3.1.0 podspec and framework headers, and the
+# googleads/swift-package-manager-google-user-messaging-platform Package.swift.
+# Version files: sdklens derives them from the maven: name below.
+[signals]
+android_packages = ["com.google.android.ump"]
+ios_frameworks = ["UserMessagingPlatform"]
+ios_bundles = ["UserMessagingPlatformResources.bundle"]
+# UMP: UMPConsentInformation, UMPConsentForm, UMPRequestParameters, UMPDebugSettings.
+ios_objc_prefixes = ["UMP"]
+lockfile_names = [
+    "maven:com.google.android.ump:user-messaging-platform",
+    "pod:GoogleUserMessagingPlatform",
+    "spm:swift-package-manager-google-user-messaging-platform",
+]
+
+[[settings]]
+name = "Tag for under age of consent (TFUA)"
+platform = "android"
+where = "code: ConsentRequestParameters.Builder.setTagForUnderAgeOfConsent(boolean)"
+key = "setTagForUnderAgeOfConsent"
+safe_value = "true"
+doc_url = "https://developers.google.com/admob/android/privacy/api/reference/com/google/android/ump/ConsentRequestParameters.Builder"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "Google LLC"
+statement = "Google's consumer Terms of Service state that Google services are provided by, and you are contracting with, Google LLC, organized under the laws of the State of Delaware, USA."
+note = "No UMP-specific terms naming an entity were read; the UMP SDK is documented on Google's AdMob developer site."
+source_url = "https://policies.google.com/terms?hl=en&gl=us"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "7ZW8QJWVPR4P1J1KQY45"
+statement = "GLEIF lists LEI 7ZW8QJWVPR4P1J1KQY45 for GOOGLE LLC, jurisdiction US-DE, status ISSUED."
+scope = "Google LLC"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Alphabet Inc."
+statement = "Alphabet's 10-K for FY2025, Exhibit 21.01, lists Google LLC (Delaware) as a subsidiary of Alphabet Inc."
+scope = "Google LLC"
+source_url = "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Alphabet Inc."
+statement = "GLEIF reports ALPHABET INC. (LEI 5493006MHB84DD0ZWV18) as the ultimate parent of GOOGLE LLC."
+scope = "Google LLC"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Google LLC is registered in Delaware, USA (jurisdiction US-DE) per its GLEIF LEI record."
+scope = "Google LLC (Delaware)"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Alphabet Inc.'s headquarters in Mountain View, US."
+scope = "Alphabet Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

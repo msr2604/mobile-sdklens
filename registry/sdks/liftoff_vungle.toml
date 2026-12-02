@@ -1,0 +1,94 @@
+id = "liftoff_vungle"
+name = "Vungle SDK (Liftoff Monetize)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked against com.vungle:vungle-ads 7.8.1 (com.vungle.ads) and
+# com.vungle:publisher-sdk-android 6.12.1 (com.vungle.warren) on Maven Central, the VungleAds 7.8.0
+# and VungleSDK-iOS 6.9.2 podspecs, and Vungle/VungleAdsSDK-SwiftPackageManager.
+# The v7 iOS classes are Swift classes with mangled runtime names, so no ObjC prefix is listed.
+[signals]
+android_packages = ["com.vungle"]
+android_manifest = [
+    "com.vungle.ads.internal.ui.VungleActivity",
+    "com.vungle.ads.VungleProvider",
+    "com.vungle.warren.ui.VungleActivity",
+    "com.vungle.warren.utility.VungleProvider",
+]
+ios_frameworks = ["VungleAdsSDK", "VungleSDK"]
+ios_bundles = ["VungleAds.bundle"]
+# pub:vungle is published from github.com/Vungle/Flutter-Plugin but has no verified pub.dev publisher.
+lockfile_names = [
+    "maven:com.vungle:vungle-ads",
+    "maven:com.vungle:publisher-sdk-android",
+    "pod:VungleAds",
+    "pod:VungleSDK-iOS",
+    "spm:VungleAdsSDK-SwiftPackageManager",
+    "pub:vungle",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "Liftoff Mobile, Inc."
+statement = "Liftoff's privacy policy names Liftoff Mobile, Inc. (Delaware; 555 Bryant Street, Suite 133, Palo Alto, CA) and its subsidiaries LMI, Inc. and Vungle SEA Pte. Ltd., and names Liftoff Monetize and Vungle Exchange in its IAB TCF statement."
+note = "The policy does not name the SDK. The site footer reads 'Liftoff, Inc.', not 'Liftoff Mobile, Inc.'."
+source_url = "https://liftoff.ai/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Blackstone (private equity funds)"
+statement = "The Aug 24, 2021 Liftoff and Vungle merger announcement states that 'Blackstone will continue to actively support the combined company as the majority shareholder'."
+control_type = "equity"
+note = "Announcement before closing (expected end of September 2021). Later minority investment by General Atlantic (2025) was seen only in search results, not read."
+source_url = "https://vungle.com/news/liftoff-and-vungle-join-forces-to-form-leading-independent-mobile-growth-platform/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "254900IADTL7913IZI83"
+statement = "GLEIF lists LEI 254900IADTL7913IZI83 for Vungle, Inc., jurisdiction US-DE, HQ San Francisco; the registration is LAPSED."
+scope = "Vungle, Inc. (former publisher of the Vungle SDK)"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900IADTL7913IZI83"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300TP5NEG85CHPU59"
+statement = "GLEIF lists LEI 549300TP5NEG85CHPU59 for LMI, Inc., jurisdiction US-DE, HQ 555 Bryant Street, Palo Alto; the registration is LAPSED."
+scope = "LMI, Inc."
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300TP5NEG85CHPU59"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Liftoff's privacy policy states Liftoff Mobile, Inc. is registered in Delaware."
+scope = "Liftoff Mobile, Inc. (Delaware)"
+source_url = "https://liftoff.ai/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Liftoff's privacy policy gives Liftoff Mobile, Inc.'s office as 555 Bryant Street, Suite 133, Palo Alto, CA 94301."
+scope = "Liftoff Mobile, Inc."
+source_url = "https://liftoff.ai/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
