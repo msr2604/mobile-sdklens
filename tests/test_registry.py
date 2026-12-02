@@ -221,6 +221,8 @@ def test_repo_registry_seed() -> None:
         "pushwoosh",
         "yandex_mobile_ads",
         "huawei_hms_core",
+        "google_ads_identifier",  # phase 1: keeps the ad-ID library apart from AdMob
+        "google_play_age_signals",  # phase 1: the platform age-signal API
     }
     # Owner facts are researched and added separately.
     assert all(sdk.owner_unknown and not sdk.facts for sdk in registry.sdks)

@@ -4,13 +4,14 @@ category = "ads"
 platforms = ["android", "ios"]
 owner_unknown = true  # owner facts are researched separately
 
+# Version files: sdklens derives them from the maven: names below (<artifact>.properties at the
+# APK root, as Google libraries ship them, and META-INF/<group>_<artifact>.version).
 [signals]
 android_packages = ["com.google.android.gms.ads"]
 android_manifest = [
     "com.google.android.gms.ads.AdActivity",
     "com.google.android.gms.ads.APPLICATION_ID",
 ]
-android_version_files = ["META-INF/com.google.android.gms_play-services-ads.version"]
 ios_frameworks = ["GoogleMobileAds"]
 ios_objc_prefixes = ["GAD"]
 lockfile_names = [

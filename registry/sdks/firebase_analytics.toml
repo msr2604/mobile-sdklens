@@ -4,13 +4,14 @@ category = "analytics"
 platforms = ["android", "ios"]
 owner_unknown = true  # owner facts are researched separately
 
+# Version files: sdklens derives them from the maven: names below (<artifact>.properties at the
+# APK root, as Google libraries ship them, and META-INF/<group>_<artifact>.version).
 [signals]
 android_packages = ["com.google.firebase.analytics", "com.google.android.gms.measurement"]
 android_manifest = [
     "com.google.android.gms.measurement.AppMeasurementReceiver",
     "com.google.android.gms.measurement.AppMeasurementService",
 ]
-android_version_files = ["META-INF/com.google.firebase_firebase-analytics.version"]
 ios_frameworks = ["FirebaseAnalytics", "GoogleAppMeasurement"]
 ios_objc_prefixes = ["FIRAnalytics"]
 lockfile_names = [
@@ -19,3 +20,36 @@ lockfile_names = [
     "pub:firebase_analytics",
     "npm:@react-native-firebase/analytics",
 ]
+
+# Manifest flags from https://firebase.google.com/docs/analytics/android/configure-data-collection
+[[settings]]
+name = "Analytics collection (temporary off switch)"
+platform = "android"
+where = "manifest meta-data in <application>"
+key = "firebase_analytics_collection_enabled"
+safe_value = "false"
+doc_url = "https://firebase.google.com/docs/analytics/android/configure-data-collection"
+
+[[settings]]
+name = "Analytics collection deactivated (permanent)"
+platform = "android"
+where = "manifest meta-data in <application>"
+key = "firebase_analytics_collection_deactivated"
+safe_value = "true"
+doc_url = "https://firebase.google.com/docs/analytics/android/configure-data-collection"
+
+[[settings]]
+name = "Advertising ID collection"
+platform = "android"
+where = "manifest meta-data in <application>"
+key = "google_analytics_adid_collection_enabled"
+safe_value = "false"
+doc_url = "https://firebase.google.com/docs/analytics/android/configure-data-collection"
+
+[[settings]]
+name = "Ad personalization signals by default"
+platform = "android"
+where = "manifest meta-data in <application>"
+key = "google_analytics_default_allow_ad_personalization_signals"
+safe_value = "false"
+doc_url = "https://firebase.google.com/docs/analytics/android/configure-data-collection"

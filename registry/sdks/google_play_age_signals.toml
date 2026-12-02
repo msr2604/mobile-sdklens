@@ -1,0 +1,14 @@
+id = "google_play_age_signals"
+name = "Google Play Age Signals API"
+category = "platform"
+platforms = ["android"]
+owner_unknown = true  # owner facts are researched separately
+
+# Package and Maven name from the API reference and the integration guide:
+# https://developer.android.com/google/play/age-signals/reference/com/google/android/play/agesignals/package-summary
+# https://developer.android.com/google/play/age-signals/use-age-signals-api
+# R8 may rename the library's classes when the app does not keep them, so a missing match
+# does not prove the app does not use the API.
+[signals]
+android_packages = ["com.google.android.play.agesignals"]
+lockfile_names = ["maven:com.google.android.play:age-signals"]

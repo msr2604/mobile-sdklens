@@ -33,8 +33,9 @@ STRONG_KINDS: frozenset[SignalKind] = frozenset(
     }
 )
 
-# These can appear for many reasons (a URL in a comment, a name in a list of SDKs).
-WEAK_KINDS: frozenset[SignalKind] = frozenset({SignalKind.STRING})
+# These can appear for many reasons (a URL in a comment, a name in a list of SDKs, an app
+# the app only asks to see).
+WEAK_KINDS: frozenset[SignalKind] = frozenset({SignalKind.STRING, SignalKind.MANIFEST_QUERY})
 
 
 def confidence_of(evidence: Iterable[Signal]) -> Confidence:

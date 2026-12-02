@@ -31,7 +31,7 @@ owner_unknown = true                # only when there is no owner fact yet
 android_packages = ["com.example.ads"]           # Java/Kotlin package prefixes
 android_manifest = ["com.example.ads.AdActivity"] # manifest component names or <meta-data> names
 android_native_libs = ["libexampleads.so"]
-android_version_files = ["META-INF/com.example_ads.version"]
+android_version_files = ["META-INF/com.example_ads.version"]  # or "example-ads.properties"
 ios_frameworks = ["ExampleAds"]                  # framework names, without .framework
 ios_bundles = ["ExampleAdsResources.bundle"]
 ios_objc_prefixes = ["EXA"]                      # Objective-C class name prefixes
@@ -57,6 +57,15 @@ source_type = "vendor_site"         # official_filing, lei_registry, vendor_site
 retrieved = 2026-12-01              # the day the source was read; not in the future
 confidence = "medium"               # high, medium or low
 ```
+
+Version files need not be listed when the SDK has `maven:` lockfile names: sdklens derives
+`META-INF/<group>_<artifact>.version` from each, and also `<artifact>.properties` (a file at the
+APK root with a `version=` line) for `com.google.*` groups, which ship their libraries that way.
+List a version file only when its name does not follow from a Maven name.
+
+When one SDK's package sits inside another's (`com.google.android.gms.ads.identifier` inside
+`com.google.android.gms.ads`), give it its own entry: sdklens gives each package to the most
+specific prefix, so the inner library is not counted as the outer SDK.
 
 Rules the validator checks:
 

@@ -18,6 +18,7 @@ class SignalKind(StrEnum):
     OBJC_CLASS = "objc_class"  # an Objective-C class name in a Mach-O binary
     PRIVACY_MANIFEST = "privacy_manifest"  # an SDK's PrivacyInfo.xcprivacy
     LOCKFILE = "lockfile"  # an entry in a dependency lock file
+    MANIFEST_QUERY = "manifest_query"  # a package or intent the app asks to see (<queries>)
     STRING = "string"  # a plain string match anywhere
 
 
@@ -32,11 +33,16 @@ class Confidence(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Signal:
-    """One thing seen in an app: its kind, the value seen, and where it was found."""
+    """One thing seen in an app: its kind, the value seen, and where it was found.
+
+    `detail` carries extra facts about the value when there are any: the version a version
+    file names, the value of a <meta-data> entry, or how many classes a package match covers.
+    """
 
     kind: SignalKind
     value: str
     location: str
+    detail: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

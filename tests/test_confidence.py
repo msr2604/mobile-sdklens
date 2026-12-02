@@ -25,7 +25,7 @@ def sig(kind: SignalKind, value: str = "x", location: str = "here") -> Signal:
 def test_every_kind_is_either_strong_or_weak() -> None:
     assert set(SignalKind) == STRONG_KINDS | WEAK_KINDS
     assert not STRONG_KINDS & WEAK_KINDS
-    assert {K.STRING} == WEAK_KINDS
+    assert {K.STRING, K.MANIFEST_QUERY} == WEAK_KINDS
 
 
 def test_no_evidence_is_unknown() -> None:

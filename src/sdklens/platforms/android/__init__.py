@@ -1,4 +1,5 @@
-"""Android: read APK/AAB files into core signals. Phase 1.
+"""Android: reads APKs, split APKs and App Bundles and extracts SDK signals for the core."""
 
-DEX class names, manifest components and meta-data, native libraries, version files.
-"""
+from sdklens.platforms.android.extract import AndroidExtractor
+
+__all__ = ["AndroidExtractor"]

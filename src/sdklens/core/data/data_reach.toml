@@ -1,0 +1,155 @@
+# Permission -> the kind of personal data the app can reach with it.
+#
+# Static analysis sees which permissions the app asks for, not which SDK uses them, so sdklens
+# reports this for the whole app. "Can reach" never means "sends".
+#
+# `permissions` are exact names. `prefixes` match any permission that starts with the text.
+# Each entry links the official page that defines the permissions.
+
+[[category]]
+id = "location_precise"
+label = "Precise location"
+permissions = ["android.permission.ACCESS_FINE_LOCATION"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#ACCESS_FINE_LOCATION"]
+
+[[category]]
+id = "location_approximate"
+label = "Approximate location"
+permissions = ["android.permission.ACCESS_COARSE_LOCATION"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#ACCESS_COARSE_LOCATION"]
+
+[[category]]
+id = "location_background"
+label = "Location while the app is in the background"
+permissions = ["android.permission.ACCESS_BACKGROUND_LOCATION"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#ACCESS_BACKGROUND_LOCATION"]
+
+[[category]]
+id = "contacts"
+label = "Contacts"
+permissions = ["android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#READ_CONTACTS"]
+
+[[category]]
+id = "camera"
+label = "Camera"
+permissions = ["android.permission.CAMERA"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#CAMERA"]
+
+[[category]]
+id = "microphone"
+label = "Microphone"
+permissions = ["android.permission.RECORD_AUDIO"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#RECORD_AUDIO"]
+
+[[category]]
+id = "phone_device_ids"
+label = "Phone state and device identifiers"
+permissions = [
+    "android.permission.READ_PHONE_STATE",
+    "android.permission.READ_PHONE_NUMBERS",
+    "android.permission.READ_PRIVILEGED_PHONE_STATE",
+]
+sources = [
+    "https://developer.android.com/reference/android/Manifest.permission#READ_PHONE_STATE",
+    "https://developer.android.com/reference/android/Manifest.permission#READ_PHONE_NUMBERS",
+]
+
+[[category]]
+id = "call_log"
+label = "Call log"
+permissions = ["android.permission.READ_CALL_LOG", "android.permission.WRITE_CALL_LOG"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#READ_CALL_LOG"]
+
+[[category]]
+id = "calendar"
+label = "Calendar"
+permissions = ["android.permission.READ_CALENDAR", "android.permission.WRITE_CALENDAR"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#READ_CALENDAR"]
+
+[[category]]
+id = "sms"
+label = "SMS and MMS messages"
+permissions = [
+    "android.permission.READ_SMS",
+    "android.permission.RECEIVE_SMS",
+    "android.permission.RECEIVE_MMS",
+    "android.permission.RECEIVE_WAP_PUSH",
+    "android.permission.SEND_SMS",
+]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#READ_SMS"]
+
+[[category]]
+id = "health_sensors"
+label = "Body sensors and health data"
+permissions = [
+    "android.permission.BODY_SENSORS",
+    "android.permission.BODY_SENSORS_BACKGROUND",
+]
+prefixes = ["android.permission.health."]
+sources = [
+    "https://developer.android.com/reference/android/Manifest.permission#BODY_SENSORS",
+    "https://developer.android.com/health-and-fitness/guides/health-connect/plan/data-types",
+]
+
+[[category]]
+id = "physical_activity"
+label = "Physical activity"
+permissions = ["android.permission.ACTIVITY_RECOGNITION"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#ACTIVITY_RECOGNITION"]
+
+[[category]]
+id = "nearby_devices"
+label = "Bluetooth and nearby devices"
+permissions = [
+    "android.permission.BLUETOOTH",
+    "android.permission.BLUETOOTH_ADMIN",
+    "android.permission.BLUETOOTH_SCAN",
+    "android.permission.BLUETOOTH_CONNECT",
+    "android.permission.BLUETOOTH_ADVERTISE",
+    "android.permission.NEARBY_WIFI_DEVICES",
+    "android.permission.UWB_RANGING",
+]
+sources = [
+    "https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_SCAN",
+    "https://developer.android.com/reference/android/Manifest.permission#NEARBY_WIFI_DEVICES",
+]
+
+[[category]]
+id = "storage_media"
+label = "Shared storage, photos, videos and audio"
+permissions = [
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.WRITE_EXTERNAL_STORAGE",
+    "android.permission.MANAGE_EXTERNAL_STORAGE",
+    "android.permission.READ_MEDIA_IMAGES",
+    "android.permission.READ_MEDIA_VIDEO",
+    "android.permission.READ_MEDIA_AUDIO",
+    "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+    "android.permission.ACCESS_MEDIA_LOCATION",
+]
+sources = [
+    "https://developer.android.com/reference/android/Manifest.permission#READ_EXTERNAL_STORAGE",
+    "https://developer.android.com/reference/android/Manifest.permission#READ_MEDIA_IMAGES",
+    "https://developer.android.com/reference/android/Manifest.permission#ACCESS_MEDIA_LOCATION",
+]
+
+[[category]]
+id = "accounts"
+label = "Accounts on the device"
+permissions = ["android.permission.GET_ACCOUNTS"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#GET_ACCOUNTS"]
+
+[[category]]
+id = "installed_apps"
+label = "List of installed apps"
+permissions = ["android.permission.QUERY_ALL_PACKAGES"]
+sources = ["https://developer.android.com/reference/android/Manifest.permission#QUERY_ALL_PACKAGES"]
+
+[[category]]
+id = "advertising_id"
+label = "Advertising ID"
+permissions = ["com.google.android.gms.permission.AD_ID"]
+sources = [
+    "https://developers.google.com/android/reference/com/google/android/gms/ads/identifier/AdvertisingIdClient.Info",
+]

@@ -1,0 +1,52 @@
+# How sdklens groups code packages into "roots" when it lists third-party code that the
+# registry does not know yet. Data, not rules about any one SDK.
+
+# Packages from the platform and the language runtime. They are not third-party SDKs, so they
+# are never listed as unmatched roots. A package matches when it equals an entry or starts
+# with the entry and a dot.
+platform = [
+    "android",
+    "androidx",
+    "com.android",
+    "dalvik",
+    "java",
+    "javax",
+    "jdk",
+    "sun",
+    "libcore",
+    "kotlin",
+    "kotlinx",
+    "j$",                # desugared Java library classes added by D8/R8
+    "org.json",
+    "org.w3c.dom",
+    "org.xml.sax",
+    "org.xmlpull.v1",
+    "org.apache.http",   # the legacy HTTP client that ships with Android
+    "org.intellij.lang.annotations",
+    "org.jetbrains.annotations",
+]
+
+# Namespaces shared by many unrelated libraries: code hosting (io.github.alice,
+# io.github.bob) or companies with many separate libraries (com.google.firebase.messaging,
+# com.google.android.gms.ads). A root takes one more segment while it is one of these.
+shared = [
+    "io.github",
+    "com.github",
+    "io.gitlab",
+    "com.gitlab",
+    "org.bitbucket",
+    "com.google",
+    "com.google.android",
+    "com.google.android.apps",
+    "com.google.android.gms",
+    "com.google.android.libraries",
+    "com.google.android.play",
+    "com.google.firebase",
+    "com.google.mlkit",
+    "org.jetbrains",
+    "com.microsoft",
+    "com.amazon",
+    "com.facebook",
+    "com.squareup",
+    "org.apache",
+]

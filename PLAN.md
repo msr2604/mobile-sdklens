@@ -30,6 +30,11 @@ That is why the Android and iOS tracks come first.
 
 ## Phase 1: Android (first platform)
 
+Status: 1.1 to 1.5 built. The scan pipeline (input detection, platform extractor interface,
+matcher, JSON and Markdown output) is shared, so iOS and the framework modules plug into it.
+The `kids` report itself is phase 3.2; phase 1 provides the settings and age-signal data it
+needs.
+
 | # | Step | Signals |
 |---|---|---|
 | 1.1 | **First buildable step:** minimal guarded DEX reader (header, strings, type names). `sdklens scan app.apk --json` lists the matched SDKs with their evidence on one sample APK. | Class and package names |

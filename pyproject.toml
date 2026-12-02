@@ -36,7 +36,7 @@ sdklens = "sdklens.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-sdklens = ["py.typed"]
+sdklens = ["py.typed", "core/data/*.toml"]
 
 [tool.setuptools.dynamic]
 version = { attr = "sdklens.__version__" }

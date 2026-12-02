@@ -40,6 +40,7 @@ ALLOWED: dict[str, set[str]] = {
     "reports": {"core"},
     "reports.origin": {"reports.origin", "core"},
     "reports.kids": {"reports.kids", "core"},
+    "reports.scan": {"reports.scan", "core"},
 }
 
 

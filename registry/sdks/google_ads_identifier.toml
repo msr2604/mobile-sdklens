@@ -1,0 +1,13 @@
+id = "google_ads_identifier"
+name = "Google Play services Advertising ID library"
+category = "platform"
+platforms = ["android"]
+owner_unknown = true  # owner facts are researched separately
+
+# Reads the device's advertising ID. Many apps ship it without the Google Mobile Ads SDK
+# (Firebase Analytics depends on it), so it is its own entry: its package sits under
+# com.google.android.gms.ads, and the matcher gives each package to the most specific prefix.
+# https://developers.google.com/android/reference/com/google/android/gms/ads/identifier/AdvertisingIdClient
+[signals]
+android_packages = ["com.google.android.gms.ads.identifier"]
+lockfile_names = ["maven:com.google.android.gms:play-services-ads-identifier"]

@@ -7,20 +7,28 @@ It reads your own Android and iOS builds on your own machine or in CI. Nothing i
 
 ## Status
 
-Phase 0 (foundations). What exists today:
+Phase 1 (Android). What exists today:
 
-- the module layout and an automatic test that keeps module boundaries in place;
-- the evidence model (signals, findings, confidence levels);
-- the SDK registry format, a validator, and the first 10 SDKs (detection signals only;
+- `sdklens scan` for Android: an APK, a base APK with its split APKs (several files or one
+  folder), or an App Bundle (`.aab`);
+- signals from DEX class names, the manifest (components, `<meta-data>`, permissions,
+  `<queries>`), native libraries, and library version files;
+- matching against the registry, with a confidence level and the evidence for every finding;
+- data reach from permissions, and SDK settings found in the manifest;
+- JSON output with a versioned schema ([docs/output-schema.md](docs/output-schema.md)) and
+  Markdown output;
+- the SDK registry format, a validator, and the first SDKs (detection signals and settings;
   ownership facts are not added yet).
-
-Scanning apps is not built yet: `sdklens scan` says so and exits with 2.
 
 ```
 python -m pip install -e ".[dev]"
-sdklens --version
+sdklens scan app.apk                       # JSON
+sdklens scan base.apk split_config.arm64_v8a.apk --format markdown
+sdklens scan app.aab -o result.json
 sdklens registry validate
 ```
+
+Exit codes: 0 when the scan ran, 2 for a usage error, 3 when the app cannot be read.
 
 See [REQUIREMENTS.md](REQUIREMENTS.md) for what sdklens is for, [PLAN.md](PLAN.md) for the
 order of work, and [registry/README.md](registry/README.md) for the registry format.

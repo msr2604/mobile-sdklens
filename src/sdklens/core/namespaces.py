@@ -1,0 +1,58 @@
+"""Package names: which belong to the platform, which look renamed by a code shrinker, and the
+"root" a package belongs to (com.example.ads.internal -> com.example)."""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass
+from functools import cache
+from importlib import resources
+
+MAX_SEGMENT_OBFUSCATED = 2  # R8 and ProGuard rename packages to "a", "b.c", "o8"...
+
+
+@dataclass(frozen=True, slots=True)
+class Namespaces:
+    platform: frozenset[str]
+    shared: frozenset[str]
+
+
+@cache
+def namespaces() -> Namespaces:
+    data = tomllib.loads(
+        resources.files("sdklens.core").joinpath("data/namespaces.toml").read_text("utf-8")
+    )
+    return Namespaces(frozenset(data["platform"]), frozenset(data["shared"]))
+
+
+def is_under(name: str, prefix: str) -> bool:
+    """`name` is `prefix` or inside it, on a package boundary: com.foo.ads is under com.foo,
+    com.foobar is not."""
+    return name == prefix or name.startswith(prefix + ".")
+
+
+def prefixes(name: str) -> list[str]:
+    """Every dotted prefix of `name`, longest first: a.b.c -> [a.b.c, a.b, a]."""
+    parts = name.split(".")
+    return [".".join(parts[:n]) for n in range(len(parts), 0, -1)]
+
+
+def is_platform(package: str) -> bool:
+    platform = namespaces().platform
+    return any(p in platform for p in prefixes(package))
+
+
+def looks_obfuscated(package: str) -> bool:
+    """The unnamed package, or one whose every segment is one or two characters long."""
+    return not package or all(len(part) <= MAX_SEGMENT_OBFUSCATED for part in package.split("."))
+
+
+def root_of(package: str) -> str:
+    """com.duckduckgo.sync.impl -> com.duckduckgo; io.github.alice.notes -> io.github.alice.
+    A root has two segments, plus one more while it is a shared namespace."""
+    parts = package.split(".")
+    shared = namespaces().shared
+    size = min(2, len(parts))
+    while size < len(parts) and ".".join(parts[:size]) in shared:
+        size += 1
+    return ".".join(parts[:size])
