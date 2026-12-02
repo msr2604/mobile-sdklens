@@ -10,7 +10,7 @@ readme = "README.md"
 license = "Apache-2.0 AND CC-BY-4.0"  # code: Apache-2.0; registry data: CC-BY-4.0
 license-files = ["LICENSE", "LICENSE-DATA", "NOTICE"]
 authors = [{ name = "Mayuresh Raut" }]
-maintainers = [{ name = "Mayuresh Raut" }]
+maintainers = [{ name = "Mayuresh Raut", email = "hello@mayureshraut.com" }]
 requires-python = ">=3.12"
 dependencies = ["readytoship>=0.5.2,<0.7"]  # standard library otherwise; tested range
 keywords = ["android", "ios", "sdk", "apk", "ipa", "static analysis", "privacy", "coppa"]
