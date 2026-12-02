@@ -1,4 +1,4 @@
-# sdklens scan output (JSON, schema version 1)
+# sdklens scan output (JSON, schema version 2)
 
 `sdklens scan APP --format json` prints one JSON object. Options are in
 [configuration.md](configuration.md). This page describes every field.
@@ -7,43 +7,95 @@ marked here as added; programs should ignore fields they do not know.
 Programs reading the output should check `schema_version` first.
 
 `--format markdown` prints the same content for people to read. The Markdown layout is not a
-stable interface; use the JSON for tools.
+stable interface; use the JSON for tools. Every string in the JSON is the exact value seen;
+C1 control characters and Unicode direction marks (U+061C, U+200E, U+200F, U+202A to U+202E,
+U+2066 to U+2069) and U+2028/U+2029 are written as `\uXXXX` escapes (C0 controls already are),
+so the raw text is safe to print in a terminal. The Markdown escapes the same characters and
+all Markdown structure in values taken from the app.
+
+## Changes in schema version 2 (sdklens 0.1.0)
+
+Version 2 renames and removes fields, so it is a new version. Changes from version 1:
+
+- Added `summary` (top level): counts and next steps.
+- `findings[]`: added `detection` (`found` or `possible`) and `hosting`.
+- `findings[].ownership`: added `hosting_caveat`, `entities` and `country_rules`; each fact
+  gained `entity_id`, `entity_key`, `as_of`, `valid_to_approx` and `counts`. `owners` and
+  `ultimate_parents` now list only facts that count (current, not low confidence, not news).
+- `settings[]`: `safe_value` renamed `documented_value`; `status` values renamed (`safe` to
+  `at_documented_value`, `not_safe` to `differs_from_documented_value`, `not_set` to
+  `not_found`, `not_visible` to `set_in_code`, `in_source` to `found_in_source`) and
+  `server_side` added; added `status_text` and `note`.
+- `reports.origin`: rebuilt on the entity view. `summary` gained `parent_unknown`, `possible`
+  and a separate `sources_disagree` count (no longer a status); `sdks[]` gained
+  `detection`, `status_text`, `status_short`, `rule_set`, `rules`, `entities`, `vie` (replaces
+  `contractual_control`), `hosting`, `reported` and `other_entities`; `countries[]` and
+  `historical[]` items use the fact layout below (`value` holds the country code; `code` is
+  gone). `doj_context` is `null` unless an SDK found has a country on the DOJ list; its
+  `categories[]` lost `applies_if`, and it gained `sdks`, `intro`, `counting`, `cannot_know`
+  (replacing `note` and `window`). Added `rule_set`, `rules`, `determination_note` and
+  `doj_not_shown`. `country_lists[]` take their `citation` and `note` from the report's own
+  checked data, and gained `unnamed_regions` and `unnamed_region_note`.
+- `reports.kids`: setting statuses as in `settings[]` (`found_safe` and `found_unsafe` are
+  gone); `safe_value` renamed `documented_value`; `summary` gained `sdks_possible`,
+  `sdks_without_documented_settings`, `settings`, `checked` and `not_visible`; `sdks[]` gained
+  `detection` and `documented_settings`; added `rules_not_shown`.
+- The evidence kind `privacy_manifest`, reserved in version 1 and never emitted, is removed.
+- SARIF: new rule ids (see "SARIF"), fewer results, `partialFingerprints`.
 
 ## Top level
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema_version` | integer | `1` for this layout |
+| `schema_version` | integer | `2` for this layout |
 | `tool` | object | `name` (`"sdklens"`), `version`, and `registry_sdks` (how many SDKs the registry knew) |
 | `app` | object | Which app was scanned; see below |
+| `summary` | object | Counts and next steps for people and GRC tools; see below. Added in version 2 |
 | `findings` | list | SDKs from the registry found in the app; see below |
 | `settings` | list | Known settings of the SDKs found, and what the app sets; see below |
 | `age_signals` | list | Platform age-signal APIs (Google Play Age Signals, Apple Declared Age Range) and whether each was found; see below |
 | `permissions` | list | Permissions the app asks for: `name`, and `max_sdk` (only asked up to this API level) or `null`. On iOS, the Info.plist usage-description keys (`NSCameraUsageDescription`...), with `max_sdk` `null` |
 | `data_reach` | object | Kinds of personal data the app can reach; see below |
 | `queries` | list | Packages and providers the app asks to see in `<queries>`, as evidence items |
-| `privacy_manifests` | list | iOS privacy manifests (`PrivacyInfo.xcprivacy`) and who each speaks for; see below. Empty on Android. Added within version 1 |
-| `entitlements` | list | iOS entitlements from the main binary's code signature, as evidence items (`value` the key, `detail` the value). Empty on Android or when the binary is unsigned. Added within version 1 |
+| `privacy_manifests` | list | iOS privacy manifests (`PrivacyInfo.xcprivacy`) and who each speaks for; see below. Empty on Android |
+| `entitlements` | list | iOS entitlements from the main binary's code signature, as evidence items (`value` the key, `detail` the value). Empty on Android or when the binary is unsigned |
 | `unmatched` | object | Things that look like third-party code but are not in the registry; see below |
 | `unreadable` | list of strings | Parts of the app that could not be read, each with the reason |
 | `notes` | list of strings | Other things that affect the result (renamed code, Flutter or React Native apps and what their analyzers could not see, no arm64 slice, how static iOS SDKs are found) |
 | `stats` | object | Counts. Android: `dex_files`, `classes`, `packages`, `renamed_classes`, `manifest_components`, `native_libraries`, `version_files`. iOS: `binaries`, `encrypted_binaries`, `frameworks`, `resource_bundles`, `privacy_manifests`, `objc_classes`, `objc_classes_imported`, `linked_libraries`, `usage_descriptions` |
 | `limits` | string | The limits of the scan, in plain words. Every output carries it |
-| `display` | object | `min_confidence` (the `--min-confidence` level), `hidden_findings` (how many SDKs found were left out of `findings` and the reports because their confidence is lower) and `hidden_sdk_ids`. Added within version 1 |
-| `reports` | object | One object per report chosen with `--reports`: `origin` and `kids`, described below. Empty when no report is chosen. Added within version 1 |
-| `frameworks` | list | Cross-platform frameworks found (React Native, Flutter, Capacitor, Cordova) and the npm or pub packages seen in their files; see below. Empty for a fully native app. Added within version 1 |
-| `source` | object or null | The project's dependency files and the SDKs they declare, with `--source` or `--gradle-deps`; `null` otherwise. See below. Added within version 1 |
-| `comparison` | object or null | The app and its source side by side, when both were given; `null` otherwise. See below. Added within version 1 |
+| `display` | object | `min_confidence` (the `--min-confidence` level), `hidden_findings` (how many SDKs found were left out of `findings` and the reports because their confidence is lower) and `hidden_sdk_ids` |
+| `reports` | object | One object per report chosen with `--reports`: `origin` and `kids`, described below. Empty when no report is chosen |
+| `frameworks` | list | Cross-platform frameworks found (React Native, Flutter, Capacitor, Cordova) and the npm or pub packages seen in their files; see below. Empty for a fully native app |
+| `source` | object or null | The project's dependency files and the SDKs they declare, with `--source` or `--gradle-deps`; `null` otherwise. See below |
+| `comparison` | object or null | The app and its source side by side, when both were given; `null` otherwise. See below |
+| `run` | object or null | The run manifest: what produced this result; see below. `null` only for results built in code |
+
+## `summary`
+
+Added in version 2. The same counts as the Markdown "Summary".
+
+| Field | Type | Meaning |
+|---|---|---|
+| `sdks` | integer | SDKs in `findings` |
+| `found`, `possible` | integer | Of those, with strong evidence (`detection` `found`) and with weak evidence only (`possible`) |
+| `by_category` | object | SDK count per registry category |
+| `by_confidence` | object | SDK count per detection confidence level |
+| `owner_status` | object or null | `reports.origin.summary`, or `null` when the origin report was not chosen |
+| `kids` | object or null | `reports.kids.summary`, or `null` when the kids report was not chosen |
+| `unreadable` | integer | Parts of the app that could not be read |
+| `coverage_note` | string or null | When 10% or more of the classes are in short or unnamed packages (renamed by a shrinker), how many: SDKs inside them cannot be named |
+| `next_steps` | list of strings | Concrete review steps generated from the findings (at most 8), most specific first: get unreadable parts, confirm `possible` SDKs, review ownership records with counsel, ask vendors about unrecorded owners, check settings in source, check where self-hostable SDKs send data, run a traffic test, review vendor contracts |
 
 ## `app`
 
 | Field | Type | Meaning |
 |---|---|---|
-| `platform` | string | `android` or `ios` |
+| `platform` | string | `android` or `ios`; `unknown` for a source-only scan whose dependency files are not for Android or iOS in particular (a JavaScript or Dart project without native dependency files) |
 | `id` | string | The package name (Android) or bundle id (iOS) |
 | `version_name` | string or null | The version shown to users |
 | `version_code` | string or null | The internal version number |
-| `input_kind` | string | `apk`, `apk_set` (a base APK and its splits), `aab`, `ipa`, `ios_app` (a .app folder), or `source` (no app: a project folder or Gradle report only; `id` is the `applicationId`, pubspec or package.json name, or the folder name; `files` is the folder name; added within version 1) |
+| `input_kind` | string | `apk`, `apk_set` (a base APK and its splits), `aab`, `ipa`, `ios_app` (a .app folder), or `source` (no app: a project folder or Gradle report only; `id` is the `applicationId`, pubspec or package.json name, or the folder name; `files` is the folder name) |
 | `files` | list of strings | The file names scanned (names only, never full paths) |
 | `partial` | boolean | `true` when only part of the app was given, for example a split APK without its base |
 | `own_namespaces` | list of strings | Android: package roots treated as the app's own code, from its package name, application class and launcher activities. iOS: the bundle id, the module names of the app's and its extensions' executables, and frameworks whose bundle id starts with the app's (`com.example` for `com.example.app`) |
@@ -55,36 +107,81 @@ stable interface; use the JSON for tools.
 | `sdk_id` | string | The registry id |
 | `name` | string | The SDK's name |
 | `category` | string | `ads`, `analytics`, `attribution`, `push`, `crash`, `auth`, `payments`, `social`, `platform` or `other` |
-| `version` | string or null | The version, from the SDK's version files (Android) or its framework's Info.plist `CFBundleShortVersionString` (iOS; the framework the registry lists first wins); `null` when unknown |
+| `version` | string or null | The version, from the SDK's version files (Android) or its framework's Info.plist `CFBundleShortVersionString` (iOS; the framework the registry lists first wins); `null` when not visible in the build |
 | `version_source` | string or null | The file the version was read from |
-| `confidence` | string | `high`, `medium` or `low` (REQUIREMENTS.md section 7) |
+| `confidence` | string | Detection confidence: `high`, `medium` or `low` (see "Confidence" below) |
+| `detection` | string | `found` (high or medium: strong evidence) or `possible` (low: weak evidence only, such as a string or a `<queries>` entry). Reports never call a `possible` SDK found. Added in version 2 |
+| `independent_sources` | list of strings | The independent sources of strong evidence, sorted: `android_library` (everything one Android library brings into a build), `ios:<name>` (one iOS framework, dylib or resource bundle, or `ios:binary:<path>` for code in another binary), `source` (the project's dependency files), `framework` (a cross-platform framework's package record). Two or more give `high` |
+| `signal_counts` | object | How many evidence items of each kind (`{"class_prefix": 1, "meta_data": 2}`): the raw vector behind the level, for calibration |
 | `owner_known` | boolean | `false` while the registry has no owner facts for this SDK |
-| `ownership` | object | The registry's owner facts for this SDK; see below. Added within version 1 |
+| `ownership` | object | The registry's owner facts for this SDK, grouped by company; see below |
+| `hosting` | list of strings | Where the SDK can send data, from the registry: `vendor_cloud`, `self_hostable`, `on_device`; empty when the registry does not say. Added in version 2 |
 | `evidence` | list | What was seen; see below |
+
+### Confidence
+
+Two scales, named apart everywhere. **Detection confidence** (`findings[].confidence`) counts
+independent sources of evidence: `high` = strong evidence from two or more sources, `medium` =
+from one source (a binary scan of a native Android app is `medium` at most), `low` = weak hints
+only (`possible`). **Fact confidence** (`facts[].confidence`) rates an ownership fact's source:
+`high` = a regulator filing or a current LEI record, `medium` = the company's own site, a
+lapsed LEI record or a negative LEI search, `low` = news or other secondary sources.
 
 ### `findings[].ownership`
 
-Added to schema version 1 without breaking it: older readers can ignore it. All lists are empty
-when `owner_known` is `false`.
+All lists are empty when `owner_known` is `false`. How facts are grouped and which count is in
+`src/sdklens/core/ownership.py`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `owners` | list of strings | Values of the current `owner` facts, without repeats. Several when the publishing company depends on the region |
-| `ultimate_parents` | list of strings | Values of the current `ultimate_parent` facts |
-| `countries` | list of strings | Country codes from the current `country_incorporation` and `country_hq` facts |
-| `sources_disagree` | boolean | `true` when some facts are marked as disagreeing; both sides are in `facts` |
+| `owners` | list of strings | Values of the current `owner` facts that count, without repeats. Several when the operating company depends on the region |
+| `ultimate_parents` | list of strings | Values of the current `ultimate_parent` facts that count |
+| `countries` | list of strings | Every country code named by a current `country_incorporation` or `country_hq` fact, about any company, at any confidence. A flat list for search and tables, not a status: use `country_rules` |
+| `sources_disagree` | boolean | `true` when some fact names another in `conflicts_with`; both sides are in `facts` |
+| `hosting_caveat` | boolean | `true` when the SDK is `self_hostable` or `on_device`: the owner's country may not say where data goes. Added in version 2 |
+| `entities` | list | The companies the facts name; see below. Added in version 2 |
+| `country_rules` | list | One item per named rule; see below. Added in version 2 |
 | `facts` | list | Every owner fact, history included, in registry order; see below |
 
-Each fact has the registry's fields: `field` (`owner`, `parent`, `ultimate_parent`,
-`country_incorporation`, `country_hq`, `ownership_percent`, `lei`), `value`, `statement`,
-`source_url`, `source_type`, `retrieved` (YYYY-MM-DD) and `confidence`; and these, `null` or
-empty when unused: `id`, `scope` (the entity or region the fact is about), `control_type`
-(`equity`, `contractual_vie`, `unknown`), `lei_status` (as GLEIF gives it, for example
-`lapsed`), `valid_from`, `valid_to`, `conflicts_with` (ids of facts that disagree), `note`.
-`historical` is `true` when the fact has a `valid_to`: it is kept for the record and left out
-of the summary lists. `disputed` is `true` when the fact is on either side of a disagreement.
+A fact **counts** (can set a status) when it is current (no `valid_to`), its confidence is not
+`low` and its source is not `news`. Only counting `owner`, `parent` and `ultimate_parent` facts
+put a company in the owner chain; `data_controller` and `publisher` facts never do.
 
-The `origin` report adds the country-list checks on top of these facts (see `reports.origin`).
+Each `entities[]` item: `key` (the `entity_id`, or `name:<normalised name>` when the registry
+gives none), `entity_id` (or `null`), `name`, `roles` (chain roles from counting facts:
+`owner`, `parent`, `ultimate_parent`) and `other_roles` (`data_controller`, `publisher`, or
+chain roles stated only by facts that do not count). Facts are grouped by `entity_id`; facts
+without one are joined to a company by name (a role fact by its `value`, other facts by their
+`scope`).
+
+Each `country_rules[]` item: `rule`, `entities` (keys of the companies at the rule's level),
+`countries` (codes from counting facts) and `state` (`countries`, `no_entity` when no counting
+fact puts a company at that level, or `no_country` when there are companies but no counting
+country fact for them). The rules:
+
+| Rule | Countries from |
+|---|---|
+| `owner_incorporation` | `country_incorporation` facts about owner companies |
+| `owner_hq` | `country_hq` facts about owner companies |
+| `parent_incorporation` | `country_incorporation` facts about parent companies |
+| `parent_hq` | `country_hq` facts about parent companies |
+| `ultimate_parent_incorporation` | `country_incorporation` facts about ultimate parents |
+| `ultimate_parent_hq` | `country_hq` facts about ultimate parents |
+
+The default rule set (used for `reports.origin` statuses) is all six. Every rule's result is
+kept, so a reader can see how the answer changes with the rule.
+
+Each fact has the registry's fields: `field` (`owner`, `parent`, `ultimate_parent`,
+`country_incorporation`, `country_hq`, `ownership_percent`, `lei`, `data_controller`,
+`publisher`), `value`, `statement`, `source_url`, `source_type`, `retrieved` (YYYY-MM-DD) and
+`confidence`; and these, `null`, `false` or empty when unused: `id`, `scope` (the company or
+region the fact is about), `entity_id`, `control_type` (`equity`, `contractual_vie`,
+`unknown`), `lei_status` (as GLEIF gives it, for example `lapsed`), `valid_from`, `valid_to`,
+`valid_to_approx` (`true` when `valid_to` is only the last day a source showed the relation:
+shown as "last seen"), `as_of` (the date the source describes: shown as "reported as of"),
+`conflicts_with` (ids of facts that disagree), `note`. Computed: `entity_key` (the
+`entities[]` key the fact belongs to), `historical` (`true` with a `valid_to`), `counts` (see
+above) and `disputed` (on either side of a disagreement).
 
 ### Evidence items
 
@@ -92,7 +189,7 @@ Used in `findings[].evidence` and `queries`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `kind` | string | Android: `class_prefix`, `manifest_component`, `meta_data`, `native_lib`, `version_file`, `manifest_query`. iOS: `framework_bundle`, `objc_class`, `swift_module`, `linked_library`, `entitlement`. Frameworks: `npm_package`, `pub_package`, `string` (see below). Source (`--source`, added within version 1): `lockfile` (a lock file entry or a resolved Gradle tree line; `location` is `file:line`, `detail` the configuration and version), `declared_dependency` (a build file, version catalog, pubspec.yaml, package.json or config.xml entry). Later: `privacy_manifest` |
+| `kind` | string | Android: `class_prefix`, `manifest_component`, `meta_data`, `native_lib`, `version_file`, `manifest_query`. iOS: `framework_bundle`, `objc_class`, `swift_module`, `linked_library`, `entitlement`. Frameworks: `npm_package`, `pub_package`, `string` (see below). Source (`--source`): `lockfile` (a lock file entry or a resolved Gradle tree line; `location` is `file:line`, `detail` the configuration and version), `declared_dependency` (a build file, version catalog, pubspec.yaml, package.json or config.xml entry) |
 | `value` | string | What was seen: a registry package prefix, a component class, a `<meta-data>` name, a library or file name |
 | `location` | string | Where: `classes2.dex`, `AndroidManifest.xml <application>`, `lib/arm64-v8a/libfoo.so`. With several input files, the file name comes first: `split.apk!lib/...` |
 | `detail` | string or null | Extra facts: the version a version file names, a `<meta-data>` value, `"412 classes in 37 packages"` for a package match, the ABIs of a native library |
@@ -121,9 +218,9 @@ On iOS:
 
 A privacy manifest is not a separate evidence item (it is part of the bundle already counted);
 the `detail` of its bundle says "with a privacy manifest", and `privacy_manifests` lists what
-it declares. The `privacy_manifest` kind is kept for later inputs.
+it declares.
 
-From framework files (any platform), added within version 1:
+From framework files (any platform):
 
 - `npm_package`: an npm package named exactly by a structured source: a `node_modules/<name>/`
   module path in a React Native bundle, or a Capacitor or Cordova plugin list. Strong.
@@ -148,26 +245,33 @@ One item per known setting (from the registry) of each SDK found.
 |---|---|---|
 | `sdk_id` | string | The SDK the setting belongs to |
 | `name` | string | The setting, in plain words |
-| `where` | string | Where the setting is made, as the registry says (`manifest meta-data in <application>`, `code: ...`) |
+| `where` | string | Where the setting is made, as the registry says (`manifest meta-data in <application>`, `code: ...`, `server: ...`) |
 | `key` | string | The `<meta-data>` name or the code call |
 | `status` | string | See below |
-| `value` | string or null | The value found in the manifest, if any |
-| `safe_value` | string | The value that is safer for children's data |
+| `status_text` | string | The status in plain words. Added in version 2 |
+| `value` | string or null | The value found, if any |
+| `documented_value` | string | The value the SDK's documentation gives for child-directed use (the more protective value). Renamed from `safe_value` in version 2 |
 | `location` | string or null | Where the value was found |
 | `doc_url` | string | The vendor page that defines the setting |
+| `note` | string or null | A caveat: for a setting that turns automatic start on or off, that the app may still start the SDK in its own code. Added in version 2 |
 
 `status` is one of:
 
-- `safe`: set to the safer value;
-- `not_safe`: set to another value;
-- `not_set`: not in the manifest, so the SDK's default applies;
+- `at_documented_value`: found, at the documented value;
+- `differs_from_documented_value`: found, with another value;
+- `not_found`: not in the build, so the SDK's default applies (sdklens does not record the
+  default);
+- `set_in_code`: made in code, which a built app does not show (see `doc_url`);
+- `found_in_source`: made in code, and the call was found in the project's source
+  (`--source`): `location` is `file:line` (with "and N more" when there are several), `value`
+  the argument or assigned value when it is a literal (`called` for a call without one), else
+  `null`;
+- `server_side`: the registry says it is set on a server;
 - `unresolved`: set from a resource (`@string/...`) that sdklens does not resolve yet;
-- `not_visible`: made in code, which a manifest check cannot see (see `doc_url`);
-- `not_checked`: a kind of setting sdklens does not check yet;
-- `in_source`: made in code, and the call was found in the project's source (`--source`):
-  `location` is `file:line` (with "and N more" when there are several), `value` the argument
-  or assigned value when it is a literal (`called` for a call without one), else `null`.
-  Added within version 1.
+- `not_checked`: a kind of setting sdklens does not check yet.
+
+No output calls a setting "safe" or "unsafe": a documented value says what the vendor documents
+for child-directed use, not whether an app is compliant.
 
 On iOS, a setting whose `where` starts with `Info.plist` is checked against the app's
 Info.plist top-level values the same way as a `<meta-data>` entry on Android.
@@ -181,7 +285,7 @@ Info.plist top-level values the same way as a `<meta-data>` entry on Android.
 
 Each category has `category` (an id such as `location_precise`), `label`, `permissions` (the
 names that give it), `attributed_to` and `sources` (the pages that define the permissions or
-data types). Added within version 1: `basis` (`permission`, `usage_description` or
+data types), `basis` (`permission`, `usage_description` or
 `privacy_manifest`), `declared_types` (the privacy-manifest data types, else empty) and
 `declared_in` (the manifest's path, else `null`). The mapping is in
 `src/sdklens/core/data/data_reach.toml`.
@@ -200,8 +304,9 @@ the registry does not know. "Can reach" never means "sends".
 | `sdk_id` | string | The registry id (`google_play_age_signals`) or the platform API id (`apple_declared_age_range`) |
 | `name` | string | Its name |
 | `found` | boolean | Whether the app uses it |
-| `kind` | string | `sdk` (a library found like any SDK) or `platform_api` (an operating-system API, seen through the system framework the app links or the entitlement it is signed with). Added within version 1 |
-| `evidence` | list | For `platform_api`: the evidence items behind `found` (`linked_library` `DeclaredAgeRange`, `entitlement` `com.apple.developer.declared-age-range`). Added within version 1 |
+| `kind` | string | `sdk` (a library found like any SDK) or `platform_api` (an operating-system API, seen through the system framework the app links or the entitlement it is signed with) |
+| `below_min_confidence` | boolean | `true` when the SDK was found only below `--min-confidence`, so `found` is shown as `false` |
+| `evidence` | list | For `platform_api`: the evidence items behind `found` (`linked_library` `DeclaredAgeRange`, `entitlement` `com.apple.developer.declared-age-range`) |
 
 ## `privacy_manifests[]` (iOS)
 
@@ -228,7 +333,7 @@ Leads for growing the registry. These are not findings.
 | `package_roots` | list | Code package roots that are not the app's own, not platform code (`android`, `androidx`, `kotlin`...), not renamed by a shrinker, and not matched by the registry. Each has `root`, `classes`, `packages`, `locations`; largest first |
 | `version_files` | list | Library version files not matched by the registry (platform libraries left out): `file`, `location`, `version` |
 | `native_libraries` | list | Native libraries not matched by the registry: `name`, `location`, `detail` |
-| `bundles` | list | iOS: framework and resource bundles, loose dylibs and Swift modules that are not the app's own and not matched by the registry, as evidence items. Added within version 1 |
+| `bundles` | list | iOS: framework and resource bundles, loose dylibs and Swift modules that are not the app's own and not matched by the registry, as evidence items |
 
 A root has two segments (`io.sentry`), plus one more while it is a namespace shared by many
 libraries (`com.google.android.gms.common`, `io.github.alice`). The lists are in
@@ -236,7 +341,7 @@ libraries (`com.google.android.gms.common`, `io.github.alice`). The lists are in
 
 ## `frameworks[]`
 
-Added within version 1. One item per cross-platform framework the app is built with. A React
+One item per cross-platform framework the app is built with. A React
 Native or Flutter app is still scanned as an Android or iOS app: native SDKs that plugins
 bundle are found by the platform's evidence, and the framework adds its packages.
 
@@ -271,68 +376,88 @@ obfuscated)" rather than "none".
 
 ## `reports.origin`
 
-Added within version 1. For each SDK found: its current owner chain, the countries the registry
-names for it, and which chosen country lists name those countries. Evidence for review, not
-legal advice; it never says whether a rule applies.
+For each SDK found: the companies its ownership records name, the countries each named rule
+picks from the owner chain, and which chosen country lists name them. Not legal advice;
+evidence for review. It never says whether a rule applies, whether a threshold is met or
+whether a company is a covered person.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `limits` | string | The report's limits note |
 | `min_confidence`, `hidden_below_min_confidence` | string, integer | As in `display` |
-| `country_lists` | list | The lists applied: `id`, `label` (`DOJ 28 CFR 202.601 list`, `PADFA list`), `citation`, `countries`, `note`, `source_url`, `source_type`, `retrieved`, `confidence` |
-| `ownership_tests` | list | The ownership test behind each list applied: `list`, `percent` (50 for the DOJ rule, 20 for PADFA), `text`, `citation`, `source_url`, `retrieved` |
-| `summary` | object | How many SDKs have each `status`: `listed`, `not_listed`, `owner_unknown`, `sources_disagree` |
+| `rule_set` | object | The rules behind `status`: `id` (`default`), `rules` (rule ids), `text` |
+| `rules` | list | Every named rule: `id`, `text` (see `findings[].ownership`) |
+| `country_lists` | list | The lists applied: `id`, `label` (`DOJ 28 CFR 202.601 list`, `PADFA list`), `citation`, `countries`, `note`, `source_url`, `retrieved`, `unnamed_regions` and `unnamed_region_note` (codes a list does not name separately, such as Hong Kong for PADFA, and what to say instead of "not on the list") |
+| `ownership_tests` | list | The ownership test behind each list applied: `list`, `percent` (50 for the DOJ rule, 20 for PADFA), `text`, `citation`, `source_url`, `retrieved`. The Markdown shows them only when an SDK has a country on a list |
+| `determination_note` | string | Percentages are not a covered-person determination; consult counsel |
+| `summary` | object | How many SDKs have each `status` (`listed`, `not_listed`, `parent_unknown`, `owner_unknown`), how many have `sources_disagree`, and how many are `possible` |
 | `sdks` | list | One item per SDK found; see below |
-| `doj_context` | object or null | The DOJ rule's sensitive-data categories and bulk thresholds; `null` when the DOJ list is not applied; see below |
+| `doj_context` | object or null | The DOJ rule's definition of "bulk" and its thresholds, only when the DOJ list is applied and an SDK found has a country on it under the default rules; else `null`. See below |
+| `doj_not_shown` | string or null | The one line shown instead of `doj_context` when the DOJ list is applied but no SDK is on it |
 
 Each `sdks[]` item:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `sdk_id`, `name`, `category`, `confidence` | string | As in `findings` |
-| `status` | string | `sources_disagree` when some facts disagree; else `listed` when a current country fact names a country on a chosen list; `not_listed` when none does; `owner_unknown` when the registry has no owner or country facts |
+| `sdk_id`, `name`, `category`, `confidence`, `detection` | string | As in `findings` |
+| `status` | string | Under the default rules, from counting facts only: `listed` when a rule picks a country on a chosen list; `owner_unknown` when there is no owner or no owner country; `parent_unknown` when the owner's countries are on no list but no parent, or no parent country, is recorded (a parent may exist); `not_listed` otherwise |
+| `status_text`, `status_short` | string | The status in plain words |
+| `rule_set` | list of strings | The rules behind `status` |
+| `lists` | list of strings | Ids of the chosen lists that name a country picked by the rules |
 | `owner_known` | boolean | `false` when the registry marks the owner as unknown |
-| `sources_disagree` | boolean | Some facts are marked as disagreeing; both sides are listed |
-| `contractual_control` | boolean | A parent in the current chain controls by contracts (VIE), not shares |
-| `lists` | list of strings | Ids of the chosen lists that name one of the SDK's current countries |
-| `owner_chain` | list | Current `owner`, `parent`, `ultimate_parent` and `ownership_percent` facts, in that order, grouped when several sources state the same: `role`, `value`, `scope`, `control_type`, `note`, `disputed`, `sources` (each `url`, `source_type`, `retrieved`, `confidence`) |
-| `countries` | list | Current country facts: `field` (`country_incorporation` or `country_hq`), `code`, `name`, `scope`, `lists` (each `id`, `label`, `citation`, `source_url`, `retrieved`), `disputed`, `note`, `source` |
-| `historical` | list | Facts with a `valid_to` (former owners and parents): `field`, `value`, `scope`, `valid_from`, `valid_to`, `note`, `source`. Never counted as current |
+| `sources_disagree` | boolean | Some facts are linked by `conflicts_with`; both sides are listed |
+| `vie` | list | Each `parent` that controls the owner company by contracts (VIE), with the `scope` the contracts cover; only from current counting parent facts whose scope is an owner company |
+| `hosting` | object or null | The registry's hosting entry (`modes`, `statement`, `source_url`, `retrieved`) and `caveat`, set when the SDK is self-hostable or on-device: "This SDK can send data to a server the app maker runs; the owner's country may not say where data goes." |
+| `rules` | list | One item per named rule: `rule`, `text`, `entities` (company names), `countries` (each `code`, `name`, `lists`) and `status`: `listed`, `not_listed`, `no_entity` or `no_country`. This is the sensitivity view: how the answer changes with the rule |
+| `entities` | list | As in `findings[].ownership.entities` |
+| `owner_chain` | list | Current counting `owner`, `parent`, `ultimate_parent` and `ownership_percent` facts, in that order, grouped when several sources state the same: `role`, `value`, `scope`, `entity`, `entity_id`, `control_type`, `note`, `disputed`, `sources` (each `url`, `source_type`, `retrieved`, `as_of`, `confidence`) |
+| `countries` | list | Current counting country facts (fact layout below), each with `name` and `lists` |
+| `reported` | list | Current facts that do not count (news or low confidence): shown as reported, not confirmed |
+| `other_entities` | list | Current `data_controller` and `publisher` facts: shown apart, never ownership |
+| `historical` | list | Facts with a `valid_to`: never counted as current |
 
-`doj_context`: `note`, `window` (`at any point in the preceding 12 months`), `citation`,
-`source_url`, `retrieved`; `categories` (each `id`, `label`, `more_than`, `counted` (`US devices`
-or `US persons`), `applies_if` (the threshold in plain words), `app_can_reach`, `reach` (the
-`data_reach` categories behind it: `category`, `label`, `attributed_to`), `note`, `definition`,
-`definition_url`); and `other` (kinds of data with no threshold check: `id`, `text`, `citation`,
-`source_url`, `retrieved`). sdklens cannot know how many users an app has, so it never says
-whether a threshold is met. The thresholds are data, in
+The fact layout used by `countries`, `reported`, `other_entities` and `historical`: `field`,
+`value` (for a country fact, the code), `scope`, `entity` (the company name it belongs to),
+`entity_id`, `control_type`, `valid_from`, `valid_to`, `valid_to_approx`, `disputed`, `note`,
+`source` (`url`, `source_type`, `retrieved`, `as_of`, `confidence`); country facts add `name`
+and `lists`.
+
+`doj_context`: `sdks` (the SDKs on the DOJ list that bring it in), `intro` (what the rule
+regulates: certain covered data transactions by U.S. persons, 202.210, 202.301, 202.401),
+`counting` (the rule's definition of "bulk": per covered data transaction, or aggregated across
+covered data transactions involving the same U.S. person and the same foreign person or
+covered person, over the preceding 12 months, 202.205), `cannot_know` (sdklens cannot see
+transactions, counterparties or volumes; consult counsel), `citation`, `source_url`,
+`retrieved`; `categories` (each `id`, `label`, `more_than`, `counted` (`U.S. devices` or `U.S.
+persons`), `app_can_reach`, `reach` (the `data_reach` categories behind it: `category`,
+`label`, `attributed_to`), `note`, `definition`, `definition_url`); and `other` (combined data
+202.205(g), government-related data 202.222, 'omic data, and the kinds of transactions: `id`,
+`text`, `citation`, `source_url`, `retrieved`). The covered personal identifiers row always
+notes that networked SDKs typically receive IP addresses and device identifiers, which are
+listed identifiers (202.234). The thresholds and texts are data, in
 `src/sdklens/reports/origin/data/doj_rule.toml`.
 
 ## `reports.kids`
 
-Added within version 1. Ad, analytics, attribution and tracking SDKs, their child-safety
-settings, the age-signal APIs and the data that matters for children. It does not decide
-whether an app is directed to children.
+Ad, analytics, attribution and tracking SDKs and their settings for child-directed treatment.
+It does not decide whether an app is directed to children or whether a rule applies.
 
 | Field | Type | Meaning |
 |---|---|---|
 | `scope_note`, `limits` | string | What the report does and does not do |
 | `min_confidence`, `hidden_below_min_confidence` | string, integer | As in `display` |
-| `summary` | object | `sdks` (how many are listed) and a count per setting `status` |
-| `sdks` | list | SDKs whose registry category is `ads`, `analytics` or `attribution`, or whose own privacy manifest says `NSPrivacyTracking` is true: `sdk_id`, `name`, `category`, `confidence`, `reasons`, `settings`, `privacy_manifests` (`location`, `tracking`, `tracking_domains`, `error`) |
+| `summary` | object | `sdks` (how many are listed), `sdks_possible`, `sdks_without_documented_settings` (SDKs for which the registry lists no settings: unknown, not zero), `settings` (settings listed), `checked` (read in the build: at or differing from the documented value), `not_visible` (`set_in_code`, `server_side`, `unresolved`, `not_checked`), and a count per setting `status` |
+| `sdks` | list | SDKs whose registry category is `ads`, `analytics` or `attribution`, or whose own privacy manifest says `NSPrivacyTracking` is true: `sdk_id`, `name`, `category`, `confidence`, `detection`, `reasons`, `documented_settings` (`false` when the registry lists none), `settings`, `privacy_manifests` (`location`, `tracking`, `tracking_domains`, `error`) |
 | `age_signals` | list | `id`, `name`, `found`, `kind`, as in the top-level `age_signals` |
 | `data_reach` | list | Data-reach categories that matter for children (location, contacts, camera, microphone, advertising ID): `category`, `label`, `attributed_to`, `basis` |
-| `rules` | list | The rules cited: `id`, `text`, `citation`, `source_url`, `retrieved` (from `src/sdklens/reports/kids/data/coppa.toml`) |
+| `rules` | list | The rule text cited: `id`, `text`, `citation`, `source_url`, `retrieved` (from `src/sdklens/reports/kids/data/coppa.toml`): who COPPA binds (16 CFR 312.3), separate consent for disclosure to third parties (312.5(a)(2); compliance by 2026-04-22) and the internal-operations exception (312.5(c)(7)). The Markdown shows them only when the report lists an SDK |
+| `rules_not_shown` | string or null | The one line shown instead of the rules when no SDK is listed |
 
-Each setting has `name`, `key`, `where`, `value`, `safe_value`, `location`, `doc_url`,
-`status_text` and `status`, one of: `found_safe`, `found_unsafe`, `not_found` (not in the build,
-so the SDK's default applies), `set_in_code` (not visible in a built app; see `doc_url`),
-`server_side` (the registry says it is set on a server), `unresolved`, `not_checked`, or
-`found_in_source` (the call was found in the source with `--source`; added within version 1).
+Each setting has the fields of `settings[]` except `sdk_id`.
 
 ## `source`
 
-Added within version 1. Present with `--source DIR`, `--gradle-deps FILE`, or the config keys
+Present with `--source DIR`, `--gradle-deps FILE`, or the config keys
 `source` and `gradle_deps` ([configuration.md](configuration.md)); `null` otherwise. How the files
 are read, and their limits, are in [source.md](source.md).
 
@@ -373,7 +498,7 @@ When an app is scanned too, the SDKs found in both get the source's evidence ite
 
 ## `comparison`
 
-Added within version 1. Present when an app and its source were both given.
+Present when an app and its source were both given.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -389,33 +514,62 @@ for tests, dev, build tools, unused, or another platform; `null` when the source
 it) and `hints` (likely reasons for the difference, in plain words). Items declared to ship
 come first among `only_in_source`.
 
+## `run`
+
+The run manifest (`src/sdklens/core/run.py`): `sdklens_version`, `python_version`,
+`platform` (operating system and machine), `readytoship_version`, `registry_path`,
+`registry_version`, `registry_content_hash` (`sha256:<hex>` over the registry's files),
+`registry_sdks`, `config_path` and `config_sha256` (or `null`), `inputs` (each `name`, `kind`
+(`file`, `folder`, `other`, `missing`), `size`, `sha256`), `started_at` (UTC, ISO 8601),
+`duration_seconds`, `peak_rss_bytes` (or `null`), `status` (`complete`, or `incomplete` when
+something is in `unreadable`), `findings` (SDKs found before `--min-confidence`) and
+`unreadable` (a count). The Markdown footer shows the versions, the registry hash prefix and
+the scan time.
+
 ## SARIF
 
 `--format sarif` prints a SARIF 2.1.0 log with one run. Rules and results come from the reports
 chosen; every result's location is the scanned file (its path relative to the current folder,
-or its name). Levels are `note` or `warning`, never `error`.
+or its name). Results are emitted only where there is something to review; an SDK whose
+recorded countries are on no chosen list, or that is merely listed by the kids report, gets no
+result. Levels are `note` or `warning`, never `error`.
 
-| Rule | Level | One result per |
-|---|---|---|
-| `sdklens/origin/listed-country` | warning | SDK whose owner's country is on a chosen list |
-| `sdklens/origin/sources-disagree` | warning | SDK whose sources disagree |
-| `sdklens/origin/owner-unknown` | note | SDK with no owner or country facts |
-| `sdklens/origin/not-listed` | note | other SDK found |
-| `sdklens/kids/third-party-sdk` | note | SDK listed by the kids report |
-| `sdklens/kids/unsafe-setting` | warning | child-safety setting set to a value that is not the safer one |
-| `sdklens/kids/missing-setting` | note | child-safety setting not found in the build |
+| Rule id (stable) | Name | Level | One result per |
+|---|---|---|---|
+| `sdklens/origin/country-list-match` | `CountryListMatchInOwnershipRecord` | note | SDK with a country on a chosen list in its owner chain |
+| `sdklens/origin/sources-disagree` | `OwnershipSourcesDisagree` | note | SDK whose ownership sources disagree |
+| `sdklens/origin/owner-not-recorded` | `OwnerNotRecorded` | note | SDK with no owner, or no owner country, recorded |
+| `sdklens/kids/setting-differs` | `KidsSettingNotAtDocumentedValue` | warning | setting found with a value other than the documented child-directed one |
+| `sdklens/kids/setting-not-found` | `KidsSettingNotFound` | note | setting not found in the build |
 
-Each result's `properties` has `report`, `sdk_id` and `confidence` (and `setting` and `status`
-for settings).
+Each rule has `shortDescription`, `fullDescription`, `help` and `helpUri`. Each result has
+`partialFingerprints` (`sdklens/v1`: a SHA-256 of the rule id, SDK id and setting key, stable
+across runs) and `properties`: `report`, `sdk_id`, `confidence` (and `setting` and `status` for
+settings, `lists` for a list match). `runs[0].tool.driver` has `version`, `semanticVersion` and
+`informationUri`; `runs[0].properties` has `app_id`, `limits` and `run` (the run manifest).
 
 ## Exit codes
+
+`sdklens scan`:
 
 | Code | Meaning |
 |---|---|
 | 0 | The scan ran (whether or not SDKs were found) |
 | 2 | Usage error: bad arguments or config file (docs/configuration.md), a file that does not exist, an input kind sdklens does not read yet, or a registry with errors |
-| 3 | The app could not be read (not a zip, no manifest or Info.plist, corrupt manifest) |
+| 3 | The app could not be read (not a zip, no manifest or Info.plist, corrupt manifest, too large, no permission) |
+
+`sdklens registry validate`: 0 when the registry has no errors (warnings allowed), 1 when it
+has errors.
+
+`sdklens batch LISTFILE|DIR --out DIR`: 0 when every app was scanned, 2 for a usage error (no
+apps found, an unreadable list), 3 when at least one app failed (see `errors.jsonl`). Each app's
+JSON in `apps/` is this document; `findings.csv` and `findings.jsonl` have one row per (app,
+SDK): `app`, `input`, `sha256`, `app_id`, `platform`, `sdk_id`, `sdk_name`, `category`,
+`version`, `confidence`, `independent_sources` (a count), `signal_kinds`, `countries` (from
+`findings[].ownership.countries`); `apps.csv` has `app`, `input`, `sha256`, `app_id`,
+`platform`, `status`, `findings`, `unreadable`, `exit_code`, `duration_seconds`,
+`peak_rss_bytes`.
 
 A part of the app that cannot be read (for example one malformed DEX file, or an iOS binary
 encrypted by the App Store) does not stop the scan: it is listed in `unreadable` and the exit
-code stays 0. The Markdown output lists these first.
+code stays 0. The Markdown output lists these right after the summary.

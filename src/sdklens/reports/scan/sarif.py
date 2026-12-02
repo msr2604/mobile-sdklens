@@ -1,15 +1,35 @@
 """SARIF 2.1.0 output, for code-scanning tools. One run; the rules and results come from the
 reports chosen. Levels are "note" or "warning", never "error": findings are evidence for review.
+Results are emitted only where there is something to review (see the reports); each has a
+`partialFingerprints` entry built from its rule, SDK and setting, so it keeps its identity
+across runs.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Sequence
 from typing import Any
 
-from sdklens.core import ReportOutput, ScanResult
+from sdklens.core import ReportOutput, SarifResult, ScanResult
+from sdklens.core.text import json_safe
 from sdklens.reports.scan.render import run_dict
+
+INFORMATION_URI = "https://github.com/msr2604/mobile-sdklens"
+FINGERPRINT = "sdklens/v1"
+HELP_SUFFIX = (
+    " sdklens reads the finished app without running it; it shows evidence for review, not "
+    "legal advice, and never decides whether a rule applies."
+)
+
+
+def fingerprint(result: SarifResult) -> str:
+    """Stable across runs: the rule, the SDK and (for settings) the setting key."""
+    parts = [result.rule_id, str(result.properties.get("sdk_id", "")),
+             str(result.properties.get("setting", ""))]  # fmt: skip
+    return hashlib.sha256("\0".join(parts).encode()).hexdigest()
+
 
 SARIF_VERSION = "2.1.0"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
@@ -33,6 +53,8 @@ def to_sarif(
                 "id": rule.id,
                 "name": rule.name,
                 "shortDescription": {"text": rule.description},
+                "fullDescription": {"text": rule.description + HELP_SUFFIX},
+                "help": {"text": rule.description + HELP_SUFFIX},
                 "defaultConfiguration": {"level": "note"},
             }
             if rule.help_uri:
@@ -49,6 +71,7 @@ def to_sarif(
             "level": r.level,
             "message": {"text": r.message},
             "locations": locations[:1],
+            "partialFingerprints": {FINGERPRINT: fingerprint(r)},
             "properties": {"report": report.name, **r.properties},
         }
         for report in reports
@@ -63,6 +86,8 @@ def to_sarif(
                     "driver": {
                         "name": "sdklens",
                         "version": tool_version,
+                        "semanticVersion": tool_version,
+                        "informationUri": INFORMATION_URI,
                         "rules": rules,
                     }
                 },
@@ -85,4 +110,4 @@ def render_sarif(
     artifacts: Sequence[str],
 ) -> str:
     doc = to_sarif(result, tool_version, reports, artifacts)
-    return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+    return json_safe(json.dumps(doc, indent=2, ensure_ascii=False)) + "\n"

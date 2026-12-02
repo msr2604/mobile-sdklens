@@ -1,11 +1,13 @@
 # Data for the kids report: which SDKs it lists, which data-reach categories it shows, and the
-# rule it cites. Data, not code: every citation has its source and the day it was read.
+# rule it cites. Data, not code: every citation has its source and the day it was read. The
+# rule text was checked on 2026-12-02 against 16 CFR 312.3 and 312.5 (eCFR, up to date as of
+# 2026-11-30) and the final rule's DATES section (90 FR 16918, 2025-04-22).
 
 # Registry categories the report lists. SDKs whose own iOS privacy manifest says
 # NSPrivacyTracking = true are listed too, whatever their category.
 categories = ["ads", "analytics", "attribution"]
 
-# Data-reach categories (src/sdklens/core/data/data_reach.toml) shown in the report.
+# Data-reach categories (src/sdklens/core/data/data_reach.toml) the report counts as relevant.
 reach = [
     "location_precise",
     "location_approximate",
@@ -16,18 +18,28 @@ reach = [
     "advertising_id",
 ]
 
-scope_note = "This report helps you list third parties and check their settings. It does not decide whether your app is directed to children."
+scope_note = "This report lists third parties and their settings for child-directed treatment. It does not decide whether your app is directed to children or whether any rule applies to it."
+
+# Printed in place of the rules when the report lists no SDK.
+not_shown = "The COPPA context is not shown: no ad, analytics, attribution or tracking SDK from the registry was found."
+
+[[rule]]
+id = "coppa_applicability"
+text = "COPPA's rule binds operators of websites or online services directed to children, and operators with actual knowledge that they collect or maintain personal information from a child."
+citation = "16 CFR 312.3"
+source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.3"
+retrieved = 2026-12-02
 
 [[rule]]
 id = "coppa_separate_consent"
-text = "The amended COPPA Rule needs separate verifiable parental consent before an operator discloses a child's personal information to third parties (for example for targeted advertising), unless the disclosure is integral to the service."
-citation = "16 CFR 312.5(a)(2)"
+text = "For such operators, the amended rule (effective 2025-06-23; compliance required by 2026-04-22) says an operator must give the parent the option to consent to the collection and use of the child's personal information without consenting to its disclosure to third parties, unless the disclosure is integral to the website or online service, and must obtain separate verifiable parental consent to such disclosure."
+citation = "16 CFR 312.5(a)(2); 90 FR 16918"
 source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5"
-retrieved = 2026-12-01
+retrieved = 2026-12-02
 
 [[rule]]
-id = "ftc_2025_release"
-text = "FTC press release of January 16, 2025 announcing the final changes to the COPPA Rule, including separate consent for disclosure to third parties."
-citation = "FTC press release, 2025-01-16"
-source_url = "https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-finalizes-changes-childrens-privacy-rule-limiting-companies-ability-monetize-kids-data"
-retrieved = 2026-12-01
+id = "coppa_internal_operations"
+text = "No consent is needed where an operator collects a persistent identifier and no other personal information, and uses it only to support the internal operations of the website or online service (with notice under 312.4(d)(3))."
+citation = "16 CFR 312.5(c)(7)"
+source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5"
+retrieved = 2026-12-02

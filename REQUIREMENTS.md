@@ -102,17 +102,26 @@ in one but not the other.
 
 ## 7. Confidence score
 
-Every SDK, version, owner and setting gets a level and the evidence behind it.
+There are two scales, and reports name them apart.
 
-| Level | Meaning (first draft) |
+**Detection confidence** (how sure sdklens is that an SDK is in the app) counts independent
+sources of evidence, not kinds of signal (`src/sdklens/core/confidence.py` has the details):
+everything one Android library brings into a build (classes, manifest entries, native
+libraries, version files) is one source; an iOS bundle is one source; the project's dependency
+files are one source; a cross-platform framework's own package record is one source.
+
+| Level | Meaning |
 |---|---|
-| High | Two or more independent signals agree, for example classes + manifest component + version file, or lock file + classes |
-| Medium | One strong signal, for example a unique package prefix or a framework bundle with its Info.plist |
-| Low | Weak signal only, for example a single string match |
+| High | Strong evidence from two or more independent sources, for example the app's classes and the project's lock file |
+| Medium | Strong evidence from one source, however many signals it has (a binary scan of a native Android app is medium at most) |
+| Low | Weak hints only, for example a name inside a string, a `<queries>` entry or an entitlement. Reports call these SDKs **possible**, never "found" |
 
-Owner facts get their own level: high = official filing or registry (for example GLEIF) checked
-within 12 months; medium = company's own site; low = news or other secondary source. The levels
-are checked against apps where the true answer is known (section 11).
+**Fact confidence** (how strong the source of an ownership fact is): high = a regulator filing,
+or a registry such as GLEIF whose record is current; medium = the company's own site, a lapsed
+LEI record, or a negative LEI search; low = news or other secondary sources. Low-confidence and
+news facts are shown as reported, not confirmed, and never set an owner-country status
+(`src/sdklens/core/ownership.py`). Both scales are explained in plain words in every Markdown
+report, and are checked against apps where the true answer is known (section 11).
 
 ## 8. Configuration
 

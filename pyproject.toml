@@ -7,15 +7,15 @@ name = "sdklens"
 dynamic = ["version"]
 description = "Find the third-party SDKs in a mobile app, who owns them, and how they are set up."
 readme = "README.md"
-license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
+license = "Apache-2.0 AND CC-BY-4.0"  # code: Apache-2.0; registry data: CC-BY-4.0
+license-files = ["LICENSE", "LICENSE-DATA", "NOTICE"]
 authors = [{ name = "Mayuresh Raut" }]
 maintainers = [{ name = "Mayuresh Raut" }]
 requires-python = ">=3.12"
 dependencies = ["readytoship~=0.5"]  # standard library otherwise
 keywords = ["android", "ios", "sdk", "apk", "ipa", "static analysis", "privacy", "coppa"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
@@ -25,6 +25,12 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
     "Typing :: Typed",
 ]
+
+[project.urls]
+Homepage = "https://github.com/msr2604/mobile-sdklens"
+Source = "https://github.com/msr2604/mobile-sdklens"
+Issues = "https://github.com/msr2604/mobile-sdklens/issues"
+Documentation = "https://github.com/msr2604/mobile-sdklens/tree/main/docs"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff==0.17.6", "mypy==2.4.1"]  # pinned: new lint rules should land in a PR, not break CI

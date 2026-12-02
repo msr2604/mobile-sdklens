@@ -30,7 +30,7 @@ First public release.
   descriptions. An encryption check that reports what could not be read; nothing is
   decrypted.
 - **Reports.** The `origin` report (owner, parent chain, countries, and the DOJ 28 CFR 202.601
-  and PADFA country lists) and the `kids` report (ad and tracking SDKs, child-safety settings,
+  and PADFA country lists) and the `kids` report (ad and tracking SDKs, settings that relate to children,
   age-signal APIs). Output as JSON (versioned schema), Markdown and SARIF 2.1.0.
   `--reports`, `--min-confidence`, `--country-lists` and a `sdklens.toml` config file.
 - **Registry.** 77 SDKs with detection signals and settings, and sourced, dated ownership facts

@@ -435,12 +435,12 @@ def test_cli_scan_encrypted_markdown(
 ) -> None:
     assert main(["scan", str(encrypted_ipa), "--format", "markdown"]) == 0
     text = capsys.readouterr().out
-    not_read = text.index("## Not read: check this first")
-    assert not_read < text.index("## SDKs found")
-    assert "**KidsGame: encrypted by the App Store" in text
+    not_read = text.index("## Not read")
+    assert not_read < text.index("## SDKs")
+    assert "- KidsGame: encrypted by the App Store" in text
     assert "### Facebook SDK and Audience Network: declared by the SDK's privacy manifest" in text
     assert "| DeviceID | yes | yes | ThirdPartyAdvertising, Analytics |" in text
-    assert "- Apple Declared Age Range: found (linked_library `DeclaredAgeRange`" in text
+    assert "Apple Declared Age Range: found (linked\\_library `DeclaredAgeRange`" in text
 
 
 def test_cli_scan_app_folder(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

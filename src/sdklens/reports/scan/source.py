@@ -9,6 +9,7 @@ from typing import Any
 from sdklens.core import ScanResult, Signal
 from sdklens.core.compare import EXPLANATIONS, SOURCE_LIMITS
 from sdklens.core.source import ComparedSdk, Comparison, Dependency, Presence, SourceResult
+from sdklens.core.text import cell, code, md
 
 MARKDOWN_ROWS = 40
 
@@ -118,13 +119,10 @@ def comparison_dict(comparison: Comparison | None) -> dict[str, Any] | None:
 # --- Markdown -------------------------------------------------------------------------------
 
 
-def _cell(text: object) -> str:
-    return str(text).replace("|", "\\|").replace("\n", " ")
-
-
-def _table(header: list[str], rows: list[list[object]]) -> list[str]:
+def _table(header: list[str], rows: list[list[str]]) -> list[str]:
+    """A table of already-escaped cells."""
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-    lines += ["| " + " | ".join(_cell(c) for c in row) + " |" for row in rows]
+    lines += ["| " + " | ".join(cell(c) for c in row) + " |" for row in rows]
     return lines + [""]
 
 
@@ -141,16 +139,16 @@ def _comparison_markdown(comparison: Comparison) -> list[str]:
         if not items:
             out += ["None.", ""]
             continue
-        rows: list[list[object]] = []
+        rows: list[list[str]] = []
         for c in items:
             ships = {True: "yes", False: "no", None: "-"}[c.source_ships]
             rows.append(
                 [
-                    f"{c.name} (`{c.sdk_id}`)",
-                    c.build_version or "-",
-                    c.source_version or "-",
+                    f"{md(c.name)} ({code(c.sdk_id)})",
+                    md(c.build_version or "-"),
+                    md(c.source_version or "-"),
                     ships,
-                    "; ".join(c.hints) or "-",
+                    md("; ".join(c.hints) or "-"),
                 ]
             )
         out += _table(
@@ -160,7 +158,8 @@ def _comparison_markdown(comparison: Comparison) -> list[str]:
     if mismatches:
         out += ["### Version differences", "", EXPLANATIONS["version_mismatch"], ""]
         out += [
-            f"- {c.name}: app {c.build_version}, source {c.source_version}" for c in mismatches
+            f"- {md(c.name)}: app {md(c.build_version)}, source {md(c.source_version)}"
+            for c in mismatches
         ] + [""]
     return out
 
@@ -173,16 +172,18 @@ def source_markdown(result: ScanResult) -> list[str]:
     out = ["## Source", "", f"> {SOURCE_LIMITS}", ""]
     counts = dependency_counts(source)
     out.append(
-        f"- Read {len(signals.files)} dependency file(s) in `{signals.root}`: "
+        f"- Read {len(signals.files)} dependency file(s) in {code(signals.root)}: "
         + (", ".join(f"{n} {e}" for e, n in counts.items()) or "no dependencies")
         + " (distinct package names)"
     )
     kinds = Counter(f.kind for f in signals.files)
-    out.append("- Files: " + (", ".join(f"{k} x{n}" for k, n in sorted(kinds.items())) or "none"))
+    out.append(
+        "- Files: " + (", ".join(f"{md(k)} x{n}" for k, n in sorted(kinds.items())) or "none")
+    )
     if signals.vendored:
         out.append(
             f"- Library files kept in the project: {len(signals.vendored)} (for example "
-            + ", ".join(f"`{v}`" for v in signals.vendored[:3])
+            + ", ".join(code(v) for v in signals.vendored[:3])
             + ")"
         )
     out.append("")
@@ -192,12 +193,12 @@ def source_markdown(result: ScanResult) -> list[str]:
             ["SDK", "Version", "Ships", "Platforms", "Declared in", "Notes"],
             [
                 [
-                    f"{s.sdk.name} (`{s.sdk_id}`)",
-                    s.version or "-",
+                    f"{md(s.sdk.name)} ({code(s.sdk_id)})",
+                    md(s.version or "-"),
                     "yes" if s.ships else "no",
-                    ", ".join(s.platforms),
-                    ", ".join(dict.fromkeys(e.location for e in s.evidence[:3])),
-                    "; ".join(s.hints) or "-",
+                    md(", ".join(s.platforms)),
+                    md(", ".join(dict.fromkeys(e.location for e in s.evidence[:3]))),
+                    md("; ".join(s.hints) or "-"),
                 ]
                 for s in source.sdks[:MARKDOWN_ROWS]
             ],
@@ -207,8 +208,8 @@ def source_markdown(result: ScanResult) -> list[str]:
     if signals.code_hits:
         out += ["### Settings calls found in the code", ""]
         out += [
-            f"- `{h.key}` ({h.sdk_id}) in {h.location}"
-            + (f": value `{h.value}`" if h.value else ": value not a literal")
+            f"- {code(h.key)} ({md(h.sdk_id)}) in {code(h.location)}"
+            + (f": value {code(h.value)}" if h.value else ": value not a literal")
             for h in signals.code_hits[:MARKDOWN_ROWS]
         ] + [""]
     if result.comparison is not None:

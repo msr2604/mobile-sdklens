@@ -122,4 +122,4 @@ as a whole word. This is a token search, not a parser:
 
 Such settings get status `in_source` with `file:line` (the kids report: `found_in_source`)
 instead of "not visible in a built app". sdklens does not judge whether the value is the safer
-one: compare it with `safe_value` and the vendor's `doc_url`.
+one: compare it with the documented child-directed value (`safe_value` in the registry) and the vendor's `doc_url`.

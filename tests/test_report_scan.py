@@ -1,0 +1,211 @@
+"""The scan output as people and programs read it: the executive summary and next steps, the
+layout and length of the Markdown, "possible" for weak-only matches, the JSON summary and
+ownership view, and escaping of attacker-controlled strings (security review M5)."""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from helpers import apk, dex, manifest_tree
+from report_helpers import context, scan_result
+from sdklens.cli import main
+from sdklens.core import Confidence
+from sdklens.core.text import code, json_safe, md, terminal_safe, visible
+from sdklens.reports.kids import KidsReport
+from sdklens.reports.origin import OriginReport
+from sdklens.reports.scan import render_json, render_markdown, to_dict
+
+ESC = "\x1b"
+# The security review's repro (reviews/repro/gen_inject_apk.py): Markdown, HTML, newlines
+# and ANSI/OSC escapes in a native library name, a version file and manifest values.
+EVIL = (
+    f"x`\n\n# INJECTED HEADING\n[click](javascript:alert(1)) <img src=x onerror=alert(1)> "
+    f"{ESC}]0;pwned{ESC}\\{ESC}[2J{ESC}[31mRED"
+)
+BIDI = "evil‮gnp.exe⁦x⁩"
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f؜‎‏‪-‮⁦-⁩]")
+
+
+def _reports(result: object) -> tuple[object, ...]:
+    return (
+        OriginReport().build(result, context()),  # type: ignore[arg-type]
+        KidsReport().build(result, context()),  # type: ignore[arg-type]
+    )
+
+
+def _markdown(sdks: tuple[str, ...], **kw: object) -> str:
+    result = scan_result(sdks, **kw)  # type: ignore[arg-type]
+    return render_markdown(result, "test", _reports(result))  # type: ignore[arg-type]
+
+
+# --- escaping ------------------------------------------------------------------------------
+
+
+def test_text_helpers() -> None:
+    assert visible(f"a\nb{ESC}[2J‮") == "a b\\u001b[2J\\u202e"
+    assert md("# h [l](u) <b> a|b `c` *d* _e_") == (
+        "\\# h \\[l\\](u) \\<b\\> a\\|b \\`c\\` \\*d\\* \\_e\\_"
+    )
+    assert code("a`b") == "``a`b``" and code("`x") == "`` `x ``"
+    assert json.loads(json_safe(json.dumps("a\x9bb‮c", ensure_ascii=False))) == "a\x9bb‮c"
+    assert "\x9b" not in json_safe(json.dumps("\x9b", ensure_ascii=False))
+    assert terminal_safe(f"line1\n{ESC}[31mred") == "line1\n\\u001b[31mred"
+
+
+@pytest.fixture
+def inject_apk(tmp_path: Path) -> Path:
+    files = {
+        "classes.dex": dex(["com.example.app.Main"]),
+        f"lib/arm64-v8a/lib{EVIL}.so": b"\x7fELF",
+        f"META-INF/{EVIL}.version": f"1.0{ESC}[31m".encode(),
+        f"lib/arm64-v8a/lib{BIDI}.so": b"\x7fELF",
+    }
+    tree = manifest_tree(
+        package="com.example.app",
+        app_meta={"com.evil.KEY": EVIL},
+        components=[("service", "com.evil." + EVIL)],
+    )
+    return apk(tmp_path / "inject.apk", tree, files)
+
+
+def test_injected_markdown_is_inert(inject_apk: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["scan", str(inject_apk), "--format", "markdown"]) == 0
+    text = capsys.readouterr().out
+    assert not CONTROL.search(text), "control or direction characters reached the output"
+    assert "\\u001b" in text and "\\u202e" in text  # shown, not acted on
+    lines = text.split("\n")
+    assert not any(line.startswith("# INJECTED") for line in lines)
+    outside_code = re.sub(r"(`+)(?!`).*?(?<!`)\1(?!`)", "", text)  # code spans are literal
+    assert "[click](" not in outside_code and "<img" not in outside_code
+    assert "INJECTED HEADING" in text  # the text is kept, as text
+    # every code span closes on its own line: the fence is longer than any backtick run
+    span = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)")
+    for line in lines:
+        assert not re.findall(r"(?<![`\\])`", span.sub("", line)), line
+
+
+def test_injected_json_and_sarif_are_escaped(
+    inject_apk: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    for fmt in ("json", "sarif"):
+        assert main(["scan", str(inject_apk), "--format", fmt]) == 0
+        raw = capsys.readouterr().out
+        assert not CONTROL.search(raw.replace("\n", ""))
+        json.loads(raw)  # still valid
+    assert main(["scan", str(inject_apk), "--format", "json"]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    names = [n["name"] for n in doc["unmatched"]["native_libraries"]]
+    assert any(BIDI in n for n in names)  # the JSON keeps the exact value
+
+
+# --- summary, layout, length ---------------------------------------------------------------
+
+
+def test_executive_summary_and_next_steps() -> None:
+    text = _markdown(
+        ("jpush", "pushwoosh", "google_mobile_ads", "sentry"),
+        permissions=["android.permission.ACCESS_FINE_LOCATION"],
+    )
+    summary = text[text.index("## Summary") : text.index("## SDKs")]
+    bullets = [line for line in summary.split("\n") if line.startswith("- **")]
+    assert 3 <= len(bullets) <= 6
+    assert "- **SDKs:** 4 from the registry: 4 found, 0 possible" in summary
+    assert "By category: ads 1, crash 1, push 2" in summary
+    assert "1 with a country on a chosen list" in summary
+    assert "2 parent not recorded" in summary
+    assert "sources disagree for 1" in summary
+    assert "(unknown, not zero)" not in summary  # AdMob has documented settings
+    assert "- **Unreadable parts:** none." in summary
+    steps = re.findall(r"^\d+\. (.*)$", summary, re.M)
+    assert any(s.startswith("Review the ownership records of JPush") for s in steps)
+    assert any("network traffic test" in s for s in steps)
+    assert any("vendor contracts" in s for s in steps)
+    assert any(s.startswith("Check which server Sentry SDK") for s in steps)
+    assert text.index("## Summary") < text.index("## SDKs") < text.index("## Details")
+
+
+def test_two_sdk_report_is_short_and_has_no_duplicate_sections() -> None:
+    text = _markdown(
+        ("google_mobile_ads", "sentry"),
+        permissions=["android.permission.ACCESS_FINE_LOCATION"],
+    )
+    assert len(text.splitlines()) <= 120, len(text.splitlines())
+    for once in ("## What the app can reach", "Age-signal APIs", "**Fact confidence**"):
+        assert text.count(once) <= 1
+    assert '"Bulk" means more than' not in text  # no SDK on the DOJ list
+    assert "The DOJ data rule section is not shown" in text
+    assert text.startswith("# sdklens scan: com.example.app\n\n> **Not legal advice; evidence")
+    assert text.count("Not legal advice") == 1
+
+
+def test_no_verdict_words_in_the_report_text() -> None:
+    text = _markdown(("google_mobile_ads", "sentry", "firebase_analytics"))
+    own = re.sub(r"\(<https://[^>]*>\)", "", text)
+    assert not re.search(r"\b(unsafe|violation|safe|safer)\b", own, re.I), re.findall(
+        r".{30}\b(?:unsafe|violation|safe|safer)\b.{30}", own, re.I
+    )
+
+
+def test_weak_only_findings_are_possible_everywhere() -> None:
+    result = scan_result(("jpush",), confidence={"jpush": Confidence.LOW})
+    reports = _reports(result)
+    text = render_markdown(result, "test", reports)  # type: ignore[arg-type]
+    assert "| possible (low) |" in text
+    assert "0 found, 1 possible (weak evidence only)" in text
+    assert "Detection: **possible**" in text
+    doc = to_dict(result, "test", reports)  # type: ignore[arg-type]
+    assert doc["findings"][0]["detection"] == "possible"
+    assert doc["summary"]["possible"] == 1 and doc["summary"]["found"] == 0
+
+
+def test_json_summary_and_ownership_view() -> None:
+    result = scan_result(("sentry", "jpush"))
+    doc = json.loads(render_json(result, "test", _reports(result)))  # type: ignore[arg-type]
+    assert doc["schema_version"] == 2
+    summary = doc["summary"]
+    assert summary["sdks"] == 2 and summary["by_category"] == {"crash": 1, "push": 1}
+    assert summary["owner_status"]["listed"] == 1
+    assert summary["next_steps"]
+    sentry = next(f for f in doc["findings"] if f["sdk_id"] == "sentry")
+    owned = sentry["ownership"]
+    assert sentry["hosting"] == ["vendor_cloud", "self_hostable"]
+    assert owned["hosting_caveat"] is True
+    assert [e["name"] for e in owned["entities"]] == ["Functional Software, Inc."]
+    rules = {r["rule"]: r for r in owned["country_rules"]}
+    assert rules["owner_hq"] == {
+        "rule": "owner_hq",
+        "entities": ["254900HAQRSOM0F0QT50"],
+        "countries": ["US"],
+        "state": "countries",
+    }
+    fact = owned["facts"][0]
+    assert {"entity_id", "entity_key", "as_of", "valid_to_approx", "counts"} <= set(fact)
+    setting = next(s for s in doc["settings"] if s["key"] == "io.sentry.auto-init")
+    assert setting["documented_value"] == "false" and "safe_value" not in setting
+    assert "may still start the SDK" in setting["note"]
+
+
+def test_footer_names_versions_and_hash(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    path = apk(tmp_path / "a.apk", manifest_tree(), {"classes.dex": dex(["com.example.app.A"])})
+    assert main(["scan", str(path), "--format", "markdown"]) == 0
+    last = capsys.readouterr().out.rstrip().split("\n")[-1]
+    assert re.match(
+        r"sdklens \d+\.\d+\.\d+; registry \S+ \(sha256 [0-9a-f]{12}, \d+ SDKs\); scanned "
+        r"\d{4}-\d\d-\d\dT",
+        last,
+    ), last
+    assert "not affiliated with or endorsed by any SDK vendor" in last
+
+
+def test_coverage_is_in_the_summary() -> None:
+    result = scan_result(("sentry",))
+    shrunk = dataclasses.replace(result, stats=(("classes", 1000), ("renamed_classes", 760)))
+    text = render_markdown(shrunk, "test", _reports(shrunk))  # type: ignore[arg-type]
+    summary = text[text.index("## Summary") : text.index("### Next steps")]
+    assert "Coverage: 76% of classes (760 of 1000)" in summary
+    assert to_dict(shrunk, "test")["summary"]["coverage_note"].startswith("76% of classes")

@@ -12,7 +12,7 @@ children's data. It runs on your machine or in CI and uploads nothing.
   detection signals, known settings, and ownership facts, each with a source and a date.
 - Gives every finding a confidence level and the evidence behind it.
 - Adds two reports: `origin` (owners, parents, countries, and which US country lists name
-  them) and `kids` (ad and tracking SDKs, child-safety settings, age-signal APIs).
+  them) and `kids` (ad and tracking SDKs, settings that relate to children, age-signal APIs).
 - Writes JSON, Markdown or SARIF.
 
 ## What it does not do

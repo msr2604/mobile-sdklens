@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import dataclasses
+import json
+import re
 from typing import Any
 
 from report_helpers import context, registry, scan_result, tracking_manifest
-from sdklens.core import NOTE, WARNING, AgeSignalCheck, SettingStatus
+from sdklens.core import NOTE, WARNING, AgeSignalCheck, Confidence, SettingStatus
+from sdklens.core.wording import setting_note
 from sdklens.registry.schema import Setting
 from sdklens.reports.kids import KidsReport, build_data
 
@@ -41,13 +44,47 @@ def test_setting_statuses() -> None:
     )
     data = build_data(result, context())
     statuses = {s["key"]: s["status"] for sdk in data["sdks"] for s in sdk["settings"]}
-    assert statuses["firebase_analytics_collection_enabled"] == "found_safe"
-    assert statuses["google_analytics_adid_collection_enabled"] == "found_unsafe"
+    assert statuses["firebase_analytics_collection_enabled"] == "at_documented_value"
+    assert statuses["google_analytics_adid_collection_enabled"] == "differs_from_documented_value"
     assert statuses["setAgeRestrictedTreatment"] == "set_in_code"
     assert "not_found" in statuses.values()
     gma = _sdks(data)["google_mobile_ads"]["settings"][0]
     assert gma["doc_url"].startswith("https://developers.google.com/")
-    assert data["summary"]["found_unsafe"] == 1
+    assert gma["documented_value"] and "safe_value" not in gma
+    summary = data["summary"]
+    assert summary["differs_from_documented_value"] == 1
+    assert summary["checked"] == 2  # one at the documented value, one differing
+    assert summary["not_visible"] == summary["set_in_code"] == 2
+    assert summary["settings"] == len(statuses)
+    texts = " ".join(s["status_text"] for sdk in data["sdks"] for s in sdk["settings"])
+    assert not re.search(r"\b(safe|unsafe|safer|violation)\b", texts)
+
+
+def test_sdk_without_documented_settings_is_unknown_not_zero() -> None:
+    """C4: Matomo-style: the registry lists no settings, so the report says so."""
+    sdk = dataclasses.replace(registry().sdk("google_mobile_ads"), id="bare", name="Bare Ads",
+                              settings=())  # fmt: skip
+    out = KidsReport().build(scan_result([sdk]), context())
+    assert out.data["summary"]["sdks_without_documented_settings"] == 1
+    assert out.data["summary"]["checked"] == 0
+    text = "\n".join(out.markdown)
+    assert "no documented settings in the registry (unknown, not zero)" in text
+    assert "No documented settings in the registry for this SDK." in text
+
+
+def test_auto_init_is_never_called_safe() -> None:
+    """PE-21: a documented auto-init value gets a note that the app may start the SDK in code."""
+    result = scan_result(["sentry"], settings={"io.sentry.auto-init": SettingStatus.SAFE})
+    notes = [setting_note(s) for s in result.settings if s.setting.key == "io.sentry.auto-init"]
+    assert notes and "may still start the SDK in its own code" in str(notes[0])
+
+
+def test_weak_only_sdk_is_possible() -> None:
+    result = scan_result(["google_mobile_ads"], confidence={"google_mobile_ads": Confidence.LOW})
+    out = KidsReport().build(result, context())
+    assert _sdks(out.data)["google_mobile_ads"]["detection"] == "possible"
+    assert out.data["summary"]["sdks_possible"] == 1
+    assert "### Google Mobile Ads SDK (AdMob) (possible)" in "\n".join(out.markdown)
 
 
 def test_server_side_setting() -> None:
@@ -96,14 +133,29 @@ def test_age_apis_and_kid_data_reach() -> None:
 def test_context_and_citations() -> None:
     out = KidsReport().build(scan_result(["google_mobile_ads"]), context())
     assert "does not decide whether your app is directed to children" in out.data["scope_note"]
-    urls = [r["source_url"] for r in out.data["rules"]]
-    assert any(
-        u.startswith("https://www.ftc.gov/news-events/news/press-releases/2025/01/") for u in urls
-    )
-    assert all(r["retrieved"] == "2026-12-01" for r in out.data["rules"])
+    rules = {r["id"]: r for r in out.data["rules"]}
+    assert rules["coppa_applicability"]["citation"] == "16 CFR 312.3"
+    assert "actual knowledge" in rules["coppa_applicability"]["text"]
+    consent = rules["coppa_separate_consent"]
+    assert consent["citation"].startswith("16 CFR 312.5(a)(2)")
+    assert "compliance required by 2026-04-22" in consent["text"]
+    assert "effective 2025-06-23" in consent["text"]
+    assert "targeted advertising" not in json.dumps(out.data)  # not in the rule's text
+    assert rules["coppa_internal_operations"]["citation"] == "16 CFR 312.5(c)(7)"
+    assert all(r["source_url"].startswith("https://www.ecfr.gov/") for r in rules.values())
+    assert all(r["retrieved"] == "2026-12-02" for r in rules.values())
     text = "\n".join(out.markdown)
     assert text.startswith("## Kids report")
     assert "separate verifiable parental consent" in text
+    assert "child-safety" not in text.lower()
+
+
+def test_rule_context_only_when_an_sdk_is_listed() -> None:
+    out = KidsReport().build(scan_result(["sentry"]), context())
+    assert out.data["sdks"] == []
+    text = "\n".join(out.markdown)
+    assert "COPPA context is not shown" in text
+    assert "312.5" not in text
 
 
 def test_sarif_unsafe_and_missing_settings() -> None:
@@ -115,10 +167,12 @@ def test_sarif_unsafe_and_missing_settings() -> None:
     by_rule: dict[str, list[str]] = {}
     for r in out.results:
         by_rule.setdefault(r.rule_id, []).append(r.level)
-    assert by_rule["sdklens/kids/unsafe-setting"] == [WARNING]
-    assert set(by_rule["sdklens/kids/missing-setting"]) == {NOTE}
-    assert by_rule["sdklens/kids/third-party-sdk"] == [NOTE]
+    assert by_rule["sdklens/kids/setting-differs"] == [WARNING]
+    assert set(by_rule["sdklens/kids/setting-not-found"]) == {NOTE}
+    assert set(by_rule) == {"sdklens/kids/setting-differs", "sdklens/kids/setting-not-found"}
     assert all(r.level in (NOTE, WARNING) for r in out.results)
+    assert all("not legal advice" in r.message for r in out.results)
+    assert not any(re.search(r"\b(un)?safe\b", r.message) for r in out.results)
 
 
 def test_hidden_count() -> None:

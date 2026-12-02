@@ -1,9 +1,18 @@
-"""Turns a ScanResult into the versioned JSON document (docs/output-schema.md) or Markdown."""
+"""Turns a ScanResult into the versioned JSON document (docs/output-schema.md) or Markdown.
+
+Markdown order: a "Not legal advice; evidence for review" block, an executive summary with
+next steps, one compact table of SDKs, then details per SDK (evidence, ownership, settings),
+then app-level data (data reach, age signals) once, the rule context only when it is relevant,
+how to read confidence, an appendix, and a run footer. Every string that comes from the app or
+from a registry folder is escaped (sdklens.core.text); the whole document is made terminal-safe
+last.
+"""
 
 from __future__ import annotations
 
 import dataclasses
 import json
+from collections import Counter
 from collections.abc import Sequence
 from typing import Any
 
@@ -19,26 +28,35 @@ from sdklens.core import (
     ScanResult,
     SdkFinding,
     SettingResult,
-    SettingStatus,
     Signal,
     ownership,
     signal_counts,
 )
+from sdklens.core.ownership import COUNTRIES, counts
+from sdklens.core.text import cell, code, json_safe, md, terminal_safe
+from sdklens.core.wording import (
+    CHECKED,
+    CONFIDENCE_EXPLAINED,
+    DIFFERS,
+    NOT_FOUND,
+    NOT_VISIBLE,
+    POSSIBLE,
+    SET_IN_CODE,
+    SETTING_TEXT,
+    detection,
+    setting_note,
+    setting_status,
+    settings_table,
+)
 from sdklens.reports.scan.privacy import manifest_dict, manifest_markdown, short, who
 from sdklens.reports.scan.source import comparison_dict, source_dict, source_markdown
 
-SCHEMA_VERSION = 1
-MARKDOWN_ROOTS = 30  # Markdown lists this many unmatched roots; JSON lists them all
-
-STATUS_TEXT = {
-    SettingStatus.SAFE: "set to the safer value",
-    SettingStatus.NOT_SAFE: "set, not to the safer value",
-    SettingStatus.NOT_SET: "not in the manifest (the SDK's default applies)",
-    SettingStatus.UNRESOLVED: "set from a resource sdklens does not resolve",
-    SettingStatus.NOT_VISIBLE: "not visible in the manifest; set in code",
-    SettingStatus.NOT_CHECKED: "not checked yet",
-    SettingStatus.IN_SOURCE: "found in the source code (--source)",
-}
+SCHEMA_VERSION = 2
+MARKDOWN_ROOTS = 15  # Markdown lists this many unmatched roots; JSON lists them all
+MARKDOWN_EVIDENCE = 3  # evidence items shown per SDK in Markdown
+MARKDOWN_PACKAGES = 30  # Markdown lists this many packages per framework; JSON lists them all
+MAX_NEXT_STEPS = 8
+LEGAL_BLOCK = "**Not legal advice; evidence for review.**"
 
 
 def _signal(signal: Signal) -> dict[str, Any]:
@@ -50,34 +68,65 @@ def _signal(signal: Signal) -> dict[str, Any]:
     }
 
 
+def _date(value: object) -> str | None:
+    return value.isoformat() if value is not None and hasattr(value, "isoformat") else None
+
+
+def _fact(f: Fact, owned: Ownership) -> dict[str, Any]:
+    entity = owned.entity_of(f)
+    return {
+        "id": f.id,
+        "field": f.field.value,
+        "value": f.value,
+        "statement": f.statement,
+        "scope": f.scope,
+        "entity_id": f.entity_id,
+        "entity_key": entity.key if entity else None,
+        "control_type": f.control_type.value if f.control_type else None,
+        "lei_status": f.lei_status.value if f.lei_status else None,
+        "valid_from": _date(f.valid_from),
+        "valid_to": _date(f.valid_to),
+        "valid_to_approx": f.valid_to_approx,
+        "as_of": _date(f.as_of),
+        "historical": f.historical,
+        "counts": counts(f),
+        "conflicts_with": list(f.conflicts_with),
+        "disputed": f.id in owned.disputed if f.id else bool(f.conflicts_with),
+        "note": f.note,
+        "source_url": f.source_url,
+        "source_type": f.source_type.value,
+        "retrieved": f.retrieved.isoformat(),
+        "confidence": f.confidence.value,
+    }
+
+
 def _ownership(owned: Ownership) -> dict[str, Any]:
     return {
         "owners": list(owned.owners),
         "ultimate_parents": list(owned.ultimate_parents),
         "countries": list(owned.countries),
         "sources_disagree": owned.sources_disagree,
-        "facts": [
+        "hosting_caveat": owned.hosting_caveat,
+        "entities": [
             {
-                "id": f.id,
-                "field": f.field.value,
-                "value": f.value,
-                "statement": f.statement,
-                "scope": f.scope,
-                "control_type": f.control_type.value if f.control_type else None,
-                "lei_status": f.lei_status.value if f.lei_status else None,
-                "valid_from": f.valid_from.isoformat() if f.valid_from else None,
-                "valid_to": f.valid_to.isoformat() if f.valid_to else None,
-                "historical": f.historical,
-                "conflicts_with": list(f.conflicts_with),
-                "disputed": f.id in owned.disputed if f.id else bool(f.conflicts_with),
-                "note": f.note,
-                "source_url": f.source_url,
-                "source_type": f.source_type.value,
-                "retrieved": f.retrieved.isoformat(),
-                "confidence": f.confidence.value,
+                "key": e.key,
+                "entity_id": e.entity_id,
+                "name": e.name,
+                "roles": list(e.roles),
+                "other_roles": list(e.other_roles),
             }
-            for f in owned.facts
+            for e in owned.entities
         ],
+        "country_rules": [
+            {
+                "rule": r.rule.id,
+                "entities": list(r.entities),
+                "countries": list(r.countries),
+                "state": r.state,
+            }
+            for r in owned.rules
+        ],
+        "facts": [_fact(f, owned) for f in owned.facts],
     }
 
 
@@ -90,26 +139,31 @@ def _finding(item: SdkFinding) -> dict[str, Any]:
         "version": item.version,
         "version_source": item.version_source,
         "confidence": item.confidence.value,
+        "detection": detection(item.confidence),
         "independent_sources": list(item.sources),
         "signal_counts": signal_counts(item.evidence),
         "owner_known": not sdk.owner_unknown,
         "ownership": _ownership(ownership(sdk)),
+        "hosting": [m.value for m in sdk.hosting.modes] if sdk.hosting else [],
         "evidence": [_signal(s) for s in item.evidence],
     }
 
 
 def _setting(item: SettingResult) -> dict[str, Any]:
     s = item.setting
+    status = setting_status(item)
     return {
         "sdk_id": item.sdk_id,
         "name": s.name,
         "where": s.where,
         "key": s.key,
-        "status": item.status.value,
+        "status": status,
+        "status_text": SETTING_TEXT[status],
         "value": item.value,
-        "safe_value": s.safe_value,
+        "documented_value": s.safe_value,
         "location": item.location,
         "doc_url": s.doc_url,
+        "note": setting_note(item),
     }
 
 
@@ -145,18 +199,149 @@ def _framework(item: FrameworkResult) -> dict[str, Any]:
         "details": dict(fw.details),
         "packages": [
             {
-                "ecosystem": link.package.ecosystem,
-                "name": link.package.name,
-                "version": link.package.version,
-                "role": link.package.role,
-                "strength": "strong" if link.package.strong else "weak",
-                "sdk_id": link.sdk_id,
-                "native_sdk_found": link.native,
-                "evidence": [_signal(s) for s in link.package.evidence],
+                "ecosystem": link_.package.ecosystem,
+                "name": link_.package.name,
+                "version": link_.package.version,
+                "role": link_.package.role,
+                "strength": "strong" if link_.package.strong else "weak",
+                "sdk_id": link_.sdk_id,
+                "native_sdk_found": link_.native,
+                "evidence": [_signal(s) for s in link_.package.evidence],
             }
-            for link in item.links
+            for link_ in item.links
         ],
     }
+
+
+# --- summary and next steps (JSON `summary`, Markdown "Summary") ---------------------------
+
+
+def _report(reports: Sequence[ReportOutput], name: str) -> dict[str, Any] | None:
+    return next((r.data for r in reports if r.name == name), None)
+
+
+def _names(items: Sequence[str], limit: int = 3) -> str:
+    """'A', 'A and B', 'A, B and C', 'A, B, C and 2 more'."""
+    shown = list(items[:limit])
+    if len(items) > limit:
+        shown.append(f"{len(items) - limit} more")
+    return shown[0] if len(shown) == 1 else ", ".join(shown[:-1]) + " and " + shown[-1]
+
+
+def _plural(items: Sequence[str], noun: str) -> str:
+    return noun if len(items) == 1 else noun + "s"
+
+
+def coverage_note(result: ScanResult) -> str | None:
+    """How much code could not be named (renamed by a shrinker), for the summary."""
+    stats = dict(result.stats)
+    classes, renamed = stats.get("classes", 0), stats.get("renamed_classes", 0)
+    if not classes or not renamed:
+        return None
+    share = round(100 * renamed / classes)
+    if share < 10:
+        return None
+    return (
+        f"{share}% of classes ({renamed} of {classes}) are in short or unnamed packages, "
+        "usually renamed by a code shrinker: SDKs inside them cannot be named"
+    )
+
+
+def next_steps(result: ScanResult, reports: Sequence[ReportOutput]) -> list[str]:
+    """Concrete review steps generated from the findings, most specific first."""
+    steps: list[str] = []
+    if result.unreadable:
+        steps.append(
+            f'Get the parts sdklens could not read ({len(result.unreadable)}; see "Not read") '
+            "and scan again: SDKs in them are missing from this report."
+        )
+    possible = [f.sdk.name for f in result.findings if detection(f.confidence) == POSSIBLE]
+    if possible:
+        steps.append(
+            f"Confirm in the source whether {_names(possible)} is really in the app: only weak "
+            "hints were seen."
+        )
+    origin = _report(reports, "origin")
+    if origin:
+        listed = [s["name"] for s in origin["sdks"] if s["status"] == "listed"]
+        if listed:
+            steps.append(
+                f"Review the ownership records of {_names(listed)} (which company, which "
+                "rule, which source) with counsel, and confirm the vendor's current corporate "
+                "structure in its contract."
+            )
+        disputed = [s["name"] for s in origin["sdks"] if s["sources_disagree"]]
+        if disputed:
+            steps.append(
+                f"Check the disputed ownership facts of {_names(disputed)} against current sources."
+            )
+        unknown = [
+            s["name"] for s in origin["sdks"] if s["status"] in ("owner_unknown", "parent_unknown")
+        ]
+        if unknown:
+            steps.append(
+                f"Ask the {_plural(unknown, 'vendor')} of {_names(unknown)} about the owner or "
+                "parent company, which the registry does not record."
+            )
+    by_status: dict[str, list[str]] = {}
+    for s in result.settings:
+        status = setting_status(s)
+        by_status.setdefault(status, [])
+        name = next((f.sdk.name for f in result.findings if f.sdk_id == s.sdk_id), s.sdk_id)
+        if name not in by_status[status]:
+            by_status[status].append(name)
+    differs = by_status.get(DIFFERS, [])
+    if differs:
+        steps.append(
+            f"Check the settings of {_names(differs)} whose value differs from the documented "
+            "child-directed value, if your app is directed to children or has child users."
+        )
+    in_code = by_status.get(SET_IN_CODE, []) + by_status.get(NOT_FOUND, [])
+    if in_code:
+        steps.append(
+            f"Confirm in source how the settings of {_names(list(dict.fromkeys(in_code)))} are "
+            "made: some are set in code or were not found in the build."
+        )
+    hosted = [f.sdk.name for f in result.findings if ownership(f.sdk).hosting_caveat]
+    if hosted:
+        steps.append(
+            f"Check which server {_names(hosted)} {'is' if len(hosted) == 1 else 'are'} set up "
+            "to send data to: an SDK that can be self-hosted may send data to a server the app "
+            "maker runs, so its owner's country may not say where data goes."
+        )
+    if result.findings:
+        steps.append(
+            "Check data flows with a network traffic test: sdklens sees what the app can "
+            "reach, not what it sends."
+        )
+        steps.append(
+            f"Review the vendor contracts and data-processing terms of the {len(result.findings)}"
+            " SDK(s) found."
+        )
+    return steps[:MAX_NEXT_STEPS]
+
+
+def summary_dict(result: ScanResult, reports: Sequence[ReportOutput]) -> dict[str, Any]:
+    found = result.findings
+    origin = _report(reports, "origin")
+    kids = _report(reports, "kids")
+    return {
+        "sdks": len(found),
+        "found": sum(detection(f.confidence) != POSSIBLE for f in found),
+        "possible": sum(detection(f.confidence) == POSSIBLE for f in found),
+        "by_category": dict(Counter(f.sdk.category for f in found)),
+        "by_confidence": dict(Counter(f.confidence.value for f in found)),
+        "owner_status": (
+            {k: v for k, v in origin["summary"].items()} if origin is not None else None
+        ),
+        "kids": dict(kids["summary"]) if kids is not None else None,
+        "unreadable": len(result.unreadable),
+        "coverage_note": coverage_note(result),
+        "next_steps": next_steps(result, reports),
+    }
+
+
+# --- JSON ----------------------------------------------------------------------------------
 
 
 def to_dict(
@@ -166,7 +351,7 @@ def to_dict(
     min_confidence: Confidence = Confidence.LOW,
     hidden: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """The JSON document, schema version 1. docs/output-schema.md describes every field.
+    """The JSON document, schema version 2. docs/output-schema.md describes every field.
     `reports` are the outputs of the reports chosen; `hidden` the SDK ids left out of
     `findings` because their confidence is below `min_confidence`."""
     app = result.identity
@@ -183,6 +368,7 @@ def to_dict(
             "partial": app.partial,
             "own_namespaces": list(result.own_namespaces),
         },
+        "summary": summary_dict(result, reports),
         "findings": [_finding(f) for f in result.findings],
         "settings": [_setting(s) for s in result.settings],
         "age_signals": [
@@ -250,72 +436,326 @@ def render_json(
     hidden: Sequence[str] = (),
 ) -> str:
     doc = to_dict(result, tool_version, reports, min_confidence, hidden)
-    return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+    return json_safe(json.dumps(doc, indent=2, ensure_ascii=False)) + "\n"
 
 
 # --- Markdown -------------------------------------------------------------------------------
 
 
-def _cell(text: object) -> str:
-    return str(text).replace("|", "\\|").replace("\n", " ")
-
-
-def _table(header: list[str], rows: list[list[object]]) -> list[str]:
+def _table(header: list[str], rows: list[list[str]]) -> list[str]:
+    """A table of already-escaped cells."""
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-    lines += ["| " + " | ".join(_cell(c) for c in row) + " |" for row in rows]
+    lines += ["| " + " | ".join(cell(c) for c in row) + " |" for row in rows]
     return lines + [""]
 
 
-def _owner_cell(item: SdkFinding) -> str:
+def _detection_text(item: SdkFinding) -> str:
+    return f"{detection(item.confidence)} ({item.confidence.value})"
+
+
+def _owner_cell(item: SdkFinding, origin_sdk: dict[str, Any] | None) -> str:
     if item.sdk.owner_unknown:
-        return "unknown (not researched yet)"
+        return "not recorded"
     owned = ownership(item.sdk)
-    text = "; ".join(owned.owners) or "see the facts below"
-    return text + (" (sources disagree)" if owned.sources_disagree else "")
+    if not owned.owners:
+        return "no counting owner fact"
+    countries = {
+        code_
+        for r in owned.rules
+        if r.rule.level.value == "owner" and r.state == COUNTRIES
+        for code_ in r.countries
+    }
+    first = md(owned.owners[0]) + (f" ({', '.join(sorted(countries))})" if countries else "")
+    more = len(owned.owners) - 1
+    return first + (f" and {more} more (see details)" if more else "")
 
 
-def _fact_line(fact: Fact, disputed: frozenset[str]) -> str:
-    extras = [
-        x
-        for x in (
-            fact.scope,
-            f"control: {fact.control_type.value}" if fact.control_type else None,
-            f"LEI status: {fact.lei_status.value}" if fact.lei_status else None,
-            f"from {fact.valid_from}" if fact.valid_from else None,
-            f"until {fact.valid_to}" if fact.valid_to else None,
+def _settings_cell(sdk_id: str, settings: Sequence[dict[str, Any]]) -> str:
+    mine = [s for s in settings if s["sdk_id"] == sdk_id]
+    if not mine:
+        return "none documented in the registry"
+    statuses = Counter(s["status"] for s in mine)
+    parts = []
+    checked = sum(n for st, n in statuses.items() if st in CHECKED)
+    if checked:
+        parts.append(f"{checked} checked ({statuses[DIFFERS]} differ)")
+    if statuses[NOT_FOUND]:
+        parts.append(f"{statuses[NOT_FOUND]} not found")
+    hidden = sum(n for st, n in statuses.items() if st in NOT_VISIBLE)
+    if hidden:
+        parts.append(f"{hidden} in code or not visible")
+    if statuses["found_in_source"]:
+        parts.append(f"{statuses['found_in_source']} found in source")
+    return ", ".join(parts)
+
+
+def _summary_md(
+    result: ScanResult,
+    reports: Sequence[ReportOutput],
+    summary: dict[str, Any],
+    hidden: Sequence[str],
+    min_confidence: Confidence,
+) -> list[str]:
+    out = ["## Summary", ""]
+    if summary["sdks"]:
+        cats = ", ".join(f"{k} {v}" for k, v in sorted(summary["by_category"].items()))
+        levels = ", ".join(
+            f"{level} {summary['by_confidence'].get(level, 0)}"
+            for level in ("high", "medium", "low")
         )
-        if x
-    ]
-    line = f"- {fact.field.value}: {fact.value}"
-    if extras:
-        line += f" ({'; '.join(extras)})"
-    line += (
-        f" - {fact.statement} Source: {fact.source_url} ({fact.source_type.value}, "
-        f"read {fact.retrieved}, confidence {fact.confidence.value})."
+        out.append(
+            f"- **SDKs:** {summary['sdks']} from the registry: {summary['found']} found, "
+            f"{summary['possible']} possible (weak evidence only). By category: {cats}. "
+            f"Detection confidence: {levels}."
+        )
+    elif hidden:
+        out.append(
+            f"- **SDKs:** No SDK at or above `{min_confidence.value}` confidence; {len(hidden)} "
+            "lower-confidence SDK(s) hidden (see below)."
+        )
+    else:
+        out.append("- **SDKs:** no SDK from the registry was found.")
+    if hidden:
+        out.append(
+            f"- **Hidden:** {len(hidden)} SDK(s) found with confidence below "
+            f"{min_confidence.value} are not shown: {', '.join(code(h) for h in hidden)}."
+        )
+    origin = _report(reports, "origin")
+    if origin is not None:
+        s = origin["summary"]
+        lists = ", ".join(md(c["label"]) for c in origin["country_lists"]) or "none chosen"
+        line = (
+            f"- **Owner countries** (rule set: owner, parent and ultimate parent; incorporation "
+            f"and headquarters; lists: {lists}): {s['listed']} with a country on a chosen list, "
+            f"{s['not_listed']} not on a chosen list, {s['parent_unknown']} parent not "
+            f"recorded, {s['owner_unknown']} owner not recorded"
+        )
+        if s["sources_disagree"]:
+            line += f"; sources disagree for {s['sources_disagree']}"
+        out.append(line + ".")
+    else:
+        out.append("- **Owner countries:** not checked (the origin report was not chosen).")
+    kids = _report(reports, "kids")
+    if kids is not None:
+        k = kids["summary"]
+        if k["sdks"]:
+            line = (
+                f"- **Kids:** {k['sdks']} ad, analytics, attribution or tracking SDK(s). "
+                f"Settings: {k['checked']} checked in the build ({k['at_documented_value']} at "
+                f"the documented child-directed value, {k[DIFFERS]} differ), {k[NOT_FOUND]} not "
+                f"found in the build, {k['not_visible']} set in code or not visible"
+            )
+            if k["found_in_source"]:
+                line += f", {k['found_in_source']} found in the source"
+            if k["sdks_without_documented_settings"]:
+                line += (
+                    f"; {k['sdks_without_documented_settings']} SDK(s) with no documented "
+                    "settings in the registry (unknown, not zero)"
+                )
+            out.append(line + ".")
+        else:
+            out.append(
+                "- **Kids:** no ad, analytics, attribution or tracking SDK from the registry found."
+            )
+    coverage = coverage_note(result)
+    if result.unreadable:
+        line = (
+            f'- **Unreadable parts:** {len(result.unreadable)} (see "Not read" below); SDKs '
+            "only there can be missing."
+        )
+    else:
+        line = "- **Unreadable parts:** none."
+    out.append(line + (f" Coverage: {coverage}." if coverage else ""))
+    out.append("")
+    if summary["next_steps"]:
+        out += ["### Next steps", ""]
+        out += [f"{i}. {md(step)}" for i, step in enumerate(summary["next_steps"], 1)]
+        out.append("")
+    return out
+
+
+def _sdk_table(
+    result: ScanResult, reports: Sequence[ReportOutput], settings: Sequence[dict[str, Any]]
+) -> list[str]:
+    origin = _report(reports, "origin")
+    by_id = {s["sdk_id"]: s for s in origin["sdks"]} if origin else {}
+    header = ["SDK", "Category", "Detection", "Owner (owner's countries)"]
+    if origin:
+        header.append("Owner-country status")
+    header.append("Settings")
+    rows = []
+    for f in result.findings:
+        row = [
+            f"{md(f.sdk.name)} ({code(f.sdk_id)})",
+            md(f.sdk.category),
+            _detection_text(f),
+            _owner_cell(f, by_id.get(f.sdk_id)),
+        ]
+        if origin:
+            row.append(md(by_id[f.sdk_id]["status_short"]) if f.sdk_id in by_id else "-")
+        row.append(_settings_cell(f.sdk_id, settings))
+        rows.append(row)
+    return ["## SDKs", "", *_table(header, rows)]
+
+
+def _evidence_md(item: SdkFinding) -> list[str]:
+    sources = ", ".join(item.sources) or "none"
+    version = (
+        f"{md(item.version)}"
+        + (f" (from {code(item.version_source)})" if item.version_source else "")  # fmt: skip
+        if item.version
+        else "not visible in the build"
     )
-    if fact.note:
-        line += f" Note: {fact.note}"
-    if fact.conflicts_with or (fact.id is not None and fact.id in disputed):
-        line += " **Sources disagree on this.**"
-    return line
-
-
-def _ownership_lines(item: SdkFinding) -> list[str]:
-    if item.sdk.owner_unknown:
-        return ["Owner: unknown (not researched yet).", ""]
-    owned = ownership(item.sdk)
     out = [
-        "Ownership, as the sources state it:",
-        "",
-        f"- Owner: {'; '.join(owned.owners) or 'not stated'}",
-        f"- Ultimate parent: {'; '.join(owned.ultimate_parents) or 'not stated'}",
-        f"- Countries named: {', '.join(owned.countries) or 'none'}",
+        f"- Detection: **{detection(item.confidence)}**, confidence {item.confidence.value} "
+        f"(independent sources: {md(sources)}). Version: {version}.",
     ]
+    shown = []
+    for s in item.evidence[:MARKDOWN_EVIDENCE]:
+        detail = f" ({md(s.detail)})" if s.detail else ""
+        shown.append(f"{md(s.kind.value)} {code(s.value)} in {code(s.location)}{detail}")
+    more = len(item.evidence) - MARKDOWN_EVIDENCE
+    line = "- Evidence: " + "; ".join(shown)
+    if more > 0:
+        line += f"; and {more} more (see the JSON)"
+    return [*out, line + "."]
+
+
+def _basic_ownership_md(item: SdkFinding) -> list[str]:
+    """Owner lines when the origin report was not chosen."""
+    if item.sdk.owner_unknown:
+        return ["- Owner: not recorded in the registry yet."]
+    owned = ownership(item.sdk)
+    out = [f"- Owner: {'; '.join(md(o) for o in owned.owners) or 'no counting owner fact'}."]
+    if owned.ultimate_parents:
+        out.append(f"- Ultimate parent: {'; '.join(md(o) for o in owned.ultimate_parents)}.")
     if owned.sources_disagree:
-        out.append("- Sources disagree: both sides are listed below.")
-    out += ["", "Facts:", ""]
-    out += [_fact_line(f, owned.disputed) for f in owned.facts]
-    return out + [""]
+        out.append("- **Sources disagree** about its ownership records (see the JSON).")
+    return out
+
+
+def _details_md(
+    result: ScanResult,
+    reports: Sequence[ReportOutput],
+    settings: Sequence[dict[str, Any]],
+    origin_lines: dict[str, list[str]],
+) -> list[str]:
+    out = ["## Details", ""]
+    for f in result.findings:
+        out += [f"### {md(f.sdk.name)} ({code(f.sdk_id)})", ""]
+        out += _evidence_md(f)
+        out += origin_lines.get(f.sdk_id) or _basic_ownership_md(f)
+        mine = [s for s in settings if s["sdk_id"] == f.sdk_id]
+        if mine:
+            out += ["", *settings_table(mine)]
+        else:
+            out.append("- Settings: no documented settings in the registry for this SDK.")
+        out.append("")
+    return out
+
+
+def _app_level_md(result: ScanResult) -> list[str]:
+    out = ["## What the app can reach", "", md(result.data_reach_note), ""]
+    if result.data_reach:
+        out += _table(
+            ["Data", "From", "Attributed to"],
+            [
+                [
+                    md(r.label),
+                    md(
+                        ", ".join(p.name for p in r.permissions)
+                        or "declared: " + ", ".join(short(t) for t in r.declared)
+                    ),
+                    md(who(result, r.attributed_to)),
+                ]
+                for r in result.data_reach
+            ],
+        )
+    else:
+        out += ["No permission that maps to personal data was found.", ""]
+    if result.age_signals:
+        parts = []
+        for a in result.age_signals:
+            state = "found" if a.found else "not found"
+            seen = "; ".join(f"{md(s.kind.value)} {code(s.value)}" for s in a.evidence)
+            if seen:
+                state += f" ({seen})"
+            if a.below_min_confidence:
+                state = "below --min-confidence"
+            parts.append(f"{md(a.name)}: {state}")
+        out += [f"- Age-signal APIs: {'; '.join(parts)}.", ""]
+    if result.entitlements:
+        out.append(
+            "- Entitlements: "
+            + "; ".join(f"{code(s.value)}: {md(s.detail or '')}" for s in result.entitlements)
+        )
+        out.append("")
+    return out + manifest_markdown(result)
+
+
+def _appendix_md(result: ScanResult) -> list[str]:
+    out: list[str] = []
+    roots = result.unmatched_roots
+    leads = []
+    if roots:
+        shown = ", ".join(f"{code(r.root)} ({r.classes} classes)" for r in roots[:MARKDOWN_ROOTS])
+        extra = f", and {len(roots) - MARKDOWN_ROOTS} more" if len(roots) > MARKDOWN_ROOTS else ""
+        leads.append(f"- Package roots: {shown}{extra}.")
+    if result.unmatched_version_files:
+        leads.append(
+            "- Version files: "
+            + ", ".join(
+                f"{code(s.value)} {md(s.detail or '')}".strip()
+                for s in result.unmatched_version_files[:MARKDOWN_ROOTS]
+            )
+            + (
+                " (more in the JSON)"
+                if len(result.unmatched_version_files) > MARKDOWN_ROOTS
+                else ""
+            )  # fmt: skip
+            + "."
+        )
+    if result.unmatched_native_libs:
+        leads.append(
+            "- Native libraries: "
+            + ", ".join(code(s.value) for s in result.unmatched_native_libs[:MARKDOWN_ROOTS])
+            + "."
+        )
+    if result.unmatched_bundles:
+        leads.append(
+            "- Frameworks and bundles: "
+            + ", ".join(code(s.value) for s in result.unmatched_bundles[:MARKDOWN_ROOTS])
+            + "."
+        )
+    if leads:
+        out += [
+            "### Third-party code not in the registry",
+            "",
+            "Not identified yet, so not findings; some may still matter for privacy (review).",
+            "",
+            *leads,
+            "",
+        ]
+    out += _framework_markdown(result)
+    if result.notes:
+        out += ["### Notes", ""] + [f"- {md(n)}" for n in result.notes] + [""]
+    return ["## Appendix", "", *out] if out else []
+
+
+def _footer(result: ScanResult, tool_version: str) -> list[str]:
+    run = result.run
+    if run is None:
+        return ["---", "", f"sdklens {md(tool_version)}; registry of {result.registry_size} SDKs."]
+    digest = (run.registry_content_hash or "").removeprefix("sha256:")[:12] or "no hash"
+    return [
+        "---",
+        "",
+        f"sdklens {md(run.sdklens_version)}; registry {md(run.registry_version or 'unversioned')}"
+        f" (sha256 {md(digest)}, {run.registry_sdks} SDKs); scanned {md(run.started_at)} in "
+        f"{run.duration_seconds} s; scan {md(run.status)}. Facts reflect their sources as of the "
+        "dates shown. sdklens is not affiliated with or endorsed by any SDK vendor or "
+        "government; names are used only to identify the SDKs.",
+    ]
 
 
 def render_markdown(
@@ -325,210 +765,120 @@ def render_markdown(
     min_confidence: Confidence = Confidence.LOW,
     hidden: Sequence[str] = (),
 ) -> str:
-    """The scan summary, then each chosen report as its own section."""
+    """The whole report, for people. The JSON is the stable interface."""
     app = result.identity
-    out = [f"# sdklens scan: {app.app_id}", ""]
-    version = app.version_name or "unknown"
+    version = app.version_name or "not stated"
     if app.version_code:
         version += f" ({app.version_code})"
-    out += [
-        f"- Platform: {app.platform}, version {version}",
-        f"- Input: {app.input_kind.value} ({', '.join(app.files)})"
-        + (" - partial, see below" if app.partial else ""),
-        f"- sdklens {tool_version}, registry of {result.registry_size} SDKs",
+    limits = result.limits.replace("This is evidence for review, not legal advice.", "").strip()
+    out = [
+        f"# sdklens scan: {md(app.app_id)}",
         "",
-        f"> {result.limits}",
+        f"> {LEGAL_BLOCK} {md(limits)}",
+        "",
+        f"- App: {md(app.platform)}, version {md(version)}; input {md(app.input_kind.value)} "
+        f"({', '.join(code(f) for f in app.files)})" + (", partial" if app.partial else ""),
         "",
     ]
-    if hidden:
-        out += [
-            f"{len(hidden)} SDK(s) found with confidence below {min_confidence.value} are not "
-            f"shown: {', '.join(f'`{h}`' for h in hidden)}.",
-            "",
-        ]
+    summary = summary_dict(result, reports)
+    out += _summary_md(result, reports, summary, hidden, min_confidence)
     if result.unreadable:
-        out += [
-            "## Not read: check this first",
-            "",
-            "Parts of the app sdklens could not read. SDKs that show up only there can be "
-            "missing below.",
-            "",
-        ]
-        out += [f"- **{u}**" for u in result.unreadable] + [""]
-    out += ["## SDKs found", ""]
+        out += ["## Not read", "", "Parts of the app sdklens could not read:", ""]
+        out += [f"- {md(u)}" for u in result.unreadable] + [""]
+    settings = [_setting(s) for s in result.settings]
+    origin = _report(reports, "origin")
+    origin_lines: dict[str, list[str]] = {}
+    origin_out = next((r for r in reports if r.name == "origin"), None)
+    if origin is not None and origin_out is not None:
+        origin_lines = _origin_sdk_lines(origin_out)
     if result.findings:
-        out += _table(
-            ["SDK", "Category", "Version", "Confidence", "Owner"],
-            [
-                [
-                    f"{f.sdk.name} (`{f.sdk_id}`)",
-                    f.sdk.category,
-                    f.version or "unknown",
-                    f.confidence.value,
-                    _owner_cell(f),
-                ]
-                for f in result.findings
-            ],
-        )
-        for f in result.findings:
-            out += [f"### {f.sdk.name}", ""]
-            for s in f.evidence:
-                detail = f" ({s.detail})" if s.detail else ""
-                out.append(f"- {s.kind.value}: `{s.value}` in {s.location}{detail}")
-            out.append("")
-            out += _ownership_lines(f)
-    elif hidden:
-        out += [
-            f"No SDK at or above `{min_confidence.value}` confidence; {len(hidden)} "
-            "lower-confidence SDK(s) hidden (see above).",
-            "",
-        ]
-    else:
-        out += ["No SDK from the registry was found.", ""]
-
-    if result.settings:
-        out += ["## Settings", ""]
-        out += _table(
-            ["SDK", "Setting", "Key", "Status", "Value", "Safer value", "Docs"],
-            [
-                [
-                    s.sdk_id,
-                    s.setting.name,
-                    f"`{s.setting.key}`",
-                    STATUS_TEXT[s.status],
-                    s.value if s.value is not None else "-",
-                    s.setting.safe_value,
-                    s.setting.doc_url,
-                ]
-                for s in result.settings
-            ],
-        )
-
-    if result.age_signals:
-        out += ["## Age signals", ""]
-        for a in result.age_signals:
-            seen = "; ".join(f"{s.kind.value} `{s.value}` in {s.location}" for s in a.evidence)
-            found = f"found ({seen})" if seen else "found" if a.found else "not found"
-            out.append(f"- {a.name}: {found}")
-        out.append("")
-
-    out += manifest_markdown(result)
-
-    out += ["## Data the app can reach", "", result.data_reach_note, ""]
-    if result.data_reach:
-        out += _table(
-            ["Data", "From", "Attributed to"],
-            [
-                [
-                    r.label,
-                    ", ".join(p.name for p in r.permissions)
-                    or "declared: " + ", ".join(short(t) for t in r.declared),
-                    who(result, r.attributed_to),
-                ]
-                for r in result.data_reach
-            ],
-        )
-    else:
-        out += ["No permission that maps to personal data was found.", ""]
-
-    if result.entitlements:
-        out += ["## Entitlements", ""]
-        out += [f"- `{s.value}`: {s.detail}" for s in result.entitlements] + [""]
-
-    roots = result.unmatched_roots
-    if roots:
-        out += [
-            "## Other third-party code",
-            "",
-            "Package roots that are not the app's own and not in the registry. Not findings: "
-            "a list to check when growing the registry.",
-            "",
-        ]
-        out += _table(
-            ["Root", "Classes", "Packages"],
-            [[f"`{r.root}`", r.classes, r.packages] for r in roots[:MARKDOWN_ROOTS]],
-        )
-        if len(roots) > MARKDOWN_ROOTS:
-            out += [f"...and {len(roots) - MARKDOWN_ROOTS} more (see the JSON output).", ""]
-    if result.unmatched_version_files:
-        out += ["## Other library version files", ""]
-        out += [
-            f"- `{s.value}`: {s.detail or 'no version'}" for s in result.unmatched_version_files
-        ]
-        out.append("")
-
-    if result.unmatched_native_libs:
-        out += ["## Other native libraries", ""]
-        out += [f"- `{s.value}` ({s.detail})" for s in result.unmatched_native_libs]
-        out.append("")
-
-    if result.unmatched_bundles:
-        out += [
-            "## Other frameworks and bundles",
-            "",
-            "Not the app's own and not in the registry. Not findings: a list to check when "
-            "growing the registry.",
-            "",
-        ]
-        out += [
-            f"- {s.kind.value}: `{s.value}` in {s.location}"
-            + (f" ({s.detail})" if s.detail else "")
-            for s in result.unmatched_bundles
-        ]
-        out.append("")
-    out += _framework_markdown(result)
+        out += _sdk_table(result, reports, settings)
+        out += _details_md(result, reports, settings, origin_lines)
+    out += _app_level_md(result)
     out += source_markdown(result)
-    if result.notes:
-        out += ["## Notes", ""] + [f"- {n}" for n in result.notes] + [""]
     for report in reports:
-        out += [*report.markdown, ""]
-    if result.run is not None:
-        run = result.run
-        out += [
-            "---",
-            "",
-            f"Run: sdklens {run.sdklens_version}, registry {run.registry_version or '-'} "
-            f"({run.registry_content_hash or 'no hash'}), config {run.config_path or 'none'}, "
-            f"started {run.started_at}, {run.duration_seconds} s, scan {run.status}.",
-        ]
-    return "\n".join(out).rstrip("\n") + "\n"
+        out += _context_lines(report)
+    out += ["## How to read this report", ""]
+    out += [f"- {line}" for line in CONFIDENCE_EXPLAINED]
+    out += [
+        "- Can reach, not sends: data reach comes from permissions and declarations, not from "
+        "watching the app run.",
+        "",
+    ]
+    out += _appendix_md(result)
+    out += _footer(result, tool_version)
+    return terminal_safe("\n".join(out).rstrip("\n") + "\n")
 
 
-MARKDOWN_PACKAGES = 60  # Markdown lists this many packages per framework; JSON lists them all
+# Reports with a known layout give per-SDK lines and context sections; any other report's
+# Markdown is added as it is. The split is marked in the report's Markdown by the "### " SDK
+# headings (origin) and the context headings below.
+_CONTEXT_HEADINGS = ("## Country lists and rules", "## Children's data: rule context")
+
+
+def _origin_sdk_lines(report: ReportOutput) -> dict[str, list[str]]:
+    """The ownership lines per SDK from the origin report's Markdown (between its SDK headings
+    and the context section), keyed by SDK id."""
+    lines: dict[str, list[str]] = {}
+    ids = [s["sdk_id"] for s in report.data["sdks"]]
+    current: list[str] | None = None
+    index = 0
+    for line in report.markdown:
+        if line.startswith(_CONTEXT_HEADINGS):
+            break
+        if line.startswith("### ") and index < len(ids):
+            current = lines.setdefault(ids[index], [])
+            index += 1
+            continue
+        if current is not None and line:
+            current.append(line)
+    return lines
+
+
+def _context_lines(report: ReportOutput) -> list[str]:
+    """The context sections of the origin and kids reports (their per-SDK parts are in the
+    details); any other report's Markdown as it is."""
+    if report.name not in ("origin", "kids"):
+        return [*report.markdown, ""]
+    lines = list(report.markdown)
+    for i, line in enumerate(lines):
+        if line.startswith(_CONTEXT_HEADINGS):
+            return lines[i:]
+    return []
 
 
 def _framework_markdown(result: ScanResult) -> list[str]:
     out: list[str] = []
     for item in result.frameworks:
         fw = item.framework
-        out += [f"## Framework: {fw.name}", ""]
-        version = fw.version or "not visible"
+        out += [f"### Framework: {md(fw.name)}", ""]
+        version = md(fw.version) if fw.version else "not visible"
         if fw.version_source:
-            version += f" (from {fw.version_source})"
+            version += f" (from {code(fw.version_source)})"
         out.append(f"- Version: {version}")
-        out += [f"- {key.replace('_', ' ')}: {value}" for key, value in fw.details]
-        deps = [link for link in item.links if link.package.role == "dependency"]
-        others = [link for link in item.links if link.package.role != "dependency"]
-        strong = sum(1 for link in deps if link.package.strong)
+        out += [f"- {md(key.replace('_', ' '))}: {md(value)}" for key, value in fw.details]
+        deps = [x for x in item.links if x.package.role == "dependency"]
+        others = [x for x in item.links if x.package.role != "dependency"]
+        strong = sum(1 for x in deps if x.package.strong)
         out += [
             f"- Packages: {len(deps)} third-party ({strong} named exactly, "
             f"{len(deps) - strong} only in other strings: weak)",
             "",
         ]
         if deps:
-            rows: list[list[object]] = []
-            for link in deps[:MARKDOWN_PACKAGES]:
-                package = link.package
+            rows: list[list[str]] = []
+            for x in deps[:MARKDOWN_PACKAGES]:
+                package = x.package
                 sdk = "-"
-                if link.sdk_id:
-                    native = "native SDK found" if link.native else "no native part found"
-                    sdk = f"`{link.sdk_id}` ({native})"
+                if x.sdk_id:
+                    native = "native SDK found" if x.native else "no native part found"
+                    sdk = f"{code(x.sdk_id)} ({native})"
                 first = package.evidence[0]
                 rows.append(
                     [
-                        f"`{package.name}`" + (f" {package.version}" if package.version else ""),
+                        code(package.name) + (f" {md(package.version)}" if package.version else ""),
                         "strong" if package.strong else "weak",
-                        f"{first.kind.value} in {first.location}",
+                        f"{md(first.kind.value)} in {code(first.location)}",
                         sdk,
                     ]
                 )
@@ -538,7 +888,7 @@ def _framework_markdown(result: ScanResult) -> list[str]:
         if others:
             out += [
                 "Not third-party: "
-                + ", ".join(f"`{link.package.name}` ({link.package.role})" for link in others),
+                + ", ".join(f"{code(x.package.name)} ({md(x.package.role)})" for x in others),
                 "",
             ]
     return out

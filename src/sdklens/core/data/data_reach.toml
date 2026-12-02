@@ -207,7 +207,7 @@ sources = ["https://developer.android.com/reference/android/Manifest.permission#
 
 [[category]]
 id = "advertising_id"
-label = "Advertising ID and cross-app tracking"
+label = "Advertising ID (can be used for cross-app tracking)"
 permissions = ["com.google.android.gms.permission.AD_ID"]
 sources = [
     "https://developers.google.com/android/reference/com/google/android/gms/ads/identifier/AdvertisingIdClient.Info",

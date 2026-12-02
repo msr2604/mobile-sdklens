@@ -399,7 +399,7 @@ def test_repo_country_lists_are_kept_apart() -> None:
     assert set(doj.countries) == {"CN", "HK", "MO", "CU", "IR", "KP", "RU", "VE"}
     assert set(padfa.countries) == {"CN", "RU", "IR", "KP"}
     assert doj.confidence is FactConfidence.HIGH
-    assert padfa.confidence is FactConfidence.MEDIUM
+    assert padfa.confidence is FactConfidence.HIGH  # re-checked 2026-12-02 against 15 U.S.C. 9901(c)(4)
 
 
 # --- registry identity, packaging, cross-SDK rules and the newer optional keys -------------

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from sdklens.core import APP, BUNDLE_PREFIX, DeclaredPrivacy, ScanResult
+from sdklens.core.text import cell, code, md
 
 _PREFIXES = ("NSPrivacyCollectedDataTypePurpose", "NSPrivacyCollectedDataType",
              "NSPrivacyAccessedAPICategory")  # fmt: skip
@@ -45,7 +46,7 @@ def who(result: ScanResult, attributed_to: str) -> str:
     if attributed_to == APP:
         return "the app"
     if attributed_to.startswith(BUNDLE_PREFIX):
-        return f"bundle `{attributed_to.removeprefix(BUNDLE_PREFIX)}` (not in the registry)"
+        return f"bundle {attributed_to.removeprefix(BUNDLE_PREFIX)} (not in the registry)"
     for f in result.findings:
         if f.sdk_id == attributed_to:
             return f.sdk.name
@@ -70,24 +71,24 @@ def manifest_markdown(result: ScanResult) -> list[str]:
     for item in ordered:
         m = item.manifest
         if item.attributed_to == APP:
-            out += [f"### The app's own: `{m.location}`", ""]
+            out += [f"### The app's own: {code(m.location)}", ""]
         else:
             name = who(result, item.attributed_to)
             whose = "bundle's" if item.attributed_to.startswith(BUNDLE_PREFIX) else "SDK's"
             out += [
-                f"### {name}: declared by the {whose} privacy manifest",
+                f"### {md(name)}: declared by the {whose} privacy manifest",
                 "",
-                f"- File: `{m.location}`",
+                f"- File: {code(m.location)}",
             ]
         if m.error:
-            out += [f"- Not readable: {m.error}", ""]
+            out += [f"- Not readable: {md(m.error)}", ""]
             continue
         out.append(f"- Tracking (NSPrivacyTracking): {_yes_no(m.tracking)}")
         if m.tracking_domains:
-            out.append("- Tracking domains: " + ", ".join(f"`{d}`" for d in m.tracking_domains))
+            out.append("- Tracking domains: " + ", ".join(code(d) for d in m.tracking_domains))
         if m.accessed_apis:
             apis = "; ".join(
-                f"{short(a.type)} ({', '.join(a.reasons) or 'no reason given'})"
+                f"{md(short(a.type))} ({md(', '.join(a.reasons) or 'no reason given')})"
                 for a in m.accessed_apis
             )
             out.append(f"- Required-reason APIs: {apis}")
@@ -98,8 +99,8 @@ def manifest_markdown(result: ScanResult) -> list[str]:
                 "|---|---|---|---|",
             ]
             out += [
-                f"| {short(c.type)} | {_yes_no(c.linked)} | {_yes_no(c.tracking)} | "
-                f"{', '.join(short(p) for p in c.purposes) or '-'} |"
+                f"| {cell(md(short(c.type)))} | {_yes_no(c.linked)} | {_yes_no(c.tracking)} | "
+                f"{cell(md(', '.join(short(p) for p in c.purposes) or '-'))} |"
                 for c in m.collected
             ]
             out.append("")

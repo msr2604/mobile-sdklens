@@ -55,8 +55,10 @@ def test_default_runs_both_reports(app: Path, capsys: pytest.CaptureFixture[str]
     assert origin["summary"] == {
         "listed": 1,
         "not_listed": 1,
+        "parent_unknown": 1,  # Pushwoosh: no parent recorded (news facts never count)
         "owner_unknown": 0,
         "sources_disagree": 1,
+        "possible": 0,
     }
     assert [s["sdk_id"] for s in doc["reports"]["kids"]["sdks"]] == ["google_mobile_ads"]
 
@@ -71,12 +73,20 @@ def test_markdown_sections_follow_the_scan_summary(
 ) -> None:
     assert main(["scan", str(app), "--format", "markdown"]) == 0
     text = capsys.readouterr().out
-    scan, origin, kids = (
-        text.index("## SDKs found"),
-        text.index("## Origin report"),
-        text.index("## Kids report"),
-    )
-    assert scan < origin < kids
+    order = [
+        text.index("> **Not legal advice; evidence for review.**"),
+        text.index("## Summary"),
+        text.index("### Next steps"),
+        text.index("## SDKs"),
+        text.index("## Details"),
+        text.index("## What the app can reach"),
+        text.index("## Country lists and rules"),
+        text.index("## Children's data: rule context"),
+        text.index("## How to read this report"),
+    ]
+    assert order == sorted(order)
+    for once in ("## What the app can reach", "Age-signal APIs", "**Detection confidence**"):
+        assert text.count(once) == 1
 
 
 def test_min_confidence_hides_but_counts(app: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -126,15 +136,22 @@ def test_sarif(app: Path, capsys: pytest.CaptureFixture[str]) -> None:
         assert r["message"]["text"]
         uri = r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
         assert uri == run["artifacts"][0]["location"]["uri"]
+    assert driver["version"] == driver["semanticVersion"]
+    assert all(r["helpUri"] and r["help"]["text"] for r in driver["rules"])
+    # M7: nothing for an SDK whose recorded countries are on no list (AdMob)
     origin = [r for r in results if r["ruleId"].startswith("sdklens/origin/")]
-    assert {r["properties"]["sdk_id"] for r in origin} == {
-        "google_mobile_ads",
-        "jpush",
-        "pushwoosh",
-    }
+    assert {r["properties"]["sdk_id"] for r in origin} == {"jpush", "pushwoosh"}
     listed = next(r for r in origin if r["properties"]["sdk_id"] == "jpush")
-    assert listed["ruleId"] == "sdklens/origin/listed-country"
-    assert listed["level"] == "warning"
+    assert listed["ruleId"] == "sdklens/origin/country-list-match"
+    assert listed["level"] == "note"
+    disputed = next(r for r in origin if r["properties"]["sdk_id"] == "pushwoosh")
+    assert disputed["ruleId"] == "sdklens/origin/sources-disagree"
+    # no result just for listing an SDK in the kids report
+    assert not any(r["ruleId"] == "sdklens/kids/third-party-sdk" for r in results)
+    prints = [r["partialFingerprints"]["sdklens/v1"] for r in results]
+    assert len(prints) == len(set(prints))
+    again = _json(capsys, str(app), "--format", "sarif")["runs"][0]["results"]
+    assert [r["partialFingerprints"] for r in again] == [r["partialFingerprints"] for r in results]
 
 
 def test_sarif_artifact_is_relative_inside_cwd(
@@ -150,7 +167,7 @@ def test_several_formats_need_output(app: Path, tmp_path: Path) -> None:
     assert main(["scan", str(app), "--format", "json,markdown"]) == 2
     out = tmp_path / "result"
     assert main(["scan", str(app), "--format", "json,markdown,sarif", "-o", str(out)]) == 0
-    assert json.loads((tmp_path / "result.json").read_text())["schema_version"] == 1
+    assert json.loads((tmp_path / "result.json").read_text())["schema_version"] == 2
     assert (tmp_path / "result.md").read_text().startswith("# sdklens scan")
     assert json.loads((tmp_path / "result.sarif").read_text())["version"] == "2.1.0"
 

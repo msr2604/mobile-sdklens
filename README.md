@@ -116,7 +116,7 @@ Two reports follow the scan summary. Pick them with `--reports origin,kids` (def
 - **origin**: the owner, parent chain and countries of each SDK, as the sources state them, and
   whether the DOJ list (28 CFR 202.601) or the PADFA list names those countries. It explains the
   DOJ data thresholds in plain words but never says whether one is met.
-- **kids**: ad, analytics, attribution and tracking SDKs, their known child-safety settings
+- **kids**: ad, analytics, attribution and tracking SDKs, their known settings that relate to children
   (safer value, other value, not found, set in code), the platform age-signal APIs, and the data
   the app can reach that matters for children. It does not decide whether an app is directed to
   children.

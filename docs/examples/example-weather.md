@@ -1,173 +1,134 @@
 # sdklens scan: com.example.weather
 
-- Platform: android, version 1.2.3 (42)
-- Input: apk (example-weather.apk)
-- sdklens 0.0.1, registry of 77 SDKs
+> **Not legal advice; evidence for review.** sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. Owner facts come from the registry, each with its source and date.
 
-> sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.
+- App: android, version 1.2.3 (42); input apk (`example-weather.apk`)
 
-## SDKs found
+## Summary
 
-| SDK | Category | Version | Confidence | Owner |
+- **SDKs:** 3 from the registry: 3 found, 0 possible (weak evidence only). By category: ads 1, crash 1, push 1. Detection confidence: high 0, medium 3, low 0.
+- **Owner countries** (rule set: owner, parent and ultimate parent; incorporation and headquarters; lists: DOJ 28 CFR 202.601 list, PADFA list): 1 with a country on a chosen list, 1 not on a chosen list, 1 parent not recorded, 0 owner not recorded.
+- **Kids:** 1 ad, analytics, attribution or tracking SDK(s). Settings: 0 checked in the build (0 at the documented child-directed value, 0 differ), 0 not found in the build, 2 set in code or not visible.
+- **Unreadable parts:** none.
+
+### Next steps
+
+1. Review the ownership records of JPush (Jiguang push SDK) (which company, which rule, which source) with counsel, and confirm the vendor's current corporate structure in its contract.
+2. Ask the vendor of Sentry SDK about the owner or parent company, which the registry does not record.
+3. Check the settings of Sentry SDK whose value differs from the documented child-directed value, if your app is directed to children or has child users.
+4. Confirm in source how the settings of Google Mobile Ads SDK (AdMob) and Sentry SDK are made: some are set in code or were not found in the build.
+5. Check which server Sentry SDK is set up to send data to: an SDK that can be self-hosted may send data to a server the app maker runs, so its owner's country may not say where data goes.
+6. Check data flows with a network traffic test: sdklens sees what the app can reach, not what it sends.
+7. Review the vendor contracts and data-processing terms of the 3 SDK(s) found.
+
+## SDKs
+
+| SDK | Category | Detection | Owner (owner's countries) | Owner-country status | Settings |
+|---|---|---|---|---|---|
+| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | found (medium) | Google LLC (US) | not on a chosen list | 2 in code or not visible |
+| JPush (Jiguang push SDK) (`jpush`) | push | found (medium) | 深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.) (CN, KY) and 1 more (see details) | on a chosen list | none documented in the registry |
+| Sentry SDK (`sentry`) | crash | found (medium) | Functional Software, Inc. (US) | parent not recorded | 2 checked (1 differ), 3 not found |
+
+## Details
+
+### Google Mobile Ads SDK (AdMob) (`google_mobile_ads`)
+
+- Detection: **found**, confidence medium (independent sources: android\_library). Version: not visible in the build.
+- Evidence: class\_prefix `com.google.android.gms.ads` in `classes.dex` (2 classes in 1 packages); manifest\_component `com.google.android.gms.ads.AdActivity` in `AndroidManifest.xml` (\<activity\>); meta\_data `com.google.android.gms.ads.APPLICATION_ID` in `AndroidManifest.xml <application>` (ca-app-pub-0000000000000000\~0000000000).
+- Owner-country status: **no country recorded for the owner or its parents is on a chosen list**.
+- Owner: Google LLC; incorporated US (United States). Source: [policies.google.com](<https://policies.google.com/terms?hl=en&gl=us>) (vendor site, read 2026-12-01, fact confidence medium); [developers.google.com](<https://developers.google.com/admob/terms>) (vendor site, read 2026-12-01, fact confidence medium).
+- Parent: Alphabet Inc. (Google LLC); HQ US (United States). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm>) (official filing, read 2026-12-01, fact confidence high).
+- Ultimate parent: Alphabet Inc. (Google LLC); HQ US (United States). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent>) (lei registry, read 2026-12-01, fact confidence high).
+- Countries by rule: owner incorporation US; owner HQ not recorded; parent incorporation not recorded; parent HQ US; ultimate parent incorporation not recorded; ultimate parent HQ US.
+
+| Setting | Key | Status | Value | Documented value |
 |---|---|---|---|---|
-| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | unknown | high | Google LLC; Google |
-| Sentry SDK (`sentry`) | crash | unknown | high | Functional Software, Inc. |
+| [Child age treatment for ad requests](<https://developers.google.com/admob/android/targeting>) | `setAgeRestrictedTreatment` | set in code: not visible in a built app | - | `AgeRestrictedTreatment.CHILD` |
+| [Child-directed treatment tag (deprecated)](<https://developers.google.com/admob/android/targeting>) | `setTagForChildDirectedTreatment` | set in code: not visible in a built app | - | `TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE` |
 
-### Google Mobile Ads SDK (AdMob)
+### JPush (Jiguang push SDK) (`jpush`)
 
-- class_prefix: `com.google.android.gms.ads` in classes.dex (1 classes in 1 packages)
-- manifest_component: `com.google.android.gms.ads.AdActivity` in AndroidManifest.xml (<activity>)
+- Detection: **found**, confidence medium (independent sources: android\_library). Version: not visible in the build.
+- Evidence: class\_prefix `cn.jpush.android.api` in `classes.dex` (1 classes in 1 packages).
+- Owner-country status: **a country in the owner chain is on a chosen list**.
+- Owner: 深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.); incorporated CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list**. Source: [jiguang.cn](<https://www.jiguang.cn/license/privacy>) (vendor site, read 2026-12-01, fact confidence medium).
+- Owner: Aurora Mobile Limited; incorporated KY (Cayman Islands); HQ CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list**. Source: [ftc.gov](<https://www.ftc.gov/system/files/ftc_gov/pdf/Apitor-Complaint.pdf>) (government, read 2026-12-01, reported as of 2025-09-02, fact confidence medium).
+- Parent: Aurora Mobile Limited (Shenzhen Hexun Huagu; control by contracts (VIE), not shares); incorporated KY (Cayman Islands); HQ CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list**. Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, fact confidence high); [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm>) (official filing, read 2026-12-01, fact confidence high).
+- Ultimate parent: Aurora Mobile Limited (control by contracts (VIE), not shares); incorporated KY (Cayman Islands); HQ CN (China), **on the DOJ 28 CFR 202.601 list and PADFA list**. Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, fact confidence high).
+- Ownership: 76.2% of voting power (Weidong Luo, in Aurora Mobile Limited). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, fact confidence high).
+- Countries by rule: owner incorporation CN, KY; owner HQ CN; parent incorporation KY; parent HQ CN; ultimate parent incorporation KY; ultimate parent HQ CN.
+- Control by contracts (VIE) for Shenzhen Hexun Huagu: Aurora Mobile Limited controls Shenzhen Hexun Huagu through contracts, not shares. Other entities in this chain may be held by shares.
+- Settings: no documented settings in the registry for this SDK.
 
-Ownership, as the sources state it:
+### Sentry SDK (`sentry`)
 
-- Owner: Google LLC; Google
-- Ultimate parent: Alphabet Inc.
-- Countries named: US
+- Detection: **found**, confidence medium (independent sources: android\_library). Version: not visible in the build.
+- Evidence: class\_prefix `io.sentry` in `classes.dex` (2 classes in 2 packages); manifest\_component `io.sentry.android.core.SentryInitProvider` in `AndroidManifest.xml` (\<provider\>); meta\_data `io.sentry.auto-init` in `AndroidManifest.xml <application>` (false); and 1 more (see the JSON).
+- Owner-country status: **owner's country is not on a chosen list; parent company or its country not recorded**.
+- Owner: Functional Software, Inc.; incorporated US (United States); HQ US (United States). Source: [sentry.io](<https://sentry.io/terms/>) (vendor site, read 2026-12-01, fact confidence medium); [sentry.io](<https://sentry.io/privacy/>) (vendor site, read 2026-12-01, fact confidence medium).
+- Countries by rule: owner incorporation US; owner HQ US; parent incorporation none recorded; parent HQ none recorded; ultimate parent incorporation none recorded; ultimate parent HQ none recorded.
+- Hosting: This SDK can send data to a server the app maker runs; the owner's country may not say where data goes. Source: [develop.sentry.dev](<https://develop.sentry.dev/self-hosted/>).
 
-Facts:
+| Setting | Key | Status | Value | Documented value |
+|---|---|---|---|---|
+| [Send default PII (deprecated; replaced by Data Collection)](<https://docs.sentry.io/platforms/android/configuration/options/#sendDefaultPii>) | `io.sentry.send-default-pii` | setting found; value differs from the documented child-directed value | `true` | `false` |
+| [Data Collection: user info](<https://docs.sentry.io/platforms/android/configuration/options/#dataCollection>) | `io.sentry.data-collection.user-info` | not found in build (the SDK's default applies) | - | `false` |
+| [Automatic SDK initialization](<https://docs.sentry.io/platforms/android/manual-setup/>) | `io.sentry.auto-init` | setting found, at the value documented for child-directed use. This setting turns automatic start on or off. With automatic start off, the app may still start the SDK in its own code; check the code. | `false` | `false` |
+| [Session Replay: mask all text](<https://docs.sentry.io/platforms/android/session-replay/>) | `io.sentry.session-replay.mask-all-text` | not found in build (the SDK's default applies) | - | `true` |
+| [Session Replay: mask all images](<https://docs.sentry.io/platforms/android/session-replay/>) | `io.sentry.session-replay.mask-all-images` | not found in build (the SDK's default applies) | - | `true` |
 
-- owner: Google LLC - Google's consumer Terms of Service state that Google services are provided by Google LLC (Delaware, USA); the Mobile Ads SDK page states SDK use is subject to the terms governing AdMob. Source: https://policies.google.com/terms?hl=en&gl=us (vendor_site, read 2026-12-01, confidence medium).
-- owner: Google - Google's developer page states: 'Your use of the Google Mobile Ads SDK is subject to the terms governing your use of AdMob.' Source: https://developers.google.com/admob/terms (vendor_site, read 2026-12-01, confidence medium). Note: This page names no legal entity; it points to the AdMob terms.
-- lei: 7ZW8QJWVPR4P1J1KQY45 (Google LLC) - GLEIF lists LEI 7ZW8QJWVPR4P1J1KQY45 for GOOGLE LLC (US-DE), with direct and ultimate parent ALPHABET INC. Source: https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent (lei_registry, read 2026-12-01, confidence high).
-- parent: Alphabet Inc. (Google LLC) - Alphabet's FY2025 10-K Exhibit 21.01 lists Google LLC (Delaware) as a subsidiary of Alphabet Inc. Source: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm (official_filing, read 2026-12-01, confidence high).
-- ultimate_parent: Alphabet Inc. (Google LLC) - GLEIF reports ALPHABET INC. (LEI 5493006MHB84DD0ZWV18, US-DE) as ultimate parent of GOOGLE LLC. Source: https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent (lei_registry, read 2026-12-01, confidence high).
-- country_incorporation: US (Google LLC and Alphabet Inc. (Delaware)) - Google LLC and Alphabet Inc. are both registered in Delaware (US-DE) per GLEIF. Source: https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18 (lei_registry, read 2026-12-01, confidence high).
-- country_hq: US (Alphabet Inc.) - GLEIF lists Alphabet Inc.'s headquarters in Mountain View, US. Source: https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18 (lei_registry, read 2026-12-01, confidence high).
-- owner: Google - The FTC announced on May 21, 2010 that it closed its investigation of Google's proposed acquisition of AdMob. Source: https://www.ftc.gov/news-events/press-releases/2010/05/ftc-closes-its-investigation-google-admob-deal (government, read 2026-12-01, confidence medium). Note: Google acquired AdMob in 2010. The date is from search results; the FTC page itself was not fetched.
-
-### Sentry SDK
-
-- class_prefix: `io.sentry` in classes.dex (1 classes in 1 packages)
-- manifest_component: `io.sentry.android.core.SentryInitProvider` in AndroidManifest.xml (<provider>)
-- meta_data: `io.sentry.send-default-pii` in AndroidManifest.xml <application> (true)
-
-Ownership, as the sources state it:
-
-- Owner: Functional Software, Inc.
-- Ultimate parent: not stated
-- Countries named: US
-
-Facts:
-
-- owner: Functional Software, Inc. - Sentry's Terms of Service are entered into by Functional Software, Inc. d/b/a Sentry, with notices to 45 Fremont Street, 8th Floor, San Francisco, CA. Source: https://sentry.io/terms/ (vendor_site, read 2026-12-01, confidence medium).
-- owner: Functional Software, Inc. - Sentry's Privacy Policy names Functional Software, Inc. d/b/a Sentry as data controller and its registered company name, with Sentry Software Netherlands B.V. as EU representative. Source: https://sentry.io/privacy/ (vendor_site, read 2026-12-01, confidence medium).
-- lei: 254900HAQRSOM0F0QT50 (Functional Software, Inc.; LEI status: issued) - GLEIF lists LEI 254900HAQRSOM0F0QT50 for FUNCTIONAL SOFTWARE, INC. (trading name Sentry), jurisdiction US-DE, HQ San Francisco, status ISSUED. Source: https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50 (lei_registry, read 2026-12-01, confidence high). Note: GLEIF reports parent reporting exception NON_PUBLIC (direct and ultimate): parent data not disclosed, not 'no parent'.
-- country_incorporation: US (Functional Software, Inc. (Delaware)) - Functional Software, Inc. is registered in Delaware (jurisdiction US-DE) per GLEIF. Source: https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50 (lei_registry, read 2026-12-01, confidence high).
-- country_hq: US (Functional Software, Inc.) - GLEIF lists Functional Software, Inc.'s headquarters at 45 Fremont Street, San Francisco, US. Source: https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50 (lei_registry, read 2026-12-01, confidence high).
-
-## Settings
-
-| SDK | Setting | Key | Status | Value | Safer value | Docs |
-|---|---|---|---|---|---|---|
-| google_mobile_ads | Child age treatment for ad requests | `setAgeRestrictedTreatment` | not visible in the manifest; set in code | - | AgeRestrictedTreatment.CHILD | https://developers.google.com/admob/android/targeting |
-| google_mobile_ads | Child-directed treatment tag (deprecated) | `setTagForChildDirectedTreatment` | not visible in the manifest; set in code | - | TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE | https://developers.google.com/admob/android/targeting |
-| sentry | Send default PII (deprecated; replaced by Data Collection) | `io.sentry.send-default-pii` | set, not to the safer value | true | false | https://docs.sentry.io/platforms/android/configuration/options/#sendDefaultPii |
-| sentry | Data Collection: user info | `io.sentry.data-collection.user-info` | not in the manifest (the SDK's default applies) | - | false | https://docs.sentry.io/platforms/android/configuration/options/#dataCollection |
-| sentry | Automatic SDK initialization | `io.sentry.auto-init` | not in the manifest (the SDK's default applies) | - | false | https://docs.sentry.io/platforms/android/manual-setup/ |
-| sentry | Session Replay: mask all text | `io.sentry.session-replay.mask-all-text` | not in the manifest (the SDK's default applies) | - | true | https://docs.sentry.io/platforms/android/session-replay/ |
-| sentry | Session Replay: mask all images | `io.sentry.session-replay.mask-all-images` | not in the manifest (the SDK's default applies) | - | true | https://docs.sentry.io/platforms/android/session-replay/ |
-
-## Age signals
-
-- Google Play Age Signals API: not found
-
-## Data the app can reach
+## What the app can reach
 
 Data reach comes from the permissions the whole app asks for. The build merges the permissions of every library into one manifest, so a scan of the finished app cannot tell which SDK uses which permission.
 
 | Data | From | Attributed to |
 |---|---|---|
-| Precise location | android.permission.ACCESS_FINE_LOCATION | the app |
+| Precise location | android.permission.ACCESS\_FINE\_LOCATION | the app |
+| Advertising ID (can be used for cross-app tracking) | com.google.android.gms.permission.AD\_ID | the app |
 
-## Origin report: owners and country lists
+- Age-signal APIs: Google Play Age Signals API: not found.
 
-> Evidence for review, not legal advice. Owner facts come from the sdklens registry, each with its source and the day it was read; they can be out of date. The report shows which lists name a country; it does not say that any rule applies to your app.
+## Country lists and rules
 
-Country lists applied:
+- DOJ 28 CFR 202.601 list (28 CFR 202.601; 202.208, [ecfr.gov](<https://www.ecfr.gov/current/title-28/chapter-I/part-202/subpart-F>)): CN, HK, MO, CU, IR, KP, RU, VE. The DOJ rule's countries of concern: China, Cuba, Iran, North Korea, Russia and Venezuela (202.601). 202.208 defines China to include the Hong Kong and Macau Special Administrative Regions.
+- PADFA list (15 U.S.C. 9901(c)(4); 10 U.S.C. 4872(f)(2), [law.cornell.edu](<https://www.law.cornell.edu/uscode/text/15/9901>)): CN, RU, IR, KP. PADFA's foreign adversary countries are those specified in 10 U.S.C. 4872(d)(2) (15 U.S.C. 9901(c)(4)); after Pub. L. 118-159 that list is at 4872(f)(2): North Korea, China, Russia and Iran. PADFA bars data brokers from making Americans' personally identifiable sensitive data available to these countries or entities they control (15 U.S.C. 9901(a)); it does not by itself regulate using an SDK.
+- Default rule set: a country counts when it is the country of incorporation or headquarters of the owner, a parent or the ultimate parent, from current facts that are not low confidence and not news.
 
-- DOJ 28 CFR 202.601 list (28 CFR 202.601): CN, HK, MO, CU, IR, KP, RU, VE. Source: https://www.ecfr.gov/current/title-28/chapter-I/part-202/subpart-F, retrieved 2026-12-01. The rule names China including the Hong Kong and Macau special administrative regions.
-- PADFA list (15 U.S.C. 9901 note; 10 U.S.C. 4872(d)(2)): CN, RU, IR, KP. Source: https://www.law.cornell.edu/uscode/text/10/4872, retrieved 2026-12-01. PADFA uses the covered nations of 10 U.S.C. 4872(d)(2). The statute text was not re-read when this entry was written; re-check it.
+- Under the DOJ rule, a covered person includes a foreign person that is an entity 50% or more owned, directly or indirectly, individually or in the aggregate, by countries of concern or covered persons, or that is organized or chartered under the laws of, or has its principal place of business in, a country of concern (28 CFR 202.211(a)(1)-(2)). An entity organized solely under the laws of the United States is a U.S. person, not a covered person, whoever owns it (202.256). The rule also covers certain individuals (employees or contractors of such entities, and people primarily resident in a country of concern) and persons the Attorney General designates (202.211(a)(3)-(5)); sdklens does not check residence or designations.
+- Under PADFA, 'controlled by a foreign adversary' covers a foreign person domiciled in, headquartered in, with its principal place of business in, or organized under the laws of a listed country; an entity in which such foreign persons directly or indirectly own at least a 20 percent stake; and a person subject to the direction or control of either (15 U.S.C. 9901(c)(2)). PADFA's prohibition applies to data brokers (9901(a)); service providers, and entities whose product or service is not the data, are excluded from that term (9901(c)(3)(B)).
+- Percentages are shown as each source states them (equity, voting power or registered capital). They are not a covered-person or foreign-adversary-control determination; that depends on facts the registry does not hold. Consult counsel.
 
-### Summary
+### DOJ data rule: context for the SDKs on the DOJ list
 
-| Status | SDKs |
-|---|---|
-| Owner's country is on a chosen list | 0 |
-| Owner's country is not on a chosen list | 2 |
-| Owner or owner's country unknown | 0 |
-| Sources disagree | 0 |
+The DOJ rule (28 CFR part 202) prohibits or restricts certain covered data transactions (data brokerage, and vendor, employment and investment agreements) that give a country of concern or a covered person access to government-related data or bulk U.S. sensitive personal data (202.210, 202.301, 202.401). It regulates transactions by U.S. persons, not the data an app holds. "Bulk" is the rule's own definition: data meeting the amounts below at any point in the preceding 12 months, whether through a single covered data transaction or aggregated across covered data transactions involving the same U.S. person and the same foreign person or covered person (202.205). **sdklens cannot see transactions, counterparties or volumes, so this does not say that the rule applies to your app or that a threshold is met. Consult counsel.** (28 CFR 202.205, [ecfr.gov](<https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.205>), read 2026-12-02)
 
-### Google Mobile Ads SDK (AdMob) (`google_mobile_ads`)
+| Kind of data | "Bulk" means more than | What the build shows |
+|---|---|---|
+| Precise geolocation data (202.242: within 1,000 meters) | 1,000 U.S. devices | permissions reach it: Precise location |
+| Biometric identifiers (202.204) | 1,000 U.S. persons | no permission in the build maps to it. No permission maps to biometric identifiers on their own; camera and microphone access are listed under data reach. |
+| Personal health data (202.241) | 10,000 U.S. persons | no permission in the build maps to it |
+| Personal financial data (202.240) | 10,000 U.S. persons | no permission in the build maps to it |
+| Covered personal identifiers (202.212) | 100,000 U.S. persons | permissions reach it: Advertising ID (can be used for cross-app tracking). SDKs that use the network typically receive the device's IP address, and many receive device or advertising identifiers. These are listed identifiers (202.234(c), (e), (g)); linked to another listed identifier or to sensitive data they are covered personal identifiers (202.212). A build cannot rule this out. |
 
-- Category: ads; detection confidence: high
-- Status: Owner's country is not on a chosen list
-- Current owner chain:
-  - Owner: Google LLC. Source: https://policies.google.com/terms?hl=en&gl=us (vendor_site, read 2026-12-01, confidence medium).
-  - Owner: Google. Source: https://developers.google.com/admob/terms (vendor_site, read 2026-12-01, confidence medium); https://www.ftc.gov/news-events/press-releases/2010/05/ftc-closes-its-investigation-google-admob-deal (government, read 2026-12-01, confidence medium). Note: This page names no legal entity; it points to the AdMob terms.
-  - Parent: Alphabet Inc. (Google LLC). Source: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm (official_filing, read 2026-12-01, confidence high).
-  - Ultimate parent: Alphabet Inc. (Google LLC). Source: https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent (lei_registry, read 2026-12-01, confidence high).
-- Countries:
-  - Country of incorporation (Google LLC and Alphabet Inc. (Delaware)) is US (United States), which is not on the DOJ 28 CFR 202.601 list or the PADFA list. Fact source: https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18 (lei_registry, read 2026-12-01, confidence high).
-  - Headquarters country (Alphabet Inc.) is US (United States), which is not on the DOJ 28 CFR 202.601 list or the PADFA list. Fact source: https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18 (lei_registry, read 2026-12-01, confidence high).
+- Combined data: a set holding more than one of these categories, or a listed identifier linked to another category, counts as bulk when any one data type reaches the lowest threshold among them. (28 CFR 202.205(g))
+- Government-related data (precise geolocation in areas on the Government-Related Location Data List, or sensitive personal data marketed as linked to current or recent former U.S. Government employees or contractors, or former senior officials) is covered regardless of volume. (28 CFR 202.222)
+- Human 'omic data has its own thresholds (more than 1,000 U.S. persons; human genomic data more than 100). App permissions do not reach it, so sdklens does not check for it. (28 CFR 202.205(a))
+- The rule prohibits some covered data transactions (data brokerage, 202.301), allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations. (28 CFR 202.301; 202.401; part 202 subparts E and G)
 
-### Sentry SDK (`sentry`)
+## Children's data: rule context
 
-- Category: crash; detection confidence: high
-- Status: Owner's country is not on a chosen list
-- Current owner chain:
-  - Owner: Functional Software, Inc. Source: https://sentry.io/terms/ (vendor_site, read 2026-12-01, confidence medium); https://sentry.io/privacy/ (vendor_site, read 2026-12-01, confidence medium).
-- Countries:
-  - Country of incorporation (Functional Software, Inc. (Delaware)) is US (United States), which is not on the DOJ 28 CFR 202.601 list or the PADFA list. Fact source: https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50 (lei_registry, read 2026-12-01, confidence high).
-  - Headquarters country (Functional Software, Inc.) is US (United States), which is not on the DOJ 28 CFR 202.601 list or the PADFA list. Fact source: https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50 (lei_registry, read 2026-12-01, confidence high).
+This report lists third parties and their settings for child-directed treatment. It does not decide whether your app is directed to children or whether any rule applies to it.
 
-### Ownership tests behind the lists
+- COPPA's rule binds operators of websites or online services directed to children, and operators with actual knowledge that they collect or maintain personal information from a child. (16 CFR 312.3, [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.3>))
+- For such operators, the amended rule (effective 2025-06-23; compliance required by 2026-04-22) says an operator must give the parent the option to consent to the collection and use of the child's personal information without consenting to its disclosure to third parties, unless the disclosure is integral to the website or online service, and must obtain separate verifiable parental consent to such disclosure. (16 CFR 312.5(a)(2); 90 FR 16918, [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5>))
+- No consent is needed where an operator collects a persistent identifier and no other personal information, and uses it only to support the internal operations of the website or online service (with notice under 312.4(d)(3)). (16 CFR 312.5(c)(7), [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5>))
 
-- Under the DOJ rule, a covered person includes a foreign entity that is 50% or more owned, directly or indirectly, individually or in the aggregate, by countries of concern or covered persons, or that is organized under the laws of, or has its principal place of business in, a country of concern. (28 CFR 202.211(a)(1), https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.211, retrieved 2026-12-01)
-- Under PADFA, control includes an entity in which persons domiciled in, headquartered in, with their principal place of business in, or organized under the laws of a listed country directly or indirectly own at least a 20 percent stake, as well as entities subject to their direction or control. (15 U.S.C. 9901(c)(2), https://www.law.cornell.edu/uscode/text/15/9901, retrieved 2026-12-01)
+## How to read this report
 
-The registry gives percentages only where a source states them; compare them with these tests yourself.
+- **Detection confidence** says how sure sdklens is that an SDK is in the app: high when strong evidence comes from two independent sources (for example the app's code and the project's lock file), medium from one source, low (shown as *possible*) when only weak hints were seen, such as a name in a string or a `<queries>` entry.
+- **Fact confidence** says how strong the source of an ownership fact is: high for a regulator filing or a current LEI record, medium for the company's own site, low for news and other secondary sources. Low-confidence and news facts are shown as reported, not confirmed, and never set an owner-country status.
+- Can reach, not sends: data reach comes from permissions and declarations, not from watching the app run.
 
-### The DOJ data rule in plain words
+---
 
-Not legal advice. The DOJ rule counts some kinds of US personal data as sensitive and sets bulk thresholds for them (28 CFR 202.205, https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.205, retrieved 2026-12-01). sdklens does not know how many users or devices your app has, so it never says whether a threshold is met.
-
-| Kind of data | Applies if | The app can reach it | Defined in |
-|---|---|---|---|
-| Precise geolocation data | This applies if your app has this data on more than 1,000 US devices at any point in the preceding 12 months. | yes: Precise location | 28 CFR 202.242 (location within 1,000 meters) |
-| Biometric identifiers | This applies if your app has this data on more than 1,000 US persons at any point in the preceding 12 months. | not seen. No permission maps to biometric identifiers on its own. Camera and microphone access are in the data reach list. | 28 CFR 202.204 |
-| Personal health data | This applies if your app has this data on more than 10,000 US persons at any point in the preceding 12 months. | not seen | 28 CFR 202.241 |
-| Personal financial data | This applies if your app has this data on more than 10,000 US persons at any point in the preceding 12 months. | not seen | 28 CFR 202.240 |
-| Covered personal identifiers (for example advertising IDs and device IDs, combined with other identifiers) | This applies if your app has this data on more than 100,000 US persons at any point in the preceding 12 months. | not seen | 28 CFR 202.212 and 202.234 |
-
-- Human 'omic data (including genomic data) has its own thresholds, but mobile app permissions do not reach it, so sdklens does not check for it. (28 CFR 202.205(a), https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.205)
-- Government-related data (for example precise location in listed government areas, or data marketed as linked to US government staff) counts regardless of volume: there is no threshold. (28 CFR 202.222, https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.222)
-
-
-## Kids report: third parties and child-safety settings
-
-> This report helps you list third parties and check their settings. It does not decide whether your app is directed to children. Evidence for review, not legal advice.
-
-- The amended COPPA Rule needs separate verifiable parental consent before an operator discloses a child's personal information to third parties (for example for targeted advertising), unless the disclosure is integral to the service. (16 CFR 312.5(a)(2), https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5)
-- FTC press release of January 16, 2025 announcing the final changes to the COPPA Rule, including separate consent for disclosure to third parties. (FTC press release, 2025-01-16, https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-finalizes-changes-childrens-privacy-rule-limiting-companies-ability-monetize-kids-data)
-
-Ad, analytics, attribution and tracking SDKs found: 1. Settings: 0 not at the safer value, 0 not found in the build, 2 set in code (not visible in a built app).
-
-### Google Mobile Ads SDK (AdMob) (`google_mobile_ads`)
-
-- Why listed: registry category: ads
-- Detection confidence: high
-
-| Setting | Key | Status | Value | Safer value | Docs |
-|---|---|---|---|---|---|
-| Child age treatment for ad requests | `setAgeRestrictedTreatment` | set in code: not visible in a built app (see the docs link) | - | AgeRestrictedTreatment.CHILD | https://developers.google.com/admob/android/targeting |
-| Child-directed treatment tag (deprecated) | `setTagForChildDirectedTreatment` | set in code: not visible in a built app (see the docs link) | - | TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE | https://developers.google.com/admob/android/targeting |
-
-### Age-signal APIs
-
-- Google Play Age Signals API: not found
-
-### Data the app can reach that matters for children
-
-- Precise location (from: permission; attributed to: the whole app)
-
-Can reach, not sends: this shows what the app's permissions and declarations allow.
+sdklens 0.1.0; registry 2026.12.1 (sha256 9813b778b064, 77 SDKs); scanned 2026-12-02T09:53:23Z in 0.189 s; scan complete. Facts reflect their sources as of the dates shown. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.

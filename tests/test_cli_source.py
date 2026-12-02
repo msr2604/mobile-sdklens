@@ -34,7 +34,7 @@ def test_source_alone(capsys: pytest.CaptureFixture[str]) -> None:
     assert "mixpanel" not in findings
     settings = {s["key"]: s for s in doc["settings"]}  # type: ignore[attr-defined]
     tag = settings["setTagForChildDirectedTreatment"]
-    assert tag["status"] == "in_source"
+    assert tag["status"] == "found_in_source"
     assert tag["value"] == "RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE"
     assert tag["location"] == "app/src/main/java/com/example/app/App.kt:10"
     source = doc["source"]
@@ -74,7 +74,7 @@ def test_app_compared_with_source(tmp_path: Path, capsys: pytest.CaptureFixture[
         "version_mismatch",
     }
     settings = {s["key"]: s for s in doc["settings"]}  # type: ignore[attr-defined]
-    assert settings["setTagForChildDirectedTreatment"]["status"] == "in_source"
+    assert settings["setTagForChildDirectedTreatment"]["status"] == "found_in_source"
 
 
 def test_markdown_explains_the_comparison(

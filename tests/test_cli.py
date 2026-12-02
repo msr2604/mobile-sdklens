@@ -80,11 +80,12 @@ def _app(tmp_path: Path) -> Path:
 def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["scan", str(_app(tmp_path))]) == 0
     doc = json.loads(capsys.readouterr().out)
-    assert doc["schema_version"] == SCHEMA_VERSION == 1
+    assert doc["schema_version"] == SCHEMA_VERSION == 2
     assert set(doc) == {
         "schema_version",
         "tool",
         "app",
+        "summary",
         "findings",
         "settings",
         "age_signals",
@@ -127,9 +128,9 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert fact["retrieved"] == "2026-12-01" and fact["confidence"] == "medium"
     assert set(fact) >= {"scope", "control_type", "valid_to", "conflicts_with", "disputed"}
     settings = {s["key"]: s["status"] for s in doc["settings"]}
-    assert settings["firebase_analytics_collection_enabled"] == "safe"
-    assert settings["google_analytics_adid_collection_enabled"] == "not_set"
-    assert settings["setAgeRestrictedTreatment"] == "not_visible"
+    assert settings["firebase_analytics_collection_enabled"] == "at_documented_value"
+    assert settings["google_analytics_adid_collection_enabled"] == "not_found"
+    assert settings["setAgeRestrictedTreatment"] == "set_in_code"
     assert "io.exampletrack" in [r["root"] for r in doc["unmatched"]["package_roots"]]
     assert [c["category"] for c in doc["data_reach"]["categories"]] == ["location_precise"]
     assert doc["age_signals"] == [
@@ -150,12 +151,12 @@ def test_scan_markdown_to_file(tmp_path: Path) -> None:
     assert main(["scan", str(_app(tmp_path)), "--format", "markdown", "-o", str(out)]) == 0
     text = out.read_text()
     assert text.startswith("# sdklens scan: com.example.app")
-    row = "| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | unknown | medium |"
+    row = "| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | found (medium) |"
     assert row in text
     assert "- Ultimate parent: Alphabet Inc." in text
-    assert "- Countries named: US" in text
-    assert "Source: https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45" in text
-    assert "not visible in the manifest; set in code" in text
+    assert "Countries by rule: owner incorporation US" in text
+    assert "(<https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45" in text
+    assert "set in code: not visible in a built app" in text
     assert "`io.exampletrack`" in text
 
 

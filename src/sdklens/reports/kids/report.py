@@ -1,9 +1,12 @@
-"""The kids report: ad, analytics, attribution and tracking SDKs found, their child-safe
-settings, the platform age-signal APIs, what their own iOS privacy manifests declare about
-tracking, and the data the app can reach that matters for children.
+"""The kids report: ad, analytics, attribution and tracking SDKs found, their settings for
+child-directed treatment, what their own iOS privacy manifests declare about tracking, and
+the rule text it cites.
 
-It helps list third parties and check settings. It does not decide whether an app is directed
-to children, and it says so.
+It lists third parties and checks settings. It does not decide whether an app is directed to
+children or whether a rule applies, and it says so. Settings are described as found at the
+value the registry documents for child-directed use, differing from it, not found in the
+build, or set in code: never as "safe" or "unsafe". An SDK with no settings in the registry is
+"no documented settings", never zero issues.
 """
 
 from __future__ import annotations
@@ -15,7 +18,6 @@ from importlib import resources
 from typing import Any
 
 from sdklens.core import (
-    APP,
     LIMITS,
     NOTE,
     WARNING,
@@ -26,72 +28,44 @@ from sdklens.core import (
     ScanResult,
     SdkFinding,
     SettingResult,
-    SettingStatus,
+)
+from sdklens.core.text import link, md
+from sdklens.core.wording import (
+    CHECKED,
+    DIFFERS,
+    FOUND_IN_SOURCE,
+    NOT_FOUND,
+    NOT_VISIBLE,
+    SETTING_STATUSES,
+    SETTING_TEXT,
+    detection,
+    setting_note,
+    setting_status,
+    settings_table,
 )
 
-FOUND_SAFE = "found_safe"
-FOUND_UNSAFE = "found_unsafe"
-NOT_FOUND = "not_found"
-SET_IN_CODE = "set_in_code"
-SERVER_SIDE = "server_side"
-UNRESOLVED = "unresolved"
-NOT_CHECKED = "not_checked"
-FOUND_IN_SOURCE = "found_in_source"
-
-STATUS_TEXT = {
-    FOUND_SAFE: "found, with the safer value",
-    FOUND_UNSAFE: "found, with a value that is not the safer one",
-    NOT_FOUND: "not found in the build (the SDK's default applies)",
-    SET_IN_CODE: "set in code: not visible in a built app (see the docs link)",
-    SERVER_SIDE: "a server-side setting: not visible in the app",
-    UNRESOLVED: "set from a resource sdklens does not resolve yet",
-    NOT_CHECKED: "not checked yet",
-    FOUND_IN_SOURCE: "found in the source code (--source); the value is shown when it is a literal",
-}
-
-RULES = (
-    SarifRule(
-        "sdklens/kids/unsafe-setting",
-        "KidsUnsafeSetting",
-        "A child-safety setting of an SDK is set to a value that is not the safer one.",
-    ),
-    SarifRule(
-        "sdklens/kids/missing-setting",
-        "KidsMissingSetting",
-        "A child-safety setting of an SDK was not found in the build, so the SDK's default "
-        "applies.",
-    ),
-    SarifRule(
-        "sdklens/kids/third-party-sdk",
-        "KidsThirdPartySdk",
-        "An ad, analytics, attribution or tracking SDK is in the app.",
-    ),
+HELP_URI = "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
+RULE_DIFFERS = SarifRule(
+    "sdklens/kids/setting-differs",
+    "KidsSettingNotAtDocumentedValue",
+    "A setting the SDK's documentation describes for child-directed use was found with a value "
+    "other than the documented one. Evidence for review, not legal advice.",
+    HELP_URI,
 )
+RULE_NOT_FOUND = SarifRule(
+    "sdklens/kids/setting-not-found",
+    "KidsSettingNotFound",
+    "A setting the SDK's documentation describes for child-directed use was not found in the "
+    "build, so the SDK's default applies. Evidence for review, not legal advice.",
+    HELP_URI,
+)
+RULES = (RULE_DIFFERS, RULE_NOT_FOUND)
 
 
 @cache
 def kids_data() -> dict[str, Any]:
     text = resources.files("sdklens.reports.kids").joinpath("data/coppa.toml")
     return tomllib.loads(text.read_text("utf-8"))
-
-
-def setting_status(item: SettingResult) -> str:
-    status = item.status
-    if status is SettingStatus.SAFE:
-        return FOUND_SAFE
-    if status is SettingStatus.NOT_SAFE:
-        return FOUND_UNSAFE
-    if status is SettingStatus.NOT_SET:
-        return NOT_FOUND
-    if status is SettingStatus.NOT_VISIBLE:
-        return SET_IN_CODE
-    if status is SettingStatus.IN_SOURCE:
-        return FOUND_IN_SOURCE
-    if status is SettingStatus.UNRESOLVED:
-        return UNRESOLVED
-    if item.setting.where.lower().startswith("server"):
-        return SERVER_SIDE
-    return NOT_CHECKED
 
 
 def _setting(item: SettingResult) -> dict[str, Any]:
@@ -102,11 +76,12 @@ def _setting(item: SettingResult) -> dict[str, Any]:
         "key": s.key,
         "where": s.where,
         "status": status,
-        "status_text": STATUS_TEXT[status],
+        "status_text": SETTING_TEXT[status],
         "value": item.value,
-        "safe_value": s.safe_value,
+        "documented_value": s.safe_value,
         "location": item.location,
         "doc_url": s.doc_url,
+        "note": setting_note(item),
     }
 
 
@@ -119,13 +94,16 @@ def _sdk(item: SdkFinding, result: ScanResult, categories: list[str]) -> dict[st
         reasons.append("its privacy manifest says NSPrivacyTracking = true")
     if not reasons:
         return None
+    settings = [_setting(s) for s in result.settings if s.sdk_id == item.sdk_id]
     return {
         "sdk_id": item.sdk_id,
         "name": item.sdk.name,
         "category": item.sdk.category,
         "confidence": item.confidence.value,
+        "detection": detection(item.confidence),
         "reasons": reasons,
-        "settings": [_setting(s) for s in result.settings if s.sdk_id == item.sdk_id],
+        "documented_settings": bool(settings),
+        "settings": settings,
         "privacy_manifests": [
             {
                 "location": m.location,
@@ -153,7 +131,12 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
         "hidden_below_min_confidence": len(context.hidden_findings),
         "summary": {
             "sdks": len(sdks),
-            **{status: statuses.count(status) for status in STATUS_TEXT},
+            "sdks_possible": sum(s["detection"] == "possible" for s in sdks),
+            "sdks_without_documented_settings": sum(not s["documented_settings"] for s in sdks),
+            "settings": len(statuses),
+            "checked": sum(s in CHECKED for s in statuses),
+            "not_visible": sum(s in NOT_VISIBLE for s in statuses),
+            **{status: statuses.count(status) for status in SETTING_STATUSES},
         },
         "sdks": sdks,
         "age_signals": [
@@ -180,126 +163,78 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
             }
             for r in data["rule"]
         ],
+        "rules_not_shown": None if sdks else data["not_shown"],
     }
 
 
 def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
+    """A result per setting that differs from its documented value (warning) or was not found
+    in the build (note). Listing an SDK is not a result on its own."""
     out = []
     for sdk in data["sdks"]:
         props = {"sdk_id": sdk["sdk_id"], "confidence": sdk["confidence"]}
-        out.append(
-            SarifResult(
-                RULES[2].id,
-                NOTE,
-                f"{sdk['name']} is in the app ({'; '.join(sdk['reasons'])}).",
-                props,
-            )
-        )
         for s in sdk["settings"]:
-            if s["status"] == FOUND_UNSAFE:
-                rule, level = RULES[0].id, WARNING
+            if s["status"] == DIFFERS:
+                rule, level = RULE_DIFFERS.id, WARNING
             elif s["status"] == NOT_FOUND:
-                rule, level = RULES[1].id, NOTE
+                rule, level = RULE_NOT_FOUND.id, NOTE
             else:
                 continue
             out.append(
                 SarifResult(
                     rule,
                     level,
-                    f"{sdk['name']}: {s['name']} (`{s['key']}`) is {s['status_text']}. "
-                    f"Safer value: {s['safe_value']}. Docs: {s['doc_url']}",
+                    f"{sdk['name']}: {s['name']} ({s['key']}): {s['status_text']}. Documented "
+                    f"value for child-directed use: {s['documented_value']}. Docs: "
+                    f"{s['doc_url']}. Evidence for review, not legal advice.",
                     {**props, "setting": s["key"], "status": s["status"]},
                 )
             )
     return tuple(out)
 
 
-def _who(attributed_to: str) -> str:
-    return "the whole app" if attributed_to == APP else attributed_to
+def summary_line(data: dict[str, Any]) -> str:
+    """One line for the scan's executive summary."""
+    s = data["summary"]
+    if not s["sdks"]:
+        return "no ad, analytics, attribution or tracking SDK from the registry found"
+    parts = [
+        f"{s['sdks']} ad, analytics, attribution or tracking SDK(s)",
+        f"settings: {s['checked']} checked in the build ({s['at_documented_value']} at the "
+        f"documented child-directed value, {s[DIFFERS]} differ), {s[NOT_FOUND]} not found in "
+        f"the build, {s['not_visible']} set in code or elsewhere (not visible)",
+    ]
+    if s[FOUND_IN_SOURCE]:
+        parts.append(f"{s[FOUND_IN_SOURCE]} found in the source")
+    if s["sdks_without_documented_settings"]:
+        parts.append(
+            f"{s['sdks_without_documented_settings']} SDK(s) with no documented settings in "
+            "the registry (unknown, not zero)"
+        )
+    return "; ".join(parts)
 
 
-def _yes_no(value: bool | None) -> str:
-    return "not stated" if value is None else ("yes" if value else "no")
+def context_markdown(data: dict[str, Any]) -> list[str]:
+    """The rule text, only when the report lists an SDK."""
+    out = ["## Children's data: rule context", ""]
+    if not data["sdks"]:
+        return [*out, str(data["rules_not_shown"]), ""]
+    out += [f"{data['scope_note']}", ""]
+    out += [f"- {r['text']} ({r['citation']}, {link(r['source_url'])})" for r in data["rules"]]
+    return [*out, ""]
 
 
 def build_markdown(data: dict[str, Any]) -> list[str]:
-    out = [
-        "## Kids report: third parties and child-safety settings",
-        "",
-        f"> {data['scope_note']} Evidence for review, not legal advice.",
-        "",
-    ]
-    out += [f"- {r['text']} ({r['citation']}, {r['source_url']})" for r in data["rules"]]
-    out.append("")
-    summary = data["summary"]
-    out += [
-        f"Ad, analytics, attribution and tracking SDKs found: {summary['sdks']}. Settings: "
-        f"{summary[FOUND_UNSAFE]} not at the safer value, {summary[NOT_FOUND]} not found in "
-        f"the build, {summary[SET_IN_CODE]} set in code (not visible in a built app)"
-        + (
-            f", {summary[FOUND_IN_SOURCE]} found in the source code."
-            if summary[FOUND_IN_SOURCE]
-            else "."
-        ),
-        "",
-    ]
-    hidden = data["hidden_below_min_confidence"]
-    if hidden:
-        out += [
-            f"{hidden} SDK(s) found with confidence below {data['min_confidence']} are not shown.",
-            "",
-        ]
-    if not data["sdks"]:
-        out += ["No ad, analytics, attribution or tracking SDK from the registry was found.", ""]
+    """The whole report on its own: used when it is rendered without the scan summary."""
+    out = ["## Kids report: third parties and child-directed settings", ""]
+    out += [f"- {summary_line(data)}.", ""]
     for sdk in data["sdks"]:
-        out += [
-            f"### {sdk['name']} (`{sdk['sdk_id']}`)",
-            "",
-            f"- Why listed: {'; '.join(sdk['reasons'])}",
-            f"- Detection confidence: {sdk['confidence']}",
-        ]
-        for m in sdk["privacy_manifests"]:
-            domains = ", ".join(f"`{d}`" for d in m["tracking_domains"]) or "none"
-            out.append(
-                f"- Privacy manifest `{m['location']}`: tracking "
-                f"(NSPrivacyTracking) {_yes_no(m['tracking'])}; tracking domains: {domains}"
-            )
-        out.append("")
+        out += [f"### {md(sdk['name'])} ({md(sdk['detection'])})", ""]
         if sdk["settings"]:
-            out += [
-                "| Setting | Key | Status | Value | Safer value | Docs |",
-                "|---|---|---|---|---|---|",
-            ]
-            out += [
-                f"| {s['name']} | `{s['key']}` | {s['status_text']} | "
-                f"{s['value'] if s['value'] is not None else '-'} | {s['safe_value']} | "
-                f"{s['doc_url']} |"
-                for s in sdk["settings"]
-            ]
+            out += [*settings_table(sdk["settings"]), ""]
         else:
-            out.append("The registry lists no child-safety settings for this SDK yet.")
-        out.append("")
-    out += ["### Age-signal APIs", ""]
-    if data["age_signals"]:
-        out += [
-            f"- {a['name']}: {'found' if a['found'] else 'not found'}" for a in data["age_signals"]
-        ]
-    else:
-        out.append("- No age-signal API applies to this platform in the registry.")
-    out += ["", "### Data the app can reach that matters for children", ""]
-    if data["data_reach"]:
-        out += [
-            f"- {r['label']} (from: {r['basis']}; attributed to: {_who(r['attributed_to'])})"
-            for r in data["data_reach"]
-        ]
-    else:
-        out.append("- None of location, contacts, camera, microphone or advertising ID.")
-    out += [
-        "",
-        "Can reach, not sends: this shows what the app's permissions and declarations allow.",
-        "",
-    ]
-    return out
+            out += ["No documented settings in the registry for this SDK.", ""]
+    return out + context_markdown(data)
 
 
 @dataclass(frozen=True, slots=True)

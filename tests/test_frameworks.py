@@ -307,9 +307,9 @@ def test_cli_json_and_markdown(tmp_path: Path, capsys: pytest.CaptureFixture[str
 
     assert main(["scan", str(path), "--format", "markdown"]) == 0
     text = capsys.readouterr().out
-    assert "## Framework: React Native" in text
-    assert "## Framework: Flutter" in text
-    assert "| `sentry_flutter` | strong | pub_package in lib/arm64-v8a/libapp.so |" in text
+    assert "### Framework: React Native" in text
+    assert "### Framework: Flutter" in text
+    assert "| `sentry_flutter` | strong | pub\\_package in `lib/arm64-v8a/libapp.so` |" in text
 
 
 @pytest.mark.parametrize("as_ipa", [True, False])

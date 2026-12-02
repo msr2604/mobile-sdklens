@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "sdklens",
+          "version": "0.1.0",
+          "semanticVersion": "0.1.0",
+          "informationUri": "https://github.com/msr2604/mobile-sdklens",
+          "rules": [
+            {
+              "id": "sdklens/origin/country-list-match",
+              "name": "CountryListMatchInOwnershipRecord",
+              "shortDescription": {
+                "text": "A country named in this SDK's ownership records (owner, parent or ultimate parent) is on a chosen country list. Evidence for review, not legal advice."
+              },
+              "fullDescription": {
+                "text": "A country named in this SDK's ownership records (owner, parent or ultimate parent) is on a chosen country list. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "help": {
+                "text": "A country named in this SDK's ownership records (owner, parent or ultimate parent) is on a chosen country list. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
+            },
+            {
+              "id": "sdklens/origin/sources-disagree",
+              "name": "OwnershipSourcesDisagree",
+              "shortDescription": {
+                "text": "Sources disagree about this SDK's ownership records; both sides are listed. Evidence for review, not legal advice."
+              },
+              "fullDescription": {
+                "text": "Sources disagree about this SDK's ownership records; both sides are listed. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "help": {
+                "text": "Sources disagree about this SDK's ownership records; both sides are listed. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
+            },
+            {
+              "id": "sdklens/origin/owner-not-recorded",
+              "name": "OwnerNotRecorded",
+              "shortDescription": {
+                "text": "The registry records no owner, or no country for the owner, of this SDK. Evidence for review, not legal advice."
+              },
+              "fullDescription": {
+                "text": "The registry records no owner, or no country for the owner, of this SDK. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "help": {
+                "text": "The registry records no owner, or no country for the owner, of this SDK. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
+            },
+            {
+              "id": "sdklens/kids/setting-differs",
+              "name": "KidsSettingNotAtDocumentedValue",
+              "shortDescription": {
+                "text": "A setting the SDK's documentation describes for child-directed use was found with a value other than the documented one. Evidence for review, not legal advice."
+              },
+              "fullDescription": {
+                "text": "A setting the SDK's documentation describes for child-directed use was found with a value other than the documented one. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "help": {
+                "text": "A setting the SDK's documentation describes for child-directed use was found with a value other than the documented one. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
+            },
+            {
+              "id": "sdklens/kids/setting-not-found",
+              "name": "KidsSettingNotFound",
+              "shortDescription": {
+                "text": "A setting the SDK's documentation describes for child-directed use was not found in the build, so the SDK's default applies. Evidence for review, not legal advice."
+              },
+              "fullDescription": {
+                "text": "A setting the SDK's documentation describes for child-directed use was not found in the build, so the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "help": {
+                "text": "A setting the SDK's documentation describes for child-directed use was not found in the build, so the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
+            }
+          ]
+        }
+      },
+      "artifacts": [
+        {
+          "location": {
+            "uri": "example-weather.apk"
+          }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "sdklens/origin/country-list-match",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "JPush (Jiguang push SDK): a country named in its ownership records is on the DOJ 28 CFR 202.601 list, PADFA list. Evidence for review, not legal advice."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "example-weather.apk",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sdklens/v1": "5ab52e0415b633edb3ff415854ec702ad985aaa99be65b4fec2ef68a73482242"
+          },
+          "properties": {
+            "report": "origin",
+            "sdk_id": "jpush",
+            "confidence": "medium",
+            "lists": [
+              "doj_28cfr202_601",
+              "padfa"
+            ],
+            "status": "listed"
+          }
+        }
+      ],
+      "properties": {
+        "app_id": "com.example.weather",
+        "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
+        "run": {
+          "sdklens_version": "0.1.0",
+          "python_version": "3.13.18",
+          "platform": "Darwin arm64",
+          "readytoship_version": "0.5.2",
+          "registry_path": "(built in)",
+          "registry_version": "2026.12.1",
+          "registry_content_hash": "sha256:9813b778b0647540c6d0b1b4469b82ac1effcac69b6e81d067fa07ff9c2d8baa",
+          "registry_sdks": 77,
+          "config_path": null,
+          "config_sha256": null,
+          "inputs": [
+            {
+              "name": "example-weather.apk",
+              "kind": "file",
+              "size": 1227,
+              "sha256": "a4b6ce7b7080ed1a91af4bbda10c53e375099ae9d312abfb90bbd29429b47ccf"
+            }
+          ],
+          "started_at": "2026-12-02T09:53:23Z",
+          "duration_seconds": 0.189,
+          "peak_rss_bytes": 42598400,
+          "status": "complete",
+          "findings": 3,
+          "unreadable": 0
+        }
+      }
+    }
+  ]
+}
