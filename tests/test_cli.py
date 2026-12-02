@@ -96,7 +96,11 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         "limits",
         "display",
         "reports",
+        "frameworks",
+        "source",
+        "comparison",
     }
+    assert doc["frameworks"] == []  # a native app
     assert set(doc["reports"]) == {"origin", "kids"}  # both reports by default
     assert doc["display"] == {"min_confidence": "low", "hidden_findings": 0, "hidden_sdk_ids": []}
     assert doc["app"]["id"] == "com.example.app" and doc["app"]["files"] == ["app.apk"]
@@ -157,6 +161,5 @@ def test_scan_usage_errors_exit_2(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert main(["scan", str(tmp_path / "missing.apk")]) == 2
     assert main(["scan", str(_app(tmp_path)), "--registry", str(tmp_path / "none")]) == 2
     assert "registry has" in capsys.readouterr().err
-    with pytest.raises(SystemExit) as exit_info:
-        main(["scan"])
-    assert exit_info.value.code == 2
+    assert main(["scan"]) == 2  # neither an app nor --source
+    assert "--source" in capsys.readouterr().err

@@ -26,11 +26,14 @@ stable interface; use the JSON for tools.
 | `entitlements` | list | iOS entitlements from the main binary's code signature, as evidence items (`value` the key, `detail` the value). Empty on Android or when the binary is unsigned. Added within version 1 |
 | `unmatched` | object | Things that look like third-party code but are not in the registry; see below |
 | `unreadable` | list of strings | Parts of the app that could not be read, each with the reason |
-| `notes` | list of strings | Other things that affect the result (renamed code, Flutter or React Native code not read yet, no arm64 slice, how static iOS SDKs are found) |
+| `notes` | list of strings | Other things that affect the result (renamed code, Flutter or React Native apps and what their analyzers could not see, no arm64 slice, how static iOS SDKs are found) |
 | `stats` | object | Counts. Android: `dex_files`, `classes`, `packages`, `renamed_classes`, `manifest_components`, `native_libraries`, `version_files`. iOS: `binaries`, `encrypted_binaries`, `frameworks`, `resource_bundles`, `privacy_manifests`, `objc_classes`, `objc_classes_imported`, `linked_libraries`, `usage_descriptions` |
 | `limits` | string | The limits of the scan, in plain words. Every output carries it |
 | `display` | object | `min_confidence` (the `--min-confidence` level), `hidden_findings` (how many SDKs found were left out of `findings` and the reports because their confidence is lower) and `hidden_sdk_ids`. Added within version 1 |
 | `reports` | object | One object per report chosen with `--reports`: `origin` and `kids`, described below. Empty when no report is chosen. Added within version 1 |
+| `frameworks` | list | Cross-platform frameworks found (React Native, Flutter, Capacitor, Cordova) and the npm or pub packages seen in their files; see below. Empty for a fully native app. Added within version 1 |
+| `source` | object or null | The project's dependency files and the SDKs they declare, with `--source` or `--gradle-deps`; `null` otherwise. See below. Added within version 1 |
+| `comparison` | object or null | The app and its source side by side, when both were given; `null` otherwise. See below. Added within version 1 |
 
 ## `app`
 
@@ -40,7 +43,7 @@ stable interface; use the JSON for tools.
 | `id` | string | The package name (Android) or bundle id (iOS) |
 | `version_name` | string or null | The version shown to users |
 | `version_code` | string or null | The internal version number |
-| `input_kind` | string | `apk`, `apk_set` (a base APK and its splits), `aab`, `ipa`, `ios_app` (a .app folder) |
+| `input_kind` | string | `apk`, `apk_set` (a base APK and its splits), `aab`, `ipa`, `ios_app` (a .app folder), or `source` (no app: a project folder or Gradle report only; `id` is the `applicationId`, pubspec or package.json name, or the folder name; `files` is the folder name; added within version 1) |
 | `files` | list of strings | The file names scanned (names only, never full paths) |
 | `partial` | boolean | `true` when only part of the app was given, for example a split APK without its base |
 | `own_namespaces` | list of strings | Android: package roots treated as the app's own code, from its package name, application class and launcher activities. iOS: the bundle id, the module names of the app's and its extensions' executables, and frameworks whose bundle id starts with the app's (`com.example` for `com.example.app`) |
@@ -89,7 +92,7 @@ Used in `findings[].evidence` and `queries`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `kind` | string | Android: `class_prefix`, `manifest_component`, `meta_data`, `native_lib`, `version_file`, `manifest_query`. iOS: `framework_bundle`, `objc_class`, `swift_module`, `linked_library`, `entitlement`. Later: `privacy_manifest`, `lockfile`, `string` |
+| `kind` | string | Android: `class_prefix`, `manifest_component`, `meta_data`, `native_lib`, `version_file`, `manifest_query`. iOS: `framework_bundle`, `objc_class`, `swift_module`, `linked_library`, `entitlement`. Frameworks: `npm_package`, `pub_package`, `string` (see below). Source (`--source`, added within version 1): `lockfile` (a lock file entry or a resolved Gradle tree line; `location` is `file:line`, `detail` the configuration and version), `declared_dependency` (a build file, version catalog, pubspec.yaml, package.json or config.xml entry). Later: `privacy_manifest` |
 | `value` | string | What was seen: a registry package prefix, a component class, a `<meta-data>` name, a library or file name |
 | `location` | string | Where: `classes2.dex`, `AndroidManifest.xml <application>`, `lib/arm64-v8a/libfoo.so`. With several input files, the file name comes first: `split.apk!lib/...` |
 | `detail` | string or null | Extra facts: the version a version file names, a `<meta-data>` value, `"412 classes in 37 packages"` for a package match, the ABIs of a native library |
@@ -120,6 +123,19 @@ A privacy manifest is not a separate evidence item (it is part of the bundle alr
 the `detail` of its bundle says "with a privacy manifest", and `privacy_manifests` lists what
 it declares. The `privacy_manifest` kind is kept for later inputs.
 
+From framework files (any platform), added within version 1:
+
+- `npm_package`: an npm package named exactly by a structured source: a `node_modules/<name>/`
+  module path in a React Native bundle, or a Capacitor or Cordova plugin list. Strong.
+- `pub_package`: a pub package named exactly: a `package:<name>/` URI in the Dart snapshot,
+  the plugin registrant's "Error registering plugin <name>, <class>" string (Android), or a
+  plugin framework named after the package (iOS). Strong.
+- `string`: a package name seen only inside another string of a React Native bundle (an error
+  message, mostly). Weak: alone it gives a `low` finding.
+
+A framework package whose name is one of a registry SDK's `npm:` or `pub:` `lockfile_names`
+adds its evidence to that SDK's finding, like any other evidence.
+
 Class names and Swift modules are not read from binaries encrypted by the App Store: that part
 is ciphertext. Such binaries are listed in `unreadable`; their load commands, imported symbols
 and code signature are still read.
@@ -147,7 +163,11 @@ One item per known setting (from the registry) of each SDK found.
 - `not_set`: not in the manifest, so the SDK's default applies;
 - `unresolved`: set from a resource (`@string/...`) that sdklens does not resolve yet;
 - `not_visible`: made in code, which a manifest check cannot see (see `doc_url`);
-- `not_checked`: a kind of setting sdklens does not check yet.
+- `not_checked`: a kind of setting sdklens does not check yet;
+- `in_source`: made in code, and the call was found in the project's source (`--source`):
+  `location` is `file:line` (with "and N more" when there are several), `value` the argument
+  or assigned value when it is a literal (`called` for a call without one), else `null`.
+  Added within version 1.
 
 On iOS, a setting whose `where` starts with `Info.plist` is checked against the app's
 Info.plist top-level values the same way as a `<meta-data>` entry on Android.
@@ -214,6 +234,41 @@ A root has two segments (`io.sentry`), plus one more while it is a namespace sha
 libraries (`com.google.android.gms.common`, `io.github.alice`). The lists are in
 `src/sdklens/core/data/namespaces.toml`.
 
+## `frameworks[]`
+
+Added within version 1. One item per cross-platform framework the app is built with. A React
+Native or Flutter app is still scanned as an Android or iOS app: native SDKs that plugins
+bundle are found by the platform's evidence, and the framework adds its packages.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string | `react_native`, `flutter`, `capacitor` or `cordova` |
+| `name` | string | For people: `React Native` |
+| `version` | string or null | The framework's version when the app states it: React Native from `ReactNativeVersion` in older plain bundles, Cordova from `cordova.js` (`PLATFORM_VERSION_BUILD_LABEL`, the cordova-android or cordova-ios version). `null` when not visible (Flutter does not store its own version) |
+| `version_source` | string or null | The file the version was read from |
+| `details` | object | Other facts, strings only. React Native: `bundle` (where), `bundle_format` (`hermes` or `plain_js`), `hermes_bytecode_version`, `strings` (how many in the Hermes string table). Flutter: `snapshot` (the Dart AOT snapshot read), `dart_version` (the Dart version string in libflutter.so or Flutter.framework, for example `3.13.7 (stable)`). Capacitor: `config` |
+| `packages` | list | npm or pub packages seen; see below |
+
+Each package:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `ecosystem` | string | `npm` or `pub` (Cordova plugin ids are given as `npm`) |
+| `name` | string | The package name |
+| `version` | string or null | When the source states it (Cordova's plugin metadata) |
+| `role` | string | `dependency` (third-party), `framework` (the framework itself: `flutter`, `react-native`, `@react-native/...`), `app` (the Dart package holding `main.dart`), `generated` (`flutter_gen`) |
+| `strength` | string | `strong` when some evidence names the package exactly (`npm_package`, `pub_package`); `weak` when it was seen only inside other strings |
+| `sdk_id` | string or null | The registry SDK whose `npm:` or `pub:` lockfile name this package is; `null` when none (or the role is not `dependency`) |
+| `native_sdk_found` | boolean | `true` when that SDK was also found by the platform's own evidence (classes, frameworks, libraries): the plugin and the native SDK it wraps are both there. `false` for an SDK seen only through its package (JavaScript or Dart only, or a native part the scan did not see) |
+| `evidence` | list | Evidence items (`npm_package`, `pub_package` or `string`) |
+
+What is not visible: release React Native bundles drop most module paths, so npm packages are
+found mostly through asset paths and error messages, and many are missed. Hermes files are
+read for bytecode versions whose layout was checked against Hermes' source (59, 62, 71, 74,
+76, 83 to 90, 96); others are listed in `unreadable` as unsupported. A Flutter app built with
+`--obfuscate` hides `package:` URIs: the notes say "Dart package names not visible (possibly
+obfuscated)" rather than "none".
+
 ## `reports.origin`
 
 Added within version 1. For each SDK found: its current owner chain, the countries the registry
@@ -272,7 +327,67 @@ whether an app is directed to children.
 Each setting has `name`, `key`, `where`, `value`, `safe_value`, `location`, `doc_url`,
 `status_text` and `status`, one of: `found_safe`, `found_unsafe`, `not_found` (not in the build,
 so the SDK's default applies), `set_in_code` (not visible in a built app; see `doc_url`),
-`server_side` (the registry says it is set on a server), `unresolved`, `not_checked`.
+`server_side` (the registry says it is set on a server), `unresolved`, `not_checked`, or
+`found_in_source` (the call was found in the source with `--source`; added within version 1).
+
+## `source`
+
+Added within version 1. Present with `--source DIR`, `--gradle-deps FILE`, or the config keys
+`source` and `gradle_deps` ([configuration.md](configuration.md)); `null` otherwise. How the files
+are read, and their limits, are in [source.md](source.md).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `root` | string | The project folder's name (never a full path), or the Gradle report's file name |
+| `app_id`, `version_name` | string or null | From the app module's `applicationId` and `versionName`, else pubspec.yaml or package.json |
+| `platform` | string or null | `android` when the project has Gradle files, `ios` when it has only iOS dependency files |
+| `files` | list | The files read: `path` (relative to the project folder), `kind` (`gradle.lockfile`, `build.gradle.kts`, `Podfile.lock`...), `entries` (dependencies read from it) |
+| `dependency_counts` | object | Distinct package names per ecosystem: `maven`, `pod`, `spm`, `carthage`, `pub`, `npm` |
+| `dependencies` | list | Every dependency entry; see below |
+| `sdks` | list | Registry SDKs the dependencies name: `sdk_id`, `name`, `category`, `version` (a lock file's or tree's version first), `version_source`, `ships` (some declaration ships in the app), `platforms`, `hints` (why it may not be in a build), `evidence` (evidence items of kind `lockfile` or `declared_dependency`, at most 8) |
+| `code_settings` | list | Settings calls found in the code: `sdk_id`, `key`, `location` (`file:line`), `value` (a literal, or `null`) |
+| `vendored` | list of strings | Library files kept in the project (`.aar`, `.jar`, `.xcframework`, `.framework`) |
+| `unreadable`, `notes` | list of strings | Files that could not be read (with the reason), and things that affect the result |
+| `stats` | object | `files_read`, `dependency_entries`, `dependencies_<ecosystem>`, `vendored_library_files`, `code_files_searched`, `code_setting_hits` |
+| `limits` | string | The limits of reading source, in plain words |
+
+Each `dependencies[]` item: `ecosystem`, `name` (Maven `group:artifact`; a pod, Swift package
+identity, Carthage `owner/repo`, pub or npm name), `version` (a range when it comes from
+pubspec.yaml or package.json without a lock file), `location` (`file:line`), `how` (the kind of
+file), `scope`, `ships`, `locked` (the version is what the build resolved), `configuration`
+(`implementation`, `releaseRuntimeClasspath`, `direct main`...), `direct` (`null` when the file
+does not say), `flavor` (a Gradle product flavour the declaration is limited to), `platform`
+(`android`, `ios`, or `null` for cross-platform packages) and `conditional` (inside an `if`
+block of a build file).
+
+`scope` is one of `runtime`, `transitive` (both ship: `ships` is `true`), `test`, `debug`, `dev`,
+`build` (compileOnly, kapt, ksp, annotationProcessor, classpath, build-logic folders), `bom`
+(`platform(...)`), `unreferenced` (a version catalog entry no build file read uses, or a Cordova
+plugin kept in the repository that the app does not install) or `other_platform` (a Kotlin
+Multiplatform source set for a target other than Android and iOS).
+
+When an app is scanned too, the SDKs found in both get the source's evidence items added to
+`findings[].evidence`; an app finding and a source entry are independent, so such findings are
+`high` confidence. A lock file and a build file are one source: a source-only finding is
+`medium` at most. When the app states no version, `findings[].version` is the source's.
+
+## `comparison`
+
+Added within version 1. Present when an app and its source were both given.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `summary` | object | `both`, `only_in_source`, `only_in_source_expected_in_build` (of those, how many the source declares to ship for the app's platform), `only_in_build`, `version_mismatches` |
+| `explanations` | object | What each category means, in plain words: `both`, `only_in_source`, `only_in_build`, `version_mismatch` |
+| `sdks` | list | One item per SDK in either; see below |
+
+Each `sdks[]` item: `sdk_id`, `name`, `category`, `presence` (`both`, `only_in_source`,
+`only_in_build`), `build_version` and `source_version` (or `null`), `version_mismatch`
+(both versions known and different, ignoring a leading `v`), `source_ships` (`true` when the
+source declares it to ship in a build for the app's platform, `false` when it is declared only
+for tests, dev, build tools, unused, or another platform; `null` when the source does not name
+it) and `hints` (likely reasons for the difference, in plain words). Items declared to ship
+come first among `only_in_source`.
 
 ## SARIF
 

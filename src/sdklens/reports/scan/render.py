@@ -10,6 +10,7 @@ from sdklens.core import (
     Confidence,
     DataReach,
     Fact,
+    FrameworkResult,
     Ownership,
     PackageRoot,
     ReportOutput,
@@ -21,6 +22,7 @@ from sdklens.core import (
     ownership,
 )
 from sdklens.reports.scan.privacy import manifest_dict, manifest_markdown, short, who
+from sdklens.reports.scan.source import comparison_dict, source_dict, source_markdown
 
 SCHEMA_VERSION = 1
 MARKDOWN_ROOTS = 30  # Markdown lists this many unmatched roots; JSON lists them all
@@ -32,6 +34,7 @@ STATUS_TEXT = {
     SettingStatus.UNRESOLVED: "set from a resource sdklens does not resolve",
     SettingStatus.NOT_VISIBLE: "not visible in the manifest; set in code",
     SettingStatus.NOT_CHECKED: "not checked yet",
+    SettingStatus.IN_SOURCE: "found in the source code (--source)",
 }
 
 
@@ -127,6 +130,30 @@ def _root(item: PackageRoot) -> dict[str, Any]:
     }
 
 
+def _framework(item: FrameworkResult) -> dict[str, Any]:
+    fw = item.framework
+    return {
+        "id": fw.id,
+        "name": fw.name,
+        "version": fw.version,
+        "version_source": fw.version_source,
+        "details": dict(fw.details),
+        "packages": [
+            {
+                "ecosystem": link.package.ecosystem,
+                "name": link.package.name,
+                "version": link.package.version,
+                "role": link.package.role,
+                "strength": "strong" if link.package.strong else "weak",
+                "sdk_id": link.sdk_id,
+                "native_sdk_found": link.native,
+                "evidence": [_signal(s) for s in link.package.evidence],
+            }
+            for link in item.links
+        ],
+    }
+
+
 def to_dict(
     result: ScanResult,
     tool_version: str,
@@ -193,6 +220,9 @@ def to_dict(
             "hidden_sdk_ids": list(hidden),
         },
         "reports": {r.name: r.data for r in reports},
+        "source": source_dict(result.source),
+        "comparison": comparison_dict(result.comparison),
+        "frameworks": [_framework(f) for f in result.frameworks],
     }
 
 
@@ -424,8 +454,60 @@ def render_markdown(
             for s in result.unmatched_bundles
         ]
         out.append("")
+    out += _framework_markdown(result)
+    out += source_markdown(result)
     if result.notes:
         out += ["## Notes", ""] + [f"- {n}" for n in result.notes] + [""]
     for report in reports:
         out += [*report.markdown, ""]
     return "\n".join(out).rstrip("\n") + "\n"
+
+
+MARKDOWN_PACKAGES = 60  # Markdown lists this many packages per framework; JSON lists them all
+
+
+def _framework_markdown(result: ScanResult) -> list[str]:
+    out: list[str] = []
+    for item in result.frameworks:
+        fw = item.framework
+        out += [f"## Framework: {fw.name}", ""]
+        version = fw.version or "not visible"
+        if fw.version_source:
+            version += f" (from {fw.version_source})"
+        out.append(f"- Version: {version}")
+        out += [f"- {key.replace('_', ' ')}: {value}" for key, value in fw.details]
+        deps = [link for link in item.links if link.package.role == "dependency"]
+        others = [link for link in item.links if link.package.role != "dependency"]
+        strong = sum(1 for link in deps if link.package.strong)
+        out += [
+            f"- Packages: {len(deps)} third-party ({strong} named exactly, "
+            f"{len(deps) - strong} only in other strings: weak)",
+            "",
+        ]
+        if deps:
+            rows: list[list[object]] = []
+            for link in deps[:MARKDOWN_PACKAGES]:
+                package = link.package
+                sdk = "-"
+                if link.sdk_id:
+                    native = "native SDK found" if link.native else "no native part found"
+                    sdk = f"`{link.sdk_id}` ({native})"
+                first = package.evidence[0]
+                rows.append(
+                    [
+                        f"`{package.name}`" + (f" {package.version}" if package.version else ""),
+                        "strong" if package.strong else "weak",
+                        f"{first.kind.value} in {first.location}",
+                        sdk,
+                    ]
+                )
+            out += _table(["Package", "Strength", "Evidence", "Registry SDK"], rows)
+            if len(deps) > MARKDOWN_PACKAGES:
+                out += [f"...and {len(deps) - MARKDOWN_PACKAGES} more (see the JSON output).", ""]
+        if others:
+            out += [
+                "Not third-party: "
+                + ", ".join(f"`{link.package.name}` ({link.package.role})" for link in others),
+                "",
+            ]
+    return out

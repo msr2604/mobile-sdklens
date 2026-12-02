@@ -1,0 +1,7 @@
+// Top-level build file
+buildscript {
+    ext.sentry_version = '7.14.0'
+    dependencies {
+        classpath 'com.google.gms:google-services:4.4.2'
+    }
+}

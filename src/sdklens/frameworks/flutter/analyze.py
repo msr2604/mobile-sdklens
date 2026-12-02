@@ -1,0 +1,200 @@
+"""The Flutter analyzer: lists the pub packages a Flutter app was built with.
+
+Three sources, each naming the package exactly (PUB_PACKAGE evidence):
+
+- `package:<name>/` URIs in the Dart AOT snapshot (`lib/<abi>/libapp.so` on Android,
+  `Frameworks/App.framework/App` on iOS): every Dart library keeps its URI unless the app was
+  built with `--obfuscate`. The snapshot is scanned in chunks, never loaded whole.
+- Android: the generated plugin registrant. Flutter's GeneratedPluginRegistrant.java logs
+  "Error registering plugin <pub name>, <plugin class>" for each plugin, so the DEX strings
+  pair each plugin class with its pub package.
+- iOS: plugin frameworks. CocoaPods builds each plugin as a framework named after its pod,
+  which Flutter names after the pub package (`Frameworks/url_launcher_ios.framework`).
+
+Flutter's own version is not stored in the app; the Dart version that built the engine is,
+as a string in libflutter.so or Flutter.framework, and is reported as a detail.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+
+from sdklens.core import (
+    AppFiles,
+    AppSignals,
+    FrameworkPackage,
+    FrameworkSignals,
+    Signal,
+    SignalKind,
+    scan_file,
+)
+from sdklens.core.framework import APP, DEPENDENCY, FRAMEWORK, GENERATED, PUB
+
+ID = "flutter"
+NAME = "Flutter"
+
+ABIS = ("arm64-v8a", "armeabi-v7a", "x86_64", "x86")  # the snapshot of the first one is read
+IOS_SNAPSHOT = "Frameworks/App.framework/App"
+IOS_ENGINE = "Frameworks/Flutter.framework/Flutter"
+MAX_SCAN = 256 << 20  # bytes of one file scanned, at most
+MAX_DEX_SCAN = 64 << 20
+
+_PACKAGE_URI = re.compile(rb"package:([a-z][a-z0-9_]{0,63})/(main\.dart)?")
+_REGISTRANT = re.compile(rb"Error registering plugin ([a-z][a-z0-9_]{0,63}), ([\w.$]{1,200})")
+_DART_VERSION = re.compile(
+    rb"(\d{1,2}\.\d{1,3}\.\d{1,3}(?:-[0-9A-Za-z.]{1,40})?) \((stable|beta|dev|main)\) \("
+)
+_DEX = re.compile(r"classes\d*\.dex")
+_POD_NAME = re.compile(r"[a-z][a-z0-9_]*")
+
+# Packages of the Flutter SDK itself, and the one the build generates for localizations.
+FRAMEWORK_PACKAGES = frozenset(
+    {
+        "flutter",
+        "flutter_localizations",
+        "flutter_web_plugins",
+        "flutter_driver",
+        "flutter_test",
+        "integration_test",
+        "sky_engine",
+    }
+)
+GENERATED_PACKAGES = frozenset({"flutter_gen"})
+
+OBFUSCATED_NOTE = (
+    "Flutter: Dart package names not visible in {snapshot} (possibly built with --obfuscate). "
+    "Packages listed come from plugin registration only, so Dart-only packages can be missed."
+)
+
+
+class FlutterAnalyzer:
+    """Implements sdklens.core.FrameworkAnalyzer for Flutter."""
+
+    name = ID
+
+    def detect(self, app: AppSignals, files: AppFiles) -> bool:
+        return (
+            _android_lib(files, "libflutter.so") is not None
+            or _android_lib(files, "libapp.so") is not None
+            or IOS_SNAPSHOT in files.names
+            or IOS_ENGINE in files.names
+        )
+
+    def analyze(self, app: AppSignals, files: AppFiles) -> FrameworkSignals:
+        found: dict[str, list[Signal]] = {}
+        details: list[tuple[str, str]] = []
+        unreadable: list[str] = []
+        notes: list[str] = []
+        app_packages: set[str] = set()
+
+        snapshot = _android_lib(files, "libapp.so") or (
+            IOS_SNAPSHOT if IOS_SNAPSHOT in files.names else None
+        )
+        engine = _android_lib(files, "libflutter.so") or (
+            IOS_ENGINE if IOS_ENGINE in files.names else None
+        )
+        if engine is not None:
+            dart = _dart_version(files, engine)
+            if dart:
+                details.append(("dart_version", dart))
+        if snapshot is None:
+            unreadable.append("Flutter: no Dart AOT snapshot (libapp.so or App.framework) found")
+        else:
+            where = files.location(snapshot)
+            details.append(("snapshot", where))
+            hits = scan_file(files, snapshot, _PACKAGE_URI, MAX_SCAN)
+            if hits.truncated:
+                unreadable.append(
+                    f"{where}: only the first {MAX_SCAN >> 20} MiB were scanned for package names"
+                )
+            for name_b, main in hits.matches:
+                name = name_b.decode("ascii")
+                if main:
+                    app_packages.add(name)
+                found.setdefault(name, []).append(
+                    Signal(SignalKind.PUB_PACKAGE, name, where, "package: URI in the Dart snapshot")
+                )
+            third_party = [n for n in found if _role(n, app_packages) == DEPENDENCY]
+            if not third_party:
+                notes.append(OBFUSCATED_NOTE.format(snapshot=where))
+        for name, signal in _registrant(files, unreadable):
+            found.setdefault(name, []).append(signal)
+        for name, signal in _plugin_frameworks(files):
+            found.setdefault(name, []).append(signal)
+
+        packages = tuple(
+            FrameworkPackage(
+                PUB, name, tuple(dict.fromkeys(signals)), role=_role(name, app_packages)
+            )
+            for name, signals in sorted(found.items())
+        )
+        return FrameworkSignals(
+            ID,
+            NAME,
+            details=tuple(details),
+            packages=packages,
+            unreadable=tuple(unreadable),
+            notes=tuple(notes),
+        )
+
+
+def _role(name: str, app_packages: set[str]) -> str:
+    if name in FRAMEWORK_PACKAGES:
+        return FRAMEWORK
+    if name in GENERATED_PACKAGES:
+        return GENERATED
+    if name in app_packages:
+        return APP
+    return DEPENDENCY
+
+
+def _android_lib(files: AppFiles, lib: str) -> str | None:
+    for abi in ABIS:
+        name = f"lib/{abi}/{lib}"
+        if name in files.names:
+            return name
+    return None
+
+
+def _dart_version(files: AppFiles, engine: str) -> str | None:
+    hits = scan_file(files, engine, _DART_VERSION, MAX_SCAN)
+    versions = sorted({f"{v.decode()} ({channel.decode()})" for v, channel in hits.matches})
+    return versions[0] if len(versions) == 1 else None
+
+
+def _registrant(files: AppFiles, unreadable: list[str]) -> list[tuple[str, Signal]]:
+    out = []
+    dex_files: Sequence[str] = sorted(n for n in files.names if _DEX.fullmatch(n))
+    for dex in dex_files:
+        hits = scan_file(files, dex, _REGISTRANT, MAX_DEX_SCAN)
+        if hits.truncated:
+            unreadable.append(f"{files.location(dex)}: larger than {MAX_DEX_SCAN >> 20} MiB")
+        for name_b, cls in hits.matches:
+            name = name_b.decode("ascii")
+            detail = f"GeneratedPluginRegistrant registers {cls.decode('ascii')}"
+            out.append((name, Signal(SignalKind.PUB_PACKAGE, name, files.location(dex), detail)))
+    return out
+
+
+def _plugin_frameworks(files: AppFiles) -> list[tuple[str, Signal]]:
+    """iOS plugin frameworks: Frameworks/<pub name>.framework, lower case with underscores
+    (frameworks of native SDKs and Apple's are named in CamelCase)."""
+    out = []
+    seen = set()
+    for name in files.names:
+        parts = name.split("/")
+        if len(parts) < 3 or parts[0] != "Frameworks" or not parts[1].endswith(".framework"):
+            continue
+        stem = parts[1].removesuffix(".framework")
+        if stem in seen or not _POD_NAME.fullmatch(stem):
+            continue
+        seen.add(stem)
+        signal = Signal(
+            SignalKind.PUB_PACKAGE,
+            stem,
+            f"Frameworks/{parts[1]}",
+            "plugin framework, named after its pub package",
+        )
+        out.append((stem, signal))
+    return sorted(out, key=lambda x: x[0])

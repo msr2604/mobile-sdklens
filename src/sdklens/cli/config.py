@@ -20,7 +20,15 @@ EXTENSIONS = {"json": ".json", "markdown": ".md", "sarif": ".sarif"}
 MIN_CONFIDENCE = ("low", "medium", "high")
 # Short names users write for the registry's country lists (registry/countries.toml ids).
 LIST_ALIASES = {"doj": "doj_28cfr202_601", "padfa": "padfa"}
-KEYS = ("reports", "formats", "min_confidence", "registry", "country_lists")
+KEYS = (
+    "reports",
+    "formats",
+    "min_confidence",
+    "registry",
+    "country_lists",
+    "source",
+    "gradle_deps",
+)
 
 
 class ConfigError(Exception):
@@ -35,6 +43,8 @@ class Options:
     registry: Path | None  # None: the default registry
     country_lists: tuple[str, ...]  # registry list ids, aliases resolved
     config: Path | None  # the config file used, if any
+    source: Path | None = None  # the project folder to read as source (--source)
+    gradle_deps: Path | None = None  # a saved `gradlew dependencies` report (--gradle-deps)
 
 
 def split_list(text: str) -> list[str]:
@@ -86,10 +96,11 @@ def read_config(path: Path) -> dict[str, Any]:
         if not isinstance(data["min_confidence"], str):
             raise ConfigError(f"{path}: `min_confidence` must be a string")
         out["min_confidence"] = data["min_confidence"]
-    if "registry" in data:
-        if not isinstance(data["registry"], str):
-            raise ConfigError(f"{path}: `registry` must be a path string")
-        out["registry"] = (path.parent / data["registry"]).resolve()
+    for key in ("registry", "source", "gradle_deps"):
+        if key in data:
+            if not isinstance(data[key], str):
+                raise ConfigError(f"{path}: `{key}` must be a path string")
+            out[key] = (path.parent / data[key]).resolve()
     return out
 
 
@@ -130,6 +141,8 @@ def resolve(
     _check(where, "min_confidence", [level], MIN_CONFIDENCE)
     lists, _ = pick("country_lists", list(LIST_ALIASES))
     registry, _ = pick("registry", None)
+    source, _ = pick("source", None)
+    gradle_deps, _ = pick("gradle_deps", None)
     return Options(
         reports=tuple(reports),
         formats=tuple(formats),
@@ -137,4 +150,6 @@ def resolve(
         registry=registry,
         country_lists=tuple(dict.fromkeys(LIST_ALIASES.get(x, x) for x in lists)),
         config=config_path,
+        source=source,
+        gradle_deps=gradle_deps,
     )

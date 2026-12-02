@@ -121,7 +121,7 @@ Strict modules with small, written-down interfaces. No module reaches into anoth
 ```
 inputs/      binary (A), source (B: lockfiles, sandboxed build)
 platforms/   android, ios           # open the app, extract signals
-frameworks/  flutter, react_native  # extra signals inside a platform app (later: unity, kmp, maui)
+frameworks/  flutter, react_native, hybrid (Capacitor, Cordova)  # inside a platform app (later: unity, kmp, maui)
 core/        evidence model, matcher, confidence, data-reach
 registry/    schema, loader, validator, the data
 reports/     origin, kids           # later: more

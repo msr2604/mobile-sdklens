@@ -14,6 +14,7 @@ ios_frameworks = ["Glean"]
 lockfile_names = [
     "maven:org.mozilla.telemetry:glean",
     "maven:org.mozilla.telemetry:glean-native",
+    "maven:org.mozilla.components:service-glean",  # Android Components' Glean service
     "spm:glean-swift",
 ]
 

@@ -25,6 +25,19 @@ from sdklens.core.app import (
 from sdklens.core.confidence import STRONG_KINDS, WEAK_KINDS, confidence_of, make_finding
 from sdklens.core.data_reach import APP, BUNDLE_PREFIX, DataReach, data_reach
 from sdklens.core.evidence import Confidence, Finding, Signal, SignalKind
+from sdklens.core.framework import (
+    FILE_ERRORS,
+    AppFiles,
+    FileSource,
+    FrameworkAnalyzer,
+    FrameworkPackage,
+    FrameworkResult,
+    FrameworkSignals,
+    PackageLink,
+    ScanHits,
+    analyze_frameworks,
+    scan_file,
+)
 from sdklens.core.matcher import (
     LIMITS,
     PLATFORM_AGE_APIS,
@@ -54,6 +67,17 @@ from sdklens.core.reporting import (
 from sdklens.registry.schema import ControlType, Country, CountryList, FactField
 
 __all__ = [
+    "FILE_ERRORS",
+    "AppFiles",
+    "FileSource",
+    "FrameworkAnalyzer",
+    "FrameworkPackage",
+    "FrameworkResult",
+    "FrameworkSignals",
+    "PackageLink",
+    "ScanHits",
+    "analyze_frameworks",
+    "scan_file",
     "CONFIDENCE_ORDER",
     "NOTE",
     "WARNING",

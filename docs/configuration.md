@@ -20,11 +20,14 @@ chosen.
 | `--country-lists` | `doj`, `padfa` (or the list ids in `registry/countries.toml`), comma-separated | both | Country lists the `origin` report applies |
 | `--registry` | a folder | `registry/` of this checkout | The registry to use |
 | `--config` | a path | see below | The config file to read |
+| `--source` | a folder | none | The app's project folder: read its dependency files and compare them with the app ([source.md](source.md)). Without an app, the scan is of the source alone. A project folder given as the scan path (build files, no APKs) is read the same way |
+| `--gradle-deps` | a file | none | A saved `./gradlew :app:dependencies` report: the exact Gradle dependency tree ([source.md](source.md)) |
 
 ## The config file
 
 Without `--config`, sdklens looks for `sdklens.toml` in the current folder, then in the folder
-of the first app path given. Only the first file found is read.
+of the first app path given (with no app, the folder that holds the `--source`
+folder). Only the first file found is read.
 
 ```toml
 # sdklens.toml
@@ -33,6 +36,8 @@ formats = ["markdown"]            # json, markdown, sarif
 min_confidence = "medium"         # low, medium, high
 registry = "../sdklens-registry"  # relative to this file's folder
 country_lists = ["doj", "padfa"]  # doj, padfa, or list ids from registry/countries.toml
+source = "../my-app"              # the project folder; relative to this file's folder
+gradle_deps = "deps.txt"          # a saved `gradlew :app:dependencies` report
 ```
 
 Every key is optional. Lists may also be written as one comma-separated string

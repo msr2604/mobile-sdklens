@@ -7,15 +7,19 @@ module never imports a platform module.
 from __future__ import annotations
 
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from sdklens.core import (
     AppSignals,
     ExtractorTable,
+    FileSource,
+    FrameworkAnalyzer,
+    FrameworkSignals,
     InputKind,
     UnreadableInputError,
     UnsupportedInputError,
+    analyze_frameworks,
 )
 
 SUFFIXES = {
@@ -104,3 +108,17 @@ def scan(paths: Sequence[Path], extractors: ExtractorTable) -> AppSignals:
     """Detects the input kind and runs the extractor registered for it."""
     kind, files = detect(paths)
     return extractors.for_kind(kind).extract(files, kind)
+
+
+def scan_app(
+    paths: Sequence[Path], extractors: ExtractorTable, analyzers: Iterable[FrameworkAnalyzer]
+) -> tuple[AppSignals, tuple[FrameworkSignals, ...]]:
+    """Like `scan`, then runs the framework analyzers over the app's files, when the extractor
+    can hand them out (sdklens.core.FileSource)."""
+    kind, files = detect(paths)
+    extractor = extractors.for_kind(kind)
+    app = extractor.extract(files, kind)
+    if not isinstance(extractor, FileSource):
+        return app, ()
+    with extractor.open_files(files, kind) as app_files:
+        return app, analyze_frameworks(app, app_files, analyzers)

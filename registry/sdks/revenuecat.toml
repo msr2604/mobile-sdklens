@@ -16,6 +16,7 @@ ios_objc_prefixes = ["RCPurchases"]
 lockfile_names = [
     "maven:com.revenuecat.purchases:purchases",
     "maven:com.revenuecat.purchases:purchases-ui",
+    "maven:com.revenuecat.purchases:*",  # every artifact of the group (purchases-kmp-core...)
     "pod:RevenueCat",
     "pod:RevenueCatUI",
     "spm:purchases-ios",

@@ -22,7 +22,8 @@ from __future__ import annotations
 import plistlib
 import re
 import zipfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -71,12 +72,12 @@ STATIC_NOTE = (
     "can be missed."
 )
 FLUTTER_NOTE = (
-    "Flutter app (Flutter.framework): Dart code in App.framework is not read yet, so SDKs "
-    "written only in Dart can be missed. Native SDKs that Flutter plugins bundle are still found."
+    "Flutter app (Flutter.framework). Native SDKs that Flutter plugins bundle are found like "
+    "any other; the Flutter section lists the Dart packages seen in App.framework."
 )
 REACT_NATIVE_NOTE = (
-    "React Native app (main.jsbundle): the JavaScript bundle is not read yet, so SDKs written "
-    "only in JavaScript can be missed. Native SDKs are still found."
+    "React Native app (main.jsbundle). Native SDKs are found like any other; the React Native "
+    "section lists the npm packages seen in the JavaScript bundle."
 )
 
 _USAGE_KEY = re.compile(r"NS\w+UsageDescription")
@@ -117,6 +118,17 @@ class IosExtractor:
         try:
             with open_app(paths[0]) as files:
                 return _extract(app, files, kind, paths[0])
+        except (zipfile.BadZipFile, OSError) as e:
+            raise UnreadableInputError(f"cannot read {paths[0].name}: {e}") from e
+
+    @contextmanager
+    def open_files(self, paths: Sequence[Path], kind: InputKind) -> Iterator[AppFiles]:
+        """The app's files for framework analyzers (sdklens.core.FileSource)."""
+        if len(paths) != 1:
+            raise UnreadableInputError("scan one iOS app at a time")
+        try:
+            with open_app(paths[0]) as files:
+                yield files
         except (zipfile.BadZipFile, OSError) as e:
             raise UnreadableInputError(f"cannot read {paths[0].name}: {e}") from e
 

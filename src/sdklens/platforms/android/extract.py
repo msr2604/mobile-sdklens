@@ -15,7 +15,8 @@ from __future__ import annotations
 import re
 import zipfile
 import zlib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -37,6 +38,7 @@ from sdklens.core import (
 )
 from sdklens.core.namespaces import is_platform, looks_obfuscated, root_of
 from sdklens.platforms.android.dex import DexError, read_dex
+from sdklens.platforms.android.files import ApkFiles, open_files
 from sdklens.platforms.android.manifest import ManifestTree, read_tree
 
 PLATFORM = "android"
@@ -51,12 +53,12 @@ _DEX = re.compile(r"classes\d*\.dex")
 _ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError, OSError)
 
 FLUTTER_NOTE = (
-    "Flutter app (libflutter.so): Dart code in libapp.so is not read yet, so SDKs written only "
-    "in Dart can be missed. Native SDKs that Flutter plugins bundle are still found."
+    "Flutter app (libflutter.so). Native SDKs that Flutter plugins bundle are found like any "
+    "other; the Flutter section lists the Dart packages seen in libapp.so."
 )
 REACT_NATIVE_NOTE = (
-    "React Native app (index.android.bundle): the JavaScript bundle is not read yet, so SDKs "
-    "written only in JavaScript can be missed. Native SDKs are still found."
+    "React Native app (index.android.bundle). Native SDKs are found like any other; the React "
+    "Native section lists the npm packages seen in the JavaScript bundle."
 )
 
 
@@ -97,6 +99,12 @@ class AndroidExtractor:
             prefix = f"{path.name}!" if len(paths) > 1 else ""
             _scan_archive(path, is_bundle, prefix, scan)
         return _signals(paths, kind, scan)
+
+    @contextmanager
+    def open_files(self, paths: Sequence[Path], kind: InputKind) -> Iterator[ApkFiles]:
+        """The app's files for framework analyzers (sdklens.core.FileSource)."""
+        with open_files(paths, kind) as files:
+            yield files
 
 
 # --- reading the archives ------------------------------------------------------------------

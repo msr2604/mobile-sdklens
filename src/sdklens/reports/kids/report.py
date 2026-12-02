@@ -36,6 +36,7 @@ SET_IN_CODE = "set_in_code"
 SERVER_SIDE = "server_side"
 UNRESOLVED = "unresolved"
 NOT_CHECKED = "not_checked"
+FOUND_IN_SOURCE = "found_in_source"
 
 STATUS_TEXT = {
     FOUND_SAFE: "found, with the safer value",
@@ -45,6 +46,7 @@ STATUS_TEXT = {
     SERVER_SIDE: "a server-side setting: not visible in the app",
     UNRESOLVED: "set from a resource sdklens does not resolve yet",
     NOT_CHECKED: "not checked yet",
+    FOUND_IN_SOURCE: "found in the source code (--source); the value is shown when it is a literal",
 }
 
 RULES = (
@@ -83,6 +85,8 @@ def setting_status(item: SettingResult) -> str:
         return NOT_FOUND
     if status is SettingStatus.NOT_VISIBLE:
         return SET_IN_CODE
+    if status is SettingStatus.IN_SOURCE:
+        return FOUND_IN_SOURCE
     if status is SettingStatus.UNRESOLVED:
         return UNRESOLVED
     if item.setting.where.lower().startswith("server"):
@@ -231,7 +235,12 @@ def build_markdown(data: dict[str, Any]) -> list[str]:
     out += [
         f"Ad, analytics, attribution and tracking SDKs found: {summary['sdks']}. Settings: "
         f"{summary[FOUND_UNSAFE]} not at the safer value, {summary[NOT_FOUND]} not found in "
-        f"the build, {summary[SET_IN_CODE]} set in code (not visible in a built app).",
+        f"the build, {summary[SET_IN_CODE]} set in code (not visible in a built app)"
+        + (
+            f", {summary[FOUND_IN_SOURCE]} found in the source code."
+            if summary[FOUND_IN_SOURCE]
+            else "."
+        ),
         "",
     ]
     hidden = data["hidden_below_min_confidence"]

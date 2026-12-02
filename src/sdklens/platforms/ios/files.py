@@ -60,6 +60,14 @@ class FolderFiles:
         with path.open("rb") as f:
             yield _byte_source(f, path.stat().st_size)
 
+    @contextmanager
+    def open(self, name: str) -> Iterator[IO[bytes]]:
+        with self._path(name).open("rb") as f:
+            yield f
+
+    def location(self, name: str) -> str:
+        return name
+
 
 class ZipFiles:
     def __init__(self, zf: zipfile.ZipFile) -> None:
@@ -100,6 +108,14 @@ class ZipFiles:
         info = self.infos[name]
         with self.zf.open(info) as f:
             yield _byte_source(f, info.file_size)
+
+    @contextmanager
+    def open(self, name: str) -> Iterator[IO[bytes]]:
+        with self.zf.open(self.infos[name]) as f:
+            yield f
+
+    def location(self, name: str) -> str:
+        return name
 
 
 AppFiles = FolderFiles | ZipFiles

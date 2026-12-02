@@ -33,6 +33,12 @@ from sdklens.core.data_reach import (
     declared_reach,
 )
 from sdklens.core.evidence import Confidence, Finding, Signal, SignalKind
+from sdklens.core.framework import (
+    FrameworkResult,
+    FrameworkSignals,
+    framework_evidence,
+    framework_results,
+)
 from sdklens.core.namespaces import (
     is_platform,
     is_under,
@@ -40,6 +46,7 @@ from sdklens.core.namespaces import (
     prefixes,
     root_of,
 )
+from sdklens.core.source import Comparison, SourceResult
 from sdklens.registry.schema import Platform, Registry, Sdk, Setting
 
 LIMITS = (
@@ -87,6 +94,7 @@ class SettingStatus(StrEnum):
     UNRESOLVED = "unresolved"  # set from a resource that sdklens does not resolve
     NOT_VISIBLE = "not_visible"  # made in code, which a manifest check cannot see
     NOT_CHECKED = "not_checked"  # a kind of setting sdklens does not check yet
+    IN_SOURCE = "in_source"  # made in code, and the call was found in the source (--source)
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,6 +187,13 @@ class ScanResult:
     entitlements: tuple[Signal, ...] = ()
     # iOS: framework and resource bundles and Swift modules not in the registry.
     unmatched_bundles: tuple[Signal, ...] = ()
+    # The project's source (--source): its dependencies and the SDKs they name; and, when a
+    # finished app was scanned too, the two compared. See sdklens.core.compare.
+    source: SourceResult | None = None
+    comparison: Comparison | None = None
+    # Cross-platform frameworks (React Native, Flutter...) and their npm or pub packages,
+    # each linked to the registry SDK it names. See sdklens.core.framework.
+    frameworks: tuple[FrameworkResult, ...] = ()
 
 
 # --- registry indexes ----------------------------------------------------------------------
@@ -198,7 +213,7 @@ def maven_version_files(sdk: Sdk) -> tuple[str, ...]:
     for entry in sdk.signals.lockfile_names:
         ecosystem, _, rest = entry.partition(":")
         group, _, artifact = rest.partition(":")
-        if ecosystem == "maven" and group and artifact:
+        if ecosystem == "maven" and group and artifact and artifact != "*":
             names.append(f"META-INF/{group}_{artifact}.version")
             if group.startswith(PROPERTIES_GROUP_PREFIX):
                 names.append(f"{artifact}.properties")
@@ -515,7 +530,9 @@ def _is_setting_key_only(index: _Index, signal: Signal) -> bool:
     )
 
 
-def match(app: AppSignals, registry: Registry) -> ScanResult:
+def match(
+    app: AppSignals, registry: Registry, frameworks: Sequence[FrameworkSignals] = ()
+) -> ScanResult:
     platform = app.identity.platform
     index = _index(registry, platform)
     evidence, matched_packages = _package_evidence(index, app.packages)
@@ -527,6 +544,9 @@ def match(app: AppSignals, registry: Registry) -> ScanResult:
         if sdk_id is not None:
             evidence[sdk_id].append(signal)
             used.add(signal)
+    native_ids = {sdk_id for sdk_id, signals in evidence.items() if signals}
+    for fw_owner, fw_signals in framework_evidence(frameworks, registry).items():
+        evidence[fw_owner].extend(fw_signals)
 
     findings: list[SdkFinding] = []
     for sdk_id in sorted(evidence):
@@ -571,8 +591,8 @@ def match(app: AppSignals, registry: Registry) -> ScanResult:
         settings=_settings(findings, app.meta_data, platform),
         age_signals=age,
         queries=tuple(s for s in app.signals if s.kind is SignalKind.MANIFEST_QUERY),
-        unreadable=app.unreadable,
-        notes=app.notes,
+        unreadable=app.unreadable + tuple(u for f in frameworks for u in f.unreadable),
+        notes=app.notes + tuple(n for f in frameworks for n in f.notes),
         stats=app.stats,
         registry_size=len(registry.sdks),
         own_namespaces=app.own_namespaces,
@@ -580,4 +600,5 @@ def match(app: AppSignals, registry: Registry) -> ScanResult:
         privacy_manifests=declared,
         entitlements=tuple(s for s in app.signals if s.kind is SignalKind.ENTITLEMENT),
         unmatched_bundles=_unmatched_bundles(app, used),
+        frameworks=framework_results(frameworks, registry, native_ids),
     )

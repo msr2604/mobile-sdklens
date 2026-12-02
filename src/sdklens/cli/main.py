@@ -19,16 +19,22 @@ from sdklens.cli.config import (
 )
 from sdklens.core import (
     ExtractorTable,
+    FrameworkAnalyzer,
     InputError,
     Report,
     ReportContext,
     ReportOutput,
     ScanResult,
     UnreadableInputError,
+    UnsupportedInputError,
     match,
     visible,
 )
-from sdklens.inputs import binary
+from sdklens.core.compare import code_queries, combine, match_source, source_only
+from sdklens.frameworks.flutter import FlutterAnalyzer
+from sdklens.frameworks.hybrid import CapacitorAnalyzer, CordovaAnalyzer
+from sdklens.frameworks.react_native import ReactNativeAnalyzer
+from sdklens.inputs import binary, source
 from sdklens.platforms.android import AndroidExtractor
 from sdklens.platforms.ios import IosExtractor
 from sdklens.registry import Registry, RegistryError, default_root, load
@@ -47,6 +53,11 @@ def extractors() -> ExtractorTable:
     return ExtractorTable([AndroidExtractor(), IosExtractor()])
 
 
+def analyzers() -> tuple[FrameworkAnalyzer, ...]:
+    """Every cross-platform framework analyzer. New frameworks register here."""
+    return (ReactNativeAnalyzer(), FlutterAnalyzer(), CapacitorAnalyzer(), CordovaAnalyzer())
+
+
 def reports() -> dict[str, Report]:
     """Every report sdklens has, by the name users pass to --reports. New reports register
     here; the core does not change."""
@@ -63,11 +74,27 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     scan = sub.add_parser(
         "scan",
-        help="scan a finished app",
+        help="scan a finished app, a project's source, or both",
         description="Scan an APK, an App Bundle (.aab), a base APK with its split APKs "
-        "(as several files or one folder), an iOS .ipa or a .app folder.",
+        "(as several files or one folder), an iOS .ipa or a .app folder. With --source, also "
+        "read the project's dependency files and compare them with the app. A project folder "
+        "given as PATH (build files, no APKs) is read as source.",
     )
-    scan.add_argument("paths", nargs="+", type=Path, metavar="PATH", help="the app to scan")
+    scan.add_argument("paths", nargs="*", type=Path, metavar="PATH", help="the app to scan")
+    scan.add_argument(
+        "--source",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="the app's project folder: read its dependency files (nothing is built or run)",
+    )
+    scan.add_argument(
+        "--gradle-deps",
+        type=Path,
+        default=None,
+        metavar="FILE",
+        help="saved output of `./gradlew :app:dependencies`: the exact Gradle dependency tree",
+    )
     scan.add_argument(
         "--format",
         dest="formats",
@@ -168,16 +195,50 @@ def _write(texts: dict[str, str], output: Path | None) -> None:
             raise ConfigError(f"cannot write {target}: {e.strerror or e}") from e
 
 
+def _is_project(path: Path) -> bool:
+    """A folder to read as source: build files, and nothing that makes it an app folder."""
+    if not path.is_dir() or path.suffix.lower() == ".app" or (path / "Info.plist").is_file():
+        return False
+    if any(p.suffix.lower() == ".apk" for p in path.iterdir()):
+        return False
+    return source.looks_like_project(path)
+
+
+def _scan_all(
+    paths: list[Path], options: Options, registry: Registry
+) -> tuple[ScanResult, list[Path]]:
+    """The scan of the app, of its source, or of both compared; and the paths scanned."""
+    source_dir, gradle_deps = options.source, options.gradle_deps
+    if len(paths) == 1 and source_dir is None and _is_project(paths[0]):
+        source_dir, paths = paths[0], []
+    if not paths and source_dir is None and gradle_deps is None:
+        raise UnsupportedInputError("give an app to scan, or a project folder with --source")
+    full: ScanResult | None = None
+    if paths:
+        app, frameworks = binary.scan_app(paths, extractors(), analyzers())
+        full = match(app, registry, frameworks)
+    if source_dir is None and gradle_deps is None:
+        assert full is not None
+        return full, paths
+    signals = source.read(source_dir, gradle_deps, code_queries(registry))
+    declared = match_source(signals, registry)
+    scanned = paths or [p for p in (source_dir, gradle_deps) if p is not None]
+    if full is None:
+        return source_only(declared, registry), scanned
+    return combine(full, declared), scanned
+
+
 def _scan(args: argparse.Namespace) -> int:
     table = reports()
+    scanned = list(args.paths) or [p for p in (args.source, args.gradle_deps) if p is not None]
     try:
-        options = resolve(vars(args), list(table), args.paths, Path.cwd())
+        options = resolve(vars(args), list(table), scanned, Path.cwd())
         registry = load(options.registry or default_root())
     except (ConfigError, RegistryError) as e:
         print(f"sdklens: {e}", file=sys.stderr)
         return USAGE
     try:
-        full: ScanResult = match(binary.scan(args.paths, extractors()), registry)
+        full, scanned = _scan_all(list(args.paths), options, registry)
     except UnreadableInputError as e:
         print(f"sdklens: {e}", file=sys.stderr)
         return UNREADABLE
@@ -189,8 +250,7 @@ def _scan(args: argparse.Namespace) -> int:
         context = _context(registry, options, hidden)
         outputs = tuple(table[name].build(result, context) for name in options.reports)
         texts = {
-            fmt: _render(fmt, result, outputs, options, hidden, args.paths)
-            for fmt in options.formats
+            fmt: _render(fmt, result, outputs, options, hidden, scanned) for fmt in options.formats
         }
         _write(texts, args.output)
     except ConfigError as e:

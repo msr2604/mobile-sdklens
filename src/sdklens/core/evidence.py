@@ -20,7 +20,14 @@ class SignalKind(StrEnum):
     LINKED_LIBRARY = "linked_library"  # a library a Mach-O binary links (LC_LOAD_DYLIB)
     SWIFT_MODULE = "swift_module"  # a Swift module named in a binary's class or symbol names
     ENTITLEMENT = "entitlement"  # an entitlement in an iOS binary's code signature
-    LOCKFILE = "lockfile"  # an entry in a dependency lock file
+    LOCKFILE = "lockfile"  # an entry in a dependency lock file or a resolved dependency tree
+    # a dependency declared in a build or manifest file (build.gradle, a version catalog,
+    # pubspec.yaml, package.json, config.xml), not resolved by a lock file
+    DECLARED_DEPENDENCY = "declared_dependency"
+    # a package of a cross-platform framework named exactly by a structured source in the app:
+    # a node_modules path or a plugin list (npm), a `package:` URI or a plugin registrant (pub)
+    NPM_PACKAGE = "npm_package"
+    PUB_PACKAGE = "pub_package"
     MANIFEST_QUERY = "manifest_query"  # a package or intent the app asks to see (<queries>)
     STRING = "string"  # a plain string match anywhere
 

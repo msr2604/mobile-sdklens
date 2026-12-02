@@ -25,6 +25,7 @@ class InputKind(StrEnum):
     AAB = "aab"  # an Android App Bundle
     IPA = "ipa"  # an iOS app archive (phase 2)
     IOS_APP = "ios_app"  # an iOS .app folder (phase 2)
+    SOURCE = "source"  # a project's source folder: dependency files only, nothing built
 
 
 class InputError(Exception):

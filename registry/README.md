@@ -70,6 +70,13 @@ confidence = "medium"               # high, medium or low
 # note = "Not checked in the company registry."   # a caveat, in plain words
 ```
 
+`lockfile_names` are matched exactly (ecosystem and name; the version is ignored) against the
+dependencies `sdklens scan --source` reads. A Maven entry may end in `:*` to name every artifact
+of a group (`maven:com.revenuecat.purchases:*`); use it only for a group that holds nothing
+but the SDK. CocoaPods subspecs match their pod (`Firebase/Analytics` is `Firebase`); `spm:`
+names are Swift package identities (the repository name, lower case) and also match Carthage
+`github "owner/<name>"` entries.
+
 Version files need not be listed when the SDK has `maven:` lockfile names: sdklens derives
 `META-INF/<group>_<artifact>.version` from each, and also `<artifact>.properties` (a file at the
 APK root with a `version=` line) for `com.google.*` groups, which ship their libraries that way.

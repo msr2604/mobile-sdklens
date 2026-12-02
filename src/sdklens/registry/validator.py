@@ -322,6 +322,18 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
                     f"signals.lockfile_names entry {name!r} must start with one of "
                     f"{sorted(LOCKFILE_ECOSYSTEMS)} and a colon",
                 )
+            elif "*" in rest and (
+                ecosystem != "maven"
+                or not rest.endswith(":*")
+                or rest.count("*") != 1
+                or rest.count(":") != 1
+                or "." not in rest
+            ):
+                out.error(
+                    file,
+                    f"signals.lockfile_names entry {name!r}: `*` is only allowed as a whole "
+                    "Maven artifact, to name every artifact of a group (maven:com.vendor:*)",
+                )
 
     for index, setting in enumerate(_tables(file, "settings", data.get("settings"), out)):
         where = f"settings[{index}]"

@@ -80,6 +80,12 @@ flags or `sdklens.toml` (docs/configuration.md). 3.4 (registry growth) is in pro
 
 ## Phase 4: React Native
 
+Status: 4.1 to 4.4 built (`frameworks/react_native`). Framework analyzers plug in through
+`core/framework.py` (`FrameworkAnalyzer`, and `AppFiles`, the read-only file access each
+platform provides) and a table in the command line. Hermes string tables are read for bytecode
+versions whose layout was checked against Hermes' source (59 to 96); others fail closed.
+Release bundles keep few module paths, so recall is low; names seen only in messages are weak.
+
 | # | Step | Signals |
 |---|---|---|
 | 4.1 | Detect React Native (readytoship already labels it) and find the JS bundle (`index.android.bundle`, `main.jsbundle`) | Plain JS or Hermes bytecode |
@@ -88,6 +94,11 @@ flags or `sdklens.toml` (docs/configuration.md). 3.4 (registry growth) is in pro
 | 4.4 | Link to the native side: map RN packages to the native SDKs already found in phases 1 and 2; flag JS-only SDKs | Plugin ↔ native SDK |
 
 ## Phase 5: Flutter
+
+Status: 5.1 to 5.4 built (`frameworks/flutter`): `package:` URIs streamed from the snapshot,
+the Android registrant's "Error registering plugin <pub>, <class>" strings, iOS plugin
+frameworks, and the Dart version from the engine. Capacitor and Cordova plugin lists are read
+too (`frameworks/hybrid`).
 
 | # | Step | Signals |
 |---|---|---|

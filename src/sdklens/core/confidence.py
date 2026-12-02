@@ -30,7 +30,10 @@ STRONG_KINDS: frozenset[SignalKind] = frozenset(
         SignalKind.OBJC_CLASS,
         SignalKind.PRIVACY_MANIFEST,
         SignalKind.LOCKFILE,
+        SignalKind.DECLARED_DEPENDENCY,
         SignalKind.LINKED_LIBRARY,
+        SignalKind.NPM_PACKAGE,
+        SignalKind.PUB_PACKAGE,
         SignalKind.SWIFT_MODULE,
     }
 )
@@ -44,9 +47,19 @@ WEAK_KINDS: frozenset[SignalKind] = frozenset(
 )
 
 
+# Both read the project's source, so they are one source of evidence, not two: a lock file and
+# a build file that agree do not make a finding HIGH on their own. Source evidence next to
+# evidence from the built app does (the two are read independently).
+SOURCE_KINDS: frozenset[SignalKind] = frozenset(
+    {SignalKind.LOCKFILE, SignalKind.DECLARED_DEPENDENCY}
+)
+
+
 def confidence_of(evidence: Iterable[Signal]) -> Confidence:
     """The confidence level that a set of signals supports."""
-    kinds = {signal.kind for signal in evidence}
+    kinds = {
+        SignalKind.LOCKFILE if signal.kind in SOURCE_KINDS else signal.kind for signal in evidence
+    }
     strong = kinds & STRONG_KINDS
     if len(strong) >= 2:
         return Confidence.HIGH
