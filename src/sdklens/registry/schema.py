@@ -17,6 +17,11 @@ class FactField(StrEnum):
     COUNTRY_HQ = "country_hq"
     OWNERSHIP_PERCENT = "ownership_percent"
     LEI = "lei"
+    # A company a privacy notice names as data controller (for a region or service). Not an owner.
+    DATA_CONTROLLER = "data_controller"
+    # A company named as publisher or copyright holder (a licence, footer or store listing). The
+    # source does not say it owns or operates the SDK, so it is not an owner either.
+    PUBLISHER = "publisher"
 
 
 # Facts whose value must be a country code listed in countries.toml.
@@ -52,6 +57,17 @@ class ControlType(StrEnum):
     UNKNOWN = "unknown"
 
 
+# Facts that describe ownership or control. Reports build "owner" and "parent" lines from these;
+# data_controller and publisher facts are shown apart and never count as ownership.
+OWNERSHIP_FIELDS: frozenset[FactField] = frozenset(
+    {
+        FactField.OWNER,
+        FactField.PARENT,
+        FactField.ULTIMATE_PARENT,
+        FactField.OWNERSHIP_PERCENT,
+    }
+)
+
 # Facts that may say how control works.
 CONTROL_FIELDS: frozenset[FactField] = frozenset({FactField.PARENT, FactField.ULTIMATE_PARENT})
 
@@ -68,6 +84,15 @@ class LeiStatus(StrEnum):
     DUPLICATE = "duplicate"
     PENDING_TRANSFER = "pending_transfer"
     PENDING_ARCHIVAL = "pending_archival"
+
+
+class Hosting(StrEnum):
+    """Where an SDK can send its data. Owner country says little about data destination for an
+    SDK whose server the app maker can run themselves."""
+
+    VENDOR_CLOUD = "vendor_cloud"  # the vendor runs the server
+    SELF_HOSTABLE = "self_hostable"  # the app maker can run the server
+    ON_DEVICE = "on_device"  # data stays on the device unless the app sends it
 
 
 class Platform(StrEnum):
@@ -101,6 +126,7 @@ SIGNAL_FIELDS: tuple[str, ...] = (
     "ios_frameworks",
     "ios_bundles",
     "ios_objc_prefixes",
+    "ios_bundle_ids",
     "lockfile_names",
 )
 
@@ -116,6 +142,9 @@ class Signals:
     ios_frameworks: tuple[str, ...] = ()
     ios_bundles: tuple[str, ...] = ()
     ios_objc_prefixes: tuple[str, ...] = ()
+    # CFBundleIdentifier prefixes of the vendor's frameworks (from their Info.plist). When an SDK
+    # lists them, a framework name match should also need a matching bundle id.
+    ios_bundle_ids: tuple[str, ...] = ()
     lockfile_names: tuple[str, ...] = ()
 
 
@@ -149,12 +178,37 @@ class Fact:
     lei_status: LeiStatus | None = None  # lei facts only
     valid_from: date | None = None  # when the stated relation began, if a source dates it
     valid_to: date | None = None  # when it ended; a fact with valid_to is history
+    # True when valid_to is only the last day a source showed the relation (an archive copy, a
+    # news date, a record's lapse), not a dated end. Render it as "last seen {valid_to}".
+    valid_to_approx: bool = False
     conflicts_with: tuple[str, ...] = ()  # ids of facts in the same file that disagree
     note: str | None = None  # a caveat, in plain words
+    # The date the source content describes (a filing's period end, a news report's date, a
+    # registry record's last update). `retrieved` is when we read it; `as_of` is how old it is.
+    as_of: date | None = None
+    # The company the fact is about, stable across files: its LEI, or a slug ("bytedance").
+    entity_id: str | None = None
+    reviewed_by: tuple[str, ...] = ()  # people who checked the fact against its source
+    reviewed: date | None = None  # when they last did
 
     @property
     def historical(self) -> bool:
         return self.valid_to is not None
+
+    @property
+    def ownership(self) -> bool:
+        """True for facts about owners and parents (not data controllers or publishers)."""
+        return self.field in OWNERSHIP_FIELDS
+
+
+@dataclass(frozen=True, slots=True)
+class HostingInfo:
+    """Where an SDK's data can go, with the source that says so."""
+
+    modes: tuple[Hosting, ...]
+    statement: str
+    source_url: str
+    retrieved: date
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,6 +221,7 @@ class Sdk:
     settings: tuple[Setting, ...]
     facts: tuple[Fact, ...]
     owner_unknown: bool
+    hosting: HostingInfo | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,10 +246,32 @@ class CountryList:
 
 
 @dataclass(frozen=True, slots=True)
+class RegistryInfo:
+    """Which registry a run used, for the run manifest."""
+
+    version: str  # from registry.toml, for example "2026.12.1"; "unversioned" if it has none
+    built: date | None  # the day this version was cut
+    content_hash: str  # "sha256:<hex>" over every data file; see loader.content_hash
+
+
+@dataclass(frozen=True, slots=True)
 class Registry:
     sdks: tuple[Sdk, ...]
     countries: tuple[Country, ...]
     country_lists: tuple[CountryList, ...]
+    info: RegistryInfo | None = None  # None only for registries built in code (tests)
+
+    @property
+    def version(self) -> str:
+        return self.info.version if self.info else "unversioned"
+
+    @property
+    def content_hash(self) -> str:
+        return self.info.content_hash if self.info else ""
+
+    @property
+    def built(self) -> date | None:
+        return self.info.built if self.info else None
 
     def sdk(self, sdk_id: str) -> Sdk:
         for sdk in self.sdks:

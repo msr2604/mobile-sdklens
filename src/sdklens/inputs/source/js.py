@@ -7,6 +7,7 @@ memory."""
 
 from __future__ import annotations
 
+import bisect
 import json
 import re
 from collections.abc import Iterable
@@ -15,6 +16,7 @@ from typing import Any
 
 from sdklens.core.source import Dependency, Ecosystem, Scope
 from sdklens.inputs.source.gradle import parse_coordinate
+from sdklens.inputs.source.lines import LineIndex, quoted_lines, yaml_keys
 from sdklens.inputs.source.yamlish import loads
 
 
@@ -27,25 +29,31 @@ class PackageJson:
     cordova_plugins: list[str] = field(default_factory=list)
 
 
-def _line(lines: list[str], needle: str) -> int:
-    for number, line in enumerate(lines, 1):
-        if needle in line:
-            return number
-    return 0
-
-
-def quoted(name: str) -> str:
-    return '"' + name + '"'
-
-
 def _strings(value: Any) -> dict[str, str]:
     if not isinstance(value, dict):
         return {}
     return {str(k): str(v) for k, v in value.items()}
 
 
+def _json(text: str) -> Any:
+    """json.loads, with too-deep nesting as a ValueError."""
+    try:
+        return json.loads(text)
+    except RecursionError:
+        raise ValueError("nested too deeply") from None
+
+
+def _mapping(value: Any, what: str) -> dict[Any, Any]:
+    """`value` when it is a mapping; {} when it is missing; a ValueError for anything else."""
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ValueError(f"`{what}` is not a mapping")
+    return value
+
+
 def read_package_json(text: str) -> PackageJson:
-    data = json.loads(text)
+    data = _json(text)
     if not isinstance(data, dict):
         raise ValueError("not a JSON object")
     info = PackageJson()
@@ -61,7 +69,7 @@ def read_package_json(text: str) -> PackageJson:
 
 
 def package_json_dependencies(info: PackageJson, text: str, path: str) -> list[Dependency]:
-    lines = text.splitlines()
+    lines = quoted_lines(text)
     out = []
     for deps, scope in ((info.runtime, Scope.RUNTIME), (info.dev, Scope.DEV)):
         for name, spec in deps.items():
@@ -70,7 +78,7 @@ def package_json_dependencies(info: PackageJson, text: str, path: str) -> list[D
                     Ecosystem.NPM,
                     name,
                     spec or None,
-                    f"{path}:{_line(lines, quoted(name))}",
+                    f"{path}:{lines.get(name, 0)}",
                     "package.json",
                     scope,
                     configuration="devDependencies" if scope is Scope.DEV else "dependencies",
@@ -84,7 +92,7 @@ def package_json_dependencies(info: PackageJson, text: str, path: str) -> list[D
                     Ecosystem.NPM,
                     name,
                     None,
-                    f"{path}:{_line(lines, quoted(name))}",
+                    f"{path}:{lines.get(name, 0)}",
                     "package.json cordova plugins",
                     Scope.RUNTIME,
                     configuration="cordova.plugins",
@@ -126,10 +134,10 @@ def _lock_dep(
 
 def parse_package_lock(text: str, path: str, root: PackageJson | None) -> list[Dependency]:
     """npm `package-lock.json` / `npm-shrinkwrap.json`. Raises ValueError when unreadable."""
-    data = json.loads(text)
+    data = _json(text)
     if not isinstance(data, dict):
         raise ValueError("not a JSON object")
-    lines = text.splitlines()
+    lines = quoted_lines(text)
     out: list[Dependency] = []
     seen: set[tuple[str, str | None]] = set()
     packages = data.get("packages")
@@ -156,7 +164,7 @@ def parse_package_lock(text: str, path: str, root: PackageJson | None) -> list[D
                     name,
                     version,
                     path,
-                    _line(lines, f'"{key}"'),
+                    lines.get(key, 0),
                     "package-lock.json",
                     bool(entry.get("dev")),
                     root,
@@ -179,7 +187,7 @@ def parse_package_lock(text: str, path: str, root: PackageJson | None) -> list[D
                         name,
                         version,
                         path,
-                        _line(lines, f'"{name}"'),
+                        lines.get(name, 0),
                         "package-lock.json",
                         bool(entry.get("dev")),
                         root,
@@ -206,7 +214,11 @@ def parse_yarn_lock(text: str, path: str, root: PackageJson | None) -> list[Depe
         data = loads(text)
         if not isinstance(data, dict):
             raise ValueError("not a YAML mapping")
-        lines = text.splitlines()
+        lines: dict[str, int] = {}
+        for (indent, key), number in yaml_keys(text)[0].items():
+            if indent == 0:
+                for part in key.split(","):
+                    lines.setdefault(part.strip(), number)
         for key, entry in data.items():
             if key == "__metadata" or not isinstance(entry, dict):
                 continue
@@ -220,7 +232,7 @@ def parse_yarn_lock(text: str, path: str, root: PackageJson | None) -> list[Depe
                     name,
                     str(version) if version else None,
                     path,
-                    _line(lines, first),
+                    lines.get(first.strip(), 0),
                     "yarn.lock",
                     None,
                     root,
@@ -272,15 +284,18 @@ def parse_pnpm_lock(text: str, path: str, root: PackageJson | None) -> list[Depe
         runtime={
             k: _pnpm_version(v) or ""
             for section in ("dependencies", "optionalDependencies")
-            for k, v in (project.get(section) or {}).items()
+            for k, v in _mapping(project.get(section), section).items()
         },
-        dev={k: _pnpm_version(v) or "" for k, v in (project.get("devDependencies") or {}).items()},
+        dev={
+            k: _pnpm_version(v) or ""
+            for k, v in _mapping(project.get("devDependencies"), "devDependencies").items()
+        },
     )
     root = root or direct
-    lines = text.splitlines()
+    lines = yaml_keys(text)[1]
     out = []
     seen: set[tuple[str, str]] = set()
-    for key, entry in (data.get("packages") or {}).items():
+    for key, entry in _mapping(data.get("packages"), "packages").items():
         match = _PNPM_KEY.match(str(key).strip("'\""))
         if match is None:
             continue
@@ -294,7 +309,7 @@ def parse_pnpm_lock(text: str, path: str, root: PackageJson | None) -> list[Depe
                 name,
                 version,
                 path,
-                _line(lines, str(key)),
+                lines.get(str(key), 0),
                 "pnpm-lock.yaml",
                 {"true": True, "false": False}.get(str(dev)),
                 root,
@@ -305,31 +320,60 @@ def parse_pnpm_lock(text: str, path: str, root: PackageJson | None) -> list[Depe
 
 # --- Cordova -------------------------------------------------------------------------------
 
-_PLUGIN = re.compile(
-    r"<plugin\b[^>]*?\bname\s*=\s*\"([^\"]+)\"(?:[^>]*?\bspec\s*=\s*\"([^\"]*)\")?"
-)
-_PLATFORM = re.compile(r"<platform\b[^>]*\bname\s*=\s*\"(\w+)\"[^>]*>(.*?)</platform>", re.S)
-_FRAMEWORK = re.compile(r"<framework\b([^>]*)/?>")
-_POD = re.compile(r"<pod\b[^>]*\bname\s*=\s*\"([^\"]+)\"(?:[^>]*\bspec\s*=\s*\"([^\"]*)\")?")
-_ATTR = re.compile(r"(\w+)\s*=\s*\"([^\"]*)\"")
+# Tags are read one at a time: `<name` and the attributes up to the next `<` or `>`. The
+# attribute part cannot run past the next tag, so a file of unclosed tags stays linear.
+_TAG = re.compile(r"<(plugin|platform|framework|pod)\b([^<>]*+)")
+_CLOSE_PLATFORM = "</platform>"
+_ATTR = re.compile(r"(?<![\w-])([\w-]++)\s*+=\s*+(?:\"([^\"<>]*+)\"|'([^'<>]*+)')")
+
+
+def _attrs(text: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for found in _ATTR.finditer(text):
+        value = found.group(2) if found.group(2) is not None else found.group(3)
+        out.setdefault(found.group(1), value or "")
+    return out
 
 
 def _strip_xml_comments(text: str) -> str:
-    return re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    """The text with each `<!-- ... -->` replaced by its line breaks (offsets of the rest
+    change, line numbers do not). An unclosed comment runs to the end of the file. Linear:
+    each comment is found with one `find`."""
+    parts: list[str] = []
+    i = 0
+    while True:
+        start = text.find("<!--", i)
+        if start < 0:
+            parts.append(text[i:])
+            break
+        parts.append(text[i:start])
+        end = text.find("-->", start + 4)
+        end = len(text) if end < 0 else end + 3
+        parts.append("\n" * text.count("\n", start, end))
+        i = end
+    return "".join(parts)
+
+
+def _tags(text: str, name: str) -> list[tuple[int, dict[str, str]]]:
+    return [(m.start(), _attrs(m.group(2))) for m in _TAG.finditer(text) if m.group(1) == name]
 
 
 def parse_config_xml(text: str, path: str) -> list[Dependency]:
     """Cordova `config.xml`: `<plugin name="cordova-plugin-x" spec="^1.0" />`, which are npm
     packages."""
     text = _strip_xml_comments(text)
+    lines = LineIndex(text)
     out = []
-    for match in _PLUGIN.finditer(text):
+    for start, attrs in _tags(text, "plugin"):
+        name = attrs.get("name")
+        if not name:
+            continue
         out.append(
             Dependency(
                 Ecosystem.NPM,
-                match.group(1),
-                match.group(2) or None,
-                f"{path}:{text.count(chr(10), 0, match.start()) + 1}",
+                name,
+                attrs.get("spec") or None,
+                f"{path}:{lines.line(start)}",
                 "config.xml plugin",
                 Scope.RUNTIME,
                 configuration="plugin",
@@ -341,8 +385,36 @@ def parse_config_xml(text: str, path: str) -> list[Dependency]:
 
 def plugin_id(text: str) -> str | None:
     """The `id` of a plugin.xml's root `<plugin>` element."""
-    match = re.search(r"<plugin\b[^>]*?\bid\s*=\s*[\"']([^\"']+)[\"']", _strip_xml_comments(text))
-    return match.group(1) if match else None
+    for _, attrs in _tags(_strip_xml_comments(text), "plugin"):
+        if attrs.get("id"):
+            return attrs["id"]
+    return None
+
+
+def _platform_sections(text: str) -> list[tuple[str, int, int]]:
+    """(platform name, start, end) of each `<platform name="x">` section. A section ends at
+    its `</platform>` or at the next `<platform`, whichever comes first, so sections never
+    overlap and each byte is read once."""
+    opens = [
+        (m.end(), _attrs(m.group(2)).get("name", ""))
+        for m in _TAG.finditer(text)
+        if m.group(1) == "platform"
+    ]
+    closes: list[int] = []
+    i = text.find(_CLOSE_PLATFORM)
+    while i >= 0:
+        closes.append(i)
+        i = text.find(_CLOSE_PLATFORM, i + len(_CLOSE_PLATFORM))
+    sections = []
+    for k, (start, name) in enumerate(opens):
+        end = len(text)
+        if k + 1 < len(opens):
+            end = opens[k + 1][0]
+        nxt = bisect.bisect_left(closes, start)
+        if nxt < len(closes):
+            end = min(end, closes[nxt])
+        sections.append((name, start, end))
+    return sections
 
 
 def parse_plugin_xml(text: str, path: str) -> list[Dependency]:
@@ -350,44 +422,42 @@ def parse_plugin_xml(text: str, path: str) -> list[Dependency]:
     iOS `<pod name="X" spec="1.0" />` entries. Whether the plugin is installed is decided by the
     caller (from package.json and config.xml)."""
     text = _strip_xml_comments(text)
+    lines = LineIndex(text)
     out = []
-    for platform in _PLATFORM.finditer(text):
-        name, body = platform.group(1), platform.group(2)
-        offset = platform.start(2)
-        for framework in _FRAMEWORK.finditer(body):
-            attrs = dict(_ATTR.findall(framework.group(1)))
-            parsed = parse_coordinate(attrs.get("src", ""))
-            if name != "android" or parsed is None or attrs.get("custom") == "true":
-                continue
-            line = text.count("\n", 0, offset + framework.start()) + 1
-            out.append(
-                Dependency(
-                    Ecosystem.MAVEN,
-                    parsed[0],
-                    parsed[1],
-                    f"{path}:{line}",
-                    "plugin.xml framework",
-                    Scope.RUNTIME,
-                    configuration="framework",
-                    direct=True,
-                    platform="android",
+    for name, start, end in _platform_sections(text):
+        for found in _TAG.finditer(text, start, end):
+            tag, attrs = found.group(1), _attrs(found.group(2))
+            if tag == "framework":
+                parsed = parse_coordinate(attrs.get("src", ""))
+                if name != "android" or parsed is None or attrs.get("custom") == "true":
+                    continue
+                out.append(
+                    Dependency(
+                        Ecosystem.MAVEN,
+                        parsed[0],
+                        parsed[1],
+                        f"{path}:{lines.line(found.start())}",
+                        "plugin.xml framework",
+                        Scope.RUNTIME,
+                        configuration="framework",
+                        direct=True,
+                        platform="android",
+                    )
                 )
-            )
-        for pod in _POD.finditer(body):
-            line = text.count("\n", 0, offset + pod.start()) + 1
-            out.append(
-                Dependency(
-                    Ecosystem.POD,
-                    pod.group(1),
-                    pod.group(2) or None,
-                    f"{path}:{line}",
-                    "plugin.xml pod",
-                    Scope.RUNTIME,
-                    configuration="pod",
-                    direct=True,
-                    platform="ios",
+            elif tag == "pod" and attrs.get("name"):
+                out.append(
+                    Dependency(
+                        Ecosystem.POD,
+                        attrs["name"],
+                        attrs.get("spec") or None,
+                        f"{path}:{lines.line(found.start())}",
+                        "plugin.xml pod",
+                        Scope.RUNTIME,
+                        configuration="pod",
+                        direct=True,
+                        platform="ios",
+                    )
                 )
-            )
     return out
 
 

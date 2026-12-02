@@ -1,11 +1,15 @@
 """Scan options: from command-line flags, then a `sdklens.toml` config file, then defaults.
 
-The config file is found with `--config PATH`, else `sdklens.toml` in the current folder, else
-`sdklens.toml` next to the first scanned path. docs/configuration.md describes every key.
+The config file is `--config PATH`, else `sdklens.toml` in the current folder. A config file
+next to the scanned app or project is never read: whoever supplies the input would control
+the registry, the filters and which other files are read. Paths in a config file (`registry`,
+`source`, `gradle_deps`) are relative to the config file. docs/configuration.md describes
+every key.
 """
 
 from __future__ import annotations
 
+import hashlib
 import tomllib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -45,6 +49,11 @@ class Options:
     config: Path | None  # the config file used, if any
     source: Path | None = None  # the project folder to read as source (--source)
     gradle_deps: Path | None = None  # a saved `gradlew dependencies` report (--gradle-deps)
+    config_sha256: str | None = None  # of the config file's bytes, for the run manifest
+    # What the config file set that changes which files are read, in plain words, for stderr:
+    # ("registry", path), ("source", path), ("gradle_deps", path).
+    from_config: tuple[tuple[str, Path], ...] = ()
+    config_found: bool = False  # True when the config was found in the current folder
 
 
 def split_list(text: str) -> list[str]:
@@ -52,18 +61,15 @@ def split_list(text: str) -> list[str]:
     return [part.strip() for part in text.split(",") if part.strip()]
 
 
-def find_config(explicit: Path | None, scanned: Sequence[Path], cwd: Path) -> Path | None:
+def find_config(explicit: Path | None, cwd: Path) -> Path | None:
+    """`--config`, else `sdklens.toml` in the current folder, else none. Never a file next to
+    the scanned input."""
     if explicit is not None:
         if not explicit.is_file():
-            raise ConfigError(f"config file not found: {explicit}")
+            raise ConfigError(f"config file not found (or not a regular file): {explicit}")
         return explicit
-    candidates = [cwd / CONFIG_NAME]
-    if scanned:
-        candidates.append(scanned[0].resolve().parent / CONFIG_NAME)
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    return None
+    candidate = cwd / CONFIG_NAME
+    return candidate if candidate.is_file() else None
 
 
 def _string_list(path: Path, key: str, value: Any) -> list[str]:
@@ -74,15 +80,40 @@ def _string_list(path: Path, key: str, value: Any) -> list[str]:
     raise ConfigError(f"{path}: `{key}` must be a list of strings")
 
 
+MAX_CONFIG = 1 << 20  # a config file is a few lines
+
+
 def read_config(path: Path) -> dict[str, Any]:
     """The config file's values, checked for unknown keys and types (not yet for values)."""
+    data = _load_toml(path, _config_bytes(path))
+    return _values(path, data)
+
+
+def _config_bytes(path: Path) -> bytes:
     try:
         with path.open("rb") as handle:
-            data = tomllib.load(handle)
-    except tomllib.TOMLDecodeError as e:
-        raise ConfigError(f"{path}: not valid TOML: {e}") from e
+            raw = handle.read(MAX_CONFIG + 1)
     except OSError as e:
         raise ConfigError(f"cannot read {path}: {e.strerror or e}") from e
+    if len(raw) > MAX_CONFIG:
+        raise ConfigError(f"{path}: larger than {MAX_CONFIG >> 10} KiB; not a config file")
+    return raw
+
+
+def _load_toml(path: Path, raw: bytes) -> dict[str, Any]:
+    try:
+        return tomllib.loads(raw.decode("utf-8"))
+    except tomllib.TOMLDecodeError as e:
+        raise ConfigError(f"{path}: not valid TOML: {e}") from e
+    except UnicodeDecodeError as e:
+        raise ConfigError(f"{path}: not UTF-8 text") from e
+    except RecursionError:
+        raise ConfigError(f"{path}: nested too deeply to be a config file") from None
+    except ValueError as e:
+        raise ConfigError(f"{path}: not valid TOML: {e}") from e
+
+
+def _values(path: Path, data: dict[str, Any]) -> dict[str, Any]:
     unknown = sorted(set(data) - set(KEYS))
     if unknown:
         raise ConfigError(
@@ -115,12 +146,16 @@ def _check(where: str, key: str, values: Sequence[str], allowed: Sequence[str]) 
 def resolve(
     flags: Mapping[str, Any],
     report_names: Sequence[str],
-    scanned: Sequence[Path],
     cwd: Path,
 ) -> Options:
     """Flags (None when not given) win over the config file, which wins over defaults."""
-    config_path = find_config(flags.get("config"), scanned, cwd)
-    config = read_config(config_path) if config_path else {}
+    config_path = find_config(flags.get("config"), cwd)
+    config: dict[str, Any] = {}
+    digest = None
+    if config_path is not None:
+        raw = _config_bytes(config_path)
+        digest = hashlib.sha256(raw).hexdigest()
+        config = _values(config_path, _load_toml(config_path, raw))
 
     def pick(key: str, default: Any) -> tuple[Any, str]:
         if flags.get(key) is not None:
@@ -143,6 +178,11 @@ def resolve(
     registry, _ = pick("registry", None)
     source, _ = pick("source", None)
     gradle_deps, _ = pick("gradle_deps", None)
+    from_config = tuple(
+        (key, config[key])
+        for key in ("registry", "source", "gradle_deps")
+        if key in config and flags.get(key) is None
+    )
     return Options(
         reports=tuple(reports),
         formats=tuple(formats),
@@ -152,4 +192,7 @@ def resolve(
         config=config_path,
         source=source,
         gradle_deps=gradle_deps,
+        config_sha256=digest,
+        from_config=from_config,
+        config_found=config_path is not None and flags.get("config") is None,
     )

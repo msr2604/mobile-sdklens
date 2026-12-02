@@ -4,10 +4,10 @@ fallback when there is no lock file)."""
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from sdklens.core.source import Dependency, Ecosystem, Scope
+from sdklens.inputs.source.lines import yaml_keys
 from sdklens.inputs.source.yamlish import loads
 
 _LOCK_SCOPES = {
@@ -18,12 +18,9 @@ _LOCK_SCOPES = {
 }
 
 
-def _line(lines: list[str], name: str) -> int:
-    pattern = re.compile(rf"^\s{{2}}{re.escape(name)}:(?:\s|$)")
-    for number, line in enumerate(lines, 1):
-        if pattern.match(line):
-            return number
-    return 0
+def _lines(text: str) -> dict[str, int]:
+    """The first line of each key indented by two spaces: the package entries."""
+    return {key: line for (indent, key), line in yaml_keys(text)[0].items() if indent == 2}
 
 
 def parse_pubspec_lock(text: str, path: str) -> list[Dependency]:
@@ -31,7 +28,7 @@ def parse_pubspec_lock(text: str, path: str) -> list[Dependency]:
     data = loads(text)
     if not isinstance(data, dict) or not isinstance(data.get("packages"), dict):
         raise ValueError("no packages section")
-    lines = text.splitlines()
+    lines = _lines(text)
     out = []
     for name, entry in data["packages"].items():
         if not isinstance(entry, dict) or entry.get("source") == "sdk":
@@ -44,7 +41,7 @@ def parse_pubspec_lock(text: str, path: str) -> list[Dependency]:
                 Ecosystem.PUB,
                 name,
                 str(version) if version else None,
-                f"{path}:{_line(lines, name)}",
+                f"{path}:{lines.get(name, 0)}",
                 "pubspec.lock",
                 scope,
                 locked=True,
@@ -72,7 +69,7 @@ def parse_pubspec_yaml(text: str, path: str) -> tuple[list[Dependency], str | No
     data = loads(text)
     if not isinstance(data, dict):
         raise ValueError("not a YAML mapping")
-    lines = text.splitlines()
+    lines = _lines(text)
     out = []
     for section, scope in (("dependencies", Scope.RUNTIME), ("dev_dependencies", Scope.DEV)):
         entries = data.get(section)
@@ -87,7 +84,7 @@ def parse_pubspec_yaml(text: str, path: str) -> tuple[list[Dependency], str | No
                     Ecosystem.PUB,
                     name,
                     version,
-                    f"{path}:{_line(lines, name)}",
+                    f"{path}:{lines.get(name, 0)}",
                     "pubspec.yaml",
                     scope,
                     configuration=section,

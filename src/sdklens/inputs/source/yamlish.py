@@ -5,12 +5,15 @@ double-quoted scalars, `#` comments, empty flow collections (`{}`, `[]`), simple
 collections (`[a, b]`, `{a: 1}`) and block scalars (`|`, `>`), which are kept as text. Every
 scalar stays a string. Anchors, aliases, tags and multi-document files are not supported: the
 files sdklens reads (pubspec.yaml, pubspec.lock, Podfile.lock, pnpm-lock.yaml, yarn berry
-yarn.lock) do not use them. It raises YamlError on anything it cannot read.
+yarn.lock) do not use them. It raises YamlError on anything it cannot read, including
+nesting deeper than MAX_DEPTH levels (real lock files nest a handful).
 """
 
 from __future__ import annotations
 
 from typing import Any
+
+MAX_DEPTH = 64  # nested mappings, sequences and flow collections, at most
 
 
 class YamlError(ValueError):
@@ -66,19 +69,21 @@ def _split_flow(body: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
-def _scalar(text: str) -> Any:
+def _scalar(text: str, depth: int = 0) -> Any:
     text = text.strip()
     if text in ("", "~", "null"):
         return None
+    if text[0] in "[{" and depth >= MAX_DEPTH:
+        raise YamlError(f"flow collections nested more than {MAX_DEPTH} levels")
     if text.startswith("[") and text.endswith("]"):
-        return [_scalar(p) for p in _split_flow(text[1:-1])]
+        return [_scalar(p, depth + 1) for p in _split_flow(text[1:-1])]
     if text.startswith("{") and text.endswith("}"):
         out: dict[str, Any] = {}
         for part in _split_flow(text[1:-1]):
             key, value = _split_key(part)
             if key is None:
                 raise YamlError(f"cannot read flow mapping entry {part!r}")
-            out[key] = _scalar(value)
+            out[key] = _scalar(value, depth + 1)
         return out
     return _unquote(text)
 
@@ -114,6 +119,7 @@ class _Parser:
                 self.lines.append((len(content) - len(content.lstrip()), stripped, i + 1))
             i += 1
         self.pos = 0
+        self.depth = 0
 
     def parse(self) -> Any:
         if not self.lines:
@@ -128,6 +134,12 @@ class _Parser:
         if content == "-" or content.startswith("- "):
             return self._sequence(indent)
         return self._mapping(indent)
+
+    def _enter(self) -> None:
+        if self.depth >= MAX_DEPTH:
+            number = self.lines[min(self.pos, len(self.lines) - 1)][2]
+            raise YamlError(f"line {number}: nested more than {MAX_DEPTH} levels")
+        self.depth += 1
 
     def _block_scalar(self, indent: int) -> str:
         parts = []
@@ -151,6 +163,7 @@ class _Parser:
         return None
 
     def _mapping(self, indent: int) -> dict[str, Any]:
+        self._enter()
         out: dict[str, Any] = {}
         while self.pos < len(self.lines):
             line_indent, content, number = self.lines[self.pos]
@@ -165,9 +178,11 @@ class _Parser:
                 raise YamlError(f"line {number}: expected `key: value`")
             self.pos += 1
             out[key] = self._value_after(rest, indent)
+        self.depth -= 1
         return out
 
     def _sequence(self, indent: int) -> list[Any]:
+        self._enter()
         out: list[Any] = []
         while self.pos < len(self.lines):
             line_indent, content, number = self.lines[self.pos]
@@ -185,6 +200,7 @@ class _Parser:
             else:
                 self.pos += 1
                 out.append(self._value_after(rest, indent))
+        self.depth -= 1
         return out
 
 

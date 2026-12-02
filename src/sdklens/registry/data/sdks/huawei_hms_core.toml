@@ -1,0 +1,162 @@
+id = "huawei_hms_core"
+name = "Huawei HMS Core SDK"
+category = "platform"
+platforms = ["android"]
+
+[signals]
+android_packages = ["com.huawei.hms"]
+android_manifest = ["com.huawei.hms.client.appid"]
+lockfile_names = ["maven:com.huawei.hms:base"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Huawei Software Technologies Co., Ltd."
+statement = "Huawei's Statement About HUAWEI Developers and Privacy (published 2026-11-13) names Huawei Software Technologies Co., Ltd., 'a Huawei subsidiary incorporated in the People's Republic of China', as contracting entity and controller for Chinese-mainland accounts."
+scope = "Chinese-mainland accounts"
+source_url = "https://developer.huawei.com/consumer/en/devservice/term"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Aspiegel SE"
+statement = "The same Huawei statement names Aspiegel SE, 'a Huawei subsidiary incorporated in Ireland', as contracting entity and controller for accounts in Part II regions."
+scope = "Accounts in Exhibit A Part II regions"
+source_url = "https://developer.huawei.com/consumer/en/devservice/term"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Huawei Services (Hong Kong) Co., Limited"
+statement = "The same Huawei statement names Huawei Services (Hong Kong) Co., Limited, 'a Huawei subsidiary incorporated in Hong Kong (China)', as contracting entity and controller for Part III regions."
+scope = "Accounts in Exhibit A Part III regions"
+source_url = "https://developer.huawei.com/consumer/en/devservice/term"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Huawei Investment & Holding Co., Ltd."
+statement = "Huawei Investment & Holding's 2024 Annual Report, note 32(b), lists Huawei Software Technologies Co., Ltd. (Chinese mainland) as a major subsidiary with 100% ownership interest in 2024 and 2023."
+scope = "Huawei Software Technologies Co., Ltd."
+entity_id = "300300FKO0ZSE9WAE939"
+control_type = "equity"
+source_url = "https://www.huawei.com/minisite/annual-report-download/annual_report_2024_en.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+as_of = 2024-12-31
+confidence = "medium"
+
+[[facts]]
+id = "annual_report_100pct"
+field = "ownership_percent"
+value = "100%"
+statement = "Huawei's 2024 Annual Report note 32(b) shows 100% group ownership interest in both Huawei Technologies Co., Ltd. and Huawei Software Technologies Co., Ltd."
+scope = "Huawei Investment & Holding in Huawei Technologies Co., Ltd. and Huawei Software Technologies Co., Ltd."
+entity_id = "300300FKO0ZSE9WAE939"
+conflicts_with = ["gleif_no_parent"]
+source_url = "https://www.huawei.com/minisite/annual-report-download/annual_report_2024_en.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+as_of = 2024-12-31
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Union of Huawei Investment & Holding Co., Ltd."
+statement = "Huawei Investment & Holding's 2025 Annual Report says the Company's ultimate controlling party is the Union of Huawei Investment & Holding Co., Ltd. (the Union), and that the shareholders are the Union and Mr. Ren Zhengfei."
+scope = "Huawei Investment & Holding Co., Ltd."
+note = "The Union is the employee shareholding union. The report is audited (KPMG) and published on Huawei's own site; Huawei is not listed, so it is not a regulator filing."
+source_url = "https://www-file.huawei.com/dam/asset/view/dec782afd1544f558c32fc76e3141334.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "300300FKO0ZSE9WAE939"
+statement = "GLEIF lists LEI 300300FKO0ZSE9WAE939 for 华为投资控股有限公司 (Huawei Investment & Holding Co., Ltd.), jurisdiction CN, Shenzhen, status LAPSED."
+scope = "Huawei Investment & Holding Co., Ltd."
+entity_id = "300300FKO0ZSE9WAE939"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/300300FKO0ZSE9WAE939"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2023-02-21
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "300300G4NLFHF8PDPY52"
+statement = "GLEIF lists LEI 300300G4NLFHF8PDPY52 for 华为技术有限公司 (Huawei Technologies Co., Ltd.), jurisdiction CN, Bantian, Longgang, Shenzhen, status ISSUED."
+scope = "Huawei Technologies Co., Ltd."
+entity_id = "300300G4NLFHF8PDPY52"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/300300G4NLFHF8PDPY52"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+id = "gleif_no_parent"
+field = "parent"
+value = "No consolidating parent reported (GLEIF: NON_CONSOLIDATING)"
+statement = "GLEIF reports reporting exception NON_CONSOLIDATING for the direct accounting-consolidation parent of 华为技术有限公司 (Huawei Technologies Co., Ltd.)."
+scope = "Huawei Technologies Co., Ltd."
+conflicts_with = ["annual_report_100pct"]
+note = "Huawei's 2024 annual report consolidates this company as a 100% subsidiary."
+source_url = "https://api.gleif.org/api/v1/lei-records/300300G4NLFHF8PDPY52/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Huawei's developer privacy statement gives the places of incorporation as PRC, Ireland and Hong Kong (China) for the three contracting entities."
+scope = "Huawei Software Technologies Co., Ltd."
+source_url = "https://developer.huawei.com/consumer/en/devservice/term"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "Huawei's developer privacy statement gives the places of incorporation as PRC, Ireland and Hong Kong (China) for the three contracting entities."
+scope = "Aspiegel SE"
+source_url = "https://developer.huawei.com/consumer/en/devservice/term"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "HK"
+statement = "Huawei's developer privacy statement gives the places of incorporation as PRC, Ireland and Hong Kong (China) for the three contracting entities."
+scope = "Huawei Services (Hong Kong) Co., Limited"
+source_url = "https://developer.huawei.com/consumer/en/devservice/term"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Huawei Investment & Holding's 2025 Annual Report says the Company's registered office is at Building 1, Zone B, Huawei Base, Bantian, Longgang District, Shenzhen, PRC."
+scope = "Huawei Investment & Holding Co., Ltd."
+entity_id = "300300FKO0ZSE9WAE939"
+note = "A registered office; the report does not call it a headquarters. Audited report on Huawei's own site, not a regulator filing."
+source_url = "https://www-file.huawei.com/dam/asset/view/dec782afd1544f558c32fc76e3141334.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "medium"

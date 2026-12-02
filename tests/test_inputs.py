@@ -15,7 +15,7 @@ from sdklens.core import (
     UnreadableInputError,
     UnsupportedInputError,
 )
-from sdklens.inputs.binary import detect, scan
+from sdklens.inputs.binary import detect, scan_app
 
 
 class FakeExtractor:
@@ -80,7 +80,7 @@ def test_ios_app_folder_is_detected_but_not_read_yet(tmp_path: Path) -> None:
     folder = _empty_dir(tmp_path / "My.app")
     assert detect([folder])[0] is InputKind.IOS_APP
     with pytest.raises(UnsupportedInputError, match="cannot read ios_app"):
-        scan([folder], ExtractorTable([FakeExtractor()]))
+        scan_app([folder], ExtractorTable([FakeExtractor()]))
 
 
 def test_mixed_files_are_refused(tmp_path: Path) -> None:
@@ -93,10 +93,11 @@ def test_mixed_files_are_refused(tmp_path: Path) -> None:
 def test_scan_dispatches_to_registered_extractor(tmp_path: Path) -> None:
     fake = FakeExtractor()
     one = apk(tmp_path / "one.apk", manifest_tree())
-    scan([one], ExtractorTable([fake]))
+    app, frameworks = scan_app([one], ExtractorTable([fake]))
     assert fake.calls == [((one,), InputKind.APK)]
+    assert frameworks == ()  # the fake extractor hands out no files
     with pytest.raises(UnsupportedInputError, match="cannot read aab"):
-        scan([aab(tmp_path / "b.aab", manifest_tree())], ExtractorTable([fake]))
+        scan_app([aab(tmp_path / "b.aab", manifest_tree())], ExtractorTable([fake]))
 
 
 def test_table_refuses_two_extractors_for_one_kind() -> None:

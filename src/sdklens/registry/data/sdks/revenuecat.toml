@@ -1,0 +1,61 @@
+id = "revenuecat"
+name = "RevenueCat Purchases SDK"
+category = "payments"
+platforms = ["android", "ios"]
+
+# Signals checked against com.revenuecat.purchases:purchases 11.5.0 (Maven Central AAR), the
+# RevenueCat / RevenueCatUI 5.106.0 podspecs, the purchases-ios source (@objc(RCPurchases)), and
+# the vendor-published Flutter (publisher revenuecat.com) and React Native packages.
+[signals]
+android_packages = ["com.revenuecat.purchases"]
+android_manifest = ["com.revenuecat.purchases.amazon.purchasing.ProxyAmazonBillingActivity"]
+ios_frameworks = ["RevenueCat", "RevenueCatUI"]
+ios_bundles = ["RevenueCat_RevenueCatUI.bundle"]
+# "RC" is too short; RCPurchases is the ObjC name of the main Purchases class.
+ios_objc_prefixes = ["RCPurchases"]
+lockfile_names = [
+    "maven:com.revenuecat.purchases:purchases",
+    "maven:com.revenuecat.purchases:purchases-ui",
+    "maven:com.revenuecat.purchases:*",  # every artifact of the group (purchases-kmp-core...)
+    "pod:RevenueCat",
+    "pod:RevenueCatUI",
+    "spm:purchases-ios",
+    "spm:purchases-ios-spm",
+    "pub:purchases_flutter",
+    "pub:purchases_ui_flutter",
+    "npm:react-native-purchases",
+    "npm:react-native-purchases-ui",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "RevenueCat, Inc."
+statement = "RevenueCat's terms name 'RevenueCat, Inc. a Delaware corporation with a place of business at 1032 E Brandon Blvd #3003, Brandon, FL 33511'."
+note = "No GLEIF LEI was found for RevenueCat, Inc."
+source_url = "https://www.revenuecat.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "RevenueCat's terms describe RevenueCat, Inc. as a Delaware corporation."
+scope = "RevenueCat, Inc. (Delaware)"
+source_url = "https://www.revenuecat.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "RevenueCat's terms give RevenueCat, Inc.'s place of business as 1032 E Brandon Blvd #3003, Brandon, FL 33511."
+scope = "RevenueCat, Inc."
+source_url = "https://www.revenuecat.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"

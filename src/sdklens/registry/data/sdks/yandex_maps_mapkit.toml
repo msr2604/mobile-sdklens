@@ -1,0 +1,150 @@
+id = "yandex_maps_mapkit"
+name = "Yandex MapKit SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals:
+#   https://yandex.com/maps-api/docs/mapkit/android/generated/getting_started.html
+#     (com.yandex.android:maps.mobile, classes under com.yandex.mapkit)
+#   https://yandex.com/maps-api/docs/mapkit/ios/generated/getting_started.html (pod YandexMapsMobile, YMK classes)
+[signals]
+android_packages = ["com.yandex.mapkit"]
+ios_frameworks = ["YandexMapsMobile"]
+ios_objc_prefixes = ["YMK"]
+lockfile_names = ["maven:com.yandex.android:maps.mobile", "pod:YandexMapsMobile"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "YANDEX LLC (ООО «ЯНДЕКС»)"
+statement = "The Terms of Use for Yandex Maps Specific Services (published 2026-06-15), which define Mobile SDK MapKit as a Service, name YANDEX LLC as 'Yandex'."
+entity_id = "253400QS6NB20B1EVG74"
+source_url = "https://yandex.ru/legal/maps_api/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "ownership_percent"
+value = "No more than 10% of ordinary shares per holder without consent"
+statement = "МКПАО «ЯНДЕКС»'s 2025 IFRS statements say its charter limits holdings of ordinary shares to no more than 10% without the consent of the holder of the type-A preferred share."
+scope = "Holders of МКПАО «ЯНДЕКС» ordinary shares"
+note = "The statements name no controlling party."
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "253400QS6NB20B1EVG74"
+statement = "GLEIF lists LEI 253400QS6NB20B1EVG74 for ООО «ЯНДЕКС» (YANDEX LLC), jurisdiction RU, registration 1027700229193, ul. Lva Tolstogo 16, Moscow."
+scope = "YANDEX LLC"
+entity_id = "253400QS6NB20B1EVG74"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+
+[[facts]]
+field = "parent"
+value = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+statement = "MKPAO Yandex's audited consolidated IFRS statements for 2025 list ООО «ЯНДЕКС» (Russian Federation) as a significant subsidiary with a 100% interest at 31 Dec 2025 and 2024."
+scope = "YANDEX LLC"
+entity_id = "yandex-mkpao"
+control_type = "equity"
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+
+[[facts]]
+field = "ownership_percent"
+value = "100%"
+statement = "MKPAO Yandex's 2025 IFRS statements report a 100% ownership interest in ООО «ЯНДЕКС» at 31 December 2025."
+scope = "МКПАО «ЯНДЕКС» in YANDEX LLC"
+entity_id = "yandex-mkpao"
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+
+[[facts]]
+field = "ultimate_parent"
+value = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+statement = "MKPAO Yandex's 2025 IFRS statements say it was formed in December 2023 under Russian law, is registered in Kaliningrad, and has had shares trading on the Moscow Exchange (YDEX) since July 2024."
+entity_id = "yandex-mkpao"
+note = "Top of the consolidated group. The report names no controlling party."
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "YANDEX LLC (GLEIF jurisdiction RU) and MKPAO Yandex (registered at Kaliningrad per its 2025 IFRS report) are both Russian companies."
+scope = "YANDEX LLC and МКПАО «ЯНДЕКС»"
+entity_id = "253400QS6NB20B1EVG74"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "GLEIF lists YANDEX LLC's headquarters address in Moscow, RU."
+scope = "YANDEX LLC"
+entity_id = "253400QS6NB20B1EVG74"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+
+[[facts]]
+field = "parent"
+value = "A parent with no LEI (GLEIF: NO_LEI)"
+statement = "GLEIF reports reporting exception NO_LEI for both the direct and ultimate parent of YANDEX LLC."
+scope = "YANDEX LLC"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+
+[[facts]]
+field = "ultimate_parent"
+value = "Yandex N.V. (now Nebius Group N.V.)"
+statement = "Yandex N.V.'s 6-K of 2024-07-15 announces the final closing of the sale of its Russia-based businesses, disposing of its remaining ~28% stake; 'All connections with Russia have now been severed.'"
+scope = "YANDEX LLC"
+entity_id = "549300GGZHJ5Q1B18P93"
+valid_to = 2024-07-15
+note = "Former ultimate parent. It has had no interest since 2024-07-15. The buyer was 'Consortium.First', a closed-end fund managed by Solid Management; Yandex N.V.'s 6-K of 2024-02-05 said none of the consortium's members would have a controlling stake."
+source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000151384524000018/yndx-20240715xex99d1.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+
+[[facts]]
+field = "lei"
+value = "549300GGZHJ5Q1B18P93"
+statement = "GLEIF lists LEI 549300GGZHJ5Q1B18P93 for Nebius Group N.V. (other name Yandex N.V.), jurisdiction NL, Amsterdam."
+scope = "Nebius Group N.V. (formerly Yandex N.V.), former ultimate parent"
+entity_id = "549300GGZHJ5Q1B18P93"
+valid_to = 2024-07-15
+source_url = "https://api.gleif.org/api/v1/lei-records/549300GGZHJ5Q1B18P93"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

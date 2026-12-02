@@ -1,0 +1,68 @@
+name: release
+
+# Builds the sdist and wheel when a version tag (v0.1.0, v0.2.0, ...) is pushed, checks them, and
+# publishes them to PyPI with trusted publishing (OIDC; no API token is stored in the repo).
+#
+# Before the first release, the repository owner must:
+#   1. On PyPI, add a trusted publisher for the project "sdklens": owner msr2604, repository
+#      mobile-sdklens, workflow release.yml, environment pypi
+#      (https://docs.pypi.org/trusted-publishers/adding-a-publisher/; for a project that does
+#      not exist yet, use a "pending publisher").
+#   2. In GitHub, create the environment "pypi" (Settings > Environments), ideally with required
+#      reviewers so each publish waits for approval.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Check the wheel works outside the checkout, and matches the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP"
+          version="$("$RUNNER_TEMP/smoke/bin/python" -c 'import sdklens; print(sdklens.__version__)')"
+          if [ "v$version" != "$TAG" ]; then
+            echo "Tag $TAG does not match the package version $version" >&2
+            exit 1
+          fi
+          "$RUNNER_TEMP/smoke/bin/sdklens" registry validate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/sdklens/
+    permissions:
+      id-token: write   # trusted publishing; also signs the PEP 740 attestations
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3

@@ -1,0 +1,91 @@
+id = "microsoft_app_center"
+name = "Microsoft App Center SDK"
+category = "crash"
+platforms = ["android", "ios"]
+
+# Where the SDK sends data. For self-hostable SDKs the owner's country says little about where
+# an app's data goes: that depends on who runs the server.
+[hosting]
+modes = ["vendor_cloud"]
+statement = "App Center is a Microsoft-run service; it retired on 2025-03-31, with Analytics and Diagnostics extended to the end of March 2027."
+source_url = "https://learn.microsoft.com/en-us/appcenter/retirement"
+retrieved = 2026-12-02
+
+[signals]
+android_packages = ["com.microsoft.appcenter"]
+android_manifest = [
+    "com.microsoft.appcenter.distribute.DeepLinkActivity",
+    "com.microsoft.appcenter.distribute.install.ReleaseInstallerActivity",
+]
+ios_frameworks = ["AppCenter", "AppCenterCrashes", "AppCenterAnalytics", "AppCenterDistribute"]
+ios_objc_prefixes = ["MSAC"]
+lockfile_names = [
+    "maven:com.microsoft.appcenter:appcenter",
+    "maven:com.microsoft.appcenter:appcenter-crashes",
+    "maven:com.microsoft.appcenter:appcenter-analytics",
+    "maven:com.microsoft.appcenter:appcenter-distribute",
+    "pod:AppCenter",
+    "spm:appcenter-sdk-apple",
+    "npm:appcenter",
+    "npm:appcenter-crashes",
+    "npm:appcenter-analytics",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Microsoft Corporation"
+statement = "The App Center SDK for Android licence file reads 'Visual Studio App Center SDK for Android' and 'Copyright (c) Microsoft Corporation'."
+entity_id = "INR2EJN1ERAN0W5ZP974"
+note = "Microsoft Learn says Visual Studio App Center was retired on 2025-03-31; support for the Analytics & Diagnostics features was extended, most recently (update of 2026-04-15) to the end of March 2027. Source: https://learn.microsoft.com/en-us/appcenter/retirement"
+source_url = "https://github.com/microsoft/appcenter-sdk-android/blob/develop/license.txt"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Microsoft Corporation"
+statement = "Microsoft Learn states that Visual Studio App Center was scheduled for retirement on 2025-03-31, and (update of 2026-04-15) that App Center Analytics & Diagnostics will be supported until the end of March 2027."
+entity_id = "INR2EJN1ERAN0W5ZP974"
+note = "Retired service: other App Center features ended after 2025-03-31."
+source_url = "https://learn.microsoft.com/en-us/appcenter/retirement"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "INR2EJN1ERAN0W5ZP974"
+statement = "GLEIF lists LEI INR2EJN1ERAN0W5ZP974 for MICROSOFT CORPORATION, jurisdiction US-WA, headquarters Redmond, status ISSUED."
+scope = "Microsoft Corporation"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SEC EDGAR lists Microsoft Corp (CIK 789019) with state of incorporation WA and business address in Redmond, WA."
+scope = "Microsoft Corporation (Washington)"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+source_url = "https://data.sec.gov/submissions/CIK0000789019.json"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF gives Microsoft Corporation's headquarters address in Redmond, US."
+scope = "Microsoft Corporation"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+source_url = "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

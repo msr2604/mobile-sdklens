@@ -1,0 +1,84 @@
+# Using sdklens in CI
+
+## GitHub Action
+
+The action at the root of this repository installs sdklens, scans one app or project, writes
+SARIF, and uploads it to GitHub code scanning. Results then appear under the repository's
+**Security > Code scanning** tab and on pull requests.
+
+```yaml
+name: sdklens
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write      # upload SARIF
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # ... build your app here, for example:
+      # - run: ./gradlew assembleRelease
+      - uses: msr2604/mobile-sdklens@v0.1.0     # better: a full commit SHA
+        with:
+          path: app/build/outputs/apk/release/app-release.apk
+          install: sdklens==0.1.0                # pin the tool version too
+```
+
+Pin the action to a commit SHA, and pin `install`, so a new release never changes your results
+without a pull request.
+
+### Inputs
+
+| Input | Default | Meaning |
+|---|---|---|
+| `path` | (required) | The app or project to scan: `.apk`, `.aab`, `.ipa`, `.app` folder, or a project folder (lock files only) |
+| `reports` | `origin,kids` | Reports to add, comma-separated. Empty for none |
+| `min-confidence` | `low` | Leave out SDKs found with a lower confidence: `low`, `medium`, `high` |
+| `fail-on` | `none` | Fail the step when the SARIF has a result at this level or above: `none` never fails, `warning` fails on warnings, `note` fails on any result |
+| `upload` | `true` | Upload the SARIF to code scanning. Set to `false` if code scanning is not available for the repository, and keep the file as an artifact instead |
+| `sarif-file` | `sdklens.sarif` | Where to write the SARIF file |
+| `python-version` | `3.13` | Python used to run sdklens (3.12 or newer) |
+| `install` | `sdklens` | What to `pip install`: a pinned version (`sdklens==0.1.0`) or a git URL |
+
+### Outputs
+
+| Output | Meaning |
+|---|---|
+| `sarif-file` | Path of the SARIF file |
+| `results` | Number of results in it |
+
+### Notes
+
+- sdklens marks results as `note` or `warning`, never `error`: findings are evidence for review.
+  With `fail-on: none` the step only fails if sdklens itself fails (exit code 1, 2 or 3).
+- Code scanning on private repositories needs GitHub Advanced Security. Without it, use
+  `upload: false` and save the SARIF with `actions/upload-artifact`.
+- SARIF locations point at the scanned file. If that file is a build output, it is not in the
+  repository, and code scanning shows the result without a line in the source.
+- Settings in a `sdklens.toml` file in the workspace are picked up as usual
+  ([configuration.md](configuration.md)). Command-line inputs from the action win.
+
+## Other CI systems
+
+sdklens is a plain command-line tool. In any CI:
+
+```sh
+python -m pip install sdklens            # or a git URL until it is on PyPI
+sdklens scan path/to/app.apk --format json,markdown,sarif -o sdklens
+# writes sdklens.json, sdklens.md and sdklens.sarif
+```
+
+GitLab, for example, can show the Markdown as a job artifact and keep the JSON for later
+comparison. Exit codes are `0` (scan ran), `1` (registry errors), `2` (usage error) and `3` (the
+app could not be read).

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import stat
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -117,8 +118,8 @@ def walk(root: Path, want_code: bool = True) -> ProjectFiles:
         for name in sorted(files):
             rel = rel_dir / name
             path = here / name
-            if path.is_symlink():
-                continue
+            if not is_regular(path):
+                continue  # symbolic links, named pipes, devices and sockets are never read
             suffix = path.suffix
             if name in DEPENDENCY_FILES:
                 found.dependency.append(rel)
@@ -140,14 +141,44 @@ def walk(root: Path, want_code: bool = True) -> ProjectFiles:
     return found
 
 
+def is_regular(path: Path) -> bool:
+    """True for a regular file that is not a symbolic link. Never opens the file."""
+    try:
+        return stat.S_ISREG(os.lstat(path).st_mode)
+    except OSError:
+        return False
+
+
+class NotRegularFile(OSError):
+    """A named pipe, device or socket where a file was expected: never opened, since reading
+    one can block forever."""
+
+    def __init__(self, path: Path) -> None:
+        super().__init__(0, "not a regular file", str(path))
+
+
+def read_bytes(path: Path, limit: int) -> bytes:
+    """The file's bytes. Only a regular file is read (a symbolic link to one is followed),
+    and it is opened without blocking, so a named pipe swapped in after the check cannot hang
+    the scan. Raises FileTooLarge, NotRegularFile or OSError."""
+    if not stat.S_ISREG(os.stat(path).st_mode):
+        raise NotRegularFile(path)
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    with os.fdopen(fd, "rb") as handle:
+        info = os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise NotRegularFile(path)
+        if info.st_size > limit:
+            raise FileTooLarge(f"{info.st_size} bytes, over the {limit} byte limit")
+        data = handle.read(limit + 1)
+    if len(data) > limit:
+        raise FileTooLarge(f"over the {limit} byte limit")
+    return data
+
+
 def read_text(path: Path, limit: int) -> str:
     """The file as text (UTF-8, bad bytes replaced). Raises FileTooLarge or OSError."""
-    size = path.stat().st_size
-    if size > limit:
-        raise FileTooLarge(f"{size} bytes, over the {limit} byte limit")
-    with path.open("rb") as handle:
-        data = handle.read(limit + 1)
-    return data.decode("utf-8", errors="replace")
+    return read_bytes(path, limit).decode("utf-8", errors="replace")
 
 
 def limit_for(name: str) -> int:

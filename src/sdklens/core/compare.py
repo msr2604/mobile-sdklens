@@ -4,14 +4,15 @@ them with a scan of the finished app.
 - `code_queries(registry)`: the settings made in code that the source input looks for.
 - `match_source(signals, registry)`: the registry SDKs the dependency files name.
 - `combine(scan, source)`: the app's scan with the source added: findings seen in both get the
-  dependency evidence (two independent kinds, so HIGH), settings made in code show what the
-  source sets, and `comparison` lists what is in one but not the other.
+  evidence of the source's *shipping* declarations (a second, independent origin; see
+  sdklens.core.confidence), settings made in code show what the source sets, and `comparison`
+  lists what is in one but not the other. Test, debug, build-only and BOM declarations add
+  neither evidence nor a version.
 - `source_only(source, registry)`: a scan result from the source alone, when no app is given.
 
-Matching uses the registry's `lockfile_names`: an exact `ecosystem:name` match, ignoring the
-version. A Maven entry may name a whole group with `maven:<group>:*`. CocoaPods subspecs match
-their pod (`Firebase/Analytics` is `Firebase`); Swift package identities and Carthage repository
-names match `spm:` entries without regard to case.
+Matching uses the registry's `lockfile_names` through the one package index every part of
+sdklens shares (sdklens.core.packages, where the rules are written down). A bill of materials
+(`platform(...)`) sets versions only, so it never matches an SDK.
 """
 
 from __future__ import annotations
@@ -21,12 +22,13 @@ import re
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 
+from sdklens.core.age import age_checks
 from sdklens.core.app import AppIdentity, InputKind
 from sdklens.core.confidence import make_finding
 from sdklens.core.evidence import Signal, SignalKind
-from sdklens.core.matcher import (
-    AGE_SIGNAL_SDKS,
-    AgeSignalCheck,
+from sdklens.core.packages import MAVEN, PackageIndex, package_index
+from sdklens.core.result import (
+    PLATFORM_UNKNOWN,
     ScanResult,
     SdkFinding,
     SettingResult,
@@ -38,7 +40,6 @@ from sdklens.core.source import (
     ComparedSdk,
     Comparison,
     Dependency,
-    Ecosystem,
     Presence,
     Scope,
     SourceResult,
@@ -64,7 +65,9 @@ MAX_EVIDENCE = 8  # evidence items per SDK from the source; JSON `source.depende
 EXPLANATIONS: dict[str, str] = {
     Presence.BOTH.value: (
         "Declared in the source and found in the finished app. The two are read "
-        "independently, so these findings are HIGH confidence."
+        "independently: a declaration that ships adds a second origin of evidence, so the "
+        "finding is HIGH confidence when the app's own evidence is strong too. A declaration "
+        "for tests, debug builds or build tools adds no evidence."
     ),
     Presence.ONLY_IN_SOURCE.value: (
         "Declared in the source but not found in the finished app. Common reasons: the build "
@@ -89,57 +92,23 @@ EXPLANATIONS: dict[str, str] = {
 # --- registry index ------------------------------------------------------------------------
 
 
-@dataclasses.dataclass
-class _Index:
-    exact: dict[str, str] = dataclasses.field(default_factory=dict)  # "pod:x" -> sdk id
-    folded: dict[str, str] = dataclasses.field(default_factory=dict)  # lower-cased spm/pod
-    maven_groups: dict[str, str] = dataclasses.field(default_factory=dict)  # group -> sdk id
-
-
-def _index(registry: Registry) -> _Index:
-    index = _Index()
-    for sdk in sorted(registry.sdks, key=lambda s: s.id):
-        for entry in sdk.signals.lockfile_names:
-            ecosystem, _, name = entry.partition(":")
-            if ecosystem == "maven" and name.endswith(":*"):
-                index.maven_groups.setdefault(name[:-2], sdk.id)
-                continue
-            index.exact.setdefault(entry, sdk.id)
-            if ecosystem in ("spm", "pod"):
-                index.folded.setdefault(f"{ecosystem}:{name.lower()}", sdk.id)
-    return index
-
-
-def _owner(index: _Index, dep: Dependency) -> str | None:
-    if dep.ecosystem is Ecosystem.MAVEN:
-        found = index.exact.get(dep.key)
-        if found is None:
-            found = index.maven_groups.get(dep.name.partition(":")[0])
-        return found
-    if dep.ecosystem is Ecosystem.POD:
-        root = dep.name.split("/", 1)[0]
-        return index.exact.get(f"pod:{root}") or index.folded.get(f"pod:{root.lower()}")
-    if dep.ecosystem is Ecosystem.SPM:
-        return index.folded.get(f"spm:{dep.name.lower()}")
-    if dep.ecosystem is Ecosystem.CARTHAGE:
-        repo = dep.name.rsplit("/", 1)[-1].removesuffix(".git")
-        return index.folded.get(f"spm:{repo.lower()}")
-    return index.exact.get(dep.key)
+def _owner(index: PackageIndex, dep: Dependency) -> str | None:
+    if dep.scope is Scope.BOM:
+        return None  # a bill of materials sets versions; it is not the SDK's code
+    return index.owner(dep.ecosystem.value, dep.name)
 
 
 # --- code settings -------------------------------------------------------------------------
 
 
-def _anchors(sdk: Sdk) -> tuple[str, ...]:
+def _anchors(sdk: Sdk, index: PackageIndex) -> tuple[str, ...]:
     """Names, one of which a file must mention for a settings call in it to count: package
     prefixes (Kotlin/Java imports), framework names (Swift/ObjC imports), and package names
     (Dart `package:x/`, JS imports, pod names)."""
     names: list[str] = [*sdk.signals.android_packages, *sdk.signals.ios_frameworks]
-    for entry in sdk.signals.lockfile_names:
-        ecosystem, _, name = entry.partition(":")
-        if ecosystem == "maven":
-            continue  # the package prefixes cover Kotlin/Java imports
-        names.append(name)
+    for package in index.names(sdk.id):
+        if package.ecosystem != MAVEN:  # the package prefixes cover Kotlin/Java imports
+            names.append(package.name)
     return tuple(dict.fromkeys(n for n in names if len(n) >= 3))
 
 
@@ -147,8 +116,9 @@ def code_queries(registry: Registry) -> tuple[CodeQuery, ...]:
     """One query per (SDK, key) for registry settings made in code (`where` starts with
     "code:")."""
     queries: dict[tuple[str, str], CodeQuery] = {}
+    index = package_index(registry)
     for sdk in sorted(registry.sdks, key=lambda s: s.id):
-        anchors = _anchors(sdk)
+        anchors = _anchors(sdk, index)
         for setting in sdk.settings:
             if setting.where.startswith("code") and anchors:
                 queries.setdefault((sdk.id, setting.key), CodeQuery(sdk.id, setting.key, anchors))
@@ -273,7 +243,7 @@ def _source_sdk(sdk: Sdk, deps: Sequence[Dependency]) -> SourceSdk:
 
 
 def match_source(signals: SourceSignals, registry: Registry) -> SourceResult:
-    index = _index(registry)
+    index = package_index(registry)
     by_sdk: dict[str, list[Dependency]] = defaultdict(list)
     for dep in signals.dependencies:
         sdk_id = _owner(index, dep)
@@ -315,10 +285,16 @@ def _only_in_build_hints(signals: SourceSignals, platform: str) -> tuple[str, ..
 
 
 def _with_source(finding: SdkFinding, item: SourceSdk) -> SdkFinding:
-    evidence = finding.evidence + item.evidence
+    """The finding with the source's evidence added: only from declarations that ship (not
+    tests, debug builds, build tools or BOMs), and the version from those only."""
+    shipping = [d for d in item.dependencies if d.ships]
+    if not shipping:
+        return finding
+    declared = _source_sdk(item.sdk, shipping)
+    evidence = finding.evidence + declared.evidence
     version, where = finding.version, finding.version_source
-    if version is None and item.version:
-        version, where = item.version, item.version_source
+    if version is None and declared.version:
+        version, where = declared.version, declared.version_source
     return dataclasses.replace(
         finding,
         finding=make_finding(finding.sdk_id, version, evidence),
@@ -435,7 +411,7 @@ def _source_settings(
     results: list[SettingResult] = []
     for item in findings:
         for setting in item.sdk.settings:
-            if platform in ("android", "ios") and setting.platform != platform:
+            if platform != PLATFORM_UNKNOWN and setting.platform != platform:
                 continue
             found = by_setting.get((item.sdk_id, setting.key))
             if found:
@@ -458,13 +434,13 @@ def source_only(source: SourceResult, registry: Registry) -> ScanResult:
     """A scan result from the source alone. Findings are the SDKs declared to ship (for the
     project's platform, when it has one); the rest are in `source.sdks`."""
     signals = source.signals
-    platform = signals.platform or "unknown"
+    platform = signals.platform or PLATFORM_UNKNOWN
     findings: list[SdkFinding] = []
     for item in source.sdks:
         deps = [
             d
             for d in item.dependencies
-            if d.ships and (platform == "unknown" or d.platform in (None, platform))
+            if d.ships and (platform == PLATFORM_UNKNOWN or d.platform in (None, platform))
         ]
         if not deps:
             continue
@@ -477,12 +453,7 @@ def source_only(source: SourceResult, registry: Registry) -> ScanResult:
             )
         )
     found = {f.sdk_id for f in findings}
-    known = {s.id for s in registry.sdks}
-    age = tuple(
-        AgeSignalCheck(sdk_id, registry.sdk(sdk_id).name, sdk_id in found)
-        for sdk_id in AGE_SIGNAL_SDKS
-        if sdk_id in known
-    )
+    age = age_checks(platform, registry, found)
     identity = AppIdentity(
         platform=platform,
         app_id=signals.app_id or _SAFE_ID.sub("_", signals.root) or "source",

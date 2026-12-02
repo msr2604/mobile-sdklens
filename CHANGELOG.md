@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to sdklens are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Three things are versioned separately:
+
+- the **tool** (this changelog, semver);
+- the **JSON output** (`schema_version`; see [docs/output-schema.md](docs/output-schema.md));
+- the **registry data** (each fact carries the date it was read).
+
+## [Unreleased]
+
+## [0.1.0] - Unreleased
+
+First public release.
+
+### Added
+
+- **Foundations.** Package skeleton with strict module boundaries checked by a test in CI; an
+  evidence model (signals, findings, confidence); the registry format and its validator
+  (`sdklens registry validate`).
+- **Android.** Scan an APK, a base APK with its split APKs, or an App Bundle. Signals from DEX
+  class names, manifest components and `<meta-data>`, permissions, `<queries>`, native libraries
+  and library version files. Data the app can reach, from permissions. SDK settings found in
+  the manifest.
+- **iOS.** Scan an `.ipa` or a `.app` folder. Embedded frameworks and their `Info.plist`,
+  privacy manifests, Objective-C class names, linked libraries, entitlements and usage
+  descriptions. An encryption check that reports what could not be read; nothing is
+  decrypted.
+- **Reports.** The `origin` report (owner, parent chain, countries, and the DOJ 28 CFR 202.601
+  and PADFA country lists) and the `kids` report (ad and tracking SDKs, child-safety settings,
+  age-signal APIs). Output as JSON (versioned schema), Markdown and SARIF 2.1.0.
+  `--reports`, `--min-confidence`, `--country-lists` and a `sdklens.toml` config file.
+- **Registry.** 77 SDKs with detection signals and settings, and sourced, dated ownership facts
+  or an explicit `owner_unknown`.
+- **React Native.** Module paths from plain JS bundles and the string table of Hermes bytecode
+  (versions 59 to 96), linked to the native SDKs found.
+- **Flutter.** `package:` URIs from the Dart snapshot, the generated plugin registrant and iOS
+  plugin frameworks.
+- **Capacitor and Cordova.** Their plugin lists.
+- **Source input.** `--source` reads Gradle lock files, version catalogs and build files, a saved
+  Gradle dependency tree (`--gradle-deps`), `Podfile.lock`, `Package.resolved`,
+  `Cartfile.resolved`, `pubspec.lock` and npm, yarn and pnpm lock files, plus some settings made
+  in code. With an app as well, it reports what is in one but not the other. A documented
+  container recipe for building from source safely.
+- **Project.** Registry data licensed CC-BY-4.0; a corrections process; CONTRIBUTING, SECURITY
+  and Code of Conduct; issue forms; a GitHub Action that uploads SARIF to code scanning; a
+  release workflow for PyPI trusted publishing; example reports.
+
+[Unreleased]: https://github.com/msr2604/mobile-sdklens/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/msr2604/mobile-sdklens/releases/tag/v0.1.0

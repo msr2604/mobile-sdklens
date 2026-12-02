@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem (private)
+    url: https://github.com/msr2604/mobile-sdklens/security/advisories/new
+    about: Please report vulnerabilities privately, not in a public issue.
+  - name: Ask for a correction privately
+    url: https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md
+    about: How to ask for a registry correction without a public issue.
+  - name: Questions and ideas
+    url: https://github.com/msr2604/mobile-sdklens/blob/main/docs/faq.md
+    about: Read the FAQ first; open a bug or detection issue if it does not answer your question.

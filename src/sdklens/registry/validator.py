@@ -24,6 +24,7 @@ from sdklens.registry.schema import (
     ControlType,
     FactConfidence,
     FactField,
+    Hosting,
     LeiStatus,
     Platform,
     SourceType,
@@ -31,12 +32,53 @@ from sdklens.registry.schema import (
 
 STALE_AFTER_DAYS = 365
 COUNTRIES_FILE = "countries.toml"
+INFO_FILE = "registry.toml"
 SDKS_DIR = "sdks"
+
+# ObjC class prefixes shorter than this collide easily with app or other library classes.
+MIN_OBJC_PREFIX = 4
+
+# Single common English words that make poor iOS framework names to match on their own: an app
+# or open-source module may use the same name. An SDK whose ios_frameworks holds one of these
+# should also list ios_bundle_ids, so a match can require the vendor's bundle id.
+GENERIC_FRAMEWORK_WORDS: frozenset[str] = frozenset(
+    {
+        "ads", "amplitude", "analytics", "app", "auth", "branch", "bridge", "bugs", "cache",
+        "clarity", "client", "config", "core", "crash", "data", "events", "feed", "glean",
+        "heap", "kit", "location", "log", "logger", "logs", "maps", "messaging", "metrics",
+        "monitor", "network", "networking", "notifications", "payments", "purchases", "push",
+        "segment", "sentry", "session", "share", "signal", "singular", "storage", "sync",
+        "tracker", "tracking", "trace", "ui", "user", "utils",
+    }
+)  # fmt: skip
 
 _ID = re.compile(r"^[a-z0-9][a-z0-9_]*$")
 _COUNTRY_CODE = re.compile(r"^[A-Z]{2}$")
+_LEI = re.compile(r"^[0-9A-Z]{18}[0-9]{2}$")
+_ENTITY_SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+_VERSION = re.compile(r"^\d{4}\.\d{1,2}\.\d+$")
+_BUNDLE_ID = re.compile(r"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+\.?$")
+_MAVEN_PART = re.compile(r"^[A-Za-z0-9_.-]+$")
+_PUB_NAME = re.compile(r"^[a-z0-9_]+$")
+_NPM_NAME = re.compile(r"^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$")
+_POD_NAME = re.compile(r"^[A-Za-z0-9_.+-]+(/[A-Za-z0-9_.+-]+)*$")
+_SPM_NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
 
-_SDK_KEYS = {"id", "name", "category", "platforms", "signals", "settings", "facts", "owner_unknown"}
+_SDK_KEYS = {
+    "id",
+    "name",
+    "category",
+    "platforms",
+    "signals",
+    "settings",
+    "facts",
+    "owner_unknown",
+    "hosting",
+}
+_HOSTING_KEYS = {"modes", "statement", "source_url", "retrieved"}
+_INFO_KEYS = {"version", "built", "shared_signal_ok", "short_objc_prefix_ok"}
+_SHARED_KEYS = {"field", "value", "sdks", "reason"}
+_SHORT_PREFIX_KEYS = {"sdk", "prefix", "reason"}
 _SETTING_KEYS = {"name", "platform", "where", "key", "safe_value", "doc_url"}
 _FACT_KEYS = {
     "field",
@@ -53,8 +95,13 @@ _FACT_KEYS = {
     "lei_status",
     "valid_from",
     "valid_to",
+    "valid_to_approx",
     "conflicts_with",
     "note",
+    "as_of",
+    "entity_id",
+    "reviewed_by",
+    "reviewed",
 }
 _LIST_KEYS = {
     "id",
@@ -248,10 +295,21 @@ def _optional_fact_keys(
             out.error(file, f"{where}: 'control_type' is only for parent and ultimate_parent facts")
     if "lei_status" in fact:
         out.choice(file, where, fact, "lei_status", {s.value for s in LeiStatus})
-        if field is not None and field != FactField.LEI:
-            out.error(file, f"{where}: 'lei_status' is only for lei facts")
+        from_registry = fact.get("source_type") == SourceType.LEI_REGISTRY
+        if field is not None and field != FactField.LEI and not from_registry:
+            out.error(
+                file,
+                f"{where}: 'lei_status' is only for lei facts, or facts read from an LEI record "
+                "(source_type lei_registry)",
+            )
+    _provenance_keys(file, where, fact, field, out)
     valid_from = out.day(file, where, fact, "valid_from") if "valid_from" in fact else None
     valid_to = out.day(file, where, fact, "valid_to") if "valid_to" in fact else None
+    if "valid_to_approx" in fact:
+        if not isinstance(fact["valid_to_approx"], bool):
+            out.error(file, f"{where}: 'valid_to_approx' must be true or false")
+        elif "valid_to" not in fact:
+            out.error(file, f"{where}: 'valid_to_approx' needs 'valid_to'")
     if valid_from is not None and valid_to is not None and valid_to < valid_from:
         out.error(file, f"{where}: 'valid_to' {valid_to} is before 'valid_from' {valid_from}")
     if "conflicts_with" not in fact:
@@ -271,6 +329,127 @@ def _optional_fact_keys(
             out.error(file, f"{where}: 'conflicts_with' names {other!r}, which is no fact's id")
 
 
+def _provenance_keys(
+    file: str, where: str, fact: dict[str, Any], field: str | None, out: _Collector
+) -> None:
+    """Checks as_of, entity_id, reviewed_by and reviewed."""
+    retrieved = fact.get("retrieved")
+    if "as_of" in fact:
+        as_of = out.day(file, where, fact, "as_of")
+        if as_of is not None and isinstance(retrieved, date) and as_of > retrieved:
+            out.error(file, f"{where}: 'as_of' {as_of} is after 'retrieved' {retrieved}")
+        elif (
+            as_of is not None
+            and fact.get("confidence") == FactConfidence.HIGH
+            and fact.get("lei_status") not in (None, LeiStatus.ISSUED)
+            and field != FactField.LEI
+            and (out.today - as_of).days > STALE_AFTER_DAYS
+        ):
+            out.warning(
+                file,
+                f"{where}: high confidence from a {fact.get('lei_status')} LEI record last "
+                f"updated {as_of}, over 12 months ago; rate it medium or re-source it",
+            )
+    if "entity_id" in fact:
+        entity = out.text(file, where, fact, "entity_id")
+        if entity is not None and not (_LEI.match(entity) or _ENTITY_SLUG.match(entity)):
+            out.error(
+                file,
+                f"{where}: 'entity_id' {entity!r} must be an LEI (20 characters) or a lower-case "
+                "slug (letters, digits, - and _)",
+            )
+        value = fact.get("value")
+        if (
+            entity is not None
+            and field == FactField.LEI
+            and isinstance(value, str)
+            and _LEI.match(value)
+            and entity != value
+        ):
+            out.error(file, f"{where}: 'entity_id' of an lei fact must be the LEI itself")
+    if "reviewed_by" in fact:
+        people = fact["reviewed_by"]
+        if (
+            not isinstance(people, list)
+            or not people
+            or not all(isinstance(p, str) and p.strip() for p in people)
+            or len(set(people)) != len(people)
+        ):
+            out.error(file, f"{where}: 'reviewed_by' must be a non-empty list of distinct names")
+    if "reviewed" in fact:
+        reviewed = out.day(file, where, fact, "reviewed")
+        if reviewed is not None and reviewed > out.today:
+            out.error(file, f"{where}: 'reviewed' {reviewed} is in the future")
+    if ("reviewed" in fact) != ("reviewed_by" in fact):
+        out.error(file, f"{where}: 'reviewed' and 'reviewed_by' go together")
+
+
+def _lockfile_name(name: str) -> str | None:
+    """Why no lockfile index can match `name`, or None if it is well formed."""
+    ecosystem, sep, rest = name.partition(":")
+    if not sep or not rest or ecosystem not in LOCKFILE_ECOSYSTEMS:
+        return f"must start with one of {sorted(LOCKFILE_ECOSYSTEMS)} and a colon"
+    if rest != rest.strip() or any(c.isspace() for c in rest):
+        return "has white space"
+    if ecosystem == "maven":
+        parts = rest.split(":")
+        if len(parts) != 2 or not all(parts):
+            return "must be maven:<group>:<artifact> or maven:<group>:*"
+        group, artifact = parts
+        if "*" in group or not _MAVEN_PART.match(group):
+            return "has a Maven group with characters Maven does not use"
+        if artifact == "*" and "." not in group:
+            return "may use `:*` only for a dotted group that holds nothing but the SDK"
+        if artifact != "*" and not _MAVEN_PART.match(artifact):
+            return "has an artifact with characters Maven does not use"
+        return None
+    if "*" in rest:
+        return "`*` is only allowed as a whole Maven artifact (maven:com.vendor:*)"
+    patterns = {"pod": _POD_NAME, "spm": _SPM_NAME, "pub": _PUB_NAME, "npm": _NPM_NAME}
+    if not patterns[ecosystem].match(rest):
+        hints = {
+            "pod": "a pod name (subspecs as Pod/Sub)",
+            "spm": "a package identity (the repository name, no owner/)",
+            "pub": "a lower-case pub.dev name",
+            "npm": "a lower-case npm name (@scope/name allowed)",
+        }
+        return f"is not {hints[ecosystem]}"
+    return None
+
+
+def _normalized(field: str, value: str) -> str:
+    """The form two SDKs' signal values are compared in: case-folded, without spaces."""
+    value = value.strip().casefold()
+    if field == "lockfile_names":
+        ecosystem, _, rest = value.partition(":")
+        if ecosystem == "pod":  # Firebase/Analytics is the pod Firebase
+            rest = rest.split("/", 1)[0]
+        value = f"{ecosystem}:{rest}"
+    return value
+
+
+def _hosting(file: str, data: dict[str, Any], out: _Collector) -> None:
+    hosting = data.get("hosting")
+    if hosting is None:
+        return
+    if not isinstance(hosting, dict):
+        out.error(file, "'hosting' must be a table ([hosting])")
+        return
+    out.unknown_keys(file, "hosting", hosting, _HOSTING_KEYS)
+    modes = hosting.get("modes")
+    allowed = {h.value for h in Hosting}
+    if (
+        not isinstance(modes, list)
+        or not modes
+        or not all(isinstance(m, str) and m in allowed for m in modes)
+        or len(set(modes)) != len(modes)
+    ):
+        out.error(file, f"hosting: 'modes' must be a non-empty list from {sorted(allowed)}")
+    out.text(file, "hosting", hosting, "statement")
+    out.url(file, "hosting", hosting, "source_url")
+    out.retrieved(file, "hosting", hosting)
+
+
 def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector) -> str | None:
     """Checks one SDK file and returns its id."""
     file = f"{SDKS_DIR}/{path.name}"
@@ -283,6 +462,7 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
             out.error(file, f"id {sdk_id!r} must match the file name")
     out.text(file, "top level", data, "name")
     out.choice(file, "top level", data, "category", set(CATEGORIES))
+    _hosting(file, data, out)
 
     platforms = data.get("platforms")
     allowed_platforms = {p.value for p in Platform}
@@ -312,27 +492,16 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
             total += len(values)
         if total == 0:
             out.error(file, "[signals] is empty: an SDK needs at least one detection signal")
-        for name in signals.get("lockfile_names", []) if total else []:
-            if not isinstance(name, str):
-                continue
-            ecosystem, sep, rest = name.partition(":")
-            if not sep or not rest or ecosystem not in LOCKFILE_ECOSYSTEMS:
+        for name in _strings(signals.get("lockfile_names")):
+            problem = _lockfile_name(name)
+            if problem is not None:
+                out.error(file, f"signals.lockfile_names entry {name!r} {problem}")
+        for bundle_id in _strings(signals.get("ios_bundle_ids")):
+            if not _BUNDLE_ID.match(bundle_id):
                 out.error(
                     file,
-                    f"signals.lockfile_names entry {name!r} must start with one of "
-                    f"{sorted(LOCKFILE_ECOSYSTEMS)} and a colon",
-                )
-            elif "*" in rest and (
-                ecosystem != "maven"
-                or not rest.endswith(":*")
-                or rest.count("*") != 1
-                or rest.count(":") != 1
-                or "." not in rest
-            ):
-                out.error(
-                    file,
-                    f"signals.lockfile_names entry {name!r}: `*` is only allowed as a whole "
-                    "Maven artifact, to name every artifact of a group (maven:com.vendor:*)",
+                    f"signals.ios_bundle_ids entry {bundle_id!r} must be a reverse-DNS bundle id "
+                    "or prefix (io.vendor.Sdk, or io.vendor. for every id under it)",
                 )
 
     for index, setting in enumerate(_tables(file, "settings", data.get("settings"), out)):
@@ -367,7 +536,7 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
         out.choice(file, where, fact, "confidence", {c.value for c in FactConfidence})
         out.retrieved(file, where, fact)
         _optional_fact_keys(file, where, fact, field, fact_ids, out)
-        if field == FactField.OWNER:
+        if field in (FactField.OWNER, FactField.PUBLISHER):
             has_owner = True
         if (
             field in {f.value for f in COUNTRY_FIELDS}
@@ -380,21 +549,135 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
     if not isinstance(owner_unknown, bool):
         out.error(file, "'owner_unknown' must be true or false")
     elif owner_unknown and has_owner:
-        out.error(file, "has an owner fact and owner_unknown = true; keep one")
+        out.error(file, "has an owner or publisher fact and owner_unknown = true; keep one")
     elif not owner_unknown and not has_owner:
-        out.error(file, "needs an owner fact, or owner_unknown = true")
+        out.error(file, "needs an owner fact (or a publisher fact), or owner_unknown = true")
     return sdk_id
 
 
+def _strings(value: object) -> list[str]:
+    return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+
+
+@dataclass(frozen=True, slots=True)
+class _Allowances:
+    """Exceptions registry.toml grants, each with a written reason."""
+
+    shared: dict[tuple[str, str], frozenset[str]]  # (field, normalized value) -> sdk ids
+    short_prefixes: frozenset[tuple[str, str]]  # (sdk id, prefix)
+
+
+def _info(root: Path, out: _Collector) -> _Allowances:
+    """Checks registry.toml (optional: version, built date and the allow-lists)."""
+    path = root / INFO_FILE
+    empty = _Allowances({}, frozenset())
+    if not path.is_file():
+        return empty
+    data = _read(path, out)
+    if data is None:
+        return empty
+    file = INFO_FILE
+    out.unknown_keys(file, "top level", data, _INFO_KEYS)
+    version = out.text(file, "top level", data, "version")
+    if version is not None and not _VERSION.match(version):
+        out.error(file, f"version {version!r} must look like YYYY.MM.N (2026.12.1)")
+    built = out.day(file, "top level", data, "built")
+    if built is not None and built > out.today:
+        out.error(file, f"'built' {built} is in the future")
+    shared: dict[tuple[str, str], frozenset[str]] = {}
+    for index, entry in enumerate(
+        _tables(file, "shared_signal_ok", data.get("shared_signal_ok"), out)
+    ):
+        where = f"shared_signal_ok[{index}]"
+        out.unknown_keys(file, where, entry, _SHARED_KEYS)
+        field = out.choice(file, where, entry, "field", set(SIGNAL_FIELDS))
+        value = out.text(file, where, entry, "value")
+        out.text(file, where, entry, "reason")
+        sdks = _strings(entry.get("sdks"))
+        if len(set(sdks)) < 2 or len(sdks) != len(entry.get("sdks") or []):
+            out.error(file, f"{where}: 'sdks' must list at least two SDK ids")
+        if field is not None and value is not None:
+            shared[(field, _normalized(field, value))] = frozenset(sdks)
+    prefixes: set[tuple[str, str]] = set()
+    entries = _tables(file, "short_objc_prefix_ok", data.get("short_objc_prefix_ok"), out)
+    for index, entry in enumerate(entries):
+        where = f"short_objc_prefix_ok[{index}]"
+        out.unknown_keys(file, where, entry, _SHORT_PREFIX_KEYS)
+        sdk = out.text(file, where, entry, "sdk")
+        prefix = out.text(file, where, entry, "prefix")
+        out.text(file, where, entry, "reason")
+        if sdk is not None and prefix is not None:
+            prefixes.add((sdk, prefix))
+    return _Allowances(shared, frozenset(prefixes))
+
+
+def _cross_sdk(
+    sdks: dict[str, tuple[str, dict[str, Any]]], allow: _Allowances, out: _Collector
+) -> None:
+    """Checks that need every SDK file: shared signals, short ObjC prefixes, generic names."""
+    claims: dict[tuple[str, str], list[tuple[str, str]]] = {}
+    for sdk_id, (file, data) in sdks.items():
+        signals = data.get("signals")
+        if not isinstance(signals, dict):
+            continue
+        for field in SIGNAL_FIELDS:
+            for value in _strings(signals.get(field)):
+                claims.setdefault((field, _normalized(field, value)), []).append((sdk_id, file))
+        bundle_ids = _strings(signals.get("ios_bundle_ids"))
+        for prefix in _strings(signals.get("ios_objc_prefixes")):
+            if len(prefix) < MIN_OBJC_PREFIX and (sdk_id, prefix) not in allow.short_prefixes:
+                out.warning(
+                    file,
+                    f"signals.ios_objc_prefixes {prefix!r} is shorter than {MIN_OBJC_PREFIX} "
+                    f"characters and may match other code; use a longer class stem, or allow it "
+                    f"with a reason in {INFO_FILE} [[short_objc_prefix_ok]]",
+                )
+        for name in _strings(signals.get("ios_frameworks")):
+            if name.casefold() in GENERIC_FRAMEWORK_WORDS and not bundle_ids:
+                out.warning(
+                    file,
+                    f"signals.ios_frameworks {name!r} is a common word; add the vendor's "
+                    "signals.ios_bundle_ids so a match can require them",
+                )
+    used: set[tuple[str, str]] = set()
+    for key, owners in sorted(claims.items()):
+        ids = {sdk_id for sdk_id, _ in owners}
+        if len(owners) < 2:
+            continue
+        if len(ids) == 1:
+            continue  # one SDK listing a value twice is caught per file
+        if allow.shared.get(key) == frozenset(ids):
+            used.add(key)
+            continue
+        field, value = key
+        files = ", ".join(sorted(file for _, file in owners))
+        out.error(
+            files,
+            f"signals.{field} value {value!r} is claimed by {len(ids)} SDKs "
+            f"({', '.join(sorted(ids))}); give it to one, or list it with a reason in "
+            f"{INFO_FILE} [[shared_signal_ok]]",
+        )
+    for key in sorted(set(allow.shared) - used):
+        out.warning(INFO_FILE, f"shared_signal_ok {key[0]} {key[1]!r} is not shared; remove it")
+    for sdk_id, prefix in sorted(allow.short_prefixes):
+        entry = sdks.get(sdk_id)
+        signals = entry[1].get("signals") if entry else None
+        listed = _strings(signals.get("ios_objc_prefixes")) if isinstance(signals, dict) else []
+        if prefix not in listed:
+            out.warning(INFO_FILE, f"short_objc_prefix_ok {sdk_id} {prefix!r} is not in use")
+
+
 def validate(root: Path, today: date | None = None) -> ValidationResult:
-    """Checks the registry under `root` (countries.toml and sdks/*.toml)."""
+    """Checks the registry under `root` (registry.toml, countries.toml and sdks/*.toml)."""
     out = _Collector(today or date.today())
+    allow = _info(root, out)
     countries = _countries(root, out)
     sdk_dir = root / SDKS_DIR
     paths = sorted(sdk_dir.glob("*.toml")) if sdk_dir.is_dir() else []
     if not paths:
         out.error(SDKS_DIR, "no SDK files")
     seen: dict[str, str] = {}
+    parsed: dict[str, tuple[str, dict[str, Any]]] = {}
     for path in paths:
         data = _read(path, out)
         if data is None:
@@ -406,4 +689,6 @@ def validate(root: Path, today: date | None = None) -> ValidationResult:
             out.error(f"{SDKS_DIR}/{path.name}", f"id {sdk_id!r} is also used by {seen[sdk_id]}")
         else:
             seen[sdk_id] = path.name
+            parsed[sdk_id] = (f"{SDKS_DIR}/{path.name}", data)
+    _cross_sdk(parsed, allow, out)
     return ValidationResult(tuple(out.issues))

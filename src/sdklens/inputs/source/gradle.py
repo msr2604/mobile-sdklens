@@ -17,6 +17,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 from sdklens.core.source import Dependency, Ecosystem, Scope
+from sdklens.inputs.source.lines import LineIndex
 
 LOCKED_HOW = "gradle.lockfile"
 
@@ -118,67 +119,141 @@ def parse_coordinate(text: str) -> tuple[str, str | None] | None:
 # --- comments, strings and blocks ----------------------------------------------------------
 
 
+_SPECIAL = re.compile(r"//|/\*|\"\"\"|'''|[\"']")
+
+
+_NOT_NEWLINE = re.compile(r"[^\n]")
+_STRING_STOP = {q: re.compile(rf"[{q}\n\\]") for q in "\"'"}
+
+
+class _Blanker:
+    """Builds a copy of a text with some ranges blanked (every character but a line break
+    becomes a space), from slices: no per-character work in Python."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.parts: list[str] = []
+        self.pos = 0
+
+    def blank(self, start: int, end: int) -> None:
+        if end <= start:
+            return
+        self.parts.append(self.text[self.pos : start])
+        self.parts.append(_NOT_NEWLINE.sub(" ", self.text[start:end]))
+        self.pos = end
+
+    def result(self) -> str:
+        return "".join(self.parts) + self.text[self.pos :]
+
+
+def _string_end(text: str, i: int, quote: str) -> int:
+    """The offset of the quote that closes the string opened at `i`, or of the line break or
+    end of text that ends it unclosed. A backslash escapes the next character (not a line
+    break)."""
+    stop = _STRING_STOP[quote]
+    n = len(text)
+    j = i + 1
+    while j < n:
+        hit = stop.search(text, j)
+        if hit is None:
+            return n
+        j = hit.start()
+        if text[j] != "\\":
+            return j  # the closing quote, or the end of the line
+        j += 1  # an escape: skip the next character, unless it ends the line
+        if j < n and text[j] != "\n":
+            j += 1
+    return n
+
+
 def strip_comments(text: str) -> tuple[str, str]:
     """(clean, masked): `clean` is the text with comments blanked out; `masked` also blanks the
-    inside of strings. Both keep every offset and line break, so positions line up."""
-    clean = list(text)
-    masked = list(text)
-    i, n = 0, len(text)
+    inside of strings. Both keep every offset and line break, so positions line up.
+
+    It jumps from one comment or quote to the next with regular expressions that cannot
+    backtrack, so the time is linear in the size of the file."""
+    clean = _Blanker(text)
+    masked = _Blanker(text)
+    n = len(text)
+    i = 0
     while i < n:
-        ch = text[i]
-        if text.startswith("//", i):
-            end = text.find("\n", i)
-            end = n if end < 0 else end
-            for j in range(i, end):
-                clean[j] = masked[j] = " "
+        found = _SPECIAL.search(text, i)
+        if found is None:
+            break
+        i = found.start()
+        token = found.group(0)
+        if token in ("//", "/*"):
+            if token == "//":
+                end = text.find("\n", i)
+                end = n if end < 0 else end
+            else:
+                end = text.find("*/", i + 2)
+                end = n if end < 0 else end + 2
+            clean.blank(i, end)
+            masked.blank(i, end)
             i = end
-        elif text.startswith("/*", i):
-            end = text.find("*/", i + 2)
-            end = n if end < 0 else end + 2
-            for j in range(i, end):
-                if text[j] != "\n":
-                    clean[j] = masked[j] = " "
-            i = end
-        elif text.startswith('"""', i) or text.startswith("'''", i):
-            quote = text[i : i + 3]
-            end = text.find(quote, i + 3)
+        elif len(token) == 3:
+            end = text.find(token, i + 3)
             end = n if end < 0 else end
-            for j in range(i + 3, end):
-                if text[j] != "\n":
-                    masked[j] = " "
+            masked.blank(i + 3, end)
             i = end + 3
-        elif ch in "\"'":
-            j = i + 1
-            while j < n and text[j] != ch and text[j] != "\n":
-                if text[j] == "\\":
-                    masked[j] = " "
-                    j += 1
-                if j < n:
-                    masked[j] = " "
-                j += 1
-            i = j + 1
         else:
-            i += 1
-    return "".join(clean), "".join(masked)
+            end = _string_end(text, i, token)
+            masked.blank(i + 1, end)
+            i = end + 1
+    return clean.result(), masked.result()
+
+
+# Block nesting deeper than this is not tracked (real build files nest a few levels).
+MAX_NESTING = 256
+# Dependency declarations read from one build file, at most.
+MAX_DECLARATIONS = 50_000
+_HEADER_CHARS = 200  # the end of a block header that is kept: `if (x) {`, `dependencies {`
+_IF = re.compile(r"(?:else\b|if\s*+\()")
+_BLOCK_WORDS = re.compile(r"\b(buildscript|constraints|plugins)\b")
+_SOURCE_SET = re.compile(r"\b([a-z][A-Za-z0-9]*(?:Main|Test))\b")
 
 
 @dataclass(frozen=True, slots=True)
 class _Context:
-    headers: tuple[str, ...]
+    """The open blocks around a position, innermost first, as a linked list: each frame
+    shares its parent, so a context costs the same however deep the nesting is. The facts
+    the parser asks about are worked out once per frame."""
 
-    @property
-    def conditional(self) -> bool:
-        return any(re.match(r"(?:else\b|if\s*\()", h) for h in self.headers)
+    header: str = ""
+    parent: _Context | None = None
+    conditional: bool = False
+    words: frozenset[str] = frozenset()
+    source_set_name: str | None = None
 
     def has(self, word: str) -> bool:
-        return any(re.search(rf"\b{word}\b", h) for h in self.headers)
+        return word in self.words
 
     def source_set(self) -> str | None:
-        for header in reversed(self.headers):
-            match = re.search(r"\b([a-z][A-Za-z0-9]*(?:Main|Test))\b", header)
-            if match:
-                return match.group(1)
-        return None
+        return self.source_set_name
+
+    def push(self, header: str) -> _Context:
+        found = _SOURCE_SET.search(header)
+        return _Context(
+            header,
+            self,
+            self.conditional or _IF.match(header) is not None,
+            self.words | frozenset(_BLOCK_WORDS.findall(header)),
+            found.group(1) if found else self.source_set_name,
+        )
+
+
+_TOP = _Context()
+_BRACES = re.compile(r"[{}]")
+
+
+def _header(clean: str, masked: str, i: int) -> str:
+    """The block header before the `{` at `i`: back to the last `;`, line break or brace,
+    and at most _HEADER_CHARS characters (only that window is searched)."""
+    start = max(0, i - _HEADER_CHARS)
+    window = masked[start:i]
+    cut = max(window.rfind(c) for c in ";\n{}")
+    return " ".join(clean[start + cut + 1 : i].split())
 
 
 def _contexts(clean: str, masked: str, positions: Sequence[int]) -> dict[int, _Context]:
@@ -186,24 +261,24 @@ def _contexts(clean: str, masked: str, positions: Sequence[int]) -> dict[int, _C
     at each position."""
     out: dict[int, _Context] = {}
     wanted = sorted(set(positions))
-    stack: list[str] = []
+    current = _TOP
+    depth = 0  # may be deeper than the frames kept (MAX_NESTING)
     k = 0
-    boundary = 0
-    for i, ch in enumerate(masked):
+    for found in _BRACES.finditer(masked):
+        i = found.start()
         while k < len(wanted) and wanted[k] <= i:
-            out[wanted[k]] = _Context(tuple(stack))
+            out[wanted[k]] = current
             k += 1
-        if ch == "{":
-            stack.append(" ".join(clean[boundary:i].split()))
-            boundary = i + 1
-        elif ch == "}":
-            if stack:
-                stack.pop()
-            boundary = i + 1
-        elif ch in ";\n":
-            boundary = i + 1
+        if found.group(0) == "{":
+            depth += 1
+            if depth <= MAX_NESTING:
+                current = current.push(_header(clean, masked, i))
+        elif depth > 0:
+            if depth <= MAX_NESTING and current.parent is not None:
+                current = current.parent
+            depth -= 1
     while k < len(wanted):
-        out[wanted[k]] = _Context(tuple(stack))
+        out[wanted[k]] = current
         k += 1
     return out
 
@@ -227,12 +302,16 @@ class Catalog:
     used: set[str] = field(default_factory=set)
 
 
-def _line_of(lines: Sequence[str], alias: str) -> int:
-    pattern = re.compile(rf"^\s*\"?{re.escape(alias)}\"?\s*=")
-    for number, line in enumerate(lines, 1):
-        if pattern.match(line):
-            return number
-    return 0
+_KEY_LINE = re.compile(r"^[ \t]*+\"?([A-Za-z0-9_.\-]+)\"?[ \t]*+=", re.MULTILINE)
+
+
+def _key_lines(text: str) -> dict[str, int]:
+    """The first line of each `key =` (or `"key" =`) in a TOML file: one pass for all keys."""
+    index = LineIndex(text)
+    lines: dict[str, int] = {}
+    for found in _KEY_LINE.finditer(text):
+        lines.setdefault(found.group(1), index.line(found.start(1)))
+    return lines
 
 
 def _catalog_version(value: object, versions: dict[str, object]) -> str | None:
@@ -249,13 +328,22 @@ def _catalog_version(value: object, versions: dict[str, object]) -> str | None:
 
 def parse_catalog(text: str, path: str) -> Catalog:
     """Raises ValueError when the file is not valid TOML."""
-    data = tomllib.loads(text)
+    try:
+        data = tomllib.loads(text)
+    except RecursionError:
+        raise ValueError("nested too deeply") from None
     name = path.rsplit("/", 1)[-1].removesuffix(".versions.toml")
     catalog = Catalog(name, path)
-    lines = text.splitlines()
+    lines = _key_lines(text)
     versions = data.get("versions", {})
     versions = versions if isinstance(versions, dict) else {}
-    for alias, value in (data.get("libraries") or {}).items():
+    libraries = data.get("libraries") or {}
+    if not isinstance(libraries, dict):
+        raise ValueError("`libraries` is not a table")
+    bundles = data.get("bundles") or {}
+    if not isinstance(bundles, dict):
+        raise ValueError("`bundles` is not a table")
+    for alias, value in libraries.items():
         coordinate: str | None = None
         version: str | None = None
         if isinstance(value, str):
@@ -272,8 +360,8 @@ def parse_catalog(text: str, path: str) -> Catalog:
             elif "version.ref" in value:  # dotted key written as a quoted string
                 version = _catalog_version({"ref": value["version.ref"]}, versions)
         if coordinate and coordinate.count(":") == 1:
-            catalog.libraries[_alias_key(alias)] = (coordinate, version, _line_of(lines, alias))
-    for alias, members in (data.get("bundles") or {}).items():
+            catalog.libraries[_alias_key(alias)] = (coordinate, version, lines.get(alias, 0))
+    for alias, members in bundles.items():
         if isinstance(members, list):
             catalog.bundles[_alias_key(alias)] = [_alias_key(str(m)) for m in members]
     return catalog
@@ -303,23 +391,32 @@ def catalog_leftovers(catalogs: Iterable[Catalog]) -> list[Dependency]:
 
 # --- build files ---------------------------------------------------------------------------
 
-_CONF = r"(?<![\w.$])(?P<conf>[a-z][A-Za-z0-9]*)\s*\(?\s*"
-_PLATFORM = r"(?P<bom>platform|enforcedPlatform)\s*\(\s*"
+# Possessive quantifiers (`\s*+`) never give back what they matched, so a long run of
+# whitespace cannot be split two ways between neighbouring `\s*` (that was quadratic).
+_CONF = r"(?<![\w.$])(?P<conf>[a-z][A-Za-z0-9]*+)\s*+(?:\(\s*+)?"
+_PLATFORM = r"(?P<bom>platform|enforcedPlatform)\s*+\(\s*+"
 _STRING = r"(?P<q>[\"'])(?P<coord>[^\"'\n]+)(?P=q)"
-_ACCESSOR = r"(?P<acc>[a-z][A-Za-z0-9]*(?:\.[A-Za-z][A-Za-z0-9_]*)+)(?![\w.]|\s*\()"
+_ACCESSOR = r"(?P<acc>[a-z][A-Za-z0-9]*+(?:\.[A-Za-z][A-Za-z0-9_]*+)++)(?![\w.]|\s*+\()"
 _RE_STRING = re.compile(_CONF + rf"(?:{_PLATFORM})?{_STRING}")
 _RE_ACCESSOR = re.compile(_CONF + rf"(?:{_PLATFORM})?{_ACCESSOR}")
 _RE_MAP = re.compile(
     _CONF
-    + r"group\s*[:=]\s*[\"'](?P<g>[^\"'\n]+)[\"']\s*,\s*name\s*[:=]\s*[\"'](?P<n>[^\"'\n]+)[\"']"
-    + r"(?:\s*,\s*version\s*[:=]\s*[\"'](?P<v>[^\"'\n]+)[\"'])?"
+    + r"group\s*+[:=]\s*+[\"'](?P<g>[^\"'\n]+)[\"']"
+    + r"\s*+,\s*+name\s*+[:=]\s*+[\"'](?P<n>[^\"'\n]+)[\"']"
+    + r"(?:\s*+,\s*+version\s*+[:=]\s*+[\"'](?P<v>[^\"'\n]+)[\"'])?"
 )
-_RE_FILES = re.compile(r"(?<![\w.])(?:files|fileTree)\s*\(")
+_RE_FILES = re.compile(r"(?<![\w.])(?:files|fileTree)\s*+\(")
 _VAR_PATTERNS = (
-    re.compile(r"(?:val|var|def)\s+(\w+)\s*(?::\s*String\s*)?=\s*[\"']([^\"'$\n]+)[\"']"),
-    re.compile(r"(?:ext\.|extra\[\"|set\(\")(\w+)\"?\]?\s*(?:=|,)\s*[\"']([^\"'$\n]+)[\"']"),
-    re.compile(r"^\s*(\w+)\s*=\s*[\"']([^\"'$\n]+)[\"']", re.MULTILINE),
-    re.compile(r"(?<![\w.])(\w+)\s*:\s*[\"'](\d[^\"'$\n]*)[\"']"),
+    re.compile(r"\b(?:val|var|def)\s++(\w++)\s*+(?::\s*+String\s*+)?=\s*+[\"']([^\"'$\n]+)[\"']"),
+    re.compile(r"(?:ext\.|extra\[\"|set\(\")(\w++)\"?\]?\s*+(?:=|,)\s*+[\"']([^\"'$\n]+)[\"']"),
+    # [ \t] rather than \s: \s crosses line breaks, so blank lines were scanned again and again
+    re.compile(r"^[ \t]*+(\w++)[ \t]*+=[ \t]*+[\"']([^\"'$\n]+)[\"']", re.MULTILINE),
+    re.compile(r"(?<![\w.])(\w++)\s*+:\s*+[\"'](\d[^\"'$\n]*)[\"']"),
+)
+_APPLICATION_ID = re.compile(r"\bapplicationId\s*+=?\s*+[\"']([\w.]+)[\"']")
+_VERSION_NAME = re.compile(r"\bversionName\s*+=?\s*+[\"']([^\"'$\n]+)[\"']")
+_APPLICATION_PLUGIN = re.compile(
+    r"com\.android\.application|android\.application|androidApplication"
 )
 _INTERPOLATION = re.compile(r"\$\{([^}]+)\}|\$([A-Za-z_][\w.]*)")
 _BUILD_TOOL_DIRS = ("buildSrc", "build-logic", "build-plugin", "build-plugins", "buildLogic")
@@ -401,6 +498,8 @@ def parse_build_file(
     found: list[tuple[int, str, str, str | None, bool]] = []  # pos, conf, name, version, bom
     accessor_hits: list[tuple[int, str, str, bool]] = []  # pos, conf, accessor, bom
     for match in _RE_STRING.finditer(clean):
+        if len(found) >= MAX_DECLARATIONS:
+            break
         if masked[match.start()] != clean[match.start()]:
             continue  # inside a string
         raw = _resolve(match["coord"], values)
@@ -412,11 +511,15 @@ def parse_build_file(
             version = None
         found.append((match.start(), match["conf"], name, version, bool(match["bom"])))
     for match in _RE_MAP.finditer(clean):
+        if len(found) >= MAX_DECLARATIONS:
+            break
         if masked[match.start()] != clean[match.start()]:
             continue
         version = _resolve(match["v"], values) if match["v"] else None
         found.append((match.start(), match["conf"], f"{match['g']}:{match['n']}", version, False))
     for match in _RE_ACCESSOR.finditer(clean):
+        if len(accessor_hits) >= MAX_DECLARATIONS:
+            break
         if masked[match.start()] != clean[match.start()]:
             continue
         accessor_hits.append((match.start(), match["conf"], match["acc"], bool(match["bom"])))
@@ -424,8 +527,7 @@ def parse_build_file(
     positions = [f[0] for f in found] + [a[0] for a in accessor_hits]
     contexts = _contexts(clean, masked, positions)
 
-    def line(pos: int) -> int:
-        return clean.count("\n", 0, pos) + 1
+    line = LineIndex(clean).line
 
     def add(pos: int, conf: str, name: str, version: str | None, bom: bool, how: str) -> None:
         classified = classify(conf)
@@ -480,13 +582,11 @@ def parse_build_file(
             coordinate, version, _ = library
             add(pos, conf, coordinate, version, bom, f"build file, catalog {catalog.name}")
 
-    app = re.search(r"\bapplicationId\s*=?\s*[\"']([\w.]+)[\"']", clean)
+    app = _APPLICATION_ID.search(clean)
     out.application_id = app.group(1) if app else None
-    named = re.search(r"\bversionName\s*=?\s*[\"']([^\"'$\n]+)[\"']", clean)
+    named = _VERSION_NAME.search(clean)
     out.version_name = named.group(1) if named else None
-    out.is_application = bool(
-        re.search(r"com\.android\.application|android\.application|androidApplication", clean)
-    )
+    out.is_application = bool(_APPLICATION_PLUGIN.search(clean))
     return out
 
 

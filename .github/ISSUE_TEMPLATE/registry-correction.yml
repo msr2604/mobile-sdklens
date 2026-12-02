@@ -1,0 +1,54 @@
+name: Registry correction
+description: A fact in the registry (owner, parent, country, percentage, setting) is wrong or out of date.
+labels: ["registry", "correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Anyone can ask for a correction, including the company concerned. If you
+        prefer not to post publicly, use the private channel in CORRECTIONS.md instead; the
+        process and response times are the same.
+
+        We change a fact when a primary source supports the change, and reply with the sources
+        we checked.
+  - type: input
+    id: sdk
+    attributes:
+      label: SDK
+      description: The registry file or id, for example `sentry` or `src/sdklens/registry/data/sdks/sentry.toml`.
+    validations:
+      required: true
+  - type: textarea
+    id: fact
+    attributes:
+      label: The fact
+      description: Copy the fact as it appears in the registry file or in a report (field, value and statement).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: claimed-error
+    attributes:
+      label: What is wrong
+      description: What you believe is incorrect, out of date, or unfairly worded, and what the fact should say instead.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Primary source
+      description: |
+        A link to a source that supports the correction: an official filing or company register,
+        an LEI record (GLEIF), a government publication, or the company's own published terms or
+        policy. Say where in the source the relevant statement is.
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Your relation to the company (optional)
+      options:
+        - Prefer not to say
+        - I work for or represent the company
+        - I am a user of the SDK
+        - Other

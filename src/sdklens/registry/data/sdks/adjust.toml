@@ -1,0 +1,162 @@
+id = "adjust"
+name = "Adjust SDK"
+category = "attribution"
+platforms = ["android", "ios"]
+
+[signals]
+android_packages = ["com.adjust.sdk"]
+android_manifest = ["com.adjust.sdk.SystemLifecycleContentProvider"]
+ios_frameworks = ["AdjustSdk", "AdjustSignature", "AdjustWebBridge"]
+ios_objc_prefixes = ["ADJ"]
+lockfile_names = [
+    "maven:com.adjust.sdk:adjust-android",
+    "maven:com.adjust.signature:adjust-android-signature",
+    "pod:Adjust",
+    "pub:adjust_sdk",
+    "npm:react-native-adjust",
+]
+
+[[settings]]
+name = "COPPA compliance"
+platform = "android"
+where = "code: AdjustConfig.enableCoppaCompliance()"
+key = "enableCoppaCompliance"
+safe_value = "called before Adjust.initSdk"
+doc_url = "https://dev.adjust.com/en/sdk/android/features/privacy"
+
+[[settings]]
+name = "Play Store Kids Apps compliance"
+platform = "android"
+where = "code: AdjustConfig.enablePlayStoreKidsCompliance()"
+key = "enablePlayStoreKidsCompliance"
+safe_value = "called before Adjust.initSdk"
+doc_url = "https://dev.adjust.com/en/sdk/android/features/privacy"
+
+[[settings]]
+name = "COPPA compliance"
+platform = "ios"
+where = "code: ADJConfig.enableCoppaCompliance()"
+key = "enableCoppaCompliance"
+safe_value = "called before SDK initialization"
+doc_url = "https://dev.adjust.com/en/sdk/ios/features/privacy"
+
+[[settings]]
+name = "IDFA reading"
+platform = "ios"
+where = "code: ADJConfig.disableIdfaReading()"
+key = "disableIdfaReading"
+safe_value = "called"
+doc_url = "https://dev.adjust.com/en/sdk/ios/features/privacy"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "adjust GmbH"
+statement = "AppLovin's Exhibit 21.1 (10-K for 2024, filed 2025-02-27) lists Adjust GmbH, Germany, as a subsidiary of AppLovin Corporation."
+entity_id = "529900S6SQUFLIEWSB58"
+note = "AppLovin's 10-K for 2025 (filed 2026-02-19) incorporates this Exhibit 21.1 by reference and describes Adjust as its measurement and analytics platform."
+source_url = "https://www.sec.gov/Archives/edgar/data/1751008/000175100825000018/exhibit2112024123110k.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "AppLovin Corporation"
+statement = "AppLovin's Form 8-K/A says AppLovin Corporation completed its acquisition of adjust GmbH on April 20, 2021."
+control_type = "equity"
+valid_from = 2021-04-20
+scope = "adjust GmbH"
+entity_id = "549300LLVXMUAOL3SQ07"
+source_url = "https://www.sec.gov/Archives/edgar/data/1751008/000119312521207659/d129117d8ka.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "AppLovin Corporation"
+statement = "AppLovin's 10-K for 2025 (filed 2026-02-19) names Adjust as AppLovin's measurement and analytics marketing platform; AppLovin's Exhibit 21.1 lists Adjust GmbH as a subsidiary."
+control_type = "equity"
+scope = "adjust GmbH"
+entity_id = "549300LLVXMUAOL3SQ07"
+note = "No filing read states the ownership percentage. AppLovin's 2025 sale of its mobile gaming business was not found to include Adjust; the 2025 10-K still describes Adjust as AppLovin's platform."
+source_url = "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000010/app-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "529900S6SQUFLIEWSB58"
+lei_status = "lapsed"
+statement = "GLEIF lists LEI 529900S6SQUFLIEWSB58 for adjust GmbH, jurisdiction DE, register no. HRB 140616, address Saarbrücker Straße 37 a, Berlin; registration status LAPSED."
+scope = "adjust GmbH"
+entity_id = "529900S6SQUFLIEWSB58"
+note = "GLEIF reports parent exception NO_KNOWN_PERSON on this lapsed record, which predates or was not updated for the AppLovin acquisition."
+source_url = "https://api.gleif.org/api/v1/lei-records/529900S6SQUFLIEWSB58"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2022-09-12
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "DE"
+statement = "adjust GmbH is registered in Germany (jurisdiction DE, HRB 140616) per GLEIF; AppLovin's Exhibit 21.1 also gives Germany."
+scope = "adjust GmbH"
+entity_id = "529900S6SQUFLIEWSB58"
+source_url = "https://api.gleif.org/api/v1/lei-records/529900S6SQUFLIEWSB58"
+source_type = "lei_registry"
+lei_status = "lapsed"
+retrieved = 2026-12-01
+as_of = 2022-09-12
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "DE"
+statement = "GLEIF lists adjust GmbH's headquarters address in Berlin, DE (record LAPSED)."
+scope = "adjust GmbH"
+entity_id = "529900S6SQUFLIEWSB58"
+source_url = "https://api.gleif.org/api/v1/lei-records/529900S6SQUFLIEWSB58"
+source_type = "lei_registry"
+lei_status = "lapsed"
+retrieved = 2026-12-01
+as_of = 2022-09-12
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SEC EDGAR lists AppLovin Corp's state of incorporation as Delaware."
+scope = "AppLovin Corporation (Delaware)"
+entity_id = "549300LLVXMUAOL3SQ07"
+source_url = "https://data.sec.gov/submissions/CIK0001751008.json"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "SEC EDGAR lists AppLovin Corp's business address as 1100 Page Mill Rd, Palo Alto, CA."
+scope = "AppLovin Corporation"
+entity_id = "549300LLVXMUAOL3SQ07"
+source_url = "https://data.sec.gov/submissions/CIK0001751008.json"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300LLVXMUAOL3SQ07"
+statement = "GLEIF lists LEI 549300LLVXMUAOL3SQ07 for APPLOVIN CORPORATION, jurisdiction US-DE, with reporting exception NON_CONSOLIDATING for its parents."
+scope = "AppLovin Corporation"
+entity_id = "549300LLVXMUAOL3SQ07"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300LLVXMUAOL3SQ07"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

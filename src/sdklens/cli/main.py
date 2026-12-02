@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import os
 import sys
+import time
 from pathlib import Path
 
 from sdklens import __version__
+from sdklens.cli import batch
 from sdklens.cli.config import (
     EXTENSIONS,
     FORMATS,
@@ -17,6 +21,7 @@ from sdklens.cli.config import (
     resolve,
     split_list,
 )
+from sdklens.cli.messages import say
 from sdklens.core import (
     ExtractorTable,
     FrameworkAnalyzer,
@@ -24,12 +29,14 @@ from sdklens.core import (
     Report,
     ReportContext,
     ReportOutput,
+    RunInfo,
     ScanResult,
     UnreadableInputError,
     UnsupportedInputError,
     match,
     visible,
 )
+from sdklens.core import run as runinfo
 from sdklens.core.compare import code_queries, combine, match_source, source_only
 from sdklens.frameworks.flutter import FlutterAnalyzer
 from sdklens.frameworks.hybrid import CapacitorAnalyzer, CordovaAnalyzer
@@ -44,8 +51,8 @@ from sdklens.reports.origin import OriginReport
 from sdklens.reports.scan import render_json, render_markdown, render_sarif
 
 OK = 0
-USAGE = 2  # wrong arguments, unsupported input, unusable registry
-UNREADABLE = 3  # the app could not be read
+USAGE = 2  # wrong arguments, unsupported input, unusable registry or config
+UNREADABLE = 3  # the app could not be read (corrupt, too large, no permission)
 
 
 def extractors() -> ExtractorTable:
@@ -127,15 +134,24 @@ def _parser() -> argparse.ArgumentParser:
         "--config",
         type=Path,
         default=None,
-        help="config file (default: sdklens.toml in this folder, else next to the app)",
+        help="config file (default: sdklens.toml in the current folder; a config file next to "
+        "the app is never read)",
     )
     scan.add_argument(
         "--registry",
         type=Path,
         default=None,
-        help="registry folder (default: the registry/ folder of this checkout)",
+        help="registry folder (default: the registry that ships with sdklens)",
     )
-    scan.add_argument("-o", "--output", type=Path, default=None, help="write to this file")
+    scan.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        help="write to this file; with several formats, each gets its own extension "
+        "(.json, .md, .sarif)",
+    )
+    batch.add_arguments(sub.add_parser("batch", **batch.PARSER))
     registry = sub.add_parser("registry", help="work with the SDK registry")
     registry_command.add_arguments(registry)
     return parser
@@ -181,18 +197,50 @@ def _render(
     return render(result, __version__, outputs, options.min_confidence, hidden)
 
 
+def output_path(output: Path, fmt: str, several: bool) -> Path:
+    """Where one format is written. With one format, `output` as given. With several, the
+    format's extension replaces a known extension (.json, .md, .sarif) and is added to any
+    other name, so `-o eu.pretix.scan_103` gives `eu.pretix.scan_103.json`, not `eu.pretix.json`."""
+    if not several:
+        return output
+    if output.suffix.lower() in EXTENSIONS.values():
+        return output.with_suffix(EXTENSIONS[fmt])
+    return output.with_name(output.name + EXTENSIONS[fmt])
+
+
 def _write(texts: dict[str, str], output: Path | None) -> None:
+    """Writes every format, or none: each goes to a temporary file next to its target first,
+    and the files are renamed into place only when all of them were written."""
     if output is None:
         if len(texts) > 1:
             raise ConfigError("several formats need --output (one file per format)")
         sys.stdout.write(next(iter(texts.values())))
         return
-    for fmt, text in texts.items():
-        target = output if len(texts) == 1 else output.with_suffix(EXTENSIONS[fmt])
-        try:
-            target.write_text(text, encoding="utf-8")
-        except OSError as e:
-            raise ConfigError(f"cannot write {target}: {e.strerror or e}") from e
+    staged: list[tuple[Path, Path]] = []
+    try:
+        for fmt, text in texts.items():
+            target = output_path(output, fmt, len(texts) > 1)
+            temp = target.with_name(f".{target.name}.sdklens-tmp")
+            try:
+                temp.write_text(text, encoding="utf-8")
+            except OSError as e:
+                raise ConfigError(f"cannot write {target}: {e.strerror or e}") from e
+            staged.append((temp, target))
+        for _, target in staged:
+            if target.is_dir():
+                raise ConfigError(f"cannot write {target}: it is a folder")
+        placed: list[Path] = []
+        for temp, target in staged:
+            try:
+                os.replace(temp, target)
+            except OSError as e:
+                for done in placed:  # all or none: take back what was already written
+                    done.unlink(missing_ok=True)
+                raise ConfigError(f"cannot write {target}: {e.strerror or e}") from e
+            placed.append(target)
+    finally:
+        for temp, _ in staged:
+            temp.unlink(missing_ok=True)
 
 
 def _is_project(path: Path) -> bool:
@@ -228,23 +276,86 @@ def _scan_all(
     return combine(full, declared), scanned
 
 
+def _display(path: Path) -> str:
+    """A path for the run manifest: relative to the current folder when inside it, else its
+    name only (never a full path, which can name the user)."""
+    return _artifact(path)
+
+
+def _run_info(
+    result: ScanResult,
+    registry: Registry,
+    options: Options,
+    inputs: list[Path],
+    started: float,
+    started_at: str,
+) -> RunInfo:
+    if options.registry is not None:
+        registry_path: str | None = _display(options.registry)
+    else:
+        registry_path = "(built in)"
+    return RunInfo(
+        sdklens_version=__version__,
+        python_version=runinfo.python_version(),
+        platform=runinfo.host(),
+        readytoship_version=runinfo.package_version("readytoship"),
+        registry_path=registry_path,
+        registry_version=registry.version or None,
+        registry_content_hash=registry.content_hash or None,
+        registry_sdks=len(registry.sdks),
+        config_path=_display(options.config) if options.config else None,
+        config_sha256=options.config_sha256,
+        inputs=tuple(runinfo.input_file(p) for p in inputs),
+        started_at=started_at,
+        duration_seconds=round(time.monotonic() - started, 3),
+        peak_rss_bytes=runinfo.peak_rss(),
+        status=runinfo.INCOMPLETE if result.unreadable else runinfo.COMPLETE,
+        findings=len(result.findings),
+        unreadable=len(result.unreadable),
+    )
+
+
+def _announce(options: Options) -> None:
+    """Says on stderr which config file was used and which files it points sdklens at, so a
+    config file never changes a scan silently."""
+    if options.config is None:
+        return
+    where = "found in the current folder" if options.config_found else "given with --config"
+    say(f"using config {_display(options.config)} ({where})")
+    for key, path in options.from_config:
+        say(f"config sets {key} = {path}")
+
+
 def _scan(args: argparse.Namespace) -> int:
+    started = time.monotonic()
+    started_at = runinfo.iso(runinfo.utc_now())
     table = reports()
-    scanned = list(args.paths) or [p for p in (args.source, args.gradle_deps) if p is not None]
     try:
-        options = resolve(vars(args), list(table), scanned, Path.cwd())
+        options = resolve(vars(args), list(table), Path.cwd())
+        _announce(options)
         registry = load(options.registry or default_root())
     except (ConfigError, RegistryError) as e:
-        print(f"sdklens: {e}", file=sys.stderr)
+        say(str(e))
         return USAGE
     try:
         full, scanned = _scan_all(list(args.paths), options, registry)
     except UnreadableInputError as e:
-        print(f"sdklens: {e}", file=sys.stderr)
+        say(str(e))
         return UNREADABLE
     except InputError as e:
-        print(f"sdklens: {e}", file=sys.stderr)
+        say(str(e))
         return USAGE
+    except OSError as e:  # a permission error, a file that vanished: the input is unreadable
+        name = Path(e.filename).name if isinstance(e.filename, str) else ""
+        say(f"cannot read {name or 'the input'}: {e.strerror or e}")
+        return UNREADABLE
+    except MemoryError:
+        say("the input needs more memory than this machine has; not scanned")
+        return UNREADABLE
+    inputs = [*args.paths, *(p for p in (options.source, options.gradle_deps) if p is not None)]
+    full = dataclasses.replace(
+        full, run=_run_info(full, registry, options, inputs, started, started_at)
+    )
     result, hidden = visible(full, options.min_confidence)
     try:
         context = _context(registry, options, hidden)
@@ -254,7 +365,7 @@ def _scan(args: argparse.Namespace) -> int:
         }
         _write(texts, args.output)
     except ConfigError as e:
-        print(f"sdklens: {e}", file=sys.stderr)
+        say(str(e))
         return USAGE
     return OK
 
@@ -263,4 +374,6 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "scan":
         return _scan(args)
+    if args.command == "batch":
+        return batch.run(args)
     return registry_command.run(args)

@@ -62,6 +62,15 @@ FRAMEWORK_PACKAGES = frozenset(
 )
 GENERATED_PACKAGES = frozenset({"flutter_gen"})
 
+ANDROID_ASSETS = "assets/flutter_assets/"
+IOS_ASSETS = "Frameworks/App.framework/flutter_assets/"
+FLUTTER_PACKAGE = "io.flutter"  # Flutter's Java embedding, in every Flutter Android app
+NO_SNAPSHOT = (
+    "Flutter detected ({why}), but the Dart code (libapp.so or App.framework) is not in this "
+    "file, so the Dart packages cannot be listed. On Android it is usually in a split APK "
+    "(config.<abi>): pass the base APK with its split APKs, or the .aab."
+)
+
 OBFUSCATED_NOTE = (
     "Flutter: Dart package names not visible in {snapshot} (possibly built with --obfuscate). "
     "Packages listed come from plugin registration only, so Dart-only packages can be missed."
@@ -74,12 +83,7 @@ class FlutterAnalyzer:
     name = ID
 
     def detect(self, app: AppSignals, files: AppFiles) -> bool:
-        return (
-            _android_lib(files, "libflutter.so") is not None
-            or _android_lib(files, "libapp.so") is not None
-            or IOS_SNAPSHOT in files.names
-            or IOS_ENGINE in files.names
-        )
+        return bool(_evidence(app, files))
 
     def analyze(self, app: AppSignals, files: AppFiles) -> FrameworkSignals:
         found: dict[str, list[Signal]] = {}
@@ -99,7 +103,7 @@ class FlutterAnalyzer:
             if dart:
                 details.append(("dart_version", dart))
         if snapshot is None:
-            unreadable.append("Flutter: no Dart AOT snapshot (libapp.so or App.framework) found")
+            unreadable.append(NO_SNAPSHOT.format(why=", ".join(_evidence(app, files))))
         else:
             where = files.location(snapshot)
             details.append(("snapshot", where))
@@ -149,10 +153,33 @@ def _role(name: str, app_packages: set[str]) -> str:
     return DEPENDENCY
 
 
+def _evidence(app: AppSignals, files: AppFiles) -> list[str]:
+    """What shows the app is built with Flutter, in plain words; empty when nothing does.
+    The engine or the Dart snapshot in any ABI folder (of any split APK given), the Flutter
+    assets folder, or Flutter's Java classes in the DEX code."""
+    found = []
+    if _android_lib(files, "libflutter.so") or IOS_ENGINE in files.names:
+        found.append("the Flutter engine")
+    if _android_lib(files, "libapp.so") or IOS_SNAPSHOT in files.names:
+        found.append("the Dart snapshot")
+    if any(n.startswith((ANDROID_ASSETS, IOS_ASSETS)) for n in files.names):
+        found.append("flutter_assets")
+    if any(
+        p.name == FLUTTER_PACKAGE or p.name.startswith(FLUTTER_PACKAGE + ".") for p in app.packages
+    ):
+        found.append("io.flutter classes")
+    return found
+
+
 def _android_lib(files: AppFiles, lib: str) -> str | None:
+    """lib/<abi>/<lib>, the first ABI of ABIS, else any other ABI folder."""
     for abi in ABIS:
         name = f"lib/{abi}/{lib}"
         if name in files.names:
+            return name
+    for name in sorted(files.names):
+        parts = name.split("/")
+        if len(parts) == 3 and parts[0] == "lib" and parts[2] == lib:
             return name
     return None
 

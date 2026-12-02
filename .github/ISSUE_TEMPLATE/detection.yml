@@ -1,0 +1,67 @@
+name: Detection problem (false positive or false negative)
+description: An SDK was missed, found by mistake, or given the wrong confidence or version.
+labels: ["detection"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not attach apps or name a third-party app here. Describe the SDK and the
+        signals instead (package names, framework names, lock file entries). If the app is your
+        own, you can say so.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - False negative (an SDK is in the app but was not found)
+        - False positive (an SDK was reported but is not in the app)
+        - Wrong confidence level
+        - Wrong or missing version
+        - Wrong setting status
+    validations:
+      required: true
+  - type: input
+    id: sdk
+    attributes:
+      label: SDK
+      description: Name, and the registry id if it has one (for example `google_mobile_ads`).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: sdklens version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: input
+    attributes:
+      label: Input
+      multiple: true
+      options:
+        - Android APK / split APKs
+        - Android App Bundle (.aab)
+        - iOS .ipa / .app
+        - Flutter
+        - React Native
+        - Capacitor / Cordova
+        - Source (--source)
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: |
+        For a false negative: the SDK's package or class prefix, framework name, native library or
+        lock file entry, and the SDK version, with a link to the vendor's artifact or docs.
+        For a false positive: the evidence lines sdklens printed for the finding.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Was the build shrunk with R8/ProGuard? Obfuscated (Flutter --obfuscate)? An App Store download?

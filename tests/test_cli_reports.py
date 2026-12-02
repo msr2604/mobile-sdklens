@@ -15,7 +15,9 @@ from sdklens.registry import default_root
 
 
 def _demo(folder: Path) -> Path:
-    """An APK with JPush and Pushwoosh (code only: medium) and AdMob (code + manifest: high)."""
+    """An APK with JPush and Pushwoosh (code only) and AdMob (code + manifest): all three
+    medium, since everything in a binary scan of a native Android app comes from one library
+    (one source of evidence)."""
     folder.mkdir(parents=True, exist_ok=True)
     tree = manifest_tree(
         components=[("activity", "com.google.android.gms.ads.AdActivity")],
@@ -79,15 +81,23 @@ def test_markdown_sections_follow_the_scan_summary(
 
 def test_min_confidence_hides_but_counts(app: Path, capsys: pytest.CaptureFixture[str]) -> None:
     doc = _json(capsys, str(app), "--min-confidence", "high")
-    assert [f["sdk_id"] for f in doc["findings"]] == ["google_mobile_ads"]
+    assert doc["findings"] == []
     assert doc["display"] == {
         "min_confidence": "high",
-        "hidden_findings": 2,
-        "hidden_sdk_ids": ["jpush", "pushwoosh"],
+        "hidden_findings": 3,
+        "hidden_sdk_ids": ["google_mobile_ads", "jpush", "pushwoosh"],
     }
-    assert doc["reports"]["origin"]["hidden_below_min_confidence"] == 2
+    assert doc["reports"]["origin"]["hidden_below_min_confidence"] == 3
+    assert doc["run"]["findings"] == 3  # the manifest counts what was found, before hiding
     assert main(["scan", str(app), "--format", "markdown", "--min-confidence", "high"]) == 0
-    assert "2 SDK(s) found with confidence below high are not shown" in capsys.readouterr().out
+    text = capsys.readouterr().out
+    assert "3 SDK(s) found with confidence below high are not shown" in text
+    # U7: no contradiction between "hidden" and "nothing found"
+    assert "No SDK from the registry was found" not in text
+    assert "No SDK at or above `high` confidence; 3 lower-confidence SDK(s) hidden" in text
+    assert [
+        f["sdk_id"] for f in _json(capsys, str(app), "--min-confidence", "medium")["findings"]
+    ] == ["google_mobile_ads", "jpush", "pushwoosh"]
 
 
 def test_country_lists_flag(app: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -184,14 +194,43 @@ def test_flags_override_config(app: Path, capsys: pytest.CaptureFixture[str]) ->
     assert lists == ["doj_28cfr202_601"]  # from the config: no flag given
 
 
-def test_config_next_to_the_app(app: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    (app.parent / "sdklens.toml").write_text('formats = ["markdown"]\nreports = ["origin"]\n')
+def test_config_next_to_the_app_is_never_read(
+    app: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # M1: whoever supplies the input must not control the scan (registry, filters, files read)
+    (app.parent / "sdklens.toml").write_text(
+        'formats = ["markdown"]\nreports = ["origin"]\nmin_confidence = "high"\n'
+        'registry = "../evil"\nsource = "../outside"\n'
+    )
+    doc = _json(capsys, str(app))  # JSON, both reports, nothing hidden: the defaults
+    assert list(doc["reports"]) == ["origin", "kids"]
+    assert doc["display"]["min_confidence"] == "low"
+    assert doc["source"] is None
+    assert doc["run"]["config_path"] is None and doc["run"]["config_sha256"] is None
+
+
+def test_config_used_is_announced_and_recorded(
+    app: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    Path("sdklens.toml").write_text(f'registry = "{default_root().as_posix()}"\n')
     assert main(["scan", str(app)]) == 0
-    text = capsys.readouterr().out
-    assert "## Origin report" in text and "## Kids report" not in text
+    captured = capsys.readouterr()
+    assert "using config sdklens.toml (found in the current folder)" in captured.err
+    assert "config sets registry = " in captured.err
+    run = json.loads(captured.out)["run"]
+    assert run["config_path"] == "sdklens.toml"
+    assert len(run["config_sha256"]) == 64
 
 
-def test_cwd_config_wins_over_the_one_next_to_the_app(
+def test_deeply_nested_config_is_a_clean_error(
+    app: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    Path("sdklens.toml").write_text("formats = " + "[" * 5000 + "]" * 5000 + "\n")
+    assert main(["scan", str(app)]) == 2
+    assert "nested too deeply" in capsys.readouterr().err
+
+
+def test_cwd_config_is_used_not_the_one_next_to_the_app(
     app: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     (app.parent / "sdklens.toml").write_text('reports = ["origin"]\n')

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use sdklens or its registry, please cite it as below."
+title: "sdklens: find the third-party SDKs in a mobile app, who owns them, and how they are set up"
+type: software
+authors:
+  - family-names: Raut
+    given-names: Mayuresh
+version: 0.1.0
+repository-code: "https://github.com/msr2604/mobile-sdklens"
+license:
+  - Apache-2.0   # code
+  - CC-BY-4.0    # registry data
+keywords:
+  - mobile apps
+  - SDK detection
+  - static analysis
+  - software supply chain
+  - privacy

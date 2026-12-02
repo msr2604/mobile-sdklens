@@ -6,7 +6,15 @@ from pathlib import Path
 import pytest
 
 from helpers import El, aab, apk, dex, manifest_tree
-from sdklens.core import REFERENCE, InputKind, MetaData, Signal, SignalKind, UnreadableInputError
+from sdklens.core import (
+    REFERENCE,
+    InputKind,
+    MetaData,
+    Signal,
+    SignalKind,
+    UnreadableInputError,
+    UnsupportedInputError,
+)
 from sdklens.platforms.android import AndroidExtractor
 from sdklens.platforms.android.extract import FLUTTER_NOTE, REACT_NATIVE_NOTE
 
@@ -212,10 +220,10 @@ def test_not_a_zip(tmp_path: Path) -> None:
         EXTRACT.extract([path], InputKind.APK)
 
 
-def test_two_bases_are_refused_by_readytoship(tmp_path: Path) -> None:
+def test_two_bases_are_a_usage_error(tmp_path: Path) -> None:
     one = apk(tmp_path / "one.apk", manifest_tree())
     two = apk(tmp_path / "two.apk", manifest_tree())
-    with pytest.raises(UnreadableInputError, match="more than one base APK"):
+    with pytest.raises(UnsupportedInputError, match="more than one base APK"):
         EXTRACT.extract([one, two], InputKind.APK_SET)
 
 

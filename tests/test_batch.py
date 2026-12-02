@@ -1,0 +1,113 @@
+"""`sdklens batch`: many apps, each scanned in its own process, with resumable output."""
+
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+import pytest
+
+from helpers import apk, dex, manifest_tree
+from sdklens.cli import main
+from sdklens.cli.batch import find_apps
+
+
+def _apps(folder: Path) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    apk(
+        folder / "eu.example.ads_1.apk",
+        manifest_tree(package="eu.example.ads"),
+        {"classes.dex": dex(["com.google.android.gms.ads.MobileAds", "eu.example.ads.Main"])},
+    )
+    apk(
+        folder / "org.example.clean_2.apk",
+        manifest_tree(package="org.example.clean"),
+        {"classes.dex": dex(["org.example.clean.Main"])},
+    )
+    (folder / "broken.apk").write_bytes(b"not a zip")
+    (folder / "notes.txt").write_text("ignored")
+    return folder
+
+
+def _rows(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def test_folder_batch(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out = tmp_path / "out"
+    assert main(["batch", str(_apps(tmp_path / "apps")), "--out", str(out)]) == 3
+    assert sorted(p.name for p in (out / "apps").iterdir()) == [
+        "eu.example.ads_1.json",
+        "org.example.clean_2.json",
+    ]
+    apps = {r["app"]: r for r in _rows(out / "apps.csv")}
+    # A clean app is "complete, 0 findings"; a broken one is an error, never "no SDKs".
+    assert (apps["org.example.clean_2"]["status"], apps["org.example.clean_2"]["findings"]) == (
+        "complete",
+        "0",
+    )
+    assert apps["eu.example.ads_1"]["findings"] == "1"
+    assert (apps["broken"]["status"], apps["broken"]["exit_code"]) == ("error", "3")
+    findings = _rows(out / "findings.csv")
+    assert [(r["app"], r["sdk_id"], r["confidence"]) for r in findings] == [
+        ("eu.example.ads_1", "google_mobile_ads", "medium")
+    ]
+    assert len(findings[0]["sha256"]) == 64
+    jsonl = [json.loads(line) for line in (out / "findings.jsonl").read_text().splitlines()]
+    assert [r["sdk_id"] for r in jsonl] == ["google_mobile_ads"]
+    (error,) = [json.loads(line) for line in (out / "errors.jsonl").read_text().splitlines()]
+    assert error["app"] == "broken" and "not a zip" in error["stderr"]
+    summary = json.loads((out / "batch.json").read_text())
+    assert (summary["apps"], summary["scanned"], summary["failed"]) == (3, 2, 1)
+    assert "2 scanned, 1 failed" in capsys.readouterr().err
+
+
+def test_resume_skips_finished_apps(tmp_path: Path) -> None:
+    apps = _apps(tmp_path / "apps")
+    (apps / "broken.apk").unlink()
+    out = tmp_path / "out"
+    assert main(["batch", str(apps), "--out", str(out)]) == 0
+    done = out / "apps" / "eu.example.ads_1.json"
+    stamp = json.loads(done.read_text())["run"]["started_at"]
+    (out / "apps" / "org.example.clean_2.json").write_text('{"half": ')  # interrupted write
+    assert main(["batch", str(apps), "--out", str(out), "--resume"]) == 0
+    assert json.loads(done.read_text())["run"]["started_at"] == stamp  # not scanned again
+    assert json.loads((out / "apps" / "org.example.clean_2.json").read_text())["run"]
+    summary = json.loads((out / "batch.json").read_text())
+    assert (summary["skipped_already_done"], summary["scanned"]) == (1, 2)
+    assert len(_rows(out / "findings.csv")) == 1  # the table covers every app, not this run
+
+
+def test_timeout_is_an_error_not_an_empty_result(tmp_path: Path) -> None:
+    apps = _apps(tmp_path / "apps")
+    out = tmp_path / "out"
+    assert main(["batch", str(apps), "--out", str(out), "--timeout", "0.01"]) == 3
+    statuses = {r["app"]: r["status"] for r in _rows(out / "apps.csv")}
+    assert set(statuses.values()) <= {"timeout", "error"}
+    assert statuses["eu.example.ads_1"] == "timeout"
+    assert list((out / "apps").iterdir()) == []
+
+
+def test_list_file_with_split_apks(tmp_path: Path) -> None:
+    folder = tmp_path / "a"
+    folder.mkdir()
+    apk(folder / "base.apk", manifest_tree())
+    apk(folder / "split.apk", manifest_tree(split="config.en"))
+    listing = tmp_path / "apps.txt"
+    listing.write_text("# base and split, tab-separated\na/base.apk\ta/split.apk\n\na/base.apk\n")
+    found = find_apps(listing)
+    assert [(a.name, len(a.paths)) for a in found] == [("base", 2), ("base-2", 1)]
+    out = tmp_path / "out"
+    assert main(["batch", str(listing), "--out", str(out), "--jobs", "2"]) == 0
+    doc = json.loads((out / "apps" / "base.json").read_text())
+    assert doc["app"]["input_kind"] == "apk_set"
+
+
+def test_batch_usage_errors(tmp_path: Path) -> None:
+    assert main(["batch", str(tmp_path / "missing"), "--out", str(tmp_path / "o")]) == 2
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert main(["batch", str(empty), "--out", str(tmp_path / "o")]) == 2
+    assert main(["batch", str(empty), "--out", str(tmp_path / "o"), "--jobs", "0"]) == 2

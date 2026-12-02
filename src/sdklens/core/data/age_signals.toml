@@ -1,0 +1,18 @@
+# Age-signal APIs sdklens checks every scan for (the kids report reads them).
+#
+# [[sdk]]: registry SDKs that give an app the platform's age signals. Checked only on the
+# platforms the registry lists for the SDK.
+# [[platform_api]]: age-signal APIs that are part of the operating system, not a library the
+# app bundles, so they are not registry SDKs. Seen through the system library the app links
+# (`libraries`, LINKED_LIBRARY values) or the entitlement it is signed with (`entitlements`).
+
+[[sdk]]
+id = "google_play_age_signals"
+
+[[platform_api]]
+id = "apple_declared_age_range"
+name = "Apple Declared Age Range"
+platform = "ios"
+libraries = ["DeclaredAgeRange"]
+entitlements = ["com.apple.developer.declared-age-range"]
+doc_url = "https://developer.apple.com/documentation/declaredagerange"

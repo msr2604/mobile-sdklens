@@ -1,0 +1,110 @@
+id = "amazon_publisher_services"
+name = "Amazon Publisher Services (APS) SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked against com.amazon.android:aps-sdk 12.0.5 (Maven Central AAR: com.amazon.device.ads
+# DTB* classes, com.amazon.aps.*) and the AmazonPublisherServicesSDK 5.7.0 podspec (DTBiOSSDK
+# framework, DTB*/APS* headers).
+# Caution: com.amazon.device.ads was also the package of the retired Amazon Mobile Ads SDK
+# (Amazon Mobile Ad Network), so an app with that older SDK is reported as APS too.
+# The APS* ObjC prefix is not listed: Apple uses APS for its push service classes.
+[signals]
+android_packages = ["com.amazon.device.ads", "com.amazon.aps"]
+android_manifest = [
+    "com.amazon.aps.ads.activity.ApsInterstitialActivity",
+    "com.amazon.device.ads.DTBInterstitialActivity",
+]
+ios_frameworks = ["DTBiOSSDK"]
+ios_objc_prefixes = ["DTB"]
+lockfile_names = ["maven:com.amazon.android:aps-sdk", "pod:AmazonPublisherServicesSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "A9.com LLC"
+statement = "The Amazon Publisher Services Agreement (last updated Feb 24, 2025) is an agreement between the publisher and A9.com LLC and Amazon Europe Core S.a.r.l., each an 'Amazon Party'."
+note = "The agreement covers 'mobile properties' and Program Materials (software), but does not name the SDK. It assigns no region to either party."
+source_url = "https://ams.amazon.com/webpublisher/apsmanaged/apsagreement"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "Amazon Europe Core S.a r.l."
+statement = "The Amazon Publisher Services Agreement names Amazon Europe Core S.a.r.l. as an Amazon Party and as Data Controller for EU Data."
+entity_id = "254900ZA9VCFI5XMQR82"
+source_url = "https://ams.amazon.com/webpublisher/apsmanaged/apsagreement"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "254900ZA9VCFI5XMQR82"
+statement = "GLEIF lists LEI 254900ZA9VCFI5XMQR82 for Amazon Europe Core S.a r.l., jurisdiction LU, HQ Luxembourg, status ISSUED."
+scope = "Amazon Europe Core S.a r.l."
+entity_id = "254900ZA9VCFI5XMQR82"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ZA9VCFI5XMQR82"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Amazon.com, Inc."
+statement = "GLEIF reports AMAZON.COM, INC. (LEI ZXTILKJKG63JELOEG630) as the ultimate parent of Amazon Europe Core S.a r.l."
+scope = "Amazon Europe Core S.a r.l."
+entity_id = "ZXTILKJKG63JELOEG630"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ZA9VCFI5XMQR82/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "LU"
+statement = "Amazon Europe Core S.a r.l. is registered in Luxembourg (jurisdiction LU) per GLEIF."
+scope = "Amazon Europe Core S.a r.l. (Luxembourg)"
+entity_id = "254900ZA9VCFI5XMQR82"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ZA9VCFI5XMQR82"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "ZXTILKJKG63JELOEG630"
+statement = "GLEIF lists LEI ZXTILKJKG63JELOEG630 for AMAZON.COM, INC., jurisdiction US-DE, HQ 410 Terry Ave North, Seattle, with no consolidating parent (NON_CONSOLIDATING)."
+scope = "Amazon.com, Inc."
+entity_id = "ZXTILKJKG63JELOEG630"
+source_url = "https://api.gleif.org/api/v1/lei-records/ZXTILKJKG63JELOEG630"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Amazon.com, Inc. is registered in Delaware (US-DE) per GLEIF."
+scope = "Amazon.com, Inc. (Delaware)"
+entity_id = "ZXTILKJKG63JELOEG630"
+source_url = "https://api.gleif.org/api/v1/lei-records/ZXTILKJKG63JELOEG630"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Amazon.com, Inc.'s headquarters at 410 Terry Ave North, Seattle, US."
+scope = "Amazon.com, Inc."
+entity_id = "ZXTILKJKG63JELOEG630"
+source_url = "https://api.gleif.org/api/v1/lei-records/ZXTILKJKG63JELOEG630"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

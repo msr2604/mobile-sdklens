@@ -1,0 +1,81 @@
+id = "flurry"
+name = "Flurry Analytics SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+[signals]
+android_packages = ["com.flurry"]
+android_manifest = ["com.flurry.android.agent.FlurryContentProvider"]
+ios_frameworks = ["Flurry_iOS_SDK", "Flurry_Config", "Flurry_Messaging"]
+ios_objc_prefixes = ["Flurry"]
+lockfile_names = [
+    "maven:com.flurry.android:analytics",
+    "pod:Flurry-iOS-SDK",
+    "pub:flutter_flurry_sdk",
+    "npm:react-native-flurry-sdk",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Flurry, Inc."
+statement = "The Flurry Analytics Terms of Service open with 'Flurry, Inc. (\"Flurry\"), a subsidiary of Verizon Media, welcomes you.'"
+note = "flurry.com states that Flurry Mobile Analytics, including SDK and Analytics UI, sunsetted on March 15, 2024 (https://www.flurry.com/, read 2026-12-01). The terms page is undated and predates Verizon Media's renaming."
+source_url = "https://developer.yahoo.com/flurry/legal-privacy/terms-service/flurry-analytics-terms-service.html"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Yahoo! Inc."
+statement = "Yahoo's 10-K for FY2014 states that on August 25, 2014 it completed the acquisition of Flurry, Inc. for $270 million."
+scope = "Flurry, Inc."
+control_type = "equity"
+valid_from = 2014-08-25
+valid_to = 2017-06-13
+note = "Altaba Inc. (formerly Yahoo! Inc.) reported in an 8-K that on 2017-06-13 Yahoo completed the sale of its operating business to Verizon Communications Inc. (https://www.sec.gov/Archives/edgar/data/1011006/000119312517206955/d389206d8k.htm)."
+source_url = "https://www.sec.gov/Archives/edgar/data/1011006/000119312515066560/d826131d10k.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Verizon Media"
+statement = "The Flurry Analytics Terms of Service describe Flurry, Inc. as a subsidiary of Verizon Media."
+scope = "Flurry, Inc."
+control_type = "unknown"
+valid_from = 2017-06-13
+valid_to = 2021-09-01
+note = "Undated vendor page. Dates from other sources: Verizon bought Yahoo's operating business on 2017-06-13 (Altaba 8-K), and Apollo funds completed the purchase of Yahoo, formerly Verizon Media, on 2021-09-01 (Apollo press release)."
+source_url = "https://developer.yahoo.com/flurry/legal-privacy/terms-service/flurry-analytics-terms-service.html"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Exhibit 21.1 to Yahoo's 10-K for FY2014 lists Flurry, Inc. as a Yahoo! Inc. subsidiary incorporated in Delaware."
+scope = "Flurry, Inc. (Delaware)"
+source_url = "https://www.sec.gov/Archives/edgar/data/1011006/000119312515066560/d826131dex211.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Yahoo Inc. (funds managed by Apollo affiliates; Verizon kept 10%)"
+statement = "Apollo announced on 2021-09-01 that funds managed by its affiliates completed the acquisition of Yahoo, formerly Verizon Media, and that Verizon retained a 10% stake."
+scope = "Verizon Media / Yahoo, the business Flurry belonged to"
+control_type = "equity"
+valid_from = 2021-09-01
+note = "The release does not name Flurry; that Flurry moved with Verizon Media is inferred from the terms naming Verizon Media as its parent. Flurry Analytics, SDK included, was sunset on 2024-03-15 (https://flurry.com/blog/flurry-sunsetting)."
+source_url = "https://ir.apollo.com/news-events/press-releases/detail/67/apollo-funds-complete-acquisition-of-yahoo"
+source_type = "other"
+retrieved = 2026-12-02
+as_of = 2021-09-01
+confidence = "low"

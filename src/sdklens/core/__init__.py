@@ -1,9 +1,13 @@
 """The shared core: evidence model, confidence, the platform interface, the matcher and data
 reach.
 
-Platforms, frameworks, inputs and reports talk to each other only through this package.
+Platforms, frameworks, inputs and reports talk to each other only through this package. The
+registry's record types that a finding carries (`Sdk`, `Fact`, `Country`, `CountryList`,
+`ControlType`, `FactField`) are part of this package's interface: they are re-exported here,
+and reports use them through `sdklens.core`, never by importing `sdklens.registry`.
 """
 
+from sdklens.core.age import PlatformAgeApi, age_checks, age_data
 from sdklens.core.app import (
     REFERENCE,
     AccessedApi,
@@ -22,7 +26,15 @@ from sdklens.core.app import (
     UnreadableInputError,
     UnsupportedInputError,
 )
-from sdklens.core.confidence import STRONG_KINDS, WEAK_KINDS, confidence_of, make_finding
+from sdklens.core.confidence import (
+    STRONG_KINDS,
+    WEAK_KINDS,
+    confidence_of,
+    make_finding,
+    origins_of,
+    signal_counts,
+    sources_of,
+)
 from sdklens.core.data_reach import APP, BUNDLE_PREFIX, DataReach, data_reach
 from sdklens.core.evidence import Confidence, Finding, Signal, SignalKind
 from sdklens.core.framework import (
@@ -36,22 +48,13 @@ from sdklens.core.framework import (
     PackageLink,
     ScanHits,
     analyze_frameworks,
+    inflates_too_much,
+    ratio_note,
     scan_file,
 )
-from sdklens.core.matcher import (
-    LIMITS,
-    PLATFORM_AGE_APIS,
-    AgeSignalCheck,
-    DeclaredPrivacy,
-    PackageRoot,
-    PlatformAgeApi,
-    ScanResult,
-    SdkFinding,
-    SettingResult,
-    SettingStatus,
-    match,
-)
+from sdklens.core.matcher import match
 from sdklens.core.ownership import Fact, Ownership, ownership
+from sdklens.core.packages import PackageIndex, PackageName, package_index, parse_package_name
 from sdklens.core.reporting import (
     CONFIDENCE_ORDER,
     NOTE,
@@ -64,7 +67,21 @@ from sdklens.core.reporting import (
     at_least,
     visible,
 )
-from sdklens.registry.schema import ControlType, Country, CountryList, FactField
+from sdklens.core.result import (
+    LIMITS,
+    PLATFORM_UNKNOWN,
+    AgeSignalCheck,
+    DeclaredPrivacy,
+    PackageRoot,
+    ScanResult,
+    SdkFinding,
+    SettingResult,
+    SettingStatus,
+)
+from sdklens.core.run import InputFile, RunInfo
+from sdklens.registry.schema import ControlType, Country, CountryList, FactField, Sdk
+
+PLATFORM_AGE_APIS: tuple[PlatformAgeApi, ...] = age_data().platform_apis
 
 __all__ = [
     "FILE_ERRORS",
@@ -77,7 +94,21 @@ __all__ = [
     "PackageLink",
     "ScanHits",
     "analyze_frameworks",
+    "inflates_too_much",
+    "ratio_note",
     "scan_file",
+    "InputFile",
+    "PLATFORM_UNKNOWN",
+    "PackageIndex",
+    "PackageName",
+    "RunInfo",
+    "Sdk",
+    "age_checks",
+    "origins_of",
+    "package_index",
+    "parse_package_name",
+    "signal_counts",
+    "sources_of",
     "CONFIDENCE_ORDER",
     "NOTE",
     "WARNING",

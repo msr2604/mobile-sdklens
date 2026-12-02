@@ -54,12 +54,6 @@ def is_hermes(head: bytes) -> bool:
     return len(head) >= 8 and int.from_bytes(head[:8], "little") == MAGIC
 
 
-def version_of(head: bytes) -> int | None:
-    if not is_hermes(head) or len(head) < 12:
-        return None
-    return int.from_bytes(head[8:12], "little")
-
-
 @dataclass(frozen=True, slots=True)
 class HermesStrings:
     version: int

@@ -1,0 +1,101 @@
+id = "pushwoosh"
+name = "Pushwoosh SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+[signals]
+android_packages = ["com.pushwoosh"]
+ios_frameworks = [
+    "Pushwoosh", "PushwooshFramework", "PushwooshCore", "PushwooshBridge",
+    "PushwooshLiveActivities", "PushwooshInboxKit", "PushwooshNotificationUI", "PushwooshInApp",
+    "PushwooshVoIP", "PushwooshForegroundPush", "PushwooshKeychain", "PushwooshGRPC",
+    "PushwooshGeozones",
+]
+ios_objc_prefixes = ["Pushwoosh"]
+lockfile_names = [
+    "maven:com.pushwoosh:pushwoosh",
+    "pod:Pushwoosh",
+    "npm:pushwoosh-react-native-plugin",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Pushwoosh Inc."
+statement = "Pushwoosh's Terms of Service (updated May 2022) define the Company as 'Pushwoosh Inc. (together with its subsidiaries and affiliates)'."
+entity_id = "pushwoosh-inc"
+source_url = "https://www.pushwoosh.com/terms-of-service/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Pushwoosh, Inc. and its group of companies"
+statement = "Pushwoosh's Services Privacy Policy (version date 2026-10-19) is issued by 'Pushwoosh, Inc. and its group of companies'."
+entity_id = "pushwoosh-inc"
+source_url = "https://www.pushwoosh.com/services-privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+# The Russian-company facts below describe 2022 reporting (as_of). They are scoped to the
+# Novosibirsk company as reported, not to Pushwoosh Inc., and were not re-checked after 2022.
+
+[[facts]]
+id = "inc_us_vendor"
+field = "country_incorporation"
+value = "US"
+statement = "Pushwoosh stated on 2022-11-15 that Pushwoosh Inc. is a privately held C-Corp incorporated under the laws of Delaware and was never owned by any company registered in Russia."
+scope = "Pushwoosh Inc. (Delaware)"
+entity_id = "pushwoosh-inc"
+conflicts_with = ["hq_ru_reuters", "hq_ru_krebs"]
+note = "The vendor's own statement. The same post says Pushwoosh Inc. used to outsource development to a company in Novosibirsk, Russia, and ended that contract in February 2022. Not checked in the Delaware registry."
+source_url = "https://pushwoosh.com/blog/statement-on-the-reuters-story-regarding-pushwoosh"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2022-11-15
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Reuters reported on 2022-11-14 that Pushwoosh Inc. is registered in Delaware."
+scope = "Pushwoosh Inc. (Delaware)"
+entity_id = "pushwoosh-inc"
+note = "Reuters' own page could not be fetched; this is its Investing.com republication."
+source_url = "https://investing.com/news/world-news/exclusiverussian-software-disguised-as-american-finds-its-way-into-us-army-cdc-apps-2946051"
+source_type = "news"
+retrieved = 2026-12-01
+as_of = 2022-11-14
+confidence = "low"
+
+[[facts]]
+id = "hq_ru_reuters"
+field = "country_hq"
+value = "RU"
+statement = "Reuters reported on 2022-11-14 that company documents filed in Russia then listed Pushwoosh as based in Novosibirsk, where it was registered as a software company. Pushwoosh disputed the report."
+scope = "The Novosibirsk company, as reported by Reuters in 2022"
+conflicts_with = ["inc_us_vendor"]
+note = "Describes 2022 reporting; not re-checked since. Reuters' own page could not be fetched; this is its Investing.com republication."
+source_url = "https://investing.com/news/world-news/exclusiverussian-software-disguised-as-american-finds-its-way-into-us-army-cdc-apps-2946051"
+source_type = "news"
+retrieved = 2026-12-01
+as_of = 2022-11-14
+confidence = "low"
+
+[[facts]]
+id = "hq_ru_krebs"
+field = "country_hq"
+value = "RU"
+statement = "KrebsOnSecurity reported on 2022-11-28 that a Pushwoosh company was incorporated in Novosibirsk, Russia, in 2016."
+scope = "The Novosibirsk company, as reported by KrebsOnSecurity in 2022"
+conflicts_with = ["inc_us_vendor"]
+note = "Describes 2022 reporting; not re-checked since. The same article quotes Pushwoosh saying Pushwoosh Inc. was never owned by a company registered in Russia."
+source_url = "https://krebsonsecurity.com/2022/11/u-s-govt-apps-bundled-russian-code-with-ties-to-mobile-malware-developer/"
+source_type = "news"
+retrieved = 2026-12-01
+as_of = 2022-11-28
+confidence = "low"

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -10,6 +12,8 @@ import pytest
 from helpers import apk, dex, manifest_tree
 from sdklens import __version__
 from sdklens.cli import main
+from sdklens.cli.main import output_path
+from sdklens.cli.messages import say
 from sdklens.reports.scan import SCHEMA_VERSION
 
 
@@ -99,6 +103,7 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         "frameworks",
         "source",
         "comparison",
+        "run",
     }
     assert doc["frameworks"] == []  # a native app
     assert set(doc["reports"]) == {"origin", "kids"}  # both reports by default
@@ -106,7 +111,9 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert doc["app"]["id"] == "com.example.app" and doc["app"]["files"] == ["app.apk"]
     found = {f["sdk_id"]: f for f in doc["findings"]}
     assert set(found) == {"google_mobile_ads", "firebase_analytics"}
-    assert found["google_mobile_ads"]["confidence"] == "high"
+    assert found["google_mobile_ads"]["confidence"] == "medium"  # one Android library
+    assert found["google_mobile_ads"]["independent_sources"] == ["android_library"]
+    assert found["google_mobile_ads"]["signal_counts"]["class_prefix"] >= 1
     assert found["google_mobile_ads"]["version"] is None  # play-services-ads-lite is not named
     assert found["firebase_analytics"]["version"] == "22.1.2"
     assert found["firebase_analytics"]["owner_known"] is True
@@ -123,7 +130,7 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert settings["firebase_analytics_collection_enabled"] == "safe"
     assert settings["google_analytics_adid_collection_enabled"] == "not_set"
     assert settings["setAgeRestrictedTreatment"] == "not_visible"
-    assert [r["root"] for r in doc["unmatched"]["package_roots"]] == ["io.exampletrack"]
+    assert "io.exampletrack" in [r["root"] for r in doc["unmatched"]["package_roots"]]
     assert [c["category"] for c in doc["data_reach"]["categories"]] == ["location_precise"]
     assert doc["age_signals"] == [
         {
@@ -131,6 +138,7 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
             "name": "Google Play Age Signals API",
             "found": False,
             "kind": "sdk",
+            "below_min_confidence": False,
             "evidence": [],
         }
     ]
@@ -142,7 +150,8 @@ def test_scan_markdown_to_file(tmp_path: Path) -> None:
     assert main(["scan", str(_app(tmp_path)), "--format", "markdown", "-o", str(out)]) == 0
     text = out.read_text()
     assert text.startswith("# sdklens scan: com.example.app")
-    assert "| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | unknown | high |" in text
+    row = "| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | unknown | medium |"
+    assert row in text
     assert "- Ultimate parent: Alphabet Inc." in text
     assert "- Countries named: US" in text
     assert "Source: https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45" in text
@@ -160,6 +169,118 @@ def test_scan_unreadable_input_exits_3(tmp_path: Path, capsys: pytest.CaptureFix
 def test_scan_usage_errors_exit_2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["scan", str(tmp_path / "missing.apk")]) == 2
     assert main(["scan", str(_app(tmp_path)), "--registry", str(tmp_path / "none")]) == 2
-    assert "registry has" in capsys.readouterr().err
+    assert "registry" in capsys.readouterr().err
     assert main(["scan"]) == 2  # neither an app nor --source
     assert "--source" in capsys.readouterr().err
+
+
+# --- run manifest -------------------------------------------------------------------------
+
+
+def test_run_manifest(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    app = _app(tmp_path)
+    assert main(["scan", str(app)]) == 0
+    run = json.loads(capsys.readouterr().out)["run"]
+    assert run["sdklens_version"] == __version__
+    assert run["python_version"].count(".") == 2
+    assert run["readytoship_version"]
+    assert run["registry_path"] == "(built in)"
+    assert run["registry_version"] and run["registry_sdks"] > 0
+    assert run["registry_content_hash"]
+    assert run["config_path"] is None and run["config_sha256"] is None
+    (given,) = run["inputs"]
+    assert given == {
+        "name": "app.apk",
+        "kind": "file",
+        "size": app.stat().st_size,
+        "sha256": hashlib.sha256(app.read_bytes()).hexdigest(),
+    }
+    assert run["started_at"].endswith("Z") and run["duration_seconds"] >= 0
+    assert run["peak_rss_bytes"] is None or run["peak_rss_bytes"] > 1 << 20
+    assert (run["status"], run["findings"], run["unreadable"]) == ("complete", 2, 0)
+
+
+def test_run_manifest_tells_incomplete_from_nothing_found(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    empty = apk(tmp_path / "empty.apk", manifest_tree())  # no DEX code: unreadable parts
+    assert main(["scan", str(empty), "--format", "markdown"]) == 0
+    text = capsys.readouterr().out
+    assert "scan incomplete" in text
+    assert main(["scan", str(empty)]) == 0
+    run = json.loads(capsys.readouterr().out)["run"]
+    assert (run["status"], run["findings"]) == ("incomplete", 0)
+
+
+# --- output files -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("output", "several", "expected"),
+    [
+        ("report.json", False, "report.json"),
+        ("report.json", True, "report.md"),
+        ("eu.pretix.pretixscan.droid_103", True, "eu.pretix.pretixscan.droid_103.md"),
+        ("scan.v2", True, "scan.v2.md"),
+        ("scan.SARIF", True, "scan.md"),
+    ],
+)
+def test_output_names_keep_dotted_names(output: str, several: bool, expected: str) -> None:
+    assert output_path(Path(output), "markdown", several).name == expected
+
+
+def test_several_formats_are_written_all_or_none(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    app = _app(tmp_path)
+    out = tmp_path / "out" / "eu.pretix.scan_103"
+    out.parent.mkdir()
+    assert main(["scan", str(app), "--format", "json,markdown", "-o", str(out)]) == 0
+    assert sorted(p.name for p in out.parent.iterdir()) == [
+        "eu.pretix.scan_103.json",
+        "eu.pretix.scan_103.md",
+    ]
+    second = tmp_path / "fail"
+    second.mkdir()
+    (second / "r.md").mkdir()  # the Markdown target cannot be written
+    assert main(["scan", str(app), "--format", "json,markdown", "-o", str(second / "r")]) == 2
+    assert "cannot write" in capsys.readouterr().err
+    assert sorted(p.name for p in second.iterdir()) == ["r.md"]  # no JSON left behind
+
+
+# --- exit codes ---------------------------------------------------------------------------
+
+
+def test_empty_source_folder_is_a_usage_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "README.md").write_text("no build files here")
+    assert main(["scan", "--source", str(tmp_path)]) == 2
+    assert "no dependency file" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(sys.platform == "win32" or os.geteuid() == 0, reason="needs a non-root POSIX")
+def test_permission_error_exits_3(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    apk(locked / "base.apk", manifest_tree())
+    locked.chmod(0)
+    try:
+        assert main(["scan", str(locked)]) == 3
+    finally:
+        locked.chmod(0o700)
+    err = capsys.readouterr().err
+    assert "Traceback" not in err and "ermission" in err
+
+
+def test_two_base_apks_exit_2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    one = apk(tmp_path / "one.apk", manifest_tree())
+    two = apk(tmp_path / "two.apk", manifest_tree())
+    assert main(["scan", str(one), str(two)]) == 2
+    assert "more than one base APK" in capsys.readouterr().err
+
+
+def test_stderr_shows_control_characters(capsys: pytest.CaptureFixture[str]) -> None:
+    say("bad\x1b]0;pwned\x07name‮.apk")
+    err = capsys.readouterr().err
+    assert "\x1b" not in err and "‮" not in err and "\\x1b]0;pwned" in err

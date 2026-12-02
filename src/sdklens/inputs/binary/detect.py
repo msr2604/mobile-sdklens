@@ -6,6 +6,8 @@ module never imports a platform module.
 
 from __future__ import annotations
 
+import os
+import stat
 import zipfile
 from collections.abc import Iterable, Sequence
 from pathlib import Path
@@ -35,11 +37,34 @@ _ZIP_MAGIC = b"PK"
 
 
 def _is_zip(path: Path) -> bool:
+    """True when the file starts like a zip archive. Only a regular file is opened (a named
+    pipe or a device given as an app would block forever), and without blocking."""
     try:
-        with path.open("rb") as f:
+        if not stat.S_ISREG(os.stat(path).st_mode):
+            raise UnsupportedInputError(f"{path.name}: not a regular file")
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+        with os.fdopen(fd, "rb") as f:
+            if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+                raise UnsupportedInputError(f"{path.name}: not a regular file")
             return f.read(2) == _ZIP_MAGIC
     except OSError as e:
         raise UnreadableInputError(f"cannot read {path.name}: {e.strerror or e}") from e
+
+
+def _split_apks(folder: Path) -> tuple[Path, ...]:
+    """The .apk files of a folder of split APKs: regular files only, and no symbolic links
+    (a link could point outside the folder, at a file the user did not mean to scan)."""
+    found = []
+    for path in folder.iterdir():
+        if path.suffix.lower() != ".apk":
+            continue
+        try:
+            mode = os.lstat(path).st_mode
+        except OSError:
+            continue
+        if stat.S_ISREG(mode):
+            found.append(path)
+    return tuple(sorted(found))
 
 
 def _sniff(path: Path) -> InputKind | None:
@@ -88,9 +113,14 @@ def detect(paths: Sequence[Path]) -> tuple[InputKind, tuple[Path, ...]]:
         folder = paths[0]
         if folder.suffix.lower() == ".app" or (folder / "Info.plist").is_file():
             return InputKind.IOS_APP, (folder,)
-        apks = tuple(sorted(p for p in folder.iterdir() if p.suffix.lower() == ".apk"))
+        try:
+            apks = _split_apks(folder)
+        except OSError as e:
+            raise UnreadableInputError(f"cannot read {folder.name}: {e.strerror or e}") from e
         if not apks:
-            raise UnsupportedInputError(f"{folder}: no .apk files in this folder")
+            raise UnsupportedInputError(
+                f"{folder}: no .apk files in this folder (symbolic links are not followed)"
+            )
         paths = apks
     if any(p.is_dir() for p in paths):
         raise UnsupportedInputError("pass one folder on its own, or files only")
@@ -104,17 +134,14 @@ def detect(paths: Sequence[Path]) -> tuple[InputKind, tuple[Path, ...]]:
     )
 
 
-def scan(paths: Sequence[Path], extractors: ExtractorTable) -> AppSignals:
-    """Detects the input kind and runs the extractor registered for it."""
-    kind, files = detect(paths)
-    return extractors.for_kind(kind).extract(files, kind)
-
-
 def scan_app(
-    paths: Sequence[Path], extractors: ExtractorTable, analyzers: Iterable[FrameworkAnalyzer]
+    paths: Sequence[Path],
+    extractors: ExtractorTable,
+    analyzers: Iterable[FrameworkAnalyzer] = (),
 ) -> tuple[AppSignals, tuple[FrameworkSignals, ...]]:
-    """Like `scan`, then runs the framework analyzers over the app's files, when the extractor
-    can hand them out (sdklens.core.FileSource)."""
+    """Detects the input kind, runs the extractor registered for it, then the framework
+    analyzers over the app's files when the extractor can hand them out
+    (sdklens.core.FileSource)."""
     kind, files = detect(paths)
     extractor = extractors.for_kind(kind)
     app = extractor.extract(files, kind)

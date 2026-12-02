@@ -52,7 +52,20 @@ from sdklens.inputs.source.yamlish import YamlError
 
 __all__ = ["looks_like_project", "read"]
 
-_ERRORS = (ValueError, YamlError, json.JSONDecodeError, tomllib.TOMLDecodeError, KeyError)
+# What a parser may raise on a damaged or hostile file. The file is then listed as unreadable
+# and the scan goes on: wrong types (a list where a mapping belongs) give TypeError or
+# AttributeError, too-deep nesting RecursionError.
+_ERRORS = (
+    ValueError,
+    YamlError,
+    json.JSONDecodeError,
+    tomllib.TOMLDecodeError,
+    KeyError,
+    TypeError,
+    AttributeError,
+    IndexError,
+    RecursionError,
+)
 
 
 def looks_like_project(folder: Path) -> bool:
@@ -93,8 +106,14 @@ class _Reader:
         self.files.append(SourceFile(rel, kind, len(deps)))
         self.deps.extend(deps)
 
-    def bad(self, rel: str, kind: str, error: Exception) -> None:
-        self.unreadable.append(f"{rel}: not a readable {kind} ({error})")
+    def bad(self, rel: str, kind: str, error: BaseException) -> None:
+        if isinstance(error, RecursionError):
+            reason = "nested too deeply"
+        elif isinstance(error, ValueError):
+            reason = str(error)
+        else:  # a value of the wrong type somewhere in the file
+            reason = f"unexpected structure ({type(error).__name__}: {error})"
+        self.unreadable.append(f"{rel}: not a readable {kind} ({reason[:300]})")
 
 
 def _read_gradle(reader: _Reader, found: ProjectFiles) -> None:
@@ -104,12 +123,19 @@ def _read_gradle(reader: _Reader, found: ProjectFiles) -> None:
         if rel.name == "gradle.properties":
             text = reader.text(rel, MAX_BUILD_FILE)
             if text is not None:
-                gradle.properties(text, values)
+                try:
+                    gradle.properties(text, values)
+                except _ERRORS as e:
+                    reader.bad(rel.as_posix(), rel.name, e)
         elif rel.name in ("build.gradle", "build.gradle.kts"):
             text = reader.text(rel, MAX_BUILD_FILE)
             if text is not None:
+                try:
+                    gradle.variables(text, values)
+                except _ERRORS as e:
+                    reader.bad(rel.as_posix(), rel.name, e)
+                    continue
                 texts[rel] = text
-                gradle.variables(text, values)
     catalogs: dict[str, gradle.Catalog] = {}
     for rel in found.catalogs:
         text = reader.text(rel, MAX_BUILD_FILE)
@@ -122,7 +148,11 @@ def _read_gradle(reader: _Reader, found: ProjectFiles) -> None:
             continue
         catalogs.setdefault(catalog.name, catalog)
     for rel, text in texts.items():
-        parsed = gradle.parse_build_file(text, rel.as_posix(), catalogs, values)
+        try:
+            parsed = gradle.parse_build_file(text, rel.as_posix(), catalogs, values)
+        except _ERRORS as e:
+            reader.bad(rel.as_posix(), rel.name, e)
+            continue
         reader.add(rel.as_posix(), rel.name, parsed.dependencies)
         reader.unresolved_accessors += parsed.unresolved_accessors
         if parsed.local_files:
@@ -152,15 +182,24 @@ def _read_gradle_locks(reader: _Reader, found: ProjectFiles) -> None:
         if not rel.name.endswith(".lockfile"):
             continue
         text = reader.text(rel)
-        if text is not None:
-            reader.add(
-                rel.as_posix(), "gradle.lockfile", gradle.parse_lockfile(text, rel.as_posix())
-            )
+        if text is None:
+            continue
+        try:
+            deps = gradle.parse_lockfile(text, rel.as_posix())
+        except _ERRORS as e:
+            reader.bad(rel.as_posix(), rel.name, e)
+            continue
+        reader.add(rel.as_posix(), "gradle.lockfile", deps)
     for rel in found.legacy_locks:
         text = reader.text(rel)
-        if text is not None:
+        if text is None:
+            continue
+        try:
             deps = gradle.parse_lockfile(text, rel.as_posix(), configuration=rel.stem)
-            reader.add(rel.as_posix(), "gradle lock file (per configuration)", deps)
+        except _ERRORS as e:
+            reader.bad(rel.as_posix(), rel.name, e)
+            continue
+        reader.add(rel.as_posix(), "gradle lock file (per configuration)", deps)
 
 
 def _read_ios(reader: _Reader, found: ProjectFiles) -> None:
@@ -249,14 +288,24 @@ def _read_js(reader: _Reader, found: ProjectFiles) -> str | None:
             rel = names["config.xml"]
             text = reader.text(rel)
             if text is not None:
-                deps = js.parse_config_xml(text, rel.as_posix())
+                try:
+                    deps = js.parse_config_xml(text, rel.as_posix())
+                except _ERRORS as e:
+                    reader.bad(rel.as_posix(), "config.xml", e)
+                    deps = []
                 if deps:
                     reader.add(rel.as_posix(), "config.xml", deps)
         if "plugin.xml" in names:
             rel = names["plugin.xml"]
             text = reader.text(rel)
             if text is not None:
-                plugins.append((rel, js.plugin_id(text), js.parse_plugin_xml(text, rel.as_posix())))
+                try:
+                    pid = js.plugin_id(text)
+                    plugin_deps = js.parse_plugin_xml(text, rel.as_posix())
+                except _ERRORS as e:
+                    reader.bad(rel.as_posix(), "plugin.xml", e)
+                else:
+                    plugins.append((rel, pid, plugin_deps))
     # A Cordova plugin kept in the repository ships only when the app installs it: its id is
     # in package.json (dependencies or cordova.plugins) or config.xml.
     installed = {d.name for d in reader.deps if d.ecosystem is Ecosystem.NPM}
@@ -272,12 +321,16 @@ def _read_js(reader: _Reader, found: ProjectFiles) -> str | None:
 
 def _read_tree(reader: _Reader, path: Path) -> None:
     if not path.is_file():
-        raise UnsupportedInputError(f"{path}: no such file (--gradle-deps)")
+        what = "not a regular file" if path.exists() else "no such file"
+        raise UnsupportedInputError(f"{path}: {what} (--gradle-deps)")
     try:
         text = read_text(path, MAX_DEPENDENCY_FILE)
     except (FileTooLarge, OSError) as e:
         raise UnreadableInputError(f"{path.name}: cannot read the Gradle report: {e}") from e
-    deps, notes = tree.parse_tree(text, path.name)
+    try:
+        deps, notes = tree.parse_tree(text, path.name)
+    except _ERRORS as e:
+        raise UnreadableInputError(f"{path.name}: not a readable Gradle report ({e})") from e
     reader.add(path.name, "gradle dependencies output", deps)
     reader.notes.extend(notes)
 
@@ -295,7 +348,10 @@ def _search_code(
         except (FileTooLarge, OSError):
             continue  # large or unreadable source files are skipped quietly; counted below
         searched += 1
-        hits.extend(code.search(text, rel.as_posix(), queries))
+        try:
+            hits.extend(code.search(text, rel.as_posix(), queries))
+        except _ERRORS:
+            continue
     return hits, searched
 
 
@@ -363,6 +419,13 @@ def read(
         hits, searched = _search_code(reader, found, queries)
     if gradle_deps is not None:
         _read_tree(reader, gradle_deps)
+    if root is not None and gradle_deps is None and not reader.files and not reader.unreadable:
+        # Most likely a wrong path: an empty report would look like "no third-party SDKs".
+        raise UnsupportedInputError(
+            f"{root.name or root}: no dependency file sdklens reads was found in this folder "
+            "(build.gradle, gradle.lockfile, Podfile.lock, Package.resolved, pubspec.yaml, "
+            "package.json, ...)"
+        )
     platform = _platform(reader.deps, reader.files)
     _notes(reader, found, platform)
     unique = Counter(e for e, _ in {(d.ecosystem.value, d.name) for d in reader.deps})

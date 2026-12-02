@@ -42,7 +42,9 @@ class UnreadableInputError(InputError):
 
 @dataclass(frozen=True, slots=True)
 class AppIdentity:
-    platform: str  # "android" or "ios"
+    # "android" or "ios"; "unknown" (core.result.PLATFORM_UNKNOWN) only for a source-only
+    # scan whose dependency files are for neither in particular (a JS or Dart project)
+    platform: str
     app_id: str  # package name or bundle identifier
     version_name: str | None
     version_code: str | None

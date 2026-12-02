@@ -1,0 +1,93 @@
+id = "umeng"
+name = "Umeng (U-App) analytics SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+[signals]
+android_packages = ["com.umeng"]
+ios_frameworks = ["UMCommon", "UMCrash"]
+ios_objc_prefixes = ["UMConfigure", "MobClick"]
+lockfile_names = ["maven:com.umeng.umsdk:common", "pod:UMCommon"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "友盟同欣（北京）科技有限公司 and 北京锐讯灵通科技有限公司"
+statement = "The 友盟+ privacy policy (effective 2026-06-05) names 友盟同欣（北京）科技有限公司 and 北京锐讯灵通科技有限公司 as '我们' / '【友盟+】', registered at 北京市海淀区海淀东三街2号7层701-26室."
+entity_id = "umeng-tongxin-beijing"
+note = "The page renders in a browser at https://developer.umeng.com/docs/147377/detail/3038360. The old URL www.umeng.com/policy.html still serves the 2018-05-11 version."
+source_url = "https://www.umeng.com/page/policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-06-05
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Alibaba Group Holding Limited"
+statement = "As alleged in the FTC's complaint against Easy Healthcare (Premom), para. 33, Umeng is 'a Chinese mobile app analytics provider owned by the Chinese technology conglomerate Alibaba.'"
+entity_id = "5493001NTNQJDH60PM02"
+note = "An allegation in a case against an app maker, not against Umeng. The complaint says 'Alibaba' and names no legal entity; the value uses the legal name from Alibaba's 20-F (next fact)."
+source_url = "https://www.ftc.gov/system/files/ftc_gov/pdf/2023186easyhealthcarecomplaint.pdf"
+source_type = "government"
+retrieved = 2026-12-01
+as_of = 2023-05-17
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Alibaba Group Holding Limited"
+statement = "Alibaba's FY2026 Form 20-F (filed 2026-05-20) describes an executive who founded Umeng, 'a provider of mobile app analytics solutions for developers which we acquired.'"
+entity_id = "5493001NTNQJDH60PM02"
+note = "The filing says Alibaba acquired Umeng but names no subsidiary. The chain of companies between them was not found."
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "5493001NTNQJDH60PM02"
+statement = "GLEIF lists LEI 5493001NTNQJDH60PM02 for Alibaba Group Holding Limited, jurisdiction KY (Cayman Islands), HQ Causeway Bay, Hong Kong."
+scope = "Alibaba Group Holding Limited"
+entity_id = "5493001NTNQJDH60PM02"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Alibaba Group Holding Limited is registered in the Cayman Islands (KY) per GLEIF."
+scope = "Alibaba Group Holding Limited"
+entity_id = "5493001NTNQJDH60PM02"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "HK"
+statement = "GLEIF lists Alibaba Group Holding Limited's headquarters at Times Square, Causeway Bay, Hong Kong."
+scope = "Alibaba Group Holding Limited"
+entity_id = "5493001NTNQJDH60PM02"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The 友盟+ privacy policy (effective 2026-06-05) gives the registered address of 友盟同欣（北京）科技有限公司 and 北京锐讯灵通科技有限公司 as 北京市海淀区海淀东三街2号7层701-26室, Beijing."
+scope = "友盟同欣（北京）科技有限公司 and 北京锐讯灵通科技有限公司"
+entity_id = "umeng-tongxin-beijing"
+source_url = "https://www.umeng.com/page/policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-06-05
+confidence = "medium"

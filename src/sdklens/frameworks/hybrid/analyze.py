@@ -33,7 +33,10 @@ ROOTS = ("assets/", "")  # Android, iOS
 MAX_FILE = 4 << 20  # plugin lists are a few KiB
 
 _PLUGIN_ID = re.compile(r"\"pluginId\"\s*:\s*\"([^\"\\]{1,214})\"")
-_METADATA = re.compile(r"module\.exports\.metadata\s*=\s*\{([^}]{0,200000})\}")
+# The start of the metadata object; its end is found with one `find` (a pattern that scanned
+# to the closing brace from every start was quadratic on a file of unclosed starts).
+_METADATA = re.compile(r"module\.exports\.metadata\s*+=\s*+\{")
+MAX_METADATA = 200_000  # characters of the metadata object read, at most
 _PAIR = re.compile(r"\"([^\"\\]{1,214})\"\s*:\s*\"([^\"\\]{1,64})\"")
 _CORDOVA_VERSION = re.compile(r"PLATFORM_VERSION_BUILD_LABEL\s*=\s*['\"]([\w.+-]{1,40})['\"]")
 
@@ -62,9 +65,9 @@ def _cordova_plugins(
         return {}
     where = files.location(name)
     versions: dict[str, str] = {}
-    m = _METADATA.search(text)
-    if m:
-        versions = dict(_PAIR.findall(m.group(1)))
+    body = metadata(text)
+    if body is not None:
+        versions = dict(_PAIR.findall(body))
     ids = list(dict.fromkeys([*_PLUGIN_ID.findall(text), *versions]))
     return {
         plugin: (
@@ -80,6 +83,16 @@ def _cordova_plugins(
         )
         for plugin in ids
     }
+
+
+def metadata(text: str) -> str | None:
+    """The inside of the first `module.exports.metadata = {...}` object, when it closes within
+    MAX_METADATA characters."""
+    start = _METADATA.search(text)
+    if start is None:
+        return None
+    end = text.find("}", start.end(), start.end() + MAX_METADATA + 1)
+    return None if end < 0 else text[start.end() : end]
 
 
 def _packages(found: dict[str, tuple[str | None, list[Signal]]]) -> tuple[FrameworkPackage, ...]:

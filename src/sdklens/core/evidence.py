@@ -16,7 +16,6 @@ class SignalKind(StrEnum):
     VERSION_FILE = "version_file"  # a file that names a library and its version
     FRAMEWORK_BUNDLE = "framework_bundle"  # an iOS framework or resource bundle
     OBJC_CLASS = "objc_class"  # an Objective-C class name in a Mach-O binary
-    PRIVACY_MANIFEST = "privacy_manifest"  # an SDK's PrivacyInfo.xcprivacy
     LINKED_LIBRARY = "linked_library"  # a library a Mach-O binary links (LC_LOAD_DYLIB)
     SWIFT_MODULE = "swift_module"  # a Swift module named in a binary's class or symbol names
     ENTITLEMENT = "entitlement"  # an entitlement in an iOS binary's code signature
@@ -60,9 +59,11 @@ class Signal:
 
 @dataclass(frozen=True, slots=True)
 class Finding:
-    """One SDK found in an app, with the evidence behind it."""
+    """One SDK found in an app, with the evidence behind it. `sources` are the independent
+    origins of the strong evidence (sdklens.core.confidence), which set `confidence`."""
 
     sdk_id: str
     version: str | None
     evidence: tuple[Signal, ...]
     confidence: Confidence
+    sources: tuple[str, ...] = ()

@@ -1,0 +1,118 @@
+id = "gaode_amap_location"
+name = "AMap location SDK (高德定位 SDK)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals: https://lbs.amap.com/api/android-location-sdk/gettingstarted (service
+# com.amap.api.location.APSService, AMapLocationClient), https://lbs.amap.com/api/android-location-sdk/guide/create-project/android-studio-create-project
+# (Maven com.amap.api:location), and the AMapLocation podspec on CocoaPods trunk (homepage
+# lbs.amap.com/api/ios-location-sdk, vendored AMapLocationKit.framework).
+# Not used: meta-data com.amap.api.v2.apikey, shared by all AMap SDKs (map, search, navi).
+[signals]
+android_packages = ["com.amap.api.location"]
+android_manifest = ["com.amap.api.location.APSService"]
+ios_frameworks = ["AMapLocationKit"]
+lockfile_names = ["maven:com.amap.api:location", "pod:AMapLocation"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "北京高德图强科技有限公司 (Beijing Gaode Tuqiang Technology Co., Ltd.)"
+statement = "The 高德地图开放平台隐私权政策 (updated 2026-09-09, effective 2026-09-16) defines 高德 as 北京高德图强科技有限公司, the provider of the open platform's products and services, and covers end users of third-party apps that integrate its SDKs, including the location SDK."
+note = "English name is our translation. The policy gives a Beijing (Chaoyang District, Wangjing) mailing address, not a registered address."
+source_url = "https://lbs.amap.com/pages/privacy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Alibaba Group Holding Limited"
+statement = "Alibaba's FY2026 Form 20-F (filed 2026-05-20) names Amap among 'our other businesses' and says Amap was reclassified into 'All others' in its segment reporting."
+entity_id = "5493001NTNQJDH60PM02"
+control_type = "unknown"
+note = "The filing names the Amap business, not 北京高德图强科技有限公司; the chain of companies between them was not found."
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Alibaba Group Holding Limited"
+statement = "Exhibit 8.1 to Alibaba's FY2026 Form 20-F, 'List of Subsidiaries and Consolidated Entities' as of March 31, 2026, lists Amap Software Co., Ltd. (PRC)."
+scope = "Amap Software Co., Ltd."
+entity_id = "5493001NTNQJDH60PM02"
+control_type = "unknown"
+note = "The exhibit does not say whether Amap Software Co., Ltd. is a subsidiary or a VIE, and does not list 北京高德图强科技有限公司 (the SDK privacy policy's operator)."
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-ex8_1.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Alibaba's FY2026 Form 20-F states 'Alibaba Group Holding Limited is a Cayman Islands holding company' that, like other foreign-incorporated holding structures in China, uses VIEs for businesses where foreign investment is restricted."
+scope = "Alibaba Group Holding Limited"
+entity_id = "5493001NTNQJDH60PM02"
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "HK"
+statement = "GLEIF lists Alibaba Group Holding Limited's headquarters at Times Square, Causeway Bay, Hong Kong."
+scope = "Alibaba Group Holding Limited"
+entity_id = "5493001NTNQJDH60PM02"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Exhibit 8.1 to Alibaba's FY2026 Form 20-F lists Amap Software Co., Ltd. as a PRC entity."
+scope = "Amap Software Co., Ltd."
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-ex8_1.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The 高德地图开放平台隐私权政策 gives 北京高德图强科技有限公司's contact address as 高德地图总部, Wangjing, Chaoyang District, Beijing, China."
+scope = "北京高德图强科技有限公司"
+note = "A mailing address, not a registered address."
+source_url = "https://lbs.amap.com/pages/privacy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "5493001NTNQJDH60PM02"
+statement = "GLEIF lists LEI 5493001NTNQJDH60PM02 for Alibaba Group Holding Limited, jurisdiction KY, registration status ISSUED."
+scope = "Alibaba Group Holding Limited"
+entity_id = "5493001NTNQJDH60PM02"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches for '北京高德图强科技有限公司', '高德图强', 'Gaode Tuqiang', '高德软件有限公司' and 'AutoNavi' on 2026-12-01 returned no matching LEI record."
+scope = "北京高德图强科技有限公司 and Amap Software Co., Ltd."
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E9%AB%98%E5%BE%B7%E5%9B%BE%E5%BC%BA"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "medium"

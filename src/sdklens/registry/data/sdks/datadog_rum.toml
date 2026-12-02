@@ -1,0 +1,116 @@
+id = "datadog_rum"
+name = "Datadog Mobile SDK (RUM)"
+category = "crash"
+platforms = ["android", "ios"]
+
+# com.datadog.android covers every dd-sdk-android feature (core, RUM, logs, trace, session
+# replay, NDK), not only RUM. libdatadog-ndk.so is built by features/dd-sdk-android-ndk.
+[signals]
+android_packages = ["com.datadog.android"]
+android_native_libs = ["libdatadog-ndk.so"]
+ios_frameworks = [
+    "DatadogCore", "DatadogRUM", "DatadogCrashReporting", "DatadogLogs", "DatadogTrace",
+    "DatadogSessionReplay", "DatadogWebViewTracking",
+]
+lockfile_names = [
+    "maven:com.datadoghq:dd-sdk-android-rum",
+    "maven:com.datadoghq:dd-sdk-android-core",
+    "maven:com.datadoghq:dd-sdk-android-ndk",
+    "pod:DatadogCore",
+    "pod:DatadogRUM",
+    "pod:DatadogCrashReporting",
+    "spm:dd-sdk-ios",
+    "pub:datadog_flutter_plugin",
+    "npm:@datadog/mobile-react-native",
+]
+
+[[settings]]
+name = "Tracking consent at initialization"
+platform = "android"
+where = "code: Datadog.initialize(context, configuration, trackingConsent)"
+key = "trackingConsent"
+safe_value = "TrackingConsent.NOT_GRANTED"
+doc_url = "https://docs.datadoghq.com/real_user_monitoring/application_monitoring/android/setup/"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Datadog, Inc."
+statement = "The dd-sdk-android NOTICE file states 'Copyright 2019 Datadog, Inc.'"
+entity_id = "549300F6JNO0KRPO1K63"
+source_url = "https://github.com/DataDog/dd-sdk-android/blob/develop/NOTICE"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Datadog, Inc."
+statement = "Datadog's Terms of Use say the site is owned and operated by Datadog, Inc. or one of its affiliates, at 620 8th Avenue, 45th Floor, New York, NY."
+entity_id = "549300F6JNO0KRPO1K63"
+source_url = "https://www.datadoghq.com/legal/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300F6JNO0KRPO1K63"
+statement = "GLEIF lists LEI 549300F6JNO0KRPO1K63 for DATADOG, INC., jurisdiction US-DE, HQ 620 8th Avenue, New York, status ISSUED."
+scope = "Datadog, Inc."
+entity_id = "549300F6JNO0KRPO1K63"
+lei_status = "issued"
+note = "GLEIF still shows jurisdiction US-DE; SEC filings show redomicile to Nevada on 2026-04-21."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300F6JNO0KRPO1K63"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Datadog, Inc."
+statement = "GLEIF reports no parent for DATADOG, INC., with reporting exception NON_CONSOLIDATING for direct and ultimate parent."
+entity_id = "549300F6JNO0KRPO1K63"
+note = "GLEIF reports no parent that consolidates Datadog, Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300F6JNO0KRPO1K63/ultimate-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+id = "inc_nv"
+field = "country_incorporation"
+value = "US"
+statement = "Datadog's 10-Q for the quarter ended 2026-09-30 gives Nevada as its state of incorporation; its 2026-04-22 8-K says it redomiciled from Delaware to Nevada on 2026-04-21."
+scope = "Datadog, Inc. (Nevada)"
+entity_id = "549300F6JNO0KRPO1K63"
+valid_from = 2026-04-21
+source_url = "https://www.sec.gov/Archives/edgar/data/1561550/000119312526168261/d81305d8k.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Datadog's 10-K for FY2025 gives Delaware as its state of incorporation; it redomiciled to Nevada on 2026-04-21."
+scope = "Datadog, Inc. (Delaware)"
+entity_id = "549300F6JNO0KRPO1K63"
+valid_to = 2026-04-21
+source_url = "https://www.sec.gov/Archives/edgar/data/1561550/000162828026008819/ddog-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Datadog's SEC filings give its principal executive offices as 620 8th Avenue, 45th Floor, New York, NY 10018."
+scope = "Datadog, Inc."
+entity_id = "549300F6JNO0KRPO1K63"
+source_url = "https://www.sec.gov/Archives/edgar/data/1561550/000162828026070292/ddog-20260930.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"

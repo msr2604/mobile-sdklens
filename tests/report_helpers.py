@@ -35,7 +35,8 @@ def registry() -> Registry:
 def _evidence(sdk_id: str, confidence: Confidence) -> list[Signal]:
     code = Signal(SignalKind.CLASS_PREFIX, sdk_id, "classes.dex", "3 classes in 1 packages")
     if confidence is Confidence.HIGH:
-        return [code, Signal(SignalKind.VERSION_FILE, f"{sdk_id}.version", sdk_id, "1.0")]
+        # the built app and the project's lock file: two independent sources
+        return [code, Signal(SignalKind.LOCKFILE, f"maven:{sdk_id}:x", "gradle.lockfile:1")]
     if confidence is Confidence.LOW:
         return [Signal(SignalKind.STRING, sdk_id, "classes.dex")]
     return [code]

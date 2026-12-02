@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import tomllib
 from datetime import date
+from importlib import resources
 from pathlib import Path
 from typing import Any
 
@@ -15,15 +17,26 @@ from sdklens.registry.schema import (
     Fact,
     FactConfidence,
     FactField,
+    Hosting,
+    HostingInfo,
     LeiStatus,
     Platform,
     Registry,
+    RegistryInfo,
     Sdk,
     Setting,
     Signals,
     SourceType,
 )
-from sdklens.registry.validator import COUNTRIES_FILE, SDKS_DIR, ValidationResult, validate
+from sdklens.registry.validator import (
+    COUNTRIES_FILE,
+    INFO_FILE,
+    SDKS_DIR,
+    Issue,
+    Level,
+    ValidationResult,
+    validate,
+)
 
 
 class RegistryError(Exception):
@@ -35,12 +48,51 @@ class RegistryError(Exception):
         super().__init__(f"the registry has {len(result.errors)} error(s):\n{lines}")
 
 
-def default_root() -> Path:
-    """The registry folder of a source checkout (the repo's `registry/`).
+class RegistryNotFoundError(RegistryError):
+    """The registry folder has neither countries.toml nor any SDK file: a wrong path or a broken
+    install, not bad data."""
 
-    Phase 0 reads the registry from the checkout; packaging it with the wheel comes later.
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        issue = Issue(Level.ERROR, str(root), "no registry here")
+        self.result = ValidationResult((issue,))
+        Exception.__init__(
+            self,
+            f"sdklens could not find its SDK registry (looked in {root}). "
+            "Reinstall sdklens, or pass --registry DIR.",
+        )
+
+
+def default_root() -> Path:
+    """The registry data shipped inside the package (sdklens/registry/data).
+
+    A source checkout and an installed wheel read the same files from the same place.
     """
-    return Path(__file__).resolve().parents[3] / "registry"
+    data = resources.files("sdklens.registry") / "data"
+    if not isinstance(data, Path):  # a zipped install; sdklens is not zip-safe
+        raise RuntimeError(f"sdklens must be installed unzipped; registry data at {data}")
+    return data
+
+
+def data_files(root: Path) -> list[Path]:
+    """Every data file of the registry, in a fixed order: registry.toml, countries.toml and
+    sdks/*.toml."""
+    files = [root / INFO_FILE, root / COUNTRIES_FILE]
+    files = [f for f in files if f.is_file()]
+    sdk_dir = root / SDKS_DIR
+    if sdk_dir.is_dir():
+        files += sorted(sdk_dir.glob("*.toml"))
+    return files
+
+
+def content_hash(root: Path) -> str:
+    """A stable hash of the registry's data: sha256 over "<relative path> NUL <sha256 of the file
+    with CRLF turned into LF>" lines, in path order. Same files, same hash, on any OS."""
+    outer = hashlib.sha256()
+    for path in data_files(root):
+        inner = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        outer.update(f"{path.relative_to(root).as_posix()}\0{inner}\n".encode())
+    return f"sha256:{outer.hexdigest()}"
 
 
 def _date(value: object) -> date:
@@ -68,8 +120,13 @@ def _fact(f: dict[str, Any]) -> Fact:
         lei_status=LeiStatus(lei_status) if lei_status is not None else None,
         valid_from=_optional_date(f.get("valid_from")),
         valid_to=_optional_date(f.get("valid_to")),
+        valid_to_approx=f.get("valid_to_approx", False),
         conflicts_with=tuple(f.get("conflicts_with", ())),
         note=f.get("note"),
+        as_of=_optional_date(f.get("as_of")),
+        entity_id=f.get("entity_id"),
+        reviewed_by=tuple(f.get("reviewed_by", ())),
+        reviewed=_optional_date(f.get("reviewed")),
     )
 
 
@@ -93,6 +150,17 @@ def _sdk(data: dict[str, Any]) -> Sdk:
         for s in data.get("settings", ())
     )
     facts = tuple(_fact(f) for f in data.get("facts", ()))
+    raw_hosting = data.get("hosting")
+    hosting = (
+        HostingInfo(
+            modes=tuple(Hosting(m) for m in raw_hosting["modes"]),
+            statement=raw_hosting["statement"],
+            source_url=raw_hosting["source_url"],
+            retrieved=_date(raw_hosting["retrieved"]),
+        )
+        if raw_hosting is not None
+        else None
+    )
     return Sdk(
         id=data["id"],
         name=data["name"],
@@ -102,12 +170,27 @@ def _sdk(data: dict[str, Any]) -> Sdk:
         settings=settings,
         facts=facts,
         owner_unknown=data.get("owner_unknown", False),
+        hosting=hosting,
+    )
+
+
+def _info(root: Path) -> RegistryInfo:
+    path = root / INFO_FILE
+    data = _toml(path) if path.is_file() else {}
+    built = data.get("built")
+    return RegistryInfo(
+        version=str(data.get("version", "unversioned")),
+        built=_optional_date(built),
+        content_hash=content_hash(root),
     )
 
 
 def load(root: Path | None = None, today: date | None = None) -> Registry:
-    """The registry under `root`. Raises RegistryError if the validator finds errors."""
+    """The registry under `root` (default: the packaged data). Raises RegistryNotFoundError when
+    there is no registry there, and RegistryError if the validator finds errors."""
     root = root or default_root()
+    if not (root / COUNTRIES_FILE).is_file() and not (root / SDKS_DIR).is_dir():
+        raise RegistryNotFoundError(root)
     result = validate(root, today)
     if not result.ok:
         raise RegistryError(result)
@@ -128,4 +211,4 @@ def load(root: Path | None = None, today: date | None = None) -> Registry:
         for entry in countries_data["list"]
     )
     sdks = tuple(_sdk(_toml(path)) for path in sorted((root / SDKS_DIR).glob("*.toml")))
-    return Registry(sdks=sdks, countries=countries, country_lists=lists)
+    return Registry(sdks=sdks, countries=countries, country_lists=lists, info=_info(root))

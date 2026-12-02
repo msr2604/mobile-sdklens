@@ -8,6 +8,15 @@ Each module may import only the modules listed for it:
                                                      platforms never import each other)
     core -> registry
     registry -> nothing else in sdklens
+
+The registry's record types (`Sdk`, `Fact`, `Country`...) that findings carry are part of the
+core's interface: `sdklens.core` re-exports them, and reports use them from there. That is
+allowed and intended; importing `sdklens.registry` from a report is not.
+
+Imports made at run time count too: `importlib.import_module("sdklens.x")`, `__import__`,
+and `sys.modules["sdklens.x"]` with a literal name are checked like `import` statements, and
+any of them with a name that is not a literal string is refused outside the command line
+(it could reach any module).
 """
 
 from __future__ import annotations
@@ -63,10 +72,41 @@ def module_of_path(path: Path) -> str:
     return module_of(".".join(parts)) if parts else "sdklens"
 
 
+DYNAMIC = "<dynamic import>"  # a run-time import whose module name is not a literal
+
+
+def _literal(node: ast.expr) -> str | None:
+    return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
+
+
+def _dynamic(node: ast.AST) -> str | None:
+    """The module name of a run-time import (`importlib.import_module(x)`, `import_module(x)`,
+    `__import__(x)`, `sys.modules[x]`): the name when it is a literal, DYNAMIC when it is not,
+    None when the node is not such an import."""
+    target: ast.expr | None = None
+    if isinstance(node, ast.Call) and node.args:
+        func = node.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+        if name in ("import_module", "__import__"):
+            target = node.args[0]
+    elif isinstance(node, ast.Subscript):
+        value = node.value
+        if isinstance(value, ast.Attribute) and value.attr == "modules":
+            target = node.slice
+    if target is None:
+        return None
+    return _literal(target) or DYNAMIC
+
+
 def imported_modules(source: str, filename: str = "<string>") -> set[str]:
     """The boundary modules a file imports. Relative imports are refused outright."""
     found: set[str] = set()
     for node in ast.walk(ast.parse(source, filename)):
+        dynamic = _dynamic(node)
+        if dynamic == DYNAMIC:
+            found.add(DYNAMIC)
+        elif dynamic is not None and (dynamic == "sdklens" or dynamic.startswith("sdklens.")):
+            found.add(module_of(dynamic))
         if isinstance(node, ast.ImportFrom):
             if node.level:
                 raise AssertionError(f"{filename}: use absolute imports")
@@ -123,6 +163,11 @@ def test_every_layered_package_on_disk_has_a_rule() -> None:
         ("core", "from sdklens.cli import main\n"),
         ("registry", "from sdklens.core import Signal\n"),
         ("registry", "def f() -> None:\n    import sdklens.core.evidence\n"),
+        # run-time imports
+        ("platforms.android", 'import importlib\nimportlib.import_module("sdklens.platforms.ios")'),
+        ("frameworks.flutter", '__import__("sdklens.platforms.android.dex")\n'),
+        ("reports.kids", 'import sys\nsys.modules["sdklens.registry"]\n'),
+        ("core", "import importlib\nname = 'x'\nimportlib.import_module(name)\n"),
     ],
 )
 def test_checker_catches_planted_bad_import(module: str, source: str) -> None:
@@ -138,6 +183,8 @@ def test_checker_catches_planted_bad_import(module: str, source: str) -> None:
         ("core", "from sdklens.registry.schema import Sdk\n"),
         ("cli", "from sdklens.platforms.ios import x\nfrom sdklens.reports import origin\n"),
         ("registry", "import tomllib\nfrom sdklens.registry.schema import Fact\n"),
+        ("reports.kids", "from sdklens.core import CountryList, Country, Sdk\n"),
+        ("core", "from importlib import resources\nresources.files('sdklens.core')\n"),
     ],
 )
 def test_checker_allows_good_imports(module: str, source: str) -> None:

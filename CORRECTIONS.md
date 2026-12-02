@@ -1,0 +1,45 @@
+# Corrections
+
+The sdklens registry states facts about companies: who publishes an SDK, its parent
+companies, and the countries named for them. Each fact links to its source. If you think a fact
+is wrong, out of date, or unfairly worded, please tell us. Vendors are welcome to do so.
+
+## How to ask
+
+Choose either channel:
+
+- **Public:** open a [registry correction](https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml)
+  issue.
+- **Private:** email `<maintainer email>`, the maintainer listed in `pyproject.toml`. Use this
+  if you prefer the request not to be public, or if you represent the company concerned.
+
+Please include:
+
+1. the SDK and the fact (the `src/sdklens/registry/data/sdks/<id>.toml` file, or the line from a report);
+2. what you believe is wrong;
+3. a primary source that supports the correction (an official filing, a registry such as
+   GLEIF, a government publication, or the company's own published terms or policy).
+
+You do not need to be a lawyer or use legal language.
+
+## What happens next
+
+| Step | Goal |
+|---|---|
+| We acknowledge your request | within 5 business days |
+| While we check, the fact gets a note saying a correction request is under review | within 2 business days of acknowledging |
+| We reply with the sources we checked and our decision | within 30 days |
+
+If the sources support the correction, we change or remove the fact and record the change in
+the [changelog](CHANGELOG.md). If they do not, we explain why, with sources. You can reply with
+more information at any time.
+
+These are goals, not guarantees: sdklens is maintained by volunteers. We will tell you if a
+request will take longer.
+
+## What we will not do
+
+- Replace a sourced fact with an unsourced statement.
+- Add labels or opinions about a company, in either direction.
+- Publish the contents of a private request without your permission. A public fact change
+  links only to the public sources it relies on.

@@ -1,0 +1,169 @@
+id = "ironsource"
+name = "ironSource / Unity LevelPlay"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked against com.unity3d.ads-mediation:mediation-sdk 9.8.0 (Maven Central) and
+# com.ironsource.sdk:mediationsdk 9.2.0 (ironSource's Maven, android-sdk.is.com): both AARs hold
+# com.ironsource.*, com.unity3d.mediation and com.unity3d.ironsourceads classes. iOS: IronSourceSDK
+# 9.8.0 podspec and IronSource.framework headers. com.unity3d.ads / com.unity3d.services belong to
+# unity_ads and are not listed here.
+[signals]
+android_packages = ["com.ironsource", "com.unity3d.mediation", "com.unity3d.ironsourceads"]
+android_manifest = [
+    "com.ironsource.sdk.controller.ControllerActivity",
+    "com.ironsource.sdk.controller.InterstitialActivity",
+    "com.ironsource.sdk.controller.OpenUrlActivity",
+    "com.ironsource.lifecycle.IronsourceLifecycleProvider",
+    "com.ironsource.lifecycle.LevelPlayActivityLifecycleProvider",
+    "com.unity3d.ironsourceads.internal.services.InlineStoreActivity",
+]
+ios_frameworks = ["IronSource"]
+ios_bundles = ["IronSourcePrivacyInfo.bundle"]
+# IronSource (IronSource, IronSourceAds), LevelPlay (LevelPlay, LevelPlayNativeAd), LPM (LPMAdInfo,
+# LPMInterstitialAd). ISxxx classes are left out: "IS" is too short.
+# LevelPlay class stems instead of bare "LPM", which LivePerson's LPMessagingSDK classes
+# (LPMessaging, LPMonitoringParams) also start with. Stems from the official LevelPlay demo app
+# (github.com/ironsource-mobile/Mediation-Demo-Apps, iOS/Objective C/LevelPlayDemo).
+ios_objc_prefixes = [
+    "IronSource", "LevelPlay", "LPMInitRequest", "LPMBannerAdView", "LPMInterstitialAd",
+    "LPMRewardedAd", "LPMAdInfo", "LPMAdSize",
+]
+lockfile_names = [
+    "maven:com.unity3d.ads-mediation:mediation-sdk",
+    "maven:com.ironsource.sdk:mediationsdk",
+    "pod:IronSourceSDK",
+    "pub:unity_levelplay_mediation",
+    "pub:ironsource_mediation",
+    "npm:unity-levelplay-mediation",
+    "npm:ironsource-mediation",
+]
+
+[[settings]]
+name = "Child-directed user (COPPA), SDK 9.4.0+"
+platform = "android"
+where = "code: LevelPlayPrivacySettings.setCOPPA(boolean)"
+key = "setCOPPA"
+safe_value = "true"
+doc_url = "https://docs.unity.com/en-us/grow/levelplay/sdk/android/regulation-advanced-settings"
+
+[[settings]]
+name = "Child-directed user (deprecated, SDK 9.3.0 and lower)"
+platform = "android"
+where = "code: LevelPlay.setMetaData(\"is_child_directed\", value)"
+key = "is_child_directed"
+safe_value = "true"
+doc_url = "https://docs.unity.com/en-us/grow/levelplay/sdk/android/regulation-advanced-settings"
+
+[[settings]]
+name = "Device ID opt-out (Families policy)"
+platform = "android"
+where = "code: LevelPlay.setMetaData(\"is_deviceid_optout\", value)"
+key = "is_deviceid_optout"
+safe_value = "true"
+doc_url = "https://docs.unity.com/en-us/grow/levelplay/sdk/android/regulation-advanced-settings"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Unity Technologies SF"
+statement = "Unity's Monetization Services Terms, which list the LevelPlay Mediation Platform and Unity LevelPlay among the covered products, name Unity Technologies SF as the contracting entity."
+note = "The terms say certain services may be provided by other Unity affiliates."
+source_url = "https://unity.com/legal/monetization-services-terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Unity Software Inc."
+statement = "Unity Software Inc.'s FY2025 10-K Exhibit 21.1 lists Unity Technologies SF (United States) and ironSource Ltd. (Israel) as subsidiaries."
+scope = "Unity Technologies SF; ironSource Ltd."
+entity_id = "549300D1ESJMGNQNG432"
+source_url = "https://www.sec.gov/Archives/edgar/data/1810806/000181080626000011/ex211-q42025subsidiaries.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Unity Software Inc."
+statement = "Unity Software Inc.'s FY2022 10-K states: 'On November 7, 2022, we completed the acquisition of ironSource'."
+scope = "ironSource Ltd."
+entity_id = "549300D1ESJMGNQNG432"
+control_type = "equity"
+valid_from = 2022-11-07
+source_url = "https://www.sec.gov/Archives/edgar/data/1810806/000181080623000016/unity-20221231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "254900BWEN02WCAXQV35"
+statement = "GLEIF lists LEI 254900BWEN02WCAXQV35 for Ironsource Ltd, jurisdiction IL, Israeli company no. 514643626, HQ Tel Aviv; the registration is LAPSED."
+scope = "ironSource Ltd."
+entity_id = "254900BWEN02WCAXQV35"
+lei_status = "lapsed"
+note = "The lapsed record still shows ironSource's pre-merger parent data; it was not used for parent facts."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900BWEN02WCAXQV35"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2024-02-09
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Unity's Monetization Services Terms state Unity Technologies SF is organized under the laws of California, USA."
+scope = "Unity Technologies SF (California)"
+source_url = "https://unity.com/legal/monetization-services-terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "IL"
+statement = "Unity Software Inc.'s FY2025 Exhibit 21.1 gives Israel as the jurisdiction of ironSource Ltd."
+scope = "ironSource Ltd. (Israel)"
+entity_id = "254900BWEN02WCAXQV35"
+source_url = "https://www.sec.gov/Archives/edgar/data/1810806/000181080626000011/ex211-q42025subsidiaries.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300D1ESJMGNQNG432"
+statement = "GLEIF lists LEI 549300D1ESJMGNQNG432 for UNITY SOFTWARE INC., jurisdiction US-DE, HQ San Francisco, US."
+scope = "Unity Software Inc."
+entity_id = "549300D1ESJMGNQNG432"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300D1ESJMGNQNG432"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Unity Software Inc."
+statement = "GLEIF reports no parent for UNITY SOFTWARE INC., with reporting exception NATURAL_PERSONS for direct and ultimate parent."
+entity_id = "549300D1ESJMGNQNG432"
+note = "GLEIF reports no company above Unity Software Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300D1ESJMGNQNG432/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Unity Software Inc.'s headquarters in San Francisco, US."
+scope = "Unity Software Inc."
+entity_id = "549300D1ESJMGNQNG432"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300D1ESJMGNQNG432"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

@@ -13,6 +13,8 @@ from sdklens.core import (
     SignalKind,
     confidence_of,
     make_finding,
+    signal_counts,
+    sources_of,
 )
 
 K = SignalKind
@@ -50,17 +52,77 @@ def test_a_string_does_not_raise_one_strong_kind() -> None:
     assert confidence_of([sig(K.CLASS_PREFIX), sig(K.STRING)]) is Confidence.MEDIUM
 
 
+# One artifact seen several ways is one source: MEDIUM, not HIGH.
 @pytest.mark.parametrize(
-    "kinds",
+    "evidence",
     [
-        (K.CLASS_PREFIX, K.MANIFEST_COMPONENT),
-        (K.LOCKFILE, K.CLASS_PREFIX),
-        (K.FRAMEWORK_BUNDLE, K.PRIVACY_MANIFEST),
-        (K.CLASS_PREFIX, K.MANIFEST_COMPONENT, K.VERSION_FILE, K.STRING),
+        # an Android library: classes, manifest, native lib and version file all come from it
+        [
+            sig(K.CLASS_PREFIX, "io.sentry", "classes.dex"),
+            sig(K.MANIFEST_COMPONENT, "io.sentry.android.core.SentryInitProvider"),
+            sig(K.META_DATA, "io.sentry.dsn"),
+            sig(K.NATIVE_LIB, "libsentry.so", "lib/arm64-v8a/libsentry.so"),
+            sig(K.VERSION_FILE, "META-INF/io.sentry_sentry.version"),
+        ],
+        # manifest entries with no classes at all (the code was removed, the keys left)
+        [
+            sig(K.MANIFEST_COMPONENT, "io.sentry.android.core.SentryInitProvider"),
+            sig(K.META_DATA, "io.sentry.dsn"),
+        ],
+        # an iOS dynamic framework: the bundle, the link to it and its own Swift module
+        [
+            sig(K.FRAMEWORK_BUNDLE, "Segment", "Frameworks/Segment.framework"),
+            sig(K.LINKED_LIBRARY, "Segment", "MyApp"),
+            sig(K.SWIFT_MODULE, "Segment", "Frameworks/Segment.framework/Segment"),
+            sig(K.OBJC_CLASS, "SEG", "Frameworks/Segment.framework/Segment"),
+        ],
+        # a .dylib and the link to it
+        [
+            sig(K.FRAMEWORK_BUNDLE, "libFoo", "Frameworks/libFoo.dylib"),
+            sig(K.LINKED_LIBRARY, "Foo", "MyApp"),
+        ],
+        # a lock file and a build file agree by construction
+        [sig(K.LOCKFILE, "maven:a:b", "gradle.lockfile:3"), sig(K.DECLARED_DEPENDENCY, "x")],
     ],
 )
-def test_two_strong_kinds_are_high(kinds: tuple[SignalKind, ...]) -> None:
-    assert confidence_of([sig(k) for k in kinds]) is Confidence.HIGH
+def test_one_artifact_is_one_source(evidence: list[Signal]) -> None:
+    assert len(sources_of(evidence)) == 1
+    assert confidence_of(evidence) is Confidence.MEDIUM
+
+
+# Independent origins make HIGH.
+@pytest.mark.parametrize(
+    "evidence",
+    [
+        # the built app and the project's lock file
+        [sig(K.CLASS_PREFIX, "com.appsflyer"), sig(K.LOCKFILE, "maven:com.appsflyer:x")],
+        # native classes and a framework's plugin list
+        [sig(K.CLASS_PREFIX, "io.sentry"), sig(K.PUB_PACKAGE, "sentry_flutter")],
+        # a static SDK: classes in the executable, and its own resource bundle
+        [
+            sig(K.OBJC_CLASS, "GAD", "MyApp"),
+            sig(K.FRAMEWORK_BUNDLE, "GoogleMobileAdsResources.bundle", "Ads.bundle"),
+        ],
+        # a framework, and the app's own code importing its classes
+        [
+            sig(K.FRAMEWORK_BUNDLE, "FBSDKCoreKit", "Frameworks/FBSDKCoreKit.framework"),
+            sig(K.OBJC_CLASS, "FBSDK", "MyApp, Frameworks/FBSDKCoreKit.framework/FBSDKCoreKit"),
+        ],
+    ],
+)
+def test_independent_sources_are_high(evidence: list[Signal]) -> None:
+    assert len(sources_of(evidence)) >= 2
+    assert confidence_of(evidence) is Confidence.HIGH
+
+
+def test_weak_signals_have_no_source() -> None:
+    assert sources_of([sig(K.STRING), sig(K.MANIFEST_QUERY), sig(K.ENTITLEMENT)]) == ()
+    assert confidence_of([sig(K.CLASS_PREFIX), sig(K.MANIFEST_QUERY)]) is Confidence.MEDIUM
+
+
+def test_signal_counts_is_the_raw_vector() -> None:
+    evidence = [sig(K.CLASS_PREFIX), sig(K.CLASS_PREFIX, "y"), sig(K.META_DATA)]
+    assert signal_counts(evidence) == {"class_prefix": 2, "meta_data": 1}
 
 
 def test_make_finding_computes_confidence_and_keeps_evidence() -> None:
@@ -69,7 +131,9 @@ def test_make_finding_computes_confidence_and_keeps_evidence() -> None:
         sig(K.LOCKFILE, "maven:com.appsflyer:af-android-sdk", "gradle.lockfile"),
     ]
     finding = make_finding("appsflyer", None, iter(evidence))
-    assert finding == Finding("appsflyer", None, tuple(evidence), Confidence.HIGH)
+    assert finding == Finding(
+        "appsflyer", None, tuple(evidence), Confidence.HIGH, ("android_library", "source")
+    )
     assert finding.version is None
 
 

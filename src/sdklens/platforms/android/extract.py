@@ -35,6 +35,9 @@ from sdklens.core import (
     Signal,
     SignalKind,
     UnreadableInputError,
+    UnsupportedInputError,
+    inflates_too_much,
+    ratio_note,
 )
 from sdklens.core.namespaces import is_platform, looks_obfuscated, root_of
 from sdklens.platforms.android.dex import DexError, read_dex
@@ -92,7 +95,7 @@ class AndroidExtractor:
 
     def extract(self, paths: Sequence[Path], kind: InputKind) -> AppSignals:
         if not paths:
-            raise UnreadableInputError("no file given")
+            raise UnsupportedInputError("no file given")
         is_bundle = kind is InputKind.AAB
         scan = _Scan()
         for path in paths:
@@ -155,6 +158,9 @@ def _scan_archive(path: Path, is_bundle: bool, prefix: str, scan: _Scan) -> None
             where = prefix + info.filename
             if info.flag_bits & 0x1:
                 scan.unreadable.append(f"{where}: encrypted zip entry, not read")
+                continue
+            if inflates_too_much(info):
+                scan.unreadable.append(ratio_note(where, info))
                 continue
             try:
                 _entry(zf, info, inner, is_bundle, where, scan, path.name)
@@ -314,6 +320,11 @@ def _signals(paths: Sequence[Path], kind: InputKind, scan: _Scan) -> AppSignals:
     if not scan.trees:
         raise UnreadableInputError("no AndroidManifest.xml found; is this an Android app?")
     bases = [tree for _, tree in scan.trees if tree.split is None]
+    if len(bases) > 1 and kind is not InputKind.AAB:
+        # An argument problem, not an unreadable app: exit code 2, like other usage errors.
+        raise UnsupportedInputError(
+            "more than one base APK given; pass one base APK and its split APKs"
+        )
     partial = not bases
     manifest = None if partial else _load_manifest(paths)
     main = bases[0] if bases else scan.trees[0][1]

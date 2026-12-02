@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from collections.abc import Sequence
 from typing import Any
@@ -14,12 +15,14 @@ from sdklens.core import (
     Ownership,
     PackageRoot,
     ReportOutput,
+    RunInfo,
     ScanResult,
     SdkFinding,
     SettingResult,
     SettingStatus,
     Signal,
     ownership,
+    signal_counts,
 )
 from sdklens.reports.scan.privacy import manifest_dict, manifest_markdown, short, who
 from sdklens.reports.scan.source import comparison_dict, source_dict, source_markdown
@@ -87,6 +90,8 @@ def _finding(item: SdkFinding) -> dict[str, Any]:
         "version": item.version,
         "version_source": item.version_source,
         "confidence": item.confidence.value,
+        "independent_sources": list(item.sources),
+        "signal_counts": signal_counts(item.evidence),
         "owner_known": not sdk.owner_unknown,
         "ownership": _ownership(ownership(sdk)),
         "evidence": [_signal(s) for s in item.evidence],
@@ -186,6 +191,7 @@ def to_dict(
                 "name": a.name,
                 "found": a.found,
                 "kind": a.kind,
+                "below_min_confidence": a.below_min_confidence,
                 "evidence": [_signal(s) for s in a.evidence],
             }
             for a in result.age_signals
@@ -223,7 +229,17 @@ def to_dict(
         "source": source_dict(result.source),
         "comparison": comparison_dict(result.comparison),
         "frameworks": [_framework(f) for f in result.frameworks],
+        "run": run_dict(result.run),
     }
+
+
+def run_dict(run: RunInfo | None) -> dict[str, Any] | None:
+    """The run manifest (sdklens.core.run), or None for a result built in code."""
+    if run is None:
+        return None
+    doc = dataclasses.asdict(run)
+    doc["inputs"] = [dataclasses.asdict(i) for i in run.inputs]
+    return doc
 
 
 def render_json(
@@ -361,6 +377,12 @@ def render_markdown(
                 out.append(f"- {s.kind.value}: `{s.value}` in {s.location}{detail}")
             out.append("")
             out += _ownership_lines(f)
+    elif hidden:
+        out += [
+            f"No SDK at or above `{min_confidence.value}` confidence; {len(hidden)} "
+            "lower-confidence SDK(s) hidden (see above).",
+            "",
+        ]
     else:
         out += ["No SDK from the registry was found.", ""]
 
@@ -460,6 +482,15 @@ def render_markdown(
         out += ["## Notes", ""] + [f"- {n}" for n in result.notes] + [""]
     for report in reports:
         out += [*report.markdown, ""]
+    if result.run is not None:
+        run = result.run
+        out += [
+            "---",
+            "",
+            f"Run: sdklens {run.sdklens_version}, registry {run.registry_version or '-'} "
+            f"({run.registry_content_hash or 'no hash'}), config {run.config_path or 'none'}, "
+            f"started {run.started_at}, {run.duration_seconds} s, scan {run.status}.",
+        ]
     return "\n".join(out).rstrip("\n") + "\n"
 
 

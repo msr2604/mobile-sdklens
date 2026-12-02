@@ -1,0 +1,129 @@
+"""iOS naming rules the matcher uses: which SDK a framework, dylib or resource bundle name
+points to (CocoaPods and Swift Package Manager naming), Objective-C class prefixes, and
+the vendor check by bundle identifier for generic framework names."""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
+from sdklens.core.app import AppSignals, ObjcClass
+from sdklens.core.evidence import Signal, SignalKind
+from sdklens.registry.schema import Registry, Sdk
+
+if TYPE_CHECKING:
+    from sdklens.core.index import SignalIndex
+
+_BUNDLE_ID = re.compile(r"(?:^|, )bundle id ([^\s,]+)")
+
+
+def bundle_owner(index: SignalIndex, name: str) -> str | None:
+    """The SDK an iOS bundle name points to. A framework or dylib is named without its
+    suffix (FBSDKCoreKit, libFoo). A resource bundle (X.bundle) matches the registry's bundle
+    names, or a registry framework X as X.bundle, X_<target>.bundle, X_Privacy.bundle (the
+    CocoaPods and Swift Package Manager naming) or XResources.bundle (as Google and Unity name
+    theirs); the longest framework name wins."""
+    if not name.endswith(".bundle"):
+        return index.ios_frameworks.get(name) or index.ios_frameworks.get(name.removeprefix("lib"))
+    if name in index.ios_bundles:
+        return index.ios_bundles[name]
+    stem = name.removesuffix(".bundle")
+    best: tuple[str, str] | None = None
+    for framework, sdk_id in index.ios_frameworks.items():
+        named = stem in (framework, framework + "Resources") or stem.startswith(framework + "_")
+        if named and (best is None or len(framework) > len(best[0])):
+            best = (framework, sdk_id)
+    return best[1] if best else None
+
+
+def objc_owner(index: SignalIndex, name: str) -> tuple[str, str] | None:
+    """The longest registry prefix an ObjC class name starts with, on a word boundary (the
+    next character is not lower case: GAD matches GADBannerView, not GADget). One dictionary
+    lookup per prefix length, longest first."""
+    for length, table in index.objc_by_length.items():
+        if length > len(name):
+            continue
+        sdk_id = table.get(name[:length])
+        if sdk_id is None:
+            continue
+        rest = name[length:]
+        if not rest or not rest[0].islower():
+            return name[:length], sdk_id
+    return None
+
+
+def objc_evidence(index: SignalIndex, classes: Sequence[ObjcClass]) -> dict[str, list[Signal]]:
+    """One OBJC_CLASS signal per (SDK, prefix), counting defined and imported classes."""
+    defined: dict[tuple[str, str], set[str]] = defaultdict(set)
+    imported: dict[tuple[str, str], set[str]] = defaultdict(set)
+    locations: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for cls in classes:
+        found = objc_owner(index, cls.name)
+        if found is None:
+            continue
+        key = (found[1], found[0])
+        (imported if cls.imported else defined)[key].add(cls.name)
+        locations[key].add(cls.location)
+    evidence: dict[str, list[Signal]] = defaultdict(list)
+    for key in sorted(locations):
+        sdk_id, prefix = key
+        parts = []
+        if defined[key]:
+            parts.append(f"{len(defined[key])} classes defined")
+        if imported[key]:
+            parts.append(f"{len(imported[key])} classes imported")
+        example = sorted(defined[key] or imported[key])[0]
+        evidence[sdk_id].append(
+            Signal(
+                SignalKind.OBJC_CLASS,
+                prefix,
+                ", ".join(sorted(locations[key])),
+                f"{', '.join(parts)}, for example {example}",
+            )
+        )
+    return evidence
+
+
+def bundle_id_of(signal: Signal) -> str | None:
+    """The bundle identifier a FRAMEWORK_BUNDLE signal states in its detail, if any."""
+    found = _BUNDLE_ID.search(signal.detail or "")
+    return found.group(1) if found else None
+
+
+def vendor_ids(sdk: Sdk) -> tuple[str, ...]:
+    """The bundle-identifier prefixes the registry gives for an SDK's frameworks."""
+    return sdk.signals.ios_bundle_ids
+
+
+def foreign_frameworks(owner: dict[Signal, str], registry: Registry) -> set[str]:
+    """Framework names whose bundle states a bundle identifier that is not the vendor's.
+
+    A generic framework name (Segment, Branch, Heap) can be the app maker's own module or an
+    unrelated open-source one. When the registry gives an SDK's bundle-identifier prefixes,
+    an embedded framework of that name must have one of them; otherwise the framework, the
+    link to it and its Swift module are not the SDK's evidence. A framework without a
+    readable bundle identifier is kept (nothing contradicts it)."""
+    names: set[str] = set()
+    for signal, sdk_id in owner.items():
+        if signal.kind is not SignalKind.FRAMEWORK_BUNDLE:
+            continue
+        stated = bundle_id_of(signal)
+        prefixes = vendor_ids(registry.sdk(sdk_id))
+        if stated and prefixes and not any(stated.startswith(p) for p in prefixes):
+            names.add(signal.value)
+    return names
+
+
+def unmatched_bundles(app: AppSignals, used: set[Signal]) -> tuple[Signal, ...]:
+    """Framework and resource bundles and Swift modules no registry SDK claimed, apart from
+    the app's own."""
+    own = set(app.own_namespaces)
+    return tuple(
+        s
+        for s in app.signals
+        if s.kind in (SignalKind.FRAMEWORK_BUNDLE, SignalKind.SWIFT_MODULE)
+        and s not in used
+        and s.value not in own
+    )

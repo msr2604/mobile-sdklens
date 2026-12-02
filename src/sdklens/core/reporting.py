@@ -13,8 +13,10 @@ import dataclasses
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from sdklens.core.data_reach import BUNDLE_PREFIX, DataReach
 from sdklens.core.evidence import Confidence
-from sdklens.core.matcher import ScanResult, SdkFinding
+from sdklens.core.result import ScanResult, SdkFinding
+from sdklens.core.source import ComparedSdk, Comparison, Presence
 from sdklens.registry.schema import Country, CountryList
 
 # Lowest first. A finding is shown when its level is at or above the minimum.
@@ -85,8 +87,14 @@ class Report(Protocol):
 
 
 def visible(result: ScanResult, minimum: Confidence) -> tuple[ScanResult, tuple[str, ...]]:
-    """The scan result with findings below `minimum` (and their settings) left out, and the
-    ids of the SDKs left out. Everything else stays as it is."""
+    """The scan result as shown at `minimum`, and the ids of the SDKs left out.
+
+    An SDK found below `minimum` is treated as not found in every part of the output, not only
+    in `findings`: its settings are left out; an age-signal check it would answer says
+    `found: false` with `below_min_confidence: true`; in the source comparison it is no longer
+    "in both" or "only in the build" (a declared SDK stays, as only in the source, with a
+    hint); a framework package that names it no longer links to it; and a privacy manifest in
+    its bundle, with the data reach from it, is attributed to the bundle instead."""
     kept: list[SdkFinding] = []
     hidden: list[SdkFinding] = []
     for finding in result.findings:
@@ -94,11 +102,74 @@ def visible(result: ScanResult, minimum: Confidence) -> tuple[ScanResult, tuple[
     if not hidden:
         return result, ()
     hidden_ids = tuple(f.sdk_id for f in hidden)
+    gone = set(hidden_ids)
+    age = tuple(
+        dataclasses.replace(a, found=False, evidence=(), below_min_confidence=True)
+        if a.kind == "sdk" and a.found and a.sdk_id in gone
+        else a
+        for a in result.age_signals
+    )
+    comparison = result.comparison
+    if comparison is not None:
+        compared: list[ComparedSdk] = []
+        for item in comparison.sdks:
+            if item.sdk_id not in gone:
+                compared.append(item)
+            elif item.presence is Presence.BOTH:
+                compared.append(
+                    dataclasses.replace(
+                        item,
+                        presence=Presence.ONLY_IN_SOURCE,
+                        build_version=None,
+                        hints=(*item.hints, BELOW_MINIMUM_HINT.format(level=minimum.value)),
+                    )
+                )
+        comparison = Comparison(tuple(compared))
+    frameworks = tuple(
+        dataclasses.replace(
+            fw,
+            links=tuple(
+                dataclasses.replace(link, sdk_id=None, native=False)
+                if link.sdk_id in gone
+                else link
+                for link in fw.links
+            ),
+        )
+        for fw in result.frameworks
+    )
+    privacy = tuple(
+        dataclasses.replace(d, attributed_to=BUNDLE_PREFIX + d.manifest.bundle)
+        if d.attributed_to in gone
+        else d
+        for d in result.privacy_manifests
+    )
+    reach = tuple(
+        dataclasses.replace(r, attributed_to=_bundle_of(r, result))
+        if r.attributed_to in gone
+        else r
+        for r in result.data_reach
+    )
     return (
         dataclasses.replace(
             result,
             findings=tuple(kept),
-            settings=tuple(s for s in result.settings if s.sdk_id not in hidden_ids),
+            settings=tuple(s for s in result.settings if s.sdk_id not in gone),
+            age_signals=age,
+            comparison=comparison,
+            frameworks=frameworks,
+            privacy_manifests=privacy,
+            data_reach=reach,
         ),
         hidden_ids,
     )
+
+
+BELOW_MINIMUM_HINT = "also found in the finished app, but only below --min-confidence {level}"
+
+
+def _bundle_of(reach: DataReach, result: ScanResult) -> str:
+    """The bundle of the privacy manifest a declaration came from."""
+    for declared in result.privacy_manifests:
+        if declared.manifest.location == reach.declared_in:
+            return BUNDLE_PREFIX + declared.manifest.bundle
+    return BUNDLE_PREFIX + reach.attributed_to

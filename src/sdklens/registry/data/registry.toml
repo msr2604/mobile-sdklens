@@ -1,0 +1,68 @@
+# Registry identity and validator allow-lists. Data, not code: see registry/README.md.
+#
+# version: YYYY.MM.N, raised whenever data changes in a release. built: the day it was cut.
+# Scans print both, with a content hash over every data file (sdklens.registry.content_hash).
+version = "2026.12.1"
+built = 2026-12-02
+
+# Signal values more than one SDK may claim. Each needs a reason; the validator errors on any
+# other value two SDKs share. (None today.)
+# [[shared_signal_ok]]
+# field = "android_packages"
+# value = "com.example.shared"
+# sdks = ["example_a", "example_b"]
+# reason = "Both SDKs ship the same vendored library; neither owns it."
+
+# Objective-C class prefixes shorter than 4 characters, kept because the vendor's own classes use
+# them and no other widely used library was found to. Matching should still need an upper-case
+# letter after the prefix (ADJConfig, not ADJust). Each reason cites real class names.
+
+[[short_objc_prefix_ok]]
+sdk = "adjust"
+prefix = "ADJ"
+reason = "Adjust iOS SDK classes ADJConfig, ADJEvent (github.com/adjust/ios_sdk, Adjust/ADJConfig.h). No collision found."
+
+[[short_objc_prefix_ok]]
+sdk = "branch"
+prefix = "BNC"
+reason = "Branch SDK classes BNCPreferenceHelper, BNCConfig (BranchMetrics/ios-branch-deep-linking-attribution, Sources/BranchSDK). No collision found."
+
+[[short_objc_prefix_ok]]
+sdk = "kochava"
+prefix = "KVA"
+reason = "Kochava classes KVATracker, KVAEvent, KVAConsent (github.com/Kochava/kochava-tracker-ios-sdk-cocoapod headers). No collision found."
+
+[[short_objc_prefix_ok]]
+sdk = "braze"
+prefix = "ABK"
+reason = "Legacy Appboy SDK classes ABKUser and others (github.com/Appboy/appboy-ios-sdk, AppboyKit/include/ABKUser.h). No collision found."
+
+[[short_objc_prefix_ok]]
+sdk = "chartboost"
+prefix = "CHB"
+reason = "Chartboost classes CHBBanner, CHBBannerSize, CHBGDPRConsentBehavioral (used by ironSource's Chartboost adapter, github.com/ironsource-mobile/levelplay-ios-adapters). No collision found."
+
+[[short_objc_prefix_ok]]
+sdk = "digital_turbine_fyber"
+prefix = "FYB"
+reason = "FairBid classes FYBBannerAdView, FYBInterstitial, FYBImpressionData (github.com/DigitalTurbine/fairbid-sample-app-ios). No collision found."
+
+[[short_objc_prefix_ok]]
+sdk = "yandex_mobile_ads"
+prefix = "YMA"
+reason = "Yandex Mobile Ads classes YMAAdRequest, YMABidderTokenLoader (ironSource's Yandex adapter, github.com/ironsource-mobile/levelplay-ios-adapters). No collision found."
+
+[[short_objc_prefix_ok]]
+sdk = "yandex_maps_mapkit"
+prefix = "YMK"
+reason = "Yandex MapKit classes YMKMapKit, YMKMapView (github.com/yandex/mapkit-ios-demo). No collision found."
+
+[[short_objc_prefix_ok]]
+sdk = "amazon_publisher_services"
+prefix = "DTB"
+reason = "APS classes DTBAdLoader, DTBAdResponse, DTBAdSize (ironSource's APS adapter, github.com/ironsource-mobile/levelplay-ios-adapters). No collision found."
+
+[[short_objc_prefix_ok]]
+sdk = "google_mobile_ads"
+prefix = "GAD"
+reason = "Google Mobile Ads classes GADBannerView, GADMobileAds (github.com/googleads/googleads-mobile-ios-examples). No collision found."

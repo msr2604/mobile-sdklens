@@ -8,6 +8,7 @@ import re
 from typing import Any
 
 from sdklens.core.source import Dependency, Ecosystem, Scope
+from sdklens.inputs.source.lines import quoted_lines
 from sdklens.inputs.source.yamlish import loads
 
 _POD = re.compile(r"^(?P<name>[^\s(]+)(?:\s+\((?P<version>[^)]*)\))?")
@@ -23,11 +24,25 @@ def _pod_name(entry: str) -> tuple[str, str | None] | None:
     return match["name"], version
 
 
-def _line(lines: list[str], text: str) -> int:
-    for number, line in enumerate(lines, 1):
-        if text in line:
-            return number
-    return 0
+_POD_LINE = re.compile(r"^[ \t]*+- \"?([^\s(\"]++)", re.MULTILINE)
+
+
+def _pod_lines(text: str) -> dict[str, int]:
+    """The first line of each `- Name (version)` entry, by pod name."""
+    out: dict[str, int] = {}
+    for number, line in enumerate(text.splitlines(), 1):
+        found = _POD_LINE.match(line)
+        if found:
+            out.setdefault(found.group(1), number)
+    return out
+
+
+def _list(value: Any, what: str) -> list[Any]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError(f"`{what}` is not a list")
+    return value
 
 
 def parse_podfile_lock(text: str, path: str) -> list[Dependency]:
@@ -37,14 +52,14 @@ def parse_podfile_lock(text: str, path: str) -> list[Dependency]:
     if not isinstance(data, dict) or "PODS" not in data:
         raise ValueError("no PODS section")
     direct: set[str] = set()
-    for entry in data.get("DEPENDENCIES") or []:
+    for entry in _list(data.get("DEPENDENCIES"), "DEPENDENCIES"):
         parsed = _pod_name(entry if isinstance(entry, str) else "")
         if parsed:
             direct.add(parsed[0].split("/", 1)[0])
-    lines = text.splitlines()
+    lines = _pod_lines(text)
     out: list[Dependency] = []
     seen: set[str] = set()
-    for entry in data.get("PODS") or []:
+    for entry in _list(data.get("PODS"), "PODS"):
         label = next(iter(entry)) if isinstance(entry, dict) and entry else entry
         if not isinstance(label, str):
             continue
@@ -61,7 +76,7 @@ def parse_podfile_lock(text: str, path: str) -> list[Dependency]:
                 Ecosystem.POD,
                 name,
                 version,
-                f"{path}:{_line(lines, f'- {name} (') or _line(lines, name)}",
+                f"{path}:{lines.get(name, 0)}",
                 "Podfile.lock",
                 Scope.RUNTIME if root in direct else Scope.TRANSITIVE,
                 locked=True,
@@ -80,17 +95,23 @@ def _identity(location: str) -> str:
 def parse_package_resolved(text: str, path: str) -> list[Dependency]:
     """Version 1 (`object.pins[].package/repositoryURL`) and versions 2 and 3
     (`pins[].identity/location`). Raises ValueError on an unreadable file."""
-    data: Any = json.loads(text)
+    try:
+        data: Any = json.loads(text)
+    except RecursionError:
+        raise ValueError("nested too deeply") from None
     if not isinstance(data, dict):
         raise ValueError("not a JSON object")
     version = data.get("version")
     if version == 1:
-        pins = (data.get("object") or {}).get("pins") or []
+        holder = data.get("object") or {}
+        if not isinstance(holder, dict):
+            raise ValueError("`object` is not a JSON object")
+        pins = _list(holder.get("pins"), "object.pins")
     elif version in (2, 3):
-        pins = data.get("pins") or []
+        pins = _list(data.get("pins"), "pins")
     else:
         raise ValueError(f"unknown Package.resolved version {version!r}")
-    lines = text.splitlines()
+    lines = quoted_lines(text)
     out = []
     for pin in pins:
         if not isinstance(pin, dict):
@@ -106,7 +127,7 @@ def parse_package_resolved(text: str, path: str) -> list[Dependency]:
                 Ecosystem.SPM,
                 identity.lower(),
                 str(pinned) if pinned else None,
-                f"{path}:{_line(lines, location) if location else 0}",
+                f"{path}:{lines.get(location, 0) if location else 0}",
                 "Package.resolved",
                 Scope.TRANSITIVE,
                 locked=True,

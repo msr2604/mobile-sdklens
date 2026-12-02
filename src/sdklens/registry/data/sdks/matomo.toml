@@ -1,0 +1,88 @@
+id = "matomo"
+name = "Matomo Tracking SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Where the SDK sends data. For self-hostable SDKs the owner's country says little about where
+# an app's data goes: that depends on who runs the server.
+[hosting]
+modes = ["self_hostable", "vendor_cloud"]
+statement = "The Matomo SDK sends data to the Matomo instance URL the app maker sets up: Matomo On-Premise (self-hosted) or Matomo Cloud (run by InnoCraft)."
+source_url = "https://matomo.org/faq/mobile-app/track-matomo-sdk-for-android/"
+retrieved = 2026-12-02
+
+# Until v4 the Android SDK was the Piwik SDK (package org.piwik.sdk, Maven org.piwik.sdk:piwik-sdk,
+# published on JCenter); v4+ uses org.matomo.sdk and is distributed through JitPack.
+[signals]
+android_packages = ["org.matomo.sdk", "org.piwik.sdk"]
+android_manifest = [
+    "org.matomo.sdk.extra.InstallReferrerReceiver",
+    "org.piwik.sdk.extra.InstallReferrerReceiver",
+]
+ios_frameworks = ["MatomoTracker", "PiwikTracker"]
+lockfile_names = [
+    "maven:com.github.matomo-org:matomo-sdk-android",
+    "maven:org.piwik.sdk:piwik-sdk",
+    "pod:MatomoTracker",
+    "pod:PiwikTracker",
+    "spm:matomo-sdk-ios",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "InnoCraft Limited"
+statement = "The matomo.org privacy policy states 'We are InnoCraft Limited (InnoCraft, we), a New Zealand registered company (NZBN 6106769)', with offices at 7 Waterloo Quay, Wellington, and that InnoCraft was established by the creators of Matomo."
+entity_id = "213800XNVEM3HLMNDX92"
+note = "The SDKs are open source (BSD-3-Clause, Android) in the matomo-org GitHub organization; this policy covers matomo.org and does not itself say InnoCraft publishes the SDKs."
+source_url = "https://matomo.org/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "213800XNVEM3HLMNDX92"
+statement = "GLEIF lists LEI 213800XNVEM3HLMNDX92 for INNOCRAFT LIMITED, jurisdiction NZ, registration no. 6768014, address c/o HLB Mann Judd, 57 Symonds Street, Grafton, status ISSUED."
+scope = "InnoCraft Limited"
+entity_id = "213800XNVEM3HLMNDX92"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/213800XNVEM3HLMNDX92"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "A parent with no LEI (not named by GLEIF)"
+statement = "GLEIF reports reporting exception NO_LEI for the direct and ultimate parent of INNOCRAFT LIMITED: the reported parent has no LEI, so GLEIF does not name it."
+scope = "InnoCraft Limited"
+note = "NO_LEI means a parent exists without an LEI; it does not mean there is no parent. The NZ Companies Office register (company 6768014) could not be read on 2026-12-02 (site down for maintenance). matomo.org cites NZBN 6106769, GLEIF registration number 6768014: both identify InnoCraft Limited."
+source_url = "https://api.gleif.org/api/v1/lei-records/213800XNVEM3HLMNDX92/ultimate-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "NZ"
+statement = "INNOCRAFT LIMITED is registered in New Zealand (jurisdiction NZ) per GLEIF."
+scope = "InnoCraft Limited"
+entity_id = "213800XNVEM3HLMNDX92"
+source_url = "https://api.gleif.org/api/v1/lei-records/213800XNVEM3HLMNDX92"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "NZ"
+statement = "GLEIF lists INNOCRAFT LIMITED's headquarters address in Grafton, Auckland, NZ; matomo.org gives offices in Wellington, NZ."
+scope = "InnoCraft Limited"
+entity_id = "213800XNVEM3HLMNDX92"
+source_url = "https://api.gleif.org/api/v1/lei-records/213800XNVEM3HLMNDX92"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

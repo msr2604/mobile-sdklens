@@ -14,9 +14,10 @@ from sdklens.core import (
     SignalKind,
     match,
 )
+from sdklens.core.android import maven_version_files
 from sdklens.core.data_reach import APP, categories, data_reach
-from sdklens.core.matcher import maven_version_files
 from sdklens.core.namespaces import is_platform, is_under, looks_obfuscated, root_of
+from sdklens.core.packages import package_names
 from sdklens.registry import load
 from sdklens.registry.schema import Platform, Registry, Sdk, Setting, Signals
 
@@ -104,7 +105,7 @@ def test_most_specific_prefix_wins() -> None:
     assert [f.sdk_id for f in only_identifier.findings] == ["ad_id"]
 
 
-def test_manifest_lib_and_version_evidence_make_high_confidence() -> None:
+def test_one_library_seen_five_ways_is_one_source() -> None:
     vendor = sdk(
         "vendor",
         packages=("com.vendor",),
@@ -123,7 +124,10 @@ def test_manifest_lib_and_version_evidence_make_high_confidence() -> None:
     )
     result = match(app({"com.vendor": 1}, signals), registry(vendor))
     (finding,) = result.findings
-    assert finding.confidence is Confidence.HIGH
+    # Classes, manifest entries, a native library and a version file all come from the one
+    # Android library: one independent source, so MEDIUM (PE-02).
+    assert finding.confidence is Confidence.MEDIUM
+    assert finding.sources == ("android_library",)
     assert finding.version == "9.1" and finding.version_source == "META-INF/x"
     assert {s.kind for s in finding.evidence} == {
         K.CLASS_PREFIX,
@@ -146,12 +150,12 @@ def test_version_files_derived_from_maven_names() -> None:
         lockfile=("maven:com.google.firebase:firebase-analytics", "pod:FirebaseAnalytics"),
     )
     other = sdk("um", packages=("com.umeng",), lockfile=("maven:com.umeng.umsdk:common",))
-    assert maven_version_files(fa) == (
+    assert maven_version_files(package_names(fa)) == (
         "META-INF/com.google.firebase_firebase-analytics.version",
         "firebase-analytics.properties",
     )
     # Only Google groups ship <artifact>.properties; "common.properties" must not match Umeng.
-    assert maven_version_files(other) == ("META-INF/com.umeng.umsdk_common.version",)
+    assert maven_version_files(package_names(other)) == ("META-INF/com.umeng.umsdk_common.version",)
     signals = (
         Signal(
             K.VERSION_FILE,
@@ -334,3 +338,48 @@ def test_namespace_helpers() -> None:
     assert root_of("com.google.android.gms.ads.internal") == "com.google.android.gms.ads"
     assert root_of("io.github.alice") == "io.github.alice"
     assert root_of("okhttp3") == "okhttp3"
+
+
+# --- PE-02, PE-12: iOS frameworks with generic names ---------------------------------------
+
+
+def _ios_app(bundle_id: str | None) -> AppSignals:
+    detail = f"bundle id {bundle_id}, version 1.0" if bundle_id else "no readable Info.plist"
+    return AppSignals(
+        identity=AppIdentity("ios", "com.example.app", "1.0", "1", InputKind.IPA, ("a.ipa",)),
+        signals=(
+            Signal(K.FRAMEWORK_BUNDLE, "Segment", "Frameworks/Segment.framework", detail, "1.0"),
+            Signal(K.LINKED_LIBRARY, "Segment", "Example", "@rpath/Segment.framework/Segment"),
+            Signal(K.SWIFT_MODULE, "Segment", "Frameworks/Segment.framework/Segment", "4"),
+        ),
+    )
+
+
+def _segment(bundle_ids: tuple[str, ...]) -> Registry:
+    segment = Sdk(
+        id="segment",
+        name="Segment",
+        category="analytics",
+        platforms=(Platform.IOS,),
+        signals=Signals(ios_frameworks=("Segment",), ios_bundle_ids=bundle_ids),
+        settings=(),
+        facts=(),
+        owner_unknown=True,
+    )
+    return registry(segment)
+
+
+def test_one_ios_framework_is_one_source() -> None:
+    (finding,) = match(_ios_app("com.segment.analytics"), _segment(())).findings
+    assert finding.confidence is Confidence.MEDIUM
+    assert finding.sources == ("ios:Segment",)
+
+
+def test_a_framework_with_another_vendors_bundle_id_is_not_the_sdk() -> None:
+    reg = _segment(("com.segment.",))
+    assert match(_ios_app("com.example.segment"), reg).findings == ()
+    result = match(_ios_app("com.example.segment"), reg)
+    assert {s.value for s in result.unmatched_bundles} == {"Segment"}
+    assert [f.sdk_id for f in match(_ios_app("com.segment.analytics"), reg).findings] == ["segment"]
+    # No readable bundle id: nothing contradicts the name, so it is kept.
+    assert [f.sdk_id for f in match(_ios_app(None), reg).findings] == ["segment"]

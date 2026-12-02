@@ -1,0 +1,49 @@
+id = "oppo_push"
+name = "OPPO Push SDK (HeyTap MSP push)"
+category = "push"
+platforms = ["android"]
+
+# Signals: OPPO PUSH quick integration guide https://open.oppomobile.com/documentation/page/info?id=11221
+# (com.heytap.msp_V4.0.0.aar local AAR, no Maven coordinates; manifest services
+# com.heytap.msp.push.service.*; ProGuard keeps com.heytap.msp.** and com.heytap.mcssdk.**).
+# com.coloros.mcssdk (older SDK) was not found in the current docs, so it is left out.
+[signals]
+android_packages = ["com.heytap.msp.push", "com.heytap.mcssdk"]
+android_manifest = [
+    "com.heytap.msp.push.service.DataMessageCallbackService",
+    "com.heytap.msp.push.service.CompatibleDataMessageCallbackService",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "广东欢太科技有限公司 (Guangdong Huantai Technology Co., Ltd.)"
+statement = "The OPPO PUSH SDK 个人信息保护政策 (updated 2025-08-07) says the push service is developed and operated by 广东欢太科技有限公司 and its affiliates, registered at 广东省东莞市长安镇乌沙兴一路112号202室."
+scope = "OPPO PUSH as documented on OPPO's China open platform"
+note = "The English name is a rendering of the Chinese name. The policy names no parent company; no filing linking this entity to an OPPO parent was found."
+source_url = "https://open.oppomobile.com/documentation/page/info?id=11228"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The OPPO PUSH SDK privacy policy gives 广东欢太科技有限公司's registered address (注册地址) as 广东省东莞市长安镇乌沙兴一路112号202室, Dongguan, Guangdong."
+scope = "广东欢太科技有限公司"
+source_url = "https://open.oppomobile.com/documentation/page/info?id=11228"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for '欢太', '广东欢太科技' and 'Huantai' on 2026-12-01 returned no LEI record for 广东欢太科技有限公司."
+scope = "广东欢太科技有限公司"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E6%AC%A2%E5%A4%AA"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "medium"

@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import IO
 
+from sdklens.core import inflates_too_much
 from sdklens.platforms.ios.macho import ByteSource, MachOError
 
 ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError, OSError)
@@ -72,7 +73,7 @@ class FolderFiles:
 class ZipFiles:
     def __init__(self, zf: zipfile.ZipFile) -> None:
         self.zf = zf
-        listing = [i for i in zf.infolist() if not i.is_dir()]
+        listing = [i for i in zf.infolist() if not i.is_dir() and not inflates_too_much(i)]
         roots = {
             "/".join(i.filename.split("/")[:2]) + "/"
             for i in listing

@@ -1,0 +1,43 @@
+id = "embrace"
+name = "Embrace SDK"
+category = "crash"
+platforms = ["android", "ios"]
+
+[signals]
+android_packages = ["io.embrace.android.embracesdk"]
+android_native_libs = ["libembrace-native.so"]
+ios_frameworks = [
+    "EmbraceIO", "EmbraceCore", "EmbraceCrash", "EmbraceCommonInternal", "EmbraceSemantics",
+    "EmbraceCaptureService", "EmbraceConfiguration", "EmbraceOTelBridge",
+    "EmbraceStorageInternal", "EmbraceUploadInternal",
+]
+lockfile_names = [
+    "maven:io.embrace:embrace-android-sdk",
+    "maven:io.embrace:embrace-android-core",
+    "pod:EmbraceIO",
+    "spm:embrace-apple-sdk",
+    "pub:embrace",
+    "npm:@embrace-io/react-native",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Embrace Mobile, Inc."
+statement = "Embrace's Privacy Policy (last updated 2025-06-12) explains how information is collected and used by Embrace Mobile, Inc. for the Embrace website and services."
+source_url = "https://embrace.io/docs/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Embrace's Privacy Policy gives the mailing address 1901 Avenue of the Stars, Suite 200, Los Angeles, CA 90067."
+scope = "Embrace Mobile, Inc. (stated mailing address)"
+source_url = "https://embrace.io/docs/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"

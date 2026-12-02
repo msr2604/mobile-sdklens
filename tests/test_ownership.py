@@ -7,7 +7,7 @@ from sdklens.registry import load
 def test_disagreeing_sources_are_flagged_and_both_kept() -> None:
     owned = ownership(load().sdk("pushwoosh"))
     assert owned.sources_disagree
-    assert owned.disputed == {"hq_us_vendor", "hq_ru_reuters", "hq_ru_krebs"}
+    assert owned.disputed == {"inc_us_vendor", "hq_ru_reuters", "hq_ru_krebs"}
     assert owned.countries == ("US", "RU")
     assert owned.owners == ("Pushwoosh Inc.", "Pushwoosh, Inc. and its group of companies")
 

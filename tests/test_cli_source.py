@@ -90,11 +90,18 @@ def test_markdown_explains_the_comparison(
     assert "found in the source code" in text
 
 
-def test_config_source_key(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_config_source_key(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
     apk = _app(tmp_path)
-    (tmp_path / "sdklens.toml").write_text(f'source = "{PROJECT.as_posix()}"\nreports = []\n')
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)  # the config file is read from the current folder only
+    (work / "sdklens.toml").write_text(f'source = "{PROJECT.as_posix()}"\nreports = []\n')
     assert main(["scan", str(apk)]) == 0
-    assert _json(capsys)["comparison"] is not None
+    captured = capsys.readouterr()
+    assert json.loads(captured.out)["comparison"] is not None
+    assert "config sets source = " in captured.err
 
 
 def test_gradle_deps_alone(capsys: pytest.CaptureFixture[str]) -> None:

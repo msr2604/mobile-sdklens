@@ -32,3 +32,26 @@ jobs:
         run: pytest
       - name: Registry
         run: sdklens registry validate
+
+  # The registry ships inside the wheel. Build it, install it in a clean venv (not editable),
+  # and scan a tiny synthetic APK from outside the checkout, so a packaging slip fails CI.
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build the wheel
+        run: python -m pip wheel . -w "$RUNNER_TEMP/dist" --no-deps
+      - name: Install it in a fresh venv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install "$RUNNER_TEMP"/dist/sdklens-*.whl
+      - name: Scan a synthetic APK from another folder
+        working-directory: ${{ runner.temp }}
+        run: >-
+          "$RUNNER_TEMP/venv/bin/python" "$GITHUB_WORKSPACE/.github/scripts/wheel_smoke.py"
+          "$GITHUB_WORKSPACE/tests" "$RUNNER_TEMP/venv/bin/sdklens" "$RUNNER_TEMP/smoke"

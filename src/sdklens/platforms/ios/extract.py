@@ -42,6 +42,9 @@ from sdklens.core import (
     Signal,
     SignalKind,
     UnreadableInputError,
+    UnsupportedInputError,
+    inflates_too_much,
+    ratio_note,
 )
 from sdklens.core.app import AccessedApi, CollectedDataType, ObjcClass, PrivacyManifest
 from sdklens.platforms.ios.files import ZIP_ERRORS, AppFiles, open_app
@@ -110,7 +113,8 @@ class IosExtractor:
 
     def extract(self, paths: Sequence[Path], kind: InputKind) -> AppSignals:
         if len(paths) != 1:
-            raise UnreadableInputError("scan one iOS app at a time")
+            raise UnsupportedInputError("scan one iOS app at a time")
+        check_size(paths[0])
         try:
             app = load_ios(paths)
         except LoadError as e:
@@ -125,12 +129,52 @@ class IosExtractor:
     def open_files(self, paths: Sequence[Path], kind: InputKind) -> Iterator[AppFiles]:
         """The app's files for framework analyzers (sdklens.core.FileSource)."""
         if len(paths) != 1:
-            raise UnreadableInputError("scan one iOS app at a time")
+            raise UnsupportedInputError("scan one iOS app at a time")
         try:
             with open_app(paths[0]) as files:
                 yield files
         except (zipfile.BadZipFile, OSError) as e:
             raise UnreadableInputError(f"cannot read {paths[0].name}: {e}") from e
+
+
+# --- size checks before readytoship reads the app ------------------------------------------
+
+# readytoship reads every Mach-O binary whole (to list its symbols), so memory follows the
+# inflated size of the binaries. Before it runs, sdklens refuses an app whose binaries add up
+# to more than this, or whose .ipa holds an entry that inflates suspiciously much.
+MAX_BINARIES = 1 << 30  # 1 GiB of binary code in one app (large games ship a few hundred MiB)
+
+
+def _maybe_binary(name: str) -> bool:
+    """A file readytoship may read whole as code: no extension (executables), or a .dylib."""
+    base = name.rsplit("/", 1)[-1]
+    return "." not in base or base.endswith(".dylib")
+
+
+def check_size(path: Path) -> None:
+    """Raises UnreadableInputError, before anything is inflated, when reading the app would
+    take more memory than a real app needs."""
+    if path.is_dir():
+        total = sum(
+            p.stat().st_size
+            for p in path.rglob("*")
+            if _maybe_binary(p.name) and p.is_file() and not p.is_symlink()
+        )
+    else:
+        try:
+            with zipfile.ZipFile(path) as zf:
+                infos = [i for i in zf.infolist() if not i.is_dir()]
+        except (zipfile.BadZipFile, OSError) as e:
+            raise UnreadableInputError(f"cannot open {path.name}: {e}") from e
+        for info in infos:
+            if inflates_too_much(info):
+                raise UnreadableInputError(f"{path.name}: {ratio_note(info.filename, info)}")
+        total = sum(i.file_size for i in infos if _maybe_binary(i.filename))
+    if total > MAX_BINARIES:
+        raise UnreadableInputError(
+            f"{path.name}: the app has {total >> 20} MiB of binaries, more than the "
+            f"{MAX_BINARIES >> 20} MiB sdklens reads; not scanned"
+        )
 
 
 # --- helpers ----------------------------------------------------------------------------------
@@ -164,6 +208,13 @@ def _text(value: object) -> str:
     else:
         text = f"({type(value).__name__})"
     return text if len(text) <= MAX_VALUE else text[:MAX_VALUE] + "..."
+
+
+def _string_items(mapping: Mapping[Any, Any]) -> list[tuple[str, Any]]:
+    """The entries of a property-list dictionary with string keys, sorted by key. A binary
+    plist can hold other keys (null, numbers); they name nothing sdklens reads, and sorting
+    them with strings would fail."""
+    return sorted((k, v) for k, v in mapping.items() if isinstance(k, str))
 
 
 def _str(value: object) -> str | None:
@@ -326,7 +377,7 @@ def _entitlements(blob: bytes | None, path: str, scan: _Scan) -> None:
     except ValueError as e:
         scan.unreadable.append(f"{path}: entitlements in the code signature not read ({e})")
         return
-    for key, value in sorted(entitlements.items()):
+    for key, value in _string_items(entitlements):
         location = f"{path} (code signature)"
         scan.signals.append(Signal(SignalKind.ENTITLEMENT, str(key), location, _text(value)))
 
@@ -408,8 +459,8 @@ def _usage_descriptions(app: IosApp) -> tuple[Permission, ...]:
 def _settings(info: Mapping[str, Any]) -> tuple[MetaData, ...]:
     """The Info.plist's top-level plain values, where SDKs read settings from."""
     return tuple(
-        MetaData(str(key), _text(value), "Info.plist")
-        for key, value in sorted(info.items())
+        MetaData(key, _text(value), "Info.plist")
+        for key, value in _string_items(info)
         if isinstance(value, bool | int | float | str)
     )
 

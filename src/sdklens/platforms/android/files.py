@@ -16,7 +16,7 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import IO
 
-from sdklens.core import InputKind, UnreadableInputError
+from sdklens.core import InputKind, UnreadableInputError, inflates_too_much
 
 _MODULE_FOLDERS = ("assets/", "lib/")
 
@@ -42,7 +42,13 @@ class ApkFiles:
         self._entries: dict[str, tuple[zipfile.ZipFile, zipfile.ZipInfo, str]] = {}
         several = len(archives) > 1
         for file_name, zf in archives:
-            infos = [i for i in zf.infolist() if not i.is_dir() and not i.flag_bits & 0x1]
+            # Encrypted entries and entries that inflate like a zip bomb are left out (the
+            # extractor lists them as unreadable).
+            infos = [
+                i
+                for i in zf.infolist()
+                if not i.is_dir() and not i.flag_bits & 0x1 and not inflates_too_much(i)
+            ]
             if is_bundle:
                 # The base module first, so it wins over feature modules.
                 infos.sort(key=lambda i: not i.filename.startswith("base/"))

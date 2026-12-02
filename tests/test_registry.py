@@ -6,13 +6,22 @@ from pathlib import Path
 
 import pytest
 
-from sdklens.registry import RegistryError, default_root, load, validate
+from sdklens.registry import (
+    RegistryError,
+    RegistryNotFoundError,
+    content_hash,
+    default_root,
+    load,
+    validate,
+)
 from sdklens.registry.schema import (
     ControlType,
     FactConfidence,
     FactField,
+    Hosting,
     LeiStatus,
     Platform,
+    Registry,
     SourceType,
 )
 
@@ -391,3 +400,340 @@ def test_repo_country_lists_are_kept_apart() -> None:
     assert set(padfa.countries) == {"CN", "RU", "IR", "KP"}
     assert doj.confidence is FactConfidence.HIGH
     assert padfa.confidence is FactConfidence.MEDIUM
+
+
+# --- registry identity, packaging, cross-SDK rules and the newer optional keys -------------
+
+INFO = """\
+version = "2026.12.1"
+built = 2026-11-30
+
+[[short_objc_prefix_ok]]
+sdk = "example_ads"
+prefix = "EXA"
+reason = "Vendor classes EXAConfig, EXAEvent."
+"""
+
+OTHER_SDK = """\
+id = "other_ads"
+name = "Other Ads"
+category = "ads"
+platforms = ["android"]
+
+[signals]
+android_packages = ["com.other.ads"]
+
+[[facts]]
+field = "publisher"
+value = "Other Ads Ltd."
+statement = "The LICENSE file reads 'Copyright Other Ads Ltd.'."
+source_url = "https://example.com/other/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-11-01
+confidence = "medium"
+"""
+
+
+def test_registry_info_version_and_hash(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK})
+    (root / "registry.toml").write_text('version = "2026.12.1"\nbuilt = 2026-11-30\n')
+    registry = load(root, TODAY)
+    assert registry.version == "2026.12.1"
+    assert registry.built == date(2026, 11, 30)
+    assert registry.content_hash.startswith("sha256:") and len(registry.content_hash) == 71
+    assert registry.content_hash == content_hash(root)
+
+
+def test_content_hash_is_stable_and_sees_every_change(tmp_path: Path) -> None:
+    root = make_registry(tmp_path / "a", {"example_ads": GOOD_SDK})
+    first = content_hash(root)
+    # line endings do not matter, so a Windows checkout hashes the same
+    sdk = root / "sdks" / "example_ads.toml"
+    sdk.write_bytes(sdk.read_bytes().replace(b"\n", b"\r\n"))
+    assert content_hash(root) == first
+    sdk.write_text(GOOD_SDK.replace("Example Ads Inc.", "Example Ads Ltd."), encoding="utf-8")
+    assert content_hash(root) != first
+
+
+def test_registry_without_info_file_is_unversioned(tmp_path: Path) -> None:
+    registry = load(make_registry(tmp_path, {"example_ads": GOOD_SDK}), TODAY)
+    assert registry.version == "unversioned" and registry.built is None
+
+
+def test_registry_built_in_code_has_defaults() -> None:
+    registry = Registry(sdks=(), countries=(), country_lists=())
+    assert registry.version == "unversioned" and registry.content_hash == ""
+
+
+@pytest.mark.parametrize(
+    ("info", "expected"),
+    [
+        ('version = "1.0"\n', "must look like YYYY.MM.N"),
+        ('version = "2026.12.1"\nbuilt = 2027-01-01\n', "is in the future"),
+        ('version = "2026.12.1"\nrelease = 1\n', "unknown key"),
+        (
+            'version = "2026.12.1"\nbuilt = 2026-11-30\n'
+            '[[shared_signal_ok]]\nfield = "android_packages"\nvalue = "x"\nsdks = ["a"]\n'
+            'reason = "r"\n',
+            "at least two SDK ids",
+        ),
+        ('[[short_objc_prefix_ok]]\nsdk = "a"\nprefix = "AB"\n', "'reason'"),
+    ],
+)
+def test_bad_info_file_is_an_error(tmp_path: Path, info: str, expected: str) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK})
+    (root / "registry.toml").write_text(info)
+    found = messages(root)
+    assert any(expected in m for m in found), found
+
+
+def test_missing_registry_folder_says_so(tmp_path: Path) -> None:
+    with pytest.raises(RegistryNotFoundError) as info:
+        load(tmp_path / "nowhere", TODAY)
+    assert "could not find its SDK registry" in str(info.value)
+    assert isinstance(info.value, RegistryError)
+
+
+def test_default_root_is_inside_the_package() -> None:
+    root = default_root()
+    assert root.parent.name == "registry" and root.parent.parent.name == "sdklens"
+    assert (root / "registry.toml").is_file() and (root / "countries.toml").is_file()
+
+
+def test_same_signal_in_two_sdks_is_an_error(tmp_path: Path) -> None:
+    clash = OTHER_SDK.replace('"com.other.ads"', '"com.example.ads"')
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK, "other_ads": clash})
+    assert any("is claimed by 2 SDKs" in m for m in messages(root))
+
+
+def test_signals_are_compared_normalized(tmp_path: Path) -> None:
+    clash = OTHER_SDK.replace(
+        'android_packages = ["com.other.ads"]', 'lockfile_names = ["MAVEN:com.example:ADS"]'
+    ).replace("MAVEN", "maven")
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK, "other_ads": clash})
+    assert any("lockfile_names value 'maven:com.example:ads'" in m for m in messages(root))
+
+
+def test_pod_subspecs_count_as_their_pod(tmp_path: Path) -> None:
+    one = GOOD_SDK.replace('"maven:com.example:ads"', '"pod:Example/Ads"')
+    other = OTHER_SDK.replace(
+        'android_packages = ["com.other.ads"]', 'lockfile_names = ["pod:Example/Other"]'
+    )
+    root = make_registry(tmp_path, {"example_ads": one, "other_ads": other})
+    assert any("pod:example" in m and "claimed by 2" in m for m in messages(root))
+
+
+def test_shared_signal_allowed_with_a_reason(tmp_path: Path) -> None:
+    clash = OTHER_SDK.replace('"com.other.ads"', '"com.example.ads"')
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK, "other_ads": clash})
+    (root / "registry.toml").write_text(
+        'version = "2026.12.1"\nbuilt = 2026-11-30\n'
+        '[[shared_signal_ok]]\nfield = "android_packages"\nvalue = "com.example.ads"\n'
+        'sdks = ["example_ads", "other_ads"]\nreason = "Both ship the same library."\n'
+    )
+    result = validate(root, TODAY)
+    assert result.ok, result.issues
+
+
+def test_unused_shared_signal_allowance_is_a_warning(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK, "other_ads": OTHER_SDK})
+    (root / "registry.toml").write_text(
+        'version = "2026.12.1"\nbuilt = 2026-11-30\n'
+        '[[shared_signal_ok]]\nfield = "android_packages"\nvalue = "com.gone"\n'
+        'sdks = ["example_ads", "other_ads"]\nreason = "Old."\n'
+    )
+    result = validate(root, TODAY)
+    assert result.ok and any("is not shared" in w.message for w in result.warnings)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "maven:com.example",  # no artifact: no index can match it
+        "maven:com.example:ads:1.0",
+        "maven:example:*",  # a wildcard needs a dotted group
+        "maven::ads",
+        "pod:Example Ads",
+        "npm:Example-Ads",
+        "pub:Example_Ads",
+        "spm:owner/example-ads",
+        "pod:Example*",
+    ],
+)
+def test_lockfile_names_no_index_can_match_are_errors(tmp_path: Path, name: str) -> None:
+    text = GOOD_SDK.replace('"maven:com.example:ads"', f'"{name}"')
+    root = make_registry(tmp_path, {"example_ads": text})
+    assert any("lockfile_names entry" in m for m in messages(root)), messages(root)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["maven:vivo:vpush", "maven:com.example:*", "npm:@example/ads", "pod:Example/Ads", "spm:ads"],
+)
+def test_good_lockfile_names_pass(tmp_path: Path, name: str) -> None:
+    text = GOOD_SDK.replace('"maven:com.example:ads"', f'"{name}"')
+    assert validate(make_registry(tmp_path, {"example_ads": text}), TODAY).ok
+
+
+def test_short_objc_prefix_is_a_warning_unless_allowed(tmp_path: Path) -> None:
+    text = GOOD_SDK.replace("[signals]", '[signals]\nios_objc_prefixes = ["EXA"]')
+    root = make_registry(tmp_path, {"example_ads": text})
+    result = validate(root, TODAY)
+    assert result.ok and any("shorter than 4" in w.message for w in result.warnings)
+    (root / "registry.toml").write_text(INFO)
+    result = validate(root, TODAY)
+    assert result.ok and not result.warnings, result.issues
+
+
+def test_unused_short_prefix_allowance_is_a_warning(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK})
+    (root / "registry.toml").write_text(INFO)
+    assert any("is not in use" in w.message for w in validate(root, TODAY).warnings)
+
+
+def test_generic_framework_name_needs_bundle_ids(tmp_path: Path) -> None:
+    text = GOOD_SDK.replace("[signals]", '[signals]\nios_frameworks = ["Segment"]')
+    result = validate(make_registry(tmp_path / "a", {"example_ads": text}), TODAY)
+    assert result.ok and any("common word" in w.message for w in result.warnings)
+    text = text.replace("[signals]", '[signals]\nios_bundle_ids = ["com.example."]')
+    result = validate(make_registry(tmp_path / "b", {"example_ads": text}), TODAY)
+    assert result.ok and not result.warnings, result.issues
+    assert load(tmp_path / "b", TODAY).sdk("example_ads").signals.ios_bundle_ids == (
+        "com.example.",
+    )
+
+
+def test_bad_bundle_id_is_an_error(tmp_path: Path) -> None:
+    text = GOOD_SDK.replace("[signals]", '[signals]\nios_bundle_ids = ["Segment"]')
+    assert any("reverse-DNS" in m for m in messages(make_registry(tmp_path, {"a": text})))
+
+
+HOSTING = """
+[hosting]
+modes = ["self_hostable", "vendor_cloud"]
+statement = "Runs on the vendor's cloud or the app maker's server."
+source_url = "https://example.com/self-host"
+retrieved = 2026-11-01
+"""
+
+
+def test_hosting_loads(tmp_path: Path) -> None:
+    text = GOOD_SDK.replace("[signals]", HOSTING + "\n[signals]")
+    hosting = load(make_registry(tmp_path, {"example_ads": text}), TODAY).sdk("example_ads")
+    assert hosting.hosting is not None
+    assert hosting.hosting.modes == (Hosting.SELF_HOSTABLE, Hosting.VENDOR_CLOUD)
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (lambda t: t.replace('"vendor_cloud"]', '"moon"]'), "'modes'"),
+        (lambda t: t.replace('modes = ["self_hostable", "vendor_cloud"]', "modes = []"), "'modes'"),
+        (lambda t: t.replace("https://example.com/self-host", "nope"), "https URL"),
+        (lambda t: t.replace('statement = "Runs', 'said = "Runs'), "unknown key"),
+    ],
+)
+def test_bad_hosting_is_an_error(
+    tmp_path: Path, change: Callable[[str], str], expected: str
+) -> None:
+    text = GOOD_SDK.replace("[signals]", change(HOSTING) + "\n[signals]")
+    found = messages(make_registry(tmp_path, {"example_ads": text}))
+    assert any(expected in m for m in found), found
+
+
+def test_publisher_counts_as_owner_record_but_not_as_ownership(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"other_ads": OTHER_SDK})
+    assert validate(root, TODAY).ok
+    fact = load(root, TODAY).sdk("other_ads").facts[0]
+    assert fact.field is FactField.PUBLISHER and not fact.ownership
+    controller = GOOD_SDK.replace('field = "owner"', 'field = "data_controller"')
+    assert any(
+        "needs an owner fact" in m
+        for m in messages(make_registry(tmp_path / "c", {"c": controller}))
+    )
+
+
+PROVENANCE = """\
+as_of = 2025-12-31
+entity_id = "example-ads"
+reviewed_by = ["A. Reviewer", "B. Reviewer"]
+reviewed = 2026-11-15
+"""
+
+
+def test_provenance_keys_load(tmp_path: Path) -> None:
+    text = GOOD_SDK.replace('confidence = "medium"', PROVENANCE + 'confidence = "medium"')
+    fact = load(make_registry(tmp_path, {"example_ads": text}), TODAY).sdk("example_ads").facts[0]
+    assert fact.as_of == date(2025, 12, 31) and fact.entity_id == "example-ads"
+    assert fact.reviewed_by == ("A. Reviewer", "B. Reviewer")
+    assert fact.reviewed == date(2026, 11, 15)
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (lambda t: t.replace("as_of = 2025-12-31", "as_of = 2026-11-02"), "is after 'retrieved'"),
+        (lambda t: t.replace('"example-ads"', '"Example Ads!"'), "'entity_id'"),
+        (lambda t: t.replace('["A. Reviewer", "B. Reviewer"]', "[]"), "'reviewed_by'"),
+        (lambda t: t.replace('"B. Reviewer"', '"A. Reviewer"'), "'reviewed_by'"),
+        (lambda t: t.replace("reviewed = 2026-11-15", "reviewed = 2027-01-01"), "in the future"),
+        (lambda t: t.replace("reviewed = 2026-11-15\n", ""), "go together"),
+    ],
+)
+def test_bad_provenance_keys_are_errors(
+    tmp_path: Path, change: Callable[[str], str], expected: str
+) -> None:
+    text = GOOD_SDK.replace('confidence = "medium"', change(PROVENANCE) + 'confidence = "medium"')
+    found = messages(make_registry(tmp_path, {"example_ads": text}))
+    assert any(expected in m for m in found), found
+
+
+def test_lei_entity_id_must_be_the_lei(tmp_path: Path) -> None:
+    text = RICH_SDK.replace(
+        'lei_status = "lapsed"', 'lei_status = "lapsed"\nentity_id = "5493000000000000YY00"'
+    )
+    assert any(
+        "must be the LEI itself" in m for m in messages(make_registry(tmp_path, {"e": text}))
+    )
+
+
+def test_lei_status_on_a_fact_read_from_an_lei_record(tmp_path: Path) -> None:
+    fact = """
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "GLEIF gives a headquarters address in China."
+lei_status = "lapsed"
+as_of = 2022-03-01
+source_url = "https://api.gleif.org/api/v1/lei-records/5493000000000000XX00"
+source_type = "lei_registry"
+retrieved = 2026-11-01
+confidence = "high"
+"""
+    result = validate(make_registry(tmp_path, {"example_ads": GOOD_SDK + fact}), TODAY)
+    assert result.ok, result.issues
+    assert any("over 12 months ago; rate it medium" in w.message for w in result.warnings)
+    medium = GOOD_SDK + fact.replace('confidence = "high"', 'confidence = "medium"')
+    assert not validate(make_registry(tmp_path / "m", {"example_ads": medium}), TODAY).warnings
+
+
+def test_valid_to_approx(tmp_path: Path) -> None:
+    text = RICH_SDK.replace(
+        "valid_to = 2024-07-15", "valid_to = 2024-07-15\nvalid_to_approx = true"
+    )
+    parent = load(make_registry(tmp_path, {"example_ads": text}), TODAY).sdk("example_ads").facts[4]
+    assert parent.valid_to_approx and parent.historical
+    bad = GOOD_SDK.replace('confidence = "medium"', 'valid_to_approx = true\nconfidence = "medium"')
+    assert any("needs 'valid_to'" in m for m in messages(make_registry(tmp_path / "b", {"b": bad})))
+
+
+def test_repo_registry_has_identity_and_hosting() -> None:
+    registry = load()
+    assert registry.version != "unversioned" and registry.content_hash.startswith("sha256:")
+    acra = registry.sdk("acra").hosting
+    assert acra is not None and acra.modes == (Hosting.SELF_HOSTABLE,)
+    signals = registry.sdk("firebase_analytics").signals
+    assert not any(
+        p.startswith("com.google.android.gms.measurement") for p in signals.android_packages
+    )
+    assert "cn.jiguang" not in registry.sdk("jpush").signals.android_packages

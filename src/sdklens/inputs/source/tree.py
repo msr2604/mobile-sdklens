@@ -29,7 +29,9 @@ HOW = "gradle dependencies output"
 
 _HEADER = re.compile(r"^([a-z][A-Za-z0-9]*) - ")
 _NODE = re.compile(r"^(?P<lead>[| ]*)[+\\]--- (?P<body>.+)$")
-_MARKERS = re.compile(r"\s+\((?:\*|c|n)\)$|\s+FAILED$")
+_RICH_VERSION = re.compile(r"\{(?:strictly|require|prefer)\s++([^{}]+)\}")
+# Matches only at the start of a run of whitespace, and never gives any back: linear.
+_MARKERS = re.compile(r"(?<!\s)\s++(?:\((?:\*|c|n)\)|FAILED)$")
 
 
 @dataclass
@@ -41,7 +43,7 @@ class _Seen:
 def _version(spec: str) -> tuple[str, str | None] | None:
     """`g:a:1.0 -> 1.2` -> ("g:a", "1.2"); `g:a:{strictly 1.0}` -> ("g:a", "1.0")."""
     left, arrow, right = spec.partition(" -> ")
-    left = re.sub(r"\{(?:strictly|require|prefer)\s+([^}]+)\}", r"\1", left)
+    left = _RICH_VERSION.sub(r"\1", left)
     parsed = parse_coordinate(left)
     if parsed is None:
         return None

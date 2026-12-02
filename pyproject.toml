@@ -36,7 +36,13 @@ sdklens = "sdklens.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-sdklens = ["py.typed", "core/data/*.toml", "reports/*/data/*.toml"]
+sdklens = [
+    "py.typed",
+    "core/data/*.toml",
+    "reports/*/data/*.toml",
+    "registry/data/*.toml",  # the SDK registry ships in the wheel (registry/README.md)
+    "registry/data/sdks/*.toml",
+]
 
 [tool.setuptools.dynamic]
 version = { attr = "sdklens.__version__" }

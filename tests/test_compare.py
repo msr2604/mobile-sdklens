@@ -12,10 +12,12 @@ from sdklens.core import (
     Finding,
     InputKind,
     SettingStatus,
+    Signal,
     SignalKind,
     match,
+    visible,
 )
-from sdklens.core.compare import code_queries, combine, match_source, source_only
+from sdklens.core.compare import EXPLANATIONS, code_queries, combine, match_source, source_only
 from sdklens.core.source import (
     CodeHit,
     Dependency,
@@ -231,3 +233,104 @@ def test_source_only_leaves_out_what_does_not_ship_and_other_platforms() -> None
     assert [f.sdk_id for f in alone.findings] == ["acra"]
     # A lock file and a build file are one source: still MEDIUM.
     assert alone.findings[0].confidence is Confidence.MEDIUM
+
+
+# --- PE-03, PE-14: what does not ship adds nothing -----------------------------------------
+
+
+def test_test_only_dependency_adds_no_evidence_and_no_version() -> None:
+    scan = match(_app("io.sentry.android"), REGISTRY)
+    signals = SourceSignals(
+        root="p",
+        dependencies=(dep(Ecosystem.MAVEN, "io.sentry:sentry-android", "7.0.0", Scope.TEST),),
+    )
+    result = combine(scan, match_source(signals, REGISTRY))
+    (finding,) = result.findings
+    assert finding.confidence is Confidence.MEDIUM  # not raised by a test dependency
+    assert finding.version is None  # not taken from it either
+    assert {s.kind for s in finding.evidence} == {SignalKind.CLASS_PREFIX}
+    assert result.comparison is not None
+    (compared,) = [c for c in result.comparison.sdks if c.sdk_id == "sentry"]
+    assert compared.presence is Presence.BOTH and compared.source_ships is False
+    assert "test dependency" in compared.hints[0]
+
+
+def test_weak_app_evidence_and_a_lock_file_stay_medium() -> None:
+    app = AppSignals(
+        identity=AppIdentity("android", "com.example", "1.0", "1", InputKind.APK, ("a.apk",)),
+        signals=(Signal(SignalKind.MANIFEST_QUERY, "io.sentry.app", "AndroidManifest.xml"),),
+    )
+    scan = match(app, REGISTRY)
+    assert [(f.sdk_id, f.confidence) for f in scan.findings] == [("sentry", Confidence.LOW)]
+    signals = SourceSignals(
+        root="p",
+        dependencies=(dep(Ecosystem.MAVEN, "io.sentry:sentry-android", "7", Scope.RUNTIME, True),),
+    )
+    (finding,) = combine(scan, match_source(signals, REGISTRY)).findings
+    # One strong source (the lock file): MEDIUM, and the explanation does not promise HIGH.
+    assert finding.confidence is Confidence.MEDIUM
+    assert "HIGH confidence when the app's own evidence is strong" in EXPLANATIONS["both"]
+
+
+def test_a_bom_never_matches_an_sdk() -> None:
+    signals = SourceSignals(
+        root="p",
+        dependencies=(
+            dep(Ecosystem.MAVEN, "com.revenuecat.purchases:purchases-bom", "1", Scope.BOM),
+        ),
+    )
+    assert match_source(signals, REGISTRY).sdks == ()
+
+
+# --- PE-10: source-only age checks follow the platform -------------------------------------
+
+
+def _age_registry() -> Registry:
+    age = Sdk(
+        id="google_play_age_signals",
+        name="Google Play Age Signals API",
+        category="platform",
+        platforms=(Platform.ANDROID,),
+        signals=Signals(android_packages=("com.google.android.play.agesignals",)),
+        settings=(),
+        facts=(),
+        owner_unknown=True,
+    )
+    return dataclasses.replace(REGISTRY, sdks=(*REGISTRY.sdks, age))
+
+
+def test_source_only_age_checks_follow_the_platform() -> None:
+    registry = _age_registry()
+    ios = SourceSignals(
+        root="p", dependencies=(dep(Ecosystem.POD, "Sentry", platform="ios"),), platform="ios"
+    )
+    checks = source_only(match_source(ios, registry), registry).age_signals
+    assert [(c.sdk_id, c.kind) for c in checks] == [("apple_declared_age_range", "platform_api")]
+    android = dataclasses.replace(
+        ios, dependencies=(dep(Ecosystem.MAVEN, "ch.acra:acra-core"),), platform="android"
+    )
+    checks = source_only(match_source(android, registry), registry).age_signals
+    assert [c.sdk_id for c in checks] == ["google_play_age_signals"]
+
+
+# --- PE-11: --min-confidence hides an SDK everywhere ---------------------------------------
+
+
+def test_hidden_findings_are_hidden_in_derived_sections() -> None:
+    registry = _age_registry()
+    scan = match(_app("com.google.android.play.agesignals.x", "io.sentry.core"), registry)
+    assert [a.found for a in scan.age_signals] == [True]
+    signals = SourceSignals(
+        root="p",
+        dependencies=(
+            dep(Ecosystem.MAVEN, "io.sentry:sentry-android", "7", Scope.TRANSITIVE, True),
+        ),
+    )
+    full = combine(scan, match_source(signals, registry))
+    shown, hidden = visible(full, Confidence.HIGH)  # sentry is HIGH (app + lock file)
+    assert [f.sdk_id for f in shown.findings] == ["sentry"]
+    assert hidden == ("google_play_age_signals",)
+    (age,) = shown.age_signals
+    assert not age.found and age.below_min_confidence
+    assert shown.comparison is not None
+    assert {c.sdk_id for c in shown.comparison.sdks} == {"sentry"}

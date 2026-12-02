@@ -17,7 +17,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
         "--registry",
         type=Path,
         default=None,
-        help="registry folder (default: the registry/ folder of this checkout)",
+        help="registry folder (default: the registry that ships with sdklens)",
     )
 
 

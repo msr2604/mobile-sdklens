@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from sdklens.core import ReportOutput, ScanResult
+from sdklens.reports.scan.render import run_dict
 
 SARIF_VERSION = "2.1.0"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
@@ -67,7 +68,11 @@ def to_sarif(
                 },
                 "artifacts": [{"location": {"uri": path}} for path in artifacts],
                 "results": results,
-                "properties": {"app_id": result.identity.app_id, "limits": result.limits},
+                "properties": {
+                    "app_id": result.identity.app_id,
+                    "limits": result.limits,
+                    "run": run_dict(result.run),
+                },
             }
         ],
     }

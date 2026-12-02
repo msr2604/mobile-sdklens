@@ -23,10 +23,10 @@ from typing import IO, Protocol, runtime_checkable
 from sdklens.core.app import AppSignals, InputKind
 from sdklens.core.confidence import STRONG_KINDS
 from sdklens.core.evidence import Signal
+from sdklens.core.packages import NPM as NPM  # the ecosystems of framework packages
+from sdklens.core.packages import PUB as PUB
+from sdklens.core.packages import package_index
 from sdklens.registry.schema import Registry
-
-NPM = "npm"
-PUB = "pub"
 
 # What a package is to the app. Only DEPENDENCY packages are third-party code.
 DEPENDENCY = "dependency"
@@ -36,6 +36,28 @@ GENERATED = "generated"  # made by the build (Flutter's `flutter_gen` localizati
 
 # Errors reading an entry of a zip archive or a file.
 FILE_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError, OSError)
+
+# A zip entry that inflates more than this many times its stored size, once it is larger
+# than RATIO_FLOOR, is not read: real code and assets compress 2-10x, zeros 1000x. This stops
+# a small archive from making sdklens inflate gigabytes ("zip bomb").
+MAX_RATIO = 200
+RATIO_FLOOR = 1 << 20
+
+
+def inflates_too_much(info: zipfile.ZipInfo) -> bool:
+    """True for a zip entry whose compression ratio is too high to be real app content."""
+    if info.file_size <= RATIO_FLOOR:
+        return False
+    return info.file_size > MAX_RATIO * max(info.compress_size, 1)
+
+
+def ratio_note(name: str, info: zipfile.ZipInfo) -> str:
+    ratio = info.file_size // max(info.compress_size, 1)
+    return (
+        f"{name}: inflates {ratio} times its stored size ({info.file_size >> 20} MiB); not read "
+        "(real app files compress far less, so this looks like a zip bomb)"
+    )
+
 
 SCAN_CHUNK = 4 << 20  # bytes read at a time when scanning a file for strings
 SCAN_OVERLAP = 1024  # kept from the previous chunk, so a string across two chunks is found
@@ -153,7 +175,7 @@ def analyze_frameworks(
             if not analyzer.detect(app, files):
                 continue
             found.append(analyzer.analyze(app, files))
-        except (*FILE_ERRORS, ValueError) as e:
+        except (*FILE_ERRORS, ValueError, TypeError, AttributeError, IndexError, KeyError) as e:
             found.append(
                 FrameworkSignals(
                     analyzer.name,
@@ -201,18 +223,6 @@ def scan_file(files: AppFiles, name: str, pattern: re.Pattern[bytes], limit: int
     return ScanHits(tuple(seen), scanned, truncated)
 
 
-def package_index(registry: Registry) -> dict[str, str]:
-    """`npm:<name>` and `pub:<name>` from the registry's lockfile_names -> the SDK id. Sorted by
-    id, so when two SDKs list the same name the first id wins, every run."""
-    index: dict[str, str] = {}
-    for sdk in sorted(registry.sdks, key=lambda s: s.id):
-        for entry in sdk.signals.lockfile_names:
-            ecosystem, _, name = entry.partition(":")
-            if ecosystem in (NPM, PUB) and name:
-                index.setdefault(f"{ecosystem}:{name}", sdk.id)
-    return index
-
-
 def framework_evidence(
     frameworks: Sequence[FrameworkSignals], registry: Registry
 ) -> dict[str, list[Signal]]:
@@ -221,7 +231,7 @@ def framework_evidence(
     evidence: dict[str, list[Signal]] = {}
     for framework in frameworks:
         for package in framework.packages:
-            sdk_id = index.get(f"{package.ecosystem}:{package.name}")
+            sdk_id = index.owner(package.ecosystem, package.name)
             if sdk_id is not None and package.role == DEPENDENCY:
                 evidence.setdefault(sdk_id, []).extend(package.evidence)
     return evidence
@@ -237,7 +247,7 @@ def framework_results(
     for framework in frameworks:
         links = []
         for package in framework.packages:
-            sdk_id = index.get(f"{package.ecosystem}:{package.name}")
+            sdk_id = index.owner(package.ecosystem, package.name)
             if package.role != DEPENDENCY:
                 sdk_id = None
             links.append(PackageLink(package, sdk_id, sdk_id is not None and sdk_id in native_ids))

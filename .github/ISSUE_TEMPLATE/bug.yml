@@ -1,0 +1,55 @@
+name: Bug report
+description: sdklens crashed, gave an error, or did something unexpected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not attach other people's apps. For a security problem
+        (for example a crafted file that crashes or hangs the parser), use a private advisory
+        instead: see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: sdklens version
+      description: Output of `sdklens --version`.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Python version, and how you installed sdklens (pipx, pip, from source, GitHub Action).
+      placeholder: "macOS 15, Python 3.13, pipx"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The error or output. Remove anything private.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: |
+        What kind of input was it (APK, AAB, IPA, .app, project folder; Flutter, React Native, ...)?
+        If you can, describe a small synthetic input that reproduces it.

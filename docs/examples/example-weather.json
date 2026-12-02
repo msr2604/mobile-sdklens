@@ -1,0 +1,927 @@
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "sdklens",
+    "version": "0.0.1",
+    "registry_sdks": 77
+  },
+  "app": {
+    "platform": "android",
+    "id": "com.example.weather",
+    "version_name": "1.2.3",
+    "version_code": "42",
+    "input_kind": "apk",
+    "files": [
+      "example-weather.apk"
+    ],
+    "partial": false,
+    "own_namespaces": [
+      "com.example"
+    ]
+  },
+  "findings": [
+    {
+      "sdk_id": "google_mobile_ads",
+      "name": "Google Mobile Ads SDK (AdMob)",
+      "category": "ads",
+      "version": null,
+      "version_source": null,
+      "confidence": "high",
+      "owner_known": true,
+      "ownership": {
+        "owners": [
+          "Google LLC",
+          "Google"
+        ],
+        "ultimate_parents": [
+          "Alphabet Inc."
+        ],
+        "countries": [
+          "US"
+        ],
+        "sources_disagree": false,
+        "facts": [
+          {
+            "id": null,
+            "field": "owner",
+            "value": "Google LLC",
+            "statement": "Google's consumer Terms of Service state that Google services are provided by Google LLC (Delaware, USA); the Mobile Ads SDK page states SDK use is subject to the terms governing AdMob.",
+            "scope": null,
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://policies.google.com/terms?hl=en&gl=us",
+            "source_type": "vendor_site",
+            "retrieved": "2026-12-01",
+            "confidence": "medium"
+          },
+          {
+            "id": null,
+            "field": "owner",
+            "value": "Google",
+            "statement": "Google's developer page states: 'Your use of the Google Mobile Ads SDK is subject to the terms governing your use of AdMob.'",
+            "scope": null,
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": "This page names no legal entity; it points to the AdMob terms.",
+            "source_url": "https://developers.google.com/admob/terms",
+            "source_type": "vendor_site",
+            "retrieved": "2026-12-01",
+            "confidence": "medium"
+          },
+          {
+            "id": null,
+            "field": "lei",
+            "value": "7ZW8QJWVPR4P1J1KQY45",
+            "statement": "GLEIF lists LEI 7ZW8QJWVPR4P1J1KQY45 for GOOGLE LLC (US-DE), with direct and ultimate parent ALPHABET INC.",
+            "scope": "Google LLC",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent",
+            "source_type": "lei_registry",
+            "retrieved": "2026-12-01",
+            "confidence": "high"
+          },
+          {
+            "id": null,
+            "field": "parent",
+            "value": "Alphabet Inc.",
+            "statement": "Alphabet's FY2025 10-K Exhibit 21.01 lists Google LLC (Delaware) as a subsidiary of Alphabet Inc.",
+            "scope": "Google LLC",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm",
+            "source_type": "official_filing",
+            "retrieved": "2026-12-01",
+            "confidence": "high"
+          },
+          {
+            "id": null,
+            "field": "ultimate_parent",
+            "value": "Alphabet Inc.",
+            "statement": "GLEIF reports ALPHABET INC. (LEI 5493006MHB84DD0ZWV18, US-DE) as ultimate parent of GOOGLE LLC.",
+            "scope": "Google LLC",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent",
+            "source_type": "lei_registry",
+            "retrieved": "2026-12-01",
+            "confidence": "high"
+          },
+          {
+            "id": null,
+            "field": "country_incorporation",
+            "value": "US",
+            "statement": "Google LLC and Alphabet Inc. are both registered in Delaware (US-DE) per GLEIF.",
+            "scope": "Google LLC and Alphabet Inc. (Delaware)",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18",
+            "source_type": "lei_registry",
+            "retrieved": "2026-12-01",
+            "confidence": "high"
+          },
+          {
+            "id": null,
+            "field": "country_hq",
+            "value": "US",
+            "statement": "GLEIF lists Alphabet Inc.'s headquarters in Mountain View, US.",
+            "scope": "Alphabet Inc.",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18",
+            "source_type": "lei_registry",
+            "retrieved": "2026-12-01",
+            "confidence": "high"
+          },
+          {
+            "id": null,
+            "field": "owner",
+            "value": "Google",
+            "statement": "The FTC announced on May 21, 2010 that it closed its investigation of Google's proposed acquisition of AdMob.",
+            "scope": null,
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": "Google acquired AdMob in 2010. The date is from search results; the FTC page itself was not fetched.",
+            "source_url": "https://www.ftc.gov/news-events/press-releases/2010/05/ftc-closes-its-investigation-google-admob-deal",
+            "source_type": "government",
+            "retrieved": "2026-12-01",
+            "confidence": "medium"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "kind": "class_prefix",
+          "value": "com.google.android.gms.ads",
+          "location": "classes.dex",
+          "detail": "1 classes in 1 packages"
+        },
+        {
+          "kind": "manifest_component",
+          "value": "com.google.android.gms.ads.AdActivity",
+          "location": "AndroidManifest.xml",
+          "detail": "<activity>"
+        }
+      ]
+    },
+    {
+      "sdk_id": "sentry",
+      "name": "Sentry SDK",
+      "category": "crash",
+      "version": null,
+      "version_source": null,
+      "confidence": "high",
+      "owner_known": true,
+      "ownership": {
+        "owners": [
+          "Functional Software, Inc."
+        ],
+        "ultimate_parents": [],
+        "countries": [
+          "US"
+        ],
+        "sources_disagree": false,
+        "facts": [
+          {
+            "id": null,
+            "field": "owner",
+            "value": "Functional Software, Inc.",
+            "statement": "Sentry's Terms of Service are entered into by Functional Software, Inc. d/b/a Sentry, with notices to 45 Fremont Street, 8th Floor, San Francisco, CA.",
+            "scope": null,
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://sentry.io/terms/",
+            "source_type": "vendor_site",
+            "retrieved": "2026-12-01",
+            "confidence": "medium"
+          },
+          {
+            "id": null,
+            "field": "owner",
+            "value": "Functional Software, Inc.",
+            "statement": "Sentry's Privacy Policy names Functional Software, Inc. d/b/a Sentry as data controller and its registered company name, with Sentry Software Netherlands B.V. as EU representative.",
+            "scope": null,
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://sentry.io/privacy/",
+            "source_type": "vendor_site",
+            "retrieved": "2026-12-01",
+            "confidence": "medium"
+          },
+          {
+            "id": null,
+            "field": "lei",
+            "value": "254900HAQRSOM0F0QT50",
+            "statement": "GLEIF lists LEI 254900HAQRSOM0F0QT50 for FUNCTIONAL SOFTWARE, INC. (trading name Sentry), jurisdiction US-DE, HQ San Francisco, status ISSUED.",
+            "scope": "Functional Software, Inc.",
+            "control_type": null,
+            "lei_status": "issued",
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": "GLEIF reports parent reporting exception NON_PUBLIC (direct and ultimate): parent data not disclosed, not 'no parent'.",
+            "source_url": "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50",
+            "source_type": "lei_registry",
+            "retrieved": "2026-12-01",
+            "confidence": "high"
+          },
+          {
+            "id": null,
+            "field": "country_incorporation",
+            "value": "US",
+            "statement": "Functional Software, Inc. is registered in Delaware (jurisdiction US-DE) per GLEIF.",
+            "scope": "Functional Software, Inc. (Delaware)",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50",
+            "source_type": "lei_registry",
+            "retrieved": "2026-12-01",
+            "confidence": "high"
+          },
+          {
+            "id": null,
+            "field": "country_hq",
+            "value": "US",
+            "statement": "GLEIF lists Functional Software, Inc.'s headquarters at 45 Fremont Street, San Francisco, US.",
+            "scope": "Functional Software, Inc.",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "historical": false,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50",
+            "source_type": "lei_registry",
+            "retrieved": "2026-12-01",
+            "confidence": "high"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "kind": "class_prefix",
+          "value": "io.sentry",
+          "location": "classes.dex",
+          "detail": "1 classes in 1 packages"
+        },
+        {
+          "kind": "manifest_component",
+          "value": "io.sentry.android.core.SentryInitProvider",
+          "location": "AndroidManifest.xml",
+          "detail": "<provider>"
+        },
+        {
+          "kind": "meta_data",
+          "value": "io.sentry.send-default-pii",
+          "location": "AndroidManifest.xml <application>",
+          "detail": "true"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "sdk_id": "google_mobile_ads",
+      "name": "Child age treatment for ad requests",
+      "where": "code: RequestConfiguration.Builder.setAgeRestrictedTreatment()",
+      "key": "setAgeRestrictedTreatment",
+      "status": "not_visible",
+      "value": null,
+      "safe_value": "AgeRestrictedTreatment.CHILD",
+      "location": null,
+      "doc_url": "https://developers.google.com/admob/android/targeting"
+    },
+    {
+      "sdk_id": "google_mobile_ads",
+      "name": "Child-directed treatment tag (deprecated)",
+      "where": "code: RequestConfiguration.Builder.setTagForChildDirectedTreatment()",
+      "key": "setTagForChildDirectedTreatment",
+      "status": "not_visible",
+      "value": null,
+      "safe_value": "TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE",
+      "location": null,
+      "doc_url": "https://developers.google.com/admob/android/targeting"
+    },
+    {
+      "sdk_id": "sentry",
+      "name": "Send default PII (deprecated; replaced by Data Collection)",
+      "where": "manifest meta-data in <application>",
+      "key": "io.sentry.send-default-pii",
+      "status": "not_safe",
+      "value": "true",
+      "safe_value": "false",
+      "location": "AndroidManifest.xml <application>",
+      "doc_url": "https://docs.sentry.io/platforms/android/configuration/options/#sendDefaultPii"
+    },
+    {
+      "sdk_id": "sentry",
+      "name": "Data Collection: user info",
+      "where": "manifest meta-data in <application>",
+      "key": "io.sentry.data-collection.user-info",
+      "status": "not_set",
+      "value": null,
+      "safe_value": "false",
+      "location": null,
+      "doc_url": "https://docs.sentry.io/platforms/android/configuration/options/#dataCollection"
+    },
+    {
+      "sdk_id": "sentry",
+      "name": "Automatic SDK initialization",
+      "where": "manifest meta-data in <application>",
+      "key": "io.sentry.auto-init",
+      "status": "not_set",
+      "value": null,
+      "safe_value": "false",
+      "location": null,
+      "doc_url": "https://docs.sentry.io/platforms/android/manual-setup/"
+    },
+    {
+      "sdk_id": "sentry",
+      "name": "Session Replay: mask all text",
+      "where": "manifest meta-data in <application>",
+      "key": "io.sentry.session-replay.mask-all-text",
+      "status": "not_set",
+      "value": null,
+      "safe_value": "true",
+      "location": null,
+      "doc_url": "https://docs.sentry.io/platforms/android/session-replay/"
+    },
+    {
+      "sdk_id": "sentry",
+      "name": "Session Replay: mask all images",
+      "where": "manifest meta-data in <application>",
+      "key": "io.sentry.session-replay.mask-all-images",
+      "status": "not_set",
+      "value": null,
+      "safe_value": "true",
+      "location": null,
+      "doc_url": "https://docs.sentry.io/platforms/android/session-replay/"
+    }
+  ],
+  "age_signals": [
+    {
+      "sdk_id": "google_play_age_signals",
+      "name": "Google Play Age Signals API",
+      "found": false,
+      "kind": "sdk",
+      "evidence": []
+    }
+  ],
+  "permissions": [
+    {
+      "name": "android.permission.INTERNET",
+      "max_sdk": null
+    },
+    {
+      "name": "android.permission.ACCESS_FINE_LOCATION",
+      "max_sdk": null
+    }
+  ],
+  "data_reach": {
+    "note": "Data reach comes from the permissions the whole app asks for. The build merges the permissions of every library into one manifest, so a scan of the finished app cannot tell which SDK uses which permission.",
+    "categories": [
+      {
+        "category": "location_precise",
+        "label": "Precise location",
+        "permissions": [
+          "android.permission.ACCESS_FINE_LOCATION"
+        ],
+        "attributed_to": "app",
+        "sources": [
+          "https://developer.android.com/reference/android/Manifest.permission#ACCESS_FINE_LOCATION"
+        ],
+        "basis": "permission",
+        "declared_types": [],
+        "declared_in": null
+      }
+    ]
+  },
+  "queries": [],
+  "privacy_manifests": [],
+  "entitlements": [],
+  "unmatched": {
+    "package_roots": [],
+    "version_files": [],
+    "native_libraries": [],
+    "bundles": []
+  },
+  "unreadable": [],
+  "notes": [],
+  "stats": {
+    "dex_files": 1,
+    "classes": 3,
+    "packages": 3,
+    "renamed_classes": 0,
+    "manifest_components": 3,
+    "native_libraries": 0,
+    "version_files": 0
+  },
+  "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
+  "display": {
+    "min_confidence": "low",
+    "hidden_findings": 0,
+    "hidden_sdk_ids": []
+  },
+  "reports": {
+    "origin": {
+      "limits": "Evidence for review, not legal advice. Owner facts come from the sdklens registry, each with its source and the day it was read; they can be out of date. The report shows which lists name a country; it does not say that any rule applies to your app.",
+      "min_confidence": "low",
+      "hidden_below_min_confidence": 0,
+      "country_lists": [
+        {
+          "id": "doj_28cfr202_601",
+          "label": "DOJ 28 CFR 202.601 list",
+          "citation": "28 CFR 202.601",
+          "source_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/subpart-F",
+          "retrieved": "2026-12-01",
+          "countries": [
+            "CN",
+            "HK",
+            "MO",
+            "CU",
+            "IR",
+            "KP",
+            "RU",
+            "VE"
+          ],
+          "note": "The rule names China including the Hong Kong and Macau special administrative regions.",
+          "source_type": "government",
+          "confidence": "high"
+        },
+        {
+          "id": "padfa",
+          "label": "PADFA list",
+          "citation": "15 U.S.C. 9901 note; 10 U.S.C. 4872(d)(2)",
+          "source_url": "https://www.law.cornell.edu/uscode/text/10/4872",
+          "retrieved": "2026-12-01",
+          "countries": [
+            "CN",
+            "RU",
+            "IR",
+            "KP"
+          ],
+          "note": "PADFA uses the covered nations of 10 U.S.C. 4872(d)(2). The statute text was not re-read when this entry was written; re-check it.",
+          "source_type": "government",
+          "confidence": "medium"
+        }
+      ],
+      "ownership_tests": [
+        {
+          "list": "doj_28cfr202_601",
+          "percent": 50,
+          "text": "Under the DOJ rule, a covered person includes a foreign entity that is 50% or more owned, directly or indirectly, individually or in the aggregate, by countries of concern or covered persons, or that is organized under the laws of, or has its principal place of business in, a country of concern.",
+          "citation": "28 CFR 202.211(a)(1)",
+          "source_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.211",
+          "retrieved": "2026-12-01"
+        },
+        {
+          "list": "padfa",
+          "percent": 20,
+          "text": "Under PADFA, control includes an entity in which persons domiciled in, headquartered in, with their principal place of business in, or organized under the laws of a listed country directly or indirectly own at least a 20 percent stake, as well as entities subject to their direction or control.",
+          "citation": "15 U.S.C. 9901(c)(2)",
+          "source_url": "https://www.law.cornell.edu/uscode/text/15/9901",
+          "retrieved": "2026-12-01"
+        }
+      ],
+      "summary": {
+        "listed": 0,
+        "not_listed": 2,
+        "owner_unknown": 0,
+        "sources_disagree": 0
+      },
+      "sdks": [
+        {
+          "sdk_id": "google_mobile_ads",
+          "name": "Google Mobile Ads SDK (AdMob)",
+          "category": "ads",
+          "confidence": "high",
+          "status": "not_listed",
+          "owner_known": true,
+          "sources_disagree": false,
+          "contractual_control": false,
+          "lists": [],
+          "owner_chain": [
+            {
+              "role": "owner",
+              "value": "Google LLC",
+              "scope": null,
+              "control_type": null,
+              "note": null,
+              "disputed": false,
+              "sources": [
+                {
+                  "url": "https://policies.google.com/terms?hl=en&gl=us",
+                  "source_type": "vendor_site",
+                  "retrieved": "2026-12-01",
+                  "confidence": "medium"
+                }
+              ]
+            },
+            {
+              "role": "owner",
+              "value": "Google",
+              "scope": null,
+              "control_type": null,
+              "note": "This page names no legal entity; it points to the AdMob terms.",
+              "disputed": false,
+              "sources": [
+                {
+                  "url": "https://developers.google.com/admob/terms",
+                  "source_type": "vendor_site",
+                  "retrieved": "2026-12-01",
+                  "confidence": "medium"
+                },
+                {
+                  "url": "https://www.ftc.gov/news-events/press-releases/2010/05/ftc-closes-its-investigation-google-admob-deal",
+                  "source_type": "government",
+                  "retrieved": "2026-12-01",
+                  "confidence": "medium"
+                }
+              ]
+            },
+            {
+              "role": "parent",
+              "value": "Alphabet Inc.",
+              "scope": "Google LLC",
+              "control_type": null,
+              "note": null,
+              "disputed": false,
+              "sources": [
+                {
+                  "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm",
+                  "source_type": "official_filing",
+                  "retrieved": "2026-12-01",
+                  "confidence": "high"
+                }
+              ]
+            },
+            {
+              "role": "ultimate_parent",
+              "value": "Alphabet Inc.",
+              "scope": "Google LLC",
+              "control_type": null,
+              "note": null,
+              "disputed": false,
+              "sources": [
+                {
+                  "url": "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent",
+                  "source_type": "lei_registry",
+                  "retrieved": "2026-12-01",
+                  "confidence": "high"
+                }
+              ]
+            }
+          ],
+          "countries": [
+            {
+              "field": "country_incorporation",
+              "code": "US",
+              "name": "United States",
+              "scope": "Google LLC and Alphabet Inc. (Delaware)",
+              "lists": [],
+              "disputed": false,
+              "note": null,
+              "source": {
+                "url": "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18",
+                "source_type": "lei_registry",
+                "retrieved": "2026-12-01",
+                "confidence": "high"
+              }
+            },
+            {
+              "field": "country_hq",
+              "code": "US",
+              "name": "United States",
+              "scope": "Alphabet Inc.",
+              "lists": [],
+              "disputed": false,
+              "note": null,
+              "source": {
+                "url": "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18",
+                "source_type": "lei_registry",
+                "retrieved": "2026-12-01",
+                "confidence": "high"
+              }
+            }
+          ],
+          "historical": []
+        },
+        {
+          "sdk_id": "sentry",
+          "name": "Sentry SDK",
+          "category": "crash",
+          "confidence": "high",
+          "status": "not_listed",
+          "owner_known": true,
+          "sources_disagree": false,
+          "contractual_control": false,
+          "lists": [],
+          "owner_chain": [
+            {
+              "role": "owner",
+              "value": "Functional Software, Inc.",
+              "scope": null,
+              "control_type": null,
+              "note": null,
+              "disputed": false,
+              "sources": [
+                {
+                  "url": "https://sentry.io/terms/",
+                  "source_type": "vendor_site",
+                  "retrieved": "2026-12-01",
+                  "confidence": "medium"
+                },
+                {
+                  "url": "https://sentry.io/privacy/",
+                  "source_type": "vendor_site",
+                  "retrieved": "2026-12-01",
+                  "confidence": "medium"
+                }
+              ]
+            }
+          ],
+          "countries": [
+            {
+              "field": "country_incorporation",
+              "code": "US",
+              "name": "United States",
+              "scope": "Functional Software, Inc. (Delaware)",
+              "lists": [],
+              "disputed": false,
+              "note": null,
+              "source": {
+                "url": "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50",
+                "source_type": "lei_registry",
+                "retrieved": "2026-12-01",
+                "confidence": "high"
+              }
+            },
+            {
+              "field": "country_hq",
+              "code": "US",
+              "name": "United States",
+              "scope": "Functional Software, Inc.",
+              "lists": [],
+              "disputed": false,
+              "note": null,
+              "source": {
+                "url": "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50",
+                "source_type": "lei_registry",
+                "retrieved": "2026-12-01",
+                "confidence": "high"
+              }
+            }
+          ],
+          "historical": []
+        }
+      ],
+      "doj_context": {
+        "note": "sdklens does not know how many users or devices your app has, so it never says whether a threshold is met.",
+        "window": "at any point in the preceding 12 months",
+        "citation": "28 CFR 202.205",
+        "source_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.205",
+        "retrieved": "2026-12-01",
+        "categories": [
+          {
+            "id": "precise_geolocation",
+            "label": "Precise geolocation data",
+            "more_than": 1000,
+            "counted": "US devices",
+            "applies_if": "This applies if your app has this data on more than 1,000 US devices at any point in the preceding 12 months.",
+            "app_can_reach": true,
+            "reach": [
+              {
+                "category": "location_precise",
+                "label": "Precise location",
+                "attributed_to": "app"
+              }
+            ],
+            "note": null,
+            "definition": "28 CFR 202.242 (location within 1,000 meters)",
+            "definition_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.242"
+          },
+          {
+            "id": "biometric",
+            "label": "Biometric identifiers",
+            "more_than": 1000,
+            "counted": "US persons",
+            "applies_if": "This applies if your app has this data on more than 1,000 US persons at any point in the preceding 12 months.",
+            "app_can_reach": false,
+            "reach": [],
+            "note": "No permission maps to biometric identifiers on its own. Camera and microphone access are in the data reach list.",
+            "definition": "28 CFR 202.204",
+            "definition_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.204"
+          },
+          {
+            "id": "health",
+            "label": "Personal health data",
+            "more_than": 10000,
+            "counted": "US persons",
+            "applies_if": "This applies if your app has this data on more than 10,000 US persons at any point in the preceding 12 months.",
+            "app_can_reach": false,
+            "reach": [],
+            "note": null,
+            "definition": "28 CFR 202.241",
+            "definition_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.241"
+          },
+          {
+            "id": "financial",
+            "label": "Personal financial data",
+            "more_than": 10000,
+            "counted": "US persons",
+            "applies_if": "This applies if your app has this data on more than 10,000 US persons at any point in the preceding 12 months.",
+            "app_can_reach": false,
+            "reach": [],
+            "note": null,
+            "definition": "28 CFR 202.240",
+            "definition_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.240"
+          },
+          {
+            "id": "covered_personal_identifiers",
+            "label": "Covered personal identifiers (for example advertising IDs and device IDs, combined with other identifiers)",
+            "more_than": 100000,
+            "counted": "US persons",
+            "applies_if": "This applies if your app has this data on more than 100,000 US persons at any point in the preceding 12 months.",
+            "app_can_reach": false,
+            "reach": [],
+            "note": null,
+            "definition": "28 CFR 202.212 and 202.234",
+            "definition_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.234"
+          }
+        ],
+        "other": [
+          {
+            "id": "omic",
+            "text": "Human 'omic data (including genomic data) has its own thresholds, but mobile app permissions do not reach it, so sdklens does not check for it.",
+            "citation": "28 CFR 202.205(a)",
+            "source_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.205",
+            "retrieved": "2026-12-01"
+          },
+          {
+            "id": "government_related",
+            "text": "Government-related data (for example precise location in listed government areas, or data marketed as linked to US government staff) counts regardless of volume: there is no threshold.",
+            "citation": "28 CFR 202.222",
+            "source_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.222",
+            "retrieved": "2026-12-01"
+          }
+        ]
+      }
+    },
+    "kids": {
+      "scope_note": "This report helps you list third parties and check their settings. It does not decide whether your app is directed to children.",
+      "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
+      "min_confidence": "low",
+      "hidden_below_min_confidence": 0,
+      "summary": {
+        "sdks": 1,
+        "found_safe": 0,
+        "found_unsafe": 0,
+        "not_found": 0,
+        "set_in_code": 2,
+        "server_side": 0,
+        "unresolved": 0,
+        "not_checked": 0,
+        "found_in_source": 0
+      },
+      "sdks": [
+        {
+          "sdk_id": "google_mobile_ads",
+          "name": "Google Mobile Ads SDK (AdMob)",
+          "category": "ads",
+          "confidence": "high",
+          "reasons": [
+            "registry category: ads"
+          ],
+          "settings": [
+            {
+              "name": "Child age treatment for ad requests",
+              "key": "setAgeRestrictedTreatment",
+              "where": "code: RequestConfiguration.Builder.setAgeRestrictedTreatment()",
+              "status": "set_in_code",
+              "status_text": "set in code: not visible in a built app (see the docs link)",
+              "value": null,
+              "safe_value": "AgeRestrictedTreatment.CHILD",
+              "location": null,
+              "doc_url": "https://developers.google.com/admob/android/targeting"
+            },
+            {
+              "name": "Child-directed treatment tag (deprecated)",
+              "key": "setTagForChildDirectedTreatment",
+              "where": "code: RequestConfiguration.Builder.setTagForChildDirectedTreatment()",
+              "status": "set_in_code",
+              "status_text": "set in code: not visible in a built app (see the docs link)",
+              "value": null,
+              "safe_value": "TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE",
+              "location": null,
+              "doc_url": "https://developers.google.com/admob/android/targeting"
+            }
+          ],
+          "privacy_manifests": []
+        }
+      ],
+      "age_signals": [
+        {
+          "id": "google_play_age_signals",
+          "name": "Google Play Age Signals API",
+          "found": false,
+          "kind": "sdk"
+        }
+      ],
+      "data_reach": [
+        {
+          "category": "location_precise",
+          "label": "Precise location",
+          "attributed_to": "app",
+          "basis": "permission"
+        }
+      ],
+      "rules": [
+        {
+          "id": "coppa_separate_consent",
+          "text": "The amended COPPA Rule needs separate verifiable parental consent before an operator discloses a child's personal information to third parties (for example for targeted advertising), unless the disclosure is integral to the service.",
+          "citation": "16 CFR 312.5(a)(2)",
+          "source_url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5",
+          "retrieved": "2026-12-01"
+        },
+        {
+          "id": "ftc_2025_release",
+          "text": "FTC press release of January 16, 2025 announcing the final changes to the COPPA Rule, including separate consent for disclosure to third parties.",
+          "citation": "FTC press release, 2025-01-16",
+          "source_url": "https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-finalizes-changes-childrens-privacy-rule-limiting-companies-ability-monetize-kids-data",
+          "retrieved": "2026-12-01"
+        }
+      ]
+    }
+  },
+  "source": null,
+  "comparison": null,
+  "frameworks": []
+}

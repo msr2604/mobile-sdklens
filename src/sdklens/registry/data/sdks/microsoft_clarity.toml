@@ -1,0 +1,94 @@
+id = "microsoft_clarity"
+name = "Microsoft Clarity mobile SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+[signals]
+android_packages = ["com.microsoft.clarity"]
+android_manifest = ["com.microsoft.clarity.jobs.UploadSessionJob"]
+ios_frameworks = ["Clarity"]
+lockfile_names = [
+    "maven:com.microsoft.clarity:clarity",
+    "maven:com.microsoft.clarity:clarity-compose",
+    "pod:Clarity",
+    "spm:clarity-apps",
+    "pub:clarity_flutter",
+    "npm:@microsoft/react-native-clarity",
+]
+
+[[settings]]
+name = "Consent for ads and analytics storage"
+platform = "android"
+where = "code: Clarity.consent(adsStorage, analyticsStorage)"
+key = "consent"
+safe_value = "false, false"
+doc_url = "https://learn.microsoft.com/en-us/clarity/mobile-sdk/android-sdk"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Microsoft Corporation"
+statement = "The LICENSE of the microsoft/clarity-apps repository (the Clarity mobile SDKs' public repository) reads 'Copyright (c) Microsoft Corporation.'"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+source_url = "https://github.com/microsoft/clarity-apps/blob/main/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Microsoft Ireland Operations Limited"
+statement = "The Clarity FAQ states that Clarity customers in the EU contract with Microsoft Ireland Operations Limited (MIOL), which has standard contractual clauses with Microsoft Corporation (US)."
+scope = "EU customers"
+source_url = "https://learn.microsoft.com/en-us/clarity/faq"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "INR2EJN1ERAN0W5ZP974"
+statement = "GLEIF lists LEI INR2EJN1ERAN0W5ZP974 for MICROSOFT CORPORATION, jurisdiction US-WA, headquarters One Microsoft Way, Redmond, status ISSUED."
+scope = "Microsoft Corporation"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Microsoft Corporation"
+statement = "GLEIF reports no parent for Microsoft Corporation, with reporting exception NON_CONSOLIDATING for direct and ultimate parent."
+scope = "Microsoft Corporation"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+note = "GLEIF reports no parent that consolidates Microsoft Corporation."
+source_url = "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974/ultimate-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Microsoft Corporation is incorporated in Washington per its SEC EDGAR profile (CIK 789019) and GLEIF record (jurisdiction US-WA)."
+scope = "Microsoft Corporation (Washington)"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+source_url = "https://data.sec.gov/submissions/CIK0000789019.json"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF and SEC EDGAR list Microsoft Corporation's headquarters / business address at One Microsoft Way, Redmond, WA."
+scope = "Microsoft Corporation"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+source_url = "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

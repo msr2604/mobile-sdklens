@@ -1,10 +1,27 @@
-"""The SDK registry: schema, loader and validator. The data lives in the repo's registry/ folder.
+"""The SDK registry: schema, loader and validator. The data ships in the package, in
+sdklens/registry/data (see registry/README.md).
 
 This package imports nothing else from sdklens.
 """
 
-from sdklens.registry.loader import RegistryError, default_root, load
-from sdklens.registry.schema import Registry
+from sdklens.registry.loader import (
+    RegistryError,
+    RegistryNotFoundError,
+    content_hash,
+    default_root,
+    load,
+)
+from sdklens.registry.schema import Registry, RegistryInfo
 from sdklens.registry.validator import ValidationResult, validate
 
-__all__ = ["Registry", "RegistryError", "ValidationResult", "default_root", "load", "validate"]
+__all__ = [
+    "Registry",
+    "RegistryError",
+    "RegistryInfo",
+    "RegistryNotFoundError",
+    "ValidationResult",
+    "content_hash",
+    "default_root",
+    "load",
+    "validate",
+]

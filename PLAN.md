@@ -1,6 +1,8 @@
 # sdklens plan
 
-Status: draft, 2026-12-01. See REQUIREMENTS.md for the why and the what.
+Status: draft, 2026-12-01; updated 2026-12-02. See REQUIREMENTS.md for the why and the what.
+
+Done: phases 0 to 6 (6.4 as a documented recipe, docs/source-builds.md). Next: phase 7.
 
 The plan has one shared track and four platform tracks. The shared track (registry, evidence
 model, confidence, reports) is used by every platform. Platform work is split so each track can
@@ -111,6 +113,10 @@ Flutter has no published research on SDK detection. Done well and measured, this
 
 ## Phase 6: source input
 
+Status: 6.1 to 6.3 built (`inputs/source`, `core/compare.py`). 6.4 is a documented container
+recipe (`docs/source-builds.md`, `contrib/android-build/`); sdklens itself never builds or runs
+project code.
+
 | # | Step |
 |---|---|
 | 6.1 | Lock files: Gradle (lockfile or dependency tree output), `Podfile.lock`, `Package.resolved`, `pubspec.lock`, `package-lock.json` / `yarn.lock` |
@@ -124,13 +130,14 @@ Lock files (6.1) are cheap and useful early. They can move before phases 4–5 i
 
 | # | Step |
 |---|---|
-| 7.1 | Ground-truth set per platform: F-Droid apps built with and without R8; small test apps for iOS, React Native and Flutter that include chosen SDKs on purpose |
+| 7.1 | Ground-truth set per platform: F-Droid apps built with and without R8; small test apps for iOS, React Native and Flutter that include chosen SDKs on purpose. Results are published per SDK and per signal, not per named app |
 | 7.2 | Precision and recall per platform, per signal, per SDK; check that the confidence levels hold |
 | 7.3 | Cross-check against Exodus and MobSF (Android) |
-| 7.4 | Legal review of the registry, corrections policy, GitHub Action, SARIF, then decide on going public |
+| 7.4 | Legal review of the registry and the corrections policy (CORRECTIONS.md), then decide on going public |
+| 7.5 | Release 0.1.0: project files (CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG, issue forms), registry data licence (CC-BY-4.0), GitHub Action (`action.yml`), release workflow with PyPI trusted publishing. Files written; the owner configures PyPI and tags the release |
 
 ## Later
 
-- More frameworks: Unity, Kotlin Multiplatform, .NET MAUI, Capacitor/Cordova.
+- More frameworks: Unity, Kotlin Multiplatform, .NET MAUI.
 - More reports, for example health-data SDKs.
 - An optional run-time module that watches real traffic, kept separate from static analysis.

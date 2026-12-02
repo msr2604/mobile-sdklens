@@ -1,21 +1,26 @@
 # sdklens requirements
 
-Status: draft, 2026-12-01.
+Status: draft, 2026-12-01; updated 2026-12-02.
 
 ## 1. The problem
 
 Mobile apps ship with code from other companies: SDKs for ads, analytics, attribution, push
-messages, crash reports and more. US rules make the app maker answer for what those SDKs can
-collect and who they belong to:
+messages, crash reports and more. Some US rules depend on who owns the companies that can
+receive an app's data, or on what an app discloses to third parties:
 
 - **28 CFR Part 202** (the Justice Department's Data Security Program, in force since April 8,
   2025). It limits giving "countries of concern" or companies they own access to bulk US
   sensitive data. For example, precise location from more than 1,000 US devices in 12 months
   counts as bulk. The rule judges ownership (50% or more), not where servers sit.
-- **The amended COPPA Rule** (16 CFR Part 312). It needs separate parental consent before a
-  child's data goes to third parties, including ad SDKs.
-- **FTC cases built on SDKs**, for example *US v. Apitor* (2025, the JPush SDK took children's
-  location) and *Premom* (2023, health data sent to two Chinese SDKs).
+- **The amended COPPA Rule** (16 CFR Part 312; effective 2025-06-23, compliance required by
+  2026-04-22). For operators covered by COPPA, it requires separate verifiable parental consent
+  to disclose a child's personal information to third parties, unless the disclosure is
+  integral to the service (16 CFR 312.5(a)(2)). Some uses of persistent identifiers for
+  internal operations need no consent (312.5(c)(7)).
+- **FTC cases involving SDKs**, for example *US v. Apitor* (2025; the complaint alleged the app
+  let the JPush SDK collect children's precise location) and *US v. Easy Healthcare* (Premom,
+  2023; the complaint alleged health data was shared with two China-based SDK providers). Both
+  cases settled; the allegations concern the app makers.
 
 App makers, agencies, schools and health teams often can't answer four simple questions about
 a build:
@@ -40,7 +45,8 @@ contribution of this project.
 - G5. Give a confidence score and the evidence for every finding.
 - G6. Produce reports people can act on: `origin` (countries of concern) and `kids` (children's
   privacy).
-- G7. Run locally and in CI, on the user's own builds, with no upload to any server.
+- G7. Run locally and in CI, on builds the user has the right to analyse, with no upload to any
+  server.
 
 ## 3. Non-goals
 
@@ -50,16 +56,18 @@ contribution of this project.
   checks may come later as a separate module.
 - Not malware detection or app security scanning.
 - No App Store decryption. sdklens never breaks or bypasses FairPlay or any other protection.
-- No hosted service and no public lists that name other people's apps.
+- No hosted service and no public lists that name other people's apps. The project does not
+  publish findings about specific third-party apps; accuracy results are reported per SDK and
+  per signal, not per named app.
 
 ## 4. Users
 
 | User | What they need |
 |---|---|
 | App makers and their compliance teams | Know what is in their own build before release; answer due-diligence questions |
-| Government app and security teams | Vet apps and vendors against ownership-based bans and rules |
+| Government app and security teams | Check apps they build, buy or are asked to approve, and their vendors, against ownership-based rules |
 | Health and education organisations | Check apps they build or buy for tracking SDKs and kid-safe settings |
-| Researchers and journalists | Measure SDK use across many apps with a repeatable, sourced method |
+| Researchers | Measure SDK use across apps they have lawfully obtained, with a repeatable, sourced method. Findings about specific third-party apps go privately to their maintainers; the project does not publish them |
 
 ## 5. Inputs
 
@@ -160,20 +168,20 @@ The registry is a separate, versioned dataset in this repo.
 - A registered address is not proof of control. Where address and control differ, record both.
 - Country lists are data, not code: DOJ 28 CFR 202.601 and PADFA's list are kept separately,
   because they differ.
-- Data licence: CC-BY-4.0 or CC0 (to decide). Code licence: Apache-2.0. No data is copied from
+- Data licence: CC-BY-4.0 (LICENSE-DATA). Code licence: Apache-2.0. No data is copied from
   share-alike or non-commercial sources (Exodus, Ghostery TrackerDB, DuckDuckGo Tracker Radar,
   OpenCorporates). They may be used only to cross-check.
 - A validator runs in CI: every fact has a source and date, and facts older than 12 months are
   flagged for re-check.
-- A public corrections process: SDK owners can dispute a fact; disputes are answered with
-  sources.
+- A public corrections process (CORRECTIONS.md): anyone, including SDK owners, can dispute a
+  fact, publicly or privately; disputes are answered with sources.
 
 ## 11. Calibration before any public claim
 
 - Ground-truth set: 20–30 open-source apps (for example from F-Droid) built with known
   dependencies, with and without R8, plus small test apps that include chosen SDKs on purpose.
 - Measure precision and recall per signal and per SDK, and check that the confidence levels
-  match reality.
+  match reality. Published tables report results per SDK and per signal, not per named app.
 - Cross-check against Exodus and MobSF on the same apps.
 - Publish the accuracy table with each release. No public claim about detection quality without
   it.

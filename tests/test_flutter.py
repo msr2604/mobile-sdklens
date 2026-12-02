@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from framework_helpers import MemoryFiles, snapshot
-from sdklens.core import AppIdentity, AppSignals, InputKind, SignalKind, framework
+from sdklens.core import AppIdentity, AppSignals, CodePackage, InputKind, SignalKind, framework
 from sdklens.frameworks.flutter import FlutterAnalyzer
 
 LIBAPP = "lib/arm64-v8a/libapp.so"
@@ -113,6 +113,37 @@ def test_not_flutter() -> None:
 
 def test_no_snapshot_is_unreadable() -> None:
     result = FlutterAnalyzer().analyze(_app(), MemoryFiles({LIBFLUTTER: _engine()}))
-    assert result.unreadable == (
-        "Flutter: no Dart AOT snapshot (libapp.so or App.framework) found",
+    (message,) = result.unreadable
+    assert message.startswith("Flutter detected (the Flutter engine), but the Dart code")
+    assert "split APK" in message
+
+
+@pytest.mark.parametrize(
+    ("files", "packages", "why"),
+    [
+        # U6: a base APK of a split install has no lib/ at all
+        ({"assets/flutter_assets/AssetManifest.json": b"{}"}, (), "flutter_assets"),
+        ({}, ("io.flutter.embedding.android",), "io.flutter classes"),
+        ({"lib/armeabi-v7a/libflutter.so": b"x"}, (), "the Flutter engine"),
+        ({"lib/riscv64/libapp.so": b"x"}, (), "the Dart snapshot"),  # an ABI not in ABIS
+    ],
+)
+def test_flutter_without_the_dart_code_is_detected_and_explained(
+    files: dict[str, bytes], packages: tuple[str, ...], why: str
+) -> None:
+    app = AppSignals(
+        AppIdentity("android", "org.example", None, None, InputKind.APK, ("base.apk",)),
+        packages=tuple(CodePackage(p, 3, ("classes.dex",)) for p in packages),
     )
+    memory = MemoryFiles(files)
+    analyzer = FlutterAnalyzer()
+    assert analyzer.detect(app, memory)
+    result = analyzer.analyze(app, memory)
+    if why == "the Dart snapshot":
+        assert result.unreadable == ()  # the snapshot was found and read
+    else:
+        assert why in result.unreadable[0] and "Dart code" in result.unreadable[0]
+
+
+def test_a_web_app_is_not_flutter() -> None:
+    assert not FlutterAnalyzer().detect(_app(), MemoryFiles({"assets/www/index.html": b""}))

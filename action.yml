@@ -1,0 +1,119 @@
+name: sdklens
+description: Find the third-party SDKs in a mobile app, who owns them, and how they are set up; upload the results to code scanning.
+author: Mayuresh Raut
+branding:
+  icon: search
+  color: blue
+
+inputs:
+  path:
+    description: The app or project to scan (an .apk, .aab, .ipa, .app folder, or a project folder), relative to the workspace.
+    required: true
+  reports:
+    description: Reports to add, comma-separated (origin, kids). Empty for none.
+    required: false
+    default: origin,kids
+  min-confidence:
+    description: Leave out SDKs found with a lower confidence (low, medium, high).
+    required: false
+    default: low
+  fail-on:
+    description: >-
+      Fail the step when the SARIF has a result at this level or above. none (default) never
+      fails; warning fails on warnings; note fails on any result.
+    required: false
+    default: none
+  upload:
+    description: Upload the SARIF to GitHub code scanning (needs `security-events write` permission).
+    required: false
+    default: "true"
+  sarif-file:
+    description: Where to write the SARIF file.
+    required: false
+    default: sdklens.sarif
+  python-version:
+    description: Python version to run sdklens with (3.12 or newer).
+    required: false
+    default: "3.13"
+  install:
+    description: >-
+      What to pip-install. The default is the latest release on PyPI. Pin it for repeatable
+      results, for example `sdklens==0.1.0`, or use a git URL such as
+      `git+https://github.com/msr2604/mobile-sdklens@v0.1.0`.
+    required: false
+    default: sdklens
+
+outputs:
+  sarif-file:
+    description: Path of the SARIF file written.
+    value: ${{ inputs.sarif-file }}
+  results:
+    description: Number of results in the SARIF file.
+    value: ${{ steps.check.outputs.results }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install sdklens
+      shell: bash
+      env:
+        SDKLENS_INSTALL: ${{ inputs.install }}
+      run: |
+        python -m venv "$RUNNER_TEMP/sdklens-venv"
+        "$RUNNER_TEMP/sdklens-venv/bin/python" -m pip install --disable-pip-version-check --quiet "$SDKLENS_INSTALL"
+        "$RUNNER_TEMP/sdklens-venv/bin/sdklens" --version
+
+    - name: Scan
+      shell: bash
+      env:
+        SDKLENS_PATH: ${{ inputs.path }}
+        SDKLENS_REPORTS: ${{ inputs.reports }}
+        SDKLENS_MIN_CONFIDENCE: ${{ inputs.min-confidence }}
+        SDKLENS_SARIF: ${{ inputs.sarif-file }}
+      run: |
+        "$RUNNER_TEMP/sdklens-venv/bin/sdklens" scan "$SDKLENS_PATH" \
+          --format sarif \
+          --reports "$SDKLENS_REPORTS" \
+          --min-confidence "$SDKLENS_MIN_CONFIDENCE" \
+          -o "$SDKLENS_SARIF"
+
+    - name: Upload to code scanning
+      if: inputs.upload == 'true'
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: sdklens
+
+    - name: Check results
+      id: check
+      shell: bash
+      env:
+        SDKLENS_SARIF: ${{ inputs.sarif-file }}
+        SDKLENS_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        "$RUNNER_TEMP/sdklens-venv/bin/python" - <<'PY'
+        import json, os, sys
+
+        rank = {"none": 0, "note": 1, "warning": 2, "error": 3}
+        fail_on = os.environ["SDKLENS_FAIL_ON"].strip().lower() or "none"
+        if fail_on not in ("none", "note", "warning"):
+            sys.exit(f"fail-on must be none, note or warning, not {fail_on!r}")
+        with open(os.environ["SDKLENS_SARIF"], encoding="utf-8") as f:
+            sarif = json.load(f)
+        results = [r for run in sarif.get("runs", []) for r in run.get("results", [])]
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+            out.write(f"results={len(results)}\n")
+        print(f"sdklens: {len(results)} result(s)")
+        if fail_on == "none":
+            sys.exit(0)
+        hits = [r for r in results if rank.get(r.get("level", "warning"), 2) >= rank[fail_on]]
+        if hits:
+            for r in hits:
+                print(f"::{'warning' if r.get('level') == 'note' else 'error'}::"
+                      f"{r.get('ruleId')}: {r.get('message', {}).get('text', '')}")
+            sys.exit(f"sdklens: {len(hits)} result(s) at level {fail_on} or above")
+        PY

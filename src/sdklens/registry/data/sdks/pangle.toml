@@ -1,0 +1,221 @@
+id = "pangle"
+name = "Pangle ads SDK (穿山甲 CSJ in mainland China)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals:
+# - Android package: imports in Google's open-source Pangle mediation adapter, which depends on
+#   com.pangle.global:pag-sdk:
+#   https://github.com/googleads/googleads-mobile-android-mediation/tree/main/ThirdPartyAdapters/pangle
+#   (The CSJ China SDK shares the TT* class names per https://www.csjplatform.com/en/supportcenter/5397,
+#   but its package was not seen in a vendor doc.)
+# - Maven coordinates: ByteDance's own Maven repository metadata,
+#   https://artifact.bytedance.com/repository/pangle/com/pangle/global/pag-sdk/maven-metadata.xml
+#   https://artifact.bytedance.com/repository/pangle/com/pangle/global/ads-sdk/maven-metadata.xml
+#   https://artifact.bytedance.com/repository/pangle/com/pangle/cn/ads-sdk-pro/maven-metadata.xml
+#   https://artifact.bytedance.com/repository/pangle/com/pangle/cn/ads-sdk/maven-metadata.xml
+#   https://artifact.bytedance.com/repository/pangle/com/pangle/cn/mediation-sdk/maven-metadata.xml
+# - iOS pods and frameworks: CocoaPods trunk podspecs Ads-Global 8.4.0.9 (PAGAdSDK.xcframework)
+#   and Ads-CN 7.9.0.5 (BUAdSDK.xcframework, CSJMediation.xcframework, CSJAdSDK.bundle),
+#   https://trunk.cocoapods.org/api/v1/pods/Ads-Global and https://trunk.cocoapods.org/api/v1/pods/Ads-CN
+[signals]
+android_packages = ["com.bytedance.sdk.openadsdk"]
+ios_frameworks = ["PAGAdSDK", "BUAdSDK", "CSJMediation"]
+ios_bundles = ["PAGAdSDK.bundle", "CSJAdSDK.bundle"]
+lockfile_names = [
+    "maven:com.pangle.global:pag-sdk",
+    "maven:com.pangle.global:ads-sdk",
+    "maven:com.pangle.cn:ads-sdk-pro",
+    "maven:com.pangle.cn:ads-sdk",
+    "maven:com.pangle.cn:mediation-sdk",
+    "pod:Ads-Global",
+    "pod:Ads-CN",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Bytedance Pte. Ltd."
+statement = "The Pangle privacy policy (last updated 23 July 2021) says Pangle is operated by Bytedance Pte. Ltd., 'a company incorporated in Singapore', registered office 1 Raffles Quay, #26-10, Singapore 048583."
+scope = "Pangle global platform (outside mainland China)"
+entity_id = "bytedance-pte"
+source_url = "https://www.pangleglobal.com/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "TikTok Information UK Limited and TikTok Technology Limited"
+statement = "Pangle's 'Data Controller and Privacy Policy' page names TikTok Information UK Limited and TikTok Technology Limited ('TikTok Ireland') as joint controllers for the UK, EEA and Switzerland."
+scope = "End-user data, UK, EEA and Switzerland"
+source_url = "https://www.pangleglobal.com/terms/28179"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "TikTok USDS Joint Venture LLC"
+statement = "Pangle's 'Data Controller and Privacy Policy' page names TikTok USDS Joint Venture LLC as controller for the United States."
+scope = "End-user data, United States"
+source_url = "https://www.pangleglobal.com/terms/28179"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "Bytedance Pte. Ltd."
+statement = "Pangle's 'Data Controller and Privacy Policy' page names Bytedance Pte. Ltd as controller for the Republic of Korea, under the Pangle End User Data Privacy Policy."
+scope = "End-user data, Republic of Korea"
+entity_id = "bytedance-pte"
+source_url = "https://www.pangleglobal.com/terms/28179"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "TikTok Pte. Ltd."
+statement = "Pangle's 'Data Controller and Privacy Policy' page names TikTok Pte. Ltd as controller in all other cases, under the TikTok Privacy Policy (Other Regions)."
+scope = "End-user data, all other regions"
+entity_id = "549300OSM46B8Y8TXZ97"
+source_url = "https://www.pangleglobal.com/terms/28179"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "北京巨量引擎网络技术有限公司 (Beijing Ocean Engine Network Technology Co., Ltd.)"
+statement = "The 穿山甲 (CSJ) privacy policy (updated 2026-06-26, effective 2026-07-03) names 北京巨量引擎网络技术有限公司及其关联方 as the provider of the 穿山甲广告SDK service."
+scope = "穿山甲 CSJ, mainland China"
+entity_id = "ocean-engine-beijing"
+note = "English rendering is ours; the policy gives only the Chinese name."
+source_url = "https://www.csjplatform.com/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The 穿山甲 privacy policy names 北京巨量引擎网络技术有限公司, a company with a Beijing (mainland China) registered name."
+scope = "北京巨量引擎网络技术有限公司"
+entity_id = "ocean-engine-beijing"
+note = "The policy gives no registered address; country taken from the company's Beijing name."
+source_url = "https://www.csjplatform.com/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "ByteDance Ltd."
+statement = "GLEIF records that TikTok Pte. Ltd. (LEI 549300OSM46B8Y8TXZ97) is ultimately consolidated by BYTEDANCE LTD. (LEI 54930057HU24VGK3CO92), relationship active since 2022-01-10."
+scope = "TikTok Pte. Ltd."
+entity_id = "54930057HU24VGK3CO92"
+control_type = "unknown"
+note = "GLEIF accounting-consolidation relationship; entity-supplied only. GLEIF gives no direct parent for TikTok Pte. Ltd. (NO_LEI)."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300OSM46B8Y8TXZ97/ultimate-parent-relationship"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "ByteDance Ltd."
+statement = "ByteDance's Products & Services page lists Ocean Engine, 'a comprehensive digital marketing platform in China', under its Transactional Services (China Market)."
+scope = "Ocean Engine (巨量引擎) brand"
+entity_id = "54930057HU24VGK3CO92"
+control_type = "unknown"
+note = "The page names a brand, not a legal entity, and does not use the Chinese name 巨量引擎. No legal chain from 北京巨量引擎网络技术有限公司 to ByteDance Ltd. was found. ByteDance Ltd. is private; no listed filing. The source names the brand ByteDance; the value uses the legal name of the group's top company (GLEIF: BYTEDANCE LTD.)."
+source_url = "https://www.bytedance.com/en/products-services"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "54930057HU24VGK3CO92"
+statement = "GLEIF lists LEI 54930057HU24VGK3CO92 (issued) for BYTEDANCE LTD., jurisdiction KY, registration 267896, c/o Maples Corporate Services, Ugland House, George Town."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "GLEIF lists BYTEDANCE LTD. with jurisdiction KY (Cayman Islands) and legal and headquarters addresses at Ugland House, George Town."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "No consolidating parent (GLEIF: NON_CONSOLIDATING)"
+statement = "GLEIF reports reporting exception NON_CONSOLIDATING for both the direct and ultimate accounting-consolidation parent of BYTEDANCE LTD."
+scope = "ByteDance Ltd."
+control_type = "unknown"
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92/ultimate-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300OSM46B8Y8TXZ97"
+statement = "GLEIF lists LEI 549300OSM46B8Y8TXZ97 (issued) for TIKTOK PTE. LTD., jurisdiction SG, 1 Raffles Quay #26-10, Singapore."
+scope = "TikTok Pte. Ltd."
+entity_id = "549300OSM46B8Y8TXZ97"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300OSM46B8Y8TXZ97"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-01 for 'Pangle', 'Bytedance Pte', '巨量引擎', 'Beijing Ocean Engine', 'TikTok Technology Limited', 'TikTok Information' and 'TikTok USDS' returned no LEI record."
+scope = "Bytedance Pte. Ltd., 北京巨量引擎网络技术有限公司, TikTok Technology Limited, TikTok Information UK Limited, TikTok USDS Joint Venture LLC"
+entity_id = "bytedance-pte"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Pangle"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "SG"
+statement = "The Pangle privacy policy (last updated 23 July 2021) says Bytedance Pte. Ltd. is 'a company incorporated in Singapore', registered office 1 Raffles Quay, #26-10, Singapore 048583."
+scope = "Bytedance Pte. Ltd."
+entity_id = "bytedance-pte"
+source_url = "https://www.pangleglobal.com/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+as_of = 2021-07-23
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "SG"
+statement = "GLEIF lists TIKTOK PTE. LTD. (LEI 549300OSM46B8Y8TXZ97, issued) with jurisdiction SG, 1 Raffles Quay #26-10, Singapore."
+scope = "TikTok Pte. Ltd."
+entity_id = "549300OSM46B8Y8TXZ97"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300OSM46B8Y8TXZ97"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+confidence = "high"
