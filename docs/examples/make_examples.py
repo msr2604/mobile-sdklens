@@ -49,8 +49,15 @@ def main() -> None:
         apk(app, tree, {"classes.dex": dex(ADMOB + SENTRY + JPUSH + OWN)})
         subprocess.run(
             [
-                sys.executable, "-m", "sdklens", "scan", str(app),
-                "--format", "markdown,json,sarif", "-o", str(here / "example-weather.json"),
+                sys.executable,
+                "-m",
+                "sdklens",
+                "scan",
+                str(app),
+                "--format",
+                "markdown,json,sarif",
+                "-o",
+                str(here / "example-weather.json"),
             ],
             check=True,
             cwd=tmp,
