@@ -12,9 +12,15 @@ android_packages = [
     "com.facebook.share",
     "com.facebook.ads",
 ]
+# The provider and receivers are declared by facebook-core's own AndroidManifest.xml
+# (com.facebook.android:facebook-core 19.0.1 AAR) and stay in R8 builds, where the
+# com.facebook.appevents classes are renamed (bench/, docs/accuracy.md).
 android_manifest = [
     "com.facebook.FacebookActivity",
     "com.facebook.sdk.ApplicationId",
+    "com.facebook.internal.FacebookInitProvider",
+    "com.facebook.CurrentAccessTokenExpirationBroadcastReceiver",
+    "com.facebook.AuthenticationTokenManager$CurrentAuthenticationTokenChangedBroadcastReceiver",
 ]
 ios_frameworks = [
     "FBSDKCoreKit", "FBSDKLoginKit", "FBSDKShareKit", "FBAudienceNetwork", "FBSDKCoreKit_Basics",

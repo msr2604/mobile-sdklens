@@ -35,6 +35,7 @@ children's data. It runs on your machine or in CI and uploads nothing.
 | [Source and lock files](source.md) | `--source`, `--gradle-deps`, and the app-vs-source comparison |
 | [Building from source safely](source-builds.md) | A container recipe for building an app before scanning it |
 | [JSON output schema](output-schema.md) | Every field, the SARIF rules, and exit codes |
+| [Detection accuracy](accuracy.md) | Precision and recall on 177 synthetic APKs with 54 SDKs (with and without R8), the F-Droid corpus, and an iOS bundle test |
 | [Example reports](examples/) | Markdown and JSON from a small synthetic app |
 | [Registry format](../registry/README.md) | SDK files, facts, and the validator rules |
 | [Corrections](../CORRECTIONS.md) | How to ask for a registry fact to be corrected |
