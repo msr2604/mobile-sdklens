@@ -167,7 +167,11 @@ Carthage `github "owner/<name>"` entries.
 Version files need not be listed when the SDK has `maven:` lockfile names: sdklens derives
 `META-INF/<group>_<artifact>.version` from each, and also `<artifact>.properties` (a file at the
 APK root with a `version=` line) for `com.google.*` groups, which ship their libraries that way.
-List a version file only when its name does not follow from a Maven name.
+List a version file only when its name does not follow from a Maven name. The `maven:` names also
+match Google Play SDK Index files (`META-INF/<group path>/<artifact>/verification.properties`),
+which name the artifact the vendor registered with the SDK Index; that can differ from the
+Maven artifact (Pangle registers `com.pangle.global:pag-sdk` and publishes `pag-sdk-ad`), so
+list the registered name too.
 
 When one SDK's package sits inside another's (`com.google.android.gms.ads.identifier` inside
 `com.google.android.gms.ads`), give it its own entry: sdklens gives each package to the most

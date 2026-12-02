@@ -115,6 +115,24 @@ def test_independent_sources_are_high(evidence: list[Signal]) -> None:
     assert confidence_of(evidence) is Confidence.HIGH
 
 
+def test_a_vendors_own_bundles_are_one_source() -> None:
+    evidence = [
+        sig(K.FRAMEWORK_BUNDLE, "OneSignalCore", "Frameworks/OneSignalCore.framework"),
+        sig(K.FRAMEWORK_BUNDLE, "OneSignalFramework", "Frameworks/OneSignalFramework.framework"),
+        sig(K.LINKED_LIBRARY, "OneSignalCore", "Frameworks/OneSignalFramework.framework/X"),
+    ]
+    assert confidence_of(evidence) is Confidence.HIGH  # without knowing the SDK: two bundles
+    own = {"OneSignalCore", "OneSignalFramework"}.__contains__
+    assert sources_of(evidence, own) == ("ios:OneSignalCore+OneSignalFramework",)
+    assert confidence_of(evidence, own) is Confidence.MEDIUM
+    assert make_finding("onesignal", None, evidence, own).confidence is Confidence.MEDIUM
+    # code in the app's own executable is still another origin
+    app_code = [*evidence, sig(K.OBJC_CLASS, "OSNotification", "MyApp")]
+    assert confidence_of(app_code, own) is Confidence.HIGH
+    # a bundle the registry does not give the SDK stays apart
+    assert confidence_of(evidence, {"OneSignalCore"}.__contains__) is Confidence.HIGH
+
+
 def test_weak_signals_have_no_source() -> None:
     assert sources_of([sig(K.STRING), sig(K.MANIFEST_QUERY), sig(K.ENTITLEMENT)]) == ()
     assert confidence_of([sig(K.CLASS_PREFIX), sig(K.MANIFEST_QUERY)]) is Confidence.MEDIUM

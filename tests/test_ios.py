@@ -32,7 +32,7 @@ from sdklens.core import (
     match,
 )
 from sdklens.platforms.ios import IosExtractor
-from sdklens.platforms.ios.extract import swift_module
+from sdklens.platforms.ios.extract import framework_version, swift_module
 from sdklens.registry import load
 from sdklens.registry.schema import Platform, Registry, Sdk, Setting, Signals
 
@@ -92,6 +92,30 @@ def test_framework_bundle_with_version(game_ipa: Path) -> None:
     )
     assert "GoogleMobileAdsResources.bundle" in bundles
     assert "Settings.bundle" not in bundles
+
+
+@pytest.mark.parametrize(
+    ("short", "build", "version"),
+    [
+        ("5.8.2", "1", "5.8.2"),  # Adjust: a real short version
+        ("1.0", "7.0.4", "7.0.4"),  # AppsFlyerLib 7.0.4
+        ("1.0", "19.0.1", "19.0.1"),  # FBSDKCoreKit 19.0.1
+        ("1.0", "1", None),  # OneSignalCore 5.8.1: no version anywhere
+        ("1", "1.0", None),
+        ("0.0.0", "2025.1", "2025.1"),
+        ("1.0.0", "1234", None),  # a build number, not a release
+        ("1.0", None, None),
+        (None, "3.2.1", "3.2.1"),
+        ("2.1", "7.0.4", "2.1"),  # a real short version wins
+    ],
+)
+def test_framework_version_skips_placeholders(
+    short: str | None, build: str | None, version: str | None
+) -> None:
+    info = {
+        k: v for k, v in (("CFBundleShortVersionString", short), ("CFBundleVersion", build)) if v
+    }
+    assert framework_version(info) == version
 
 
 def test_linked_libraries_classes_and_swift_modules(game_ipa: Path) -> None:

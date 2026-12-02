@@ -8,6 +8,7 @@ from sdklens.core import (
     Confidence,
     InputKind,
     MetaData,
+    ObjcClass,
     Permission,
     SettingStatus,
     Signal,
@@ -167,6 +168,26 @@ def test_version_files_derived_from_maven_names() -> None:
     )
     result = match(app(signals=signals), registry(fa, other))
     assert [(f.sdk_id, f.version) for f in result.findings] == [("fa", "22.1.0")]
+
+
+def test_sdk_index_file_names_the_sdk_by_its_maven_artifact() -> None:
+    ph = sdk("ph", packages=("com.posthog",), lockfile=("maven:com.posthog:posthog-android",))
+    grp = sdk("rc", lockfile=("maven:com.revenuecat.purchases:*",))
+    signals = (
+        Signal(K.MAVEN_ARTIFACT, "com.posthog:posthog-android", "META-INF/com/posthog/x", "i"),
+        Signal(K.MAVEN_ARTIFACT, "com.revenuecat.purchases:purchases", "META-INF/r", "i"),
+        Signal(K.MAVEN_ARTIFACT, "com.unknown:sdk", "META-INF/u", "i"),
+    )
+    # R8 removed or renamed every class: the SDK Index file still names the SDK.
+    result = match(app({"a.b": 40}, signals), registry(ph, grp))
+    found = {f.sdk_id: f for f in result.findings}
+    assert set(found) == {"ph", "rc"}
+    # It is packed in the library's own jar: the same origin as its classes, so MEDIUM.
+    assert found["ph"].confidence is Confidence.MEDIUM
+    assert found["ph"].sources == ("android_library",)
+    assert found["ph"].version is None  # the file has a token, not a version
+    both = match(app({"com.posthog": 3}, signals[:1]), registry(ph)).findings[0]
+    assert both.sources == ("android_library",)
 
 
 def test_meta_data_settings() -> None:
@@ -373,6 +394,59 @@ def test_one_ios_framework_is_one_source() -> None:
     (finding,) = match(_ios_app("com.segment.analytics"), _segment(())).findings
     assert finding.confidence is Confidence.MEDIUM
     assert finding.sources == ("ios:Segment",)
+
+
+def _vendor_app(app_imports: bool) -> AppSignals:
+    core, basics = "Frameworks/FBSDKCoreKit.framework", "Frameworks/FBSDKCoreKit_Basics.framework"
+    signals = [
+        Signal(K.FRAMEWORK_BUNDLE, "FBSDKCoreKit", core),
+        Signal(K.FRAMEWORK_BUNDLE, "FBSDKCoreKit_Basics", basics),
+        Signal(
+            K.FRAMEWORK_BUNDLE, "FBSDKCoreKit_Privacy.bundle", f"{core}/FBSDKCoreKit_Privacy.bundle"
+        ),
+        # the vendor's frameworks link each other
+        Signal(K.LINKED_LIBRARY, "FBSDKCoreKit_Basics", f"{core}/FBSDKCoreKit"),
+        Signal(K.SWIFT_MODULE, "FBSDKCoreKit", f"{basics}/FBSDKCoreKit_Basics"),
+    ]
+    classes: tuple[ObjcClass, ...] = ()
+    if app_imports:
+        classes = (ObjcClass("FBSDKSettings", "Example", imported=True),)
+    return AppSignals(
+        identity=AppIdentity("ios", "com.example.app", "1.0", "1", InputKind.IPA, ("a.ipa",)),
+        signals=tuple(signals),
+        objc_classes=classes,
+    )
+
+
+def _facebook() -> Registry:
+    fb = Sdk(
+        id="fb",
+        name="Facebook",
+        category="social",
+        platforms=(Platform.IOS,),
+        signals=Signals(
+            ios_frameworks=("FBSDKCoreKit", "FBSDKCoreKit_Basics"), ios_objc_prefixes=("FBSDK",)
+        ),
+        settings=(),
+        facts=(),
+        owner_unknown=True,
+    )
+    return registry(fb)
+
+
+def test_one_vendors_frameworks_are_one_source() -> None:
+    (finding,) = match(_vendor_app(app_imports=False), _facebook()).findings
+    assert finding.confidence is Confidence.MEDIUM
+    assert finding.sources == ("ios:FBSDKCoreKit+FBSDKCoreKit_Basics+FBSDKCoreKit_Privacy.bundle",)
+
+
+def test_the_apps_own_binary_using_the_sdk_is_another_source() -> None:
+    (finding,) = match(_vendor_app(app_imports=True), _facebook()).findings
+    assert finding.confidence is Confidence.HIGH
+    assert finding.sources == (
+        "ios:FBSDKCoreKit+FBSDKCoreKit_Basics+FBSDKCoreKit_Privacy.bundle",
+        "ios:binary:Example",
+    )
 
 
 def test_a_framework_with_another_vendors_bundle_id_is_not_the_sdk() -> None:

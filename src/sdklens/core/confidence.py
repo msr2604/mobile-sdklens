@@ -10,12 +10,28 @@ grouped by the artifact they come from (their *origin*), and only distinct origi
 Origins (`origins_of`):
 
 - `android_library`: everything a library contributes to an Android build: DEX classes,
-  manifest components and `<meta-data>`, native libraries, version files. One origin, however
-  many of these were seen.
+  manifest components and `<meta-data>`, native libraries, version files, and the Google Play
+  SDK Index file (`META-INF/<group path>/<artifact>/verification.properties`, MAVEN_ARTIFACT).
+  One origin, however many of these were seen. The SDK Index file survives R8 where classes
+  do not, but it is packed in the same library jar as the classes, so it is the same artifact
+  seen another way, not a second confirmation.
+  `<meta-data>` keys are in this origin too, including keys the *app* adds because the vendor's
+  setup guide says so (`UMENG_APPKEY`, `io.branch.sdk.BranchKey`). Such a key shows the app is
+  set up for the SDK, not that the SDK's code is in the build: an app can keep it after
+  dropping the dependency. They stay strong (the registry cannot yet tell app keys from
+  library entries), but since everything in an Android binary is one origin they never reach
+  HIGH on their own: a finding resting only on such keys is MEDIUM.
 - `ios:<name>`: one iOS code or resource bundle: the framework or `.dylib` itself, the app's
   link to it (LC_LOAD_DYLIB), and the Swift modules and Objective-C classes inside its binary.
   A resource bundle (`X.bundle`) is its own origin, as is code in another binary (classes of a
   statically linked SDK in the app's executable, or the app's imports of an SDK's classes).
+- `ios:<name>+<name>...`: when the SDK is known (`make_finding` with `bundle_of`), every iOS
+  framework, dylib and resource bundle that the registry names as that SDK's own is one origin,
+  named after all of them (`ios:FBAEMKit+FBSDKCoreKit`).
+  A vendor ships them in one release (FBSDKCoreKit, FBSDKCoreKit_Basics and FBAEMKit; or
+  OneSignalCore and OneSignalFramework), and they link each other, so seeing several is one
+  SDK seen several ways. Code in another binary (the app's executable defining or importing
+  the SDK's classes, or another vendor's framework) stays its own origin.
 - `source`: the project's dependency files (lock files, build files, a Gradle dependency
   tree). They are read independently of the built app, but agree with each other by
   construction, so together they are one origin.
@@ -44,7 +60,7 @@ against apps with known answers.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 from sdklens.core.evidence import Confidence, Finding, Signal, SignalKind
 
@@ -56,6 +72,7 @@ STRONG_KINDS: frozenset[SignalKind] = frozenset(
         SignalKind.META_DATA,
         SignalKind.NATIVE_LIB,
         SignalKind.VERSION_FILE,
+        SignalKind.MAVEN_ARTIFACT,
         SignalKind.FRAMEWORK_BUNDLE,
         SignalKind.OBJC_CLASS,
         SignalKind.LOCKFILE,
@@ -86,6 +103,7 @@ _ANDROID_KINDS = frozenset(
         SignalKind.META_DATA,
         SignalKind.NATIVE_LIB,
         SignalKind.VERSION_FILE,
+        SignalKind.MAVEN_ARTIFACT,
     }
 )
 SOURCE_KINDS: frozenset[SignalKind] = frozenset(
@@ -136,9 +154,23 @@ def _normal(origin: str) -> str:
     return IOS + origin[len(IOS) :].removeprefix("lib") if origin.startswith(IOS) else origin
 
 
-def sources_of(evidence: Iterable[Signal]) -> tuple[str, ...]:
-    """The independent origins of the strong signals, sorted."""
-    return tuple(sorted({_normal(o) for s in evidence for o in origins_of(s)}))
+def sources_of(
+    evidence: Iterable[Signal], bundle_of: Callable[[str], bool] | None = None
+) -> tuple[str, ...]:
+    """The independent origins of the strong signals, sorted. `bundle_of(name)` says whether
+    an iOS framework, dylib (without `lib`) or resource bundle name is one of the SDK's own;
+    those are one origin, named after all of them."""
+    origins = {_normal(o) for s in evidence for o in origins_of(s)}
+    if bundle_of is not None:
+        own = {
+            o
+            for o in origins
+            if o.startswith(IOS) and not o.startswith(IOS + "binary:") and bundle_of(o[len(IOS) :])
+        }
+        if own:
+            origins -= own
+            origins.add(IOS + "+".join(sorted(o[len(IOS) :] for o in own)))
+    return tuple(sorted(origins))
 
 
 def signal_counts(evidence: Iterable[Signal]) -> dict[str, int]:
@@ -146,10 +178,12 @@ def signal_counts(evidence: Iterable[Signal]) -> dict[str, int]:
     return dict(sorted(Counter(s.kind.value for s in evidence).items()))
 
 
-def confidence_of(evidence: Iterable[Signal]) -> Confidence:
-    """The confidence level that a set of signals supports."""
+def confidence_of(
+    evidence: Iterable[Signal], bundle_of: Callable[[str], bool] | None = None
+) -> Confidence:
+    """The confidence level that a set of signals supports (`bundle_of`: see sources_of)."""
     signals = list(evidence)
-    sources = sources_of(signals)
+    sources = sources_of(signals, bundle_of)
     if len(sources) >= 2:
         return Confidence.HIGH
     if sources:
@@ -159,7 +193,20 @@ def confidence_of(evidence: Iterable[Signal]) -> Confidence:
     return Confidence.UNKNOWN
 
 
-def make_finding(sdk_id: str, version: str | None, evidence: Iterable[Signal]) -> Finding:
-    """A finding whose confidence and independent sources are computed from its evidence."""
+def make_finding(
+    sdk_id: str,
+    version: str | None,
+    evidence: Iterable[Signal],
+    bundle_of: Callable[[str], bool] | None = None,
+) -> Finding:
+    """A finding whose confidence and independent sources are computed from its evidence.
+    `bundle_of` names the SDK's own iOS bundles (see sources_of); pass it whenever the SDK is
+    known, so a vendor's frameworks count once."""
     signals = tuple(evidence)
-    return Finding(sdk_id, version, signals, confidence_of(signals), sources_of(signals))
+    return Finding(
+        sdk_id,
+        version,
+        signals,
+        confidence_of(signals, bundle_of),
+        sources_of(signals, bundle_of),
+    )

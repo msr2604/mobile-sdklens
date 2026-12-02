@@ -3,8 +3,13 @@ name = "Umeng (U-App) analytics SDK"
 category = "analytics"
 platforms = ["android", "ios"]
 
+# UMENG_APPKEY, UMENG_CHANNEL: <meta-data> names the app adds; com.umeng.umsdk:common:10.0.2
+# reads them (com.umeng.commonsdk.utils.UMUtils), and the integration guide
+# (https://devs.umeng.com/docs/119267/detail/118588, read 2026-12-02) says an app that has set
+# appkey and channel in AndroidManifest.xml can use the shorter UMConfigure.init.
 [signals]
 android_packages = ["com.umeng"]
+android_manifest = ["UMENG_APPKEY", "UMENG_CHANNEL"]
 ios_frameworks = ["UMCommon", "UMCrash"]
 ios_objc_prefixes = ["UMConfigure", "MobClick"]
 lockfile_names = ["maven:com.umeng.umsdk:common", "pod:UMCommon"]

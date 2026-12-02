@@ -30,6 +30,7 @@ lockfile_names = [
     "maven:io.sentry:sentry-android",
     "maven:io.sentry:sentry-android-core",
     "maven:io.sentry:sentry-android-ndk",
+    "maven:io.sentry:sentry-android-replay",
     "maven:io.sentry:sentry",
     "pod:Sentry",
     "spm:sentry-cocoa",

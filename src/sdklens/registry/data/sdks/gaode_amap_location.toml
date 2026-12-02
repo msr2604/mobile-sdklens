@@ -7,10 +7,14 @@ platforms = ["android", "ios"]
 # com.amap.api.location.APSService, AMapLocationClient), https://lbs.amap.com/api/android-location-sdk/guide/create-project/android-studio-create-project
 # (Maven com.amap.api:location), and the AMapLocation podspec on CocoaPods trunk (homepage
 # lbs.amap.com/api/ios-location-sdk, vendored AMapLocationKit.framework).
-# Not used: meta-data com.amap.api.v2.apikey, shared by all AMap SDKs (map, search, navi).
+# Not used: meta-data com.amap.api.v2.apikey, shared by all AMap SDKs (map, search, navi); the
+# registry has no entry for the other AMap SDKs, so it would name the location SDK in a
+# map-only app. libapssdk.so: lib/<abi>/ inside com.amap.api:location:11.3.101.jar (read
+# 2026-12-02).
 [signals]
 android_packages = ["com.amap.api.location"]
 android_manifest = ["com.amap.api.location.APSService"]
+android_native_libs = ["libapssdk.so"]
 ios_frameworks = ["AMapLocationKit"]
 lockfile_names = ["maven:com.amap.api:location", "pod:AMapLocation"]
 

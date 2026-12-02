@@ -3,8 +3,8 @@ returns the signals the core matcher needs.
 
 readytoship opens the app and interprets the manifest (identity, permissions, application
 class, launcher activities, the rules for split APKs). This module adds what readytoship does
-not read: DEX code, every manifest component, <meta-data>, <queries>, native library names and
-library version files.
+not read: DEX code, every manifest component, <meta-data>, <queries>, native library names,
+library version files and Google Play SDK Index files.
 
 Each zip entry is read on its own and dropped before the next, with a size cap, so memory
 stays at about one DEX file at a time.
@@ -262,6 +262,21 @@ def _version_name(inner: str) -> str | None:
     return None
 
 
+_SDK_INDEX_FILE = "verification.properties"
+
+
+def sdk_index_artifact(inner: str) -> str | None:
+    """`group:artifact` from a Google Play SDK Index file,
+    META-INF/<group, dots as slashes>/<artifact>/verification.properties. SDKs registered in
+    the SDK Index ship it as a Java resource (a token, no version), so it survives R8."""
+    if not inner.startswith("META-INF/") or not inner.endswith("/" + _SDK_INDEX_FILE):
+        return None
+    parts = inner.split("/")[1:-1]
+    if len(parts) < 2 or not all(parts):
+        return None
+    return ".".join(parts[:-1]) + ":" + parts[-1]
+
+
 def _version_text(name: str, data: bytes) -> str | None:
     text = data.decode("utf-8", errors="replace")
     if name.endswith(".version"):
@@ -277,12 +292,18 @@ def _version_text(name: str, data: bytes) -> str | None:
 def _java_resource(
     zf: zipfile.ZipFile, info: zipfile.ZipInfo, inner: str, where: str, scan: _Scan
 ) -> None:
+    artifact = sdk_index_artifact(inner)
     name = _version_name(inner)
-    if name is None:
+    if name is None and artifact is None:
         return
     if scan.version_files >= MAX_VERSION_FILES:
         return
     scan.version_files += 1
+    if artifact is not None:  # the file names the artifact, not its version: nothing to read
+        detail = "Google Play SDK Index file"
+        scan.signals.append(Signal(SignalKind.MAVEN_ARTIFACT, artifact, where, detail))
+        return
+    assert name is not None
     data = _read(zf, info, MAX_VERSION_FILE)
     version = _version_text(name, data) if data is not None else None
     scan.signals.append(Signal(SignalKind.VERSION_FILE, name, where, version))

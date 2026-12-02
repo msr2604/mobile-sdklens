@@ -142,7 +142,7 @@ carried the finding in R8 builds.
 | clevertap | 6/6 (M6) | 6/6 (M6) | 0/0 | class_prefix, manifest_component | 0/12, 12 none | snippet |
 | countly | 4/4 (M4) | 4/4 (M4) | 0/0 | class_prefix, manifest_component | 0/8, 8 none | snippet |
 | datadog_rum | 4/4 (M4) | 4/4 (M4) | 1/1 (M1) | class_prefix, manifest_component | 0/9, 9 none | snippet |
-| digital_turbine_fyber | 3/3 (M3) | 3/3 (M3) | 0/0 | class_prefix, manifest_component | 0/6, 6 none | snippet |
+| digital_turbine_fyber | 3/3 (M3) | 3/3 (M3) | 0/0 | class_prefix, manifest_component, maven_artifact | 0/6, 6 none | snippet |
 | facebook_sdk | 1/1 (M1) | 1/1 (M1) | 1/1 (M1) | manifest_component | 0/3, 3 none | snippet |
 | firebase_analytics | 2/2 (M2) | 2/2 (M2) | 1/1 (M1) | manifest_component, meta_data, version_file | 5/5 | snippet |
 | firebase_crashlytics | 1/1 (M1) | 1/1 (M1) | 1/1 (M1) | class_prefix, meta_data | 0/3, 3 none | snippet |
@@ -155,7 +155,7 @@ carried the finding in R8 builds.
 | huawei_hms_core | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix, manifest_component, meta_data | 0/4, 4 none | snippet |
 | inmobi | 3/3 (M3) | 3/3 (M3) | 0/0 | class_prefix, manifest_component | 0/6, 6 none | snippet |
 | instabug | 6/6 (M6) | 6/6 (M6) | 0/0 | class_prefix, manifest_component | 0/12, 12 none | snippet |
-| ironsource | 3/3 (M3) | 3/3 (M3) | 1/1 (M1) | class_prefix, manifest_component | 0/7, 7 none | snippet |
+| ironsource | 3/3 (M3) | 3/3 (M3) | 1/1 (M1) | class_prefix, manifest_component, maven_artifact | 0/7, 7 none | snippet |
 | jpush | 4/4 (M4) | 4/4 (M4) | 0/0 | class_prefix, manifest_component | 0/8, 8 none | snippet |
 | kochava | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix | 0/4, 4 none | snippet |
 | liftoff_vungle | 4/4 (M4) | 4/4 (M4) | 0/0 | class_prefix, manifest_component | 0/8, 8 none | snippet |
@@ -167,20 +167,20 @@ carried the finding in R8 builds.
 | mytracker | 3/3 (M3) | 3/3 (M3) | 0/0 | class_prefix | 0/6, 6 none | snippet |
 | new_relic | 3/3 (M3) | 3/3 (M3) | 0/0 | class_prefix, manifest_component | 0/6, 6 none | snippet |
 | onesignal | 2/2 (M2) | 2/2 (M2) | 1/1 (M1) | class_prefix, manifest_component, meta_data | 0/5, 5 none | snippet |
-| pangle | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix, manifest_component | 0/4, 4 none | snippet |
-| posthog | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix | 0/4, 4 none | snippet |
+| pangle | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix, manifest_component, maven_artifact | 0/4, 4 none | snippet |
+| posthog | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix, maven_artifact | 0/4, 4 none | snippet |
 | pushwoosh | 4/4 (M4) | 4/4 (M4) | 0/0 | class_prefix, manifest_component | 0/8, 8 none | snippet |
 | revenuecat | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix, manifest_component, meta_data | 0/4, 4 none | snippet |
 | sensors_data | 3/3 (M3) | 3/3 (M3) | 0/0 | class_prefix, manifest_component, meta_data | 0/6, 6 none | snippet |
-| sentry | 2/2 (M2) | 1/1 (M1) | 1/1 (M1) | class_prefix, manifest_component, native_lib | 0/4, 4 none | snippet |
-| tencent_bugly | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix | 0/4, 4 none | snippet |
+| sentry | 2/2 (M2) | 1/1 (M1) | 1/1 (M1) | class_prefix, manifest_component, maven_artifact, native_lib | 0/4, 4 none | snippet |
+| tencent_bugly | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix, native_lib | 0/4, 4 none | snippet |
 | tencent_gdt | 3/3 (M3) | 3/3 (M3) | 0/0 | class_prefix, manifest_component | 0/6, 6 none | snippet |
 | umeng | 2/2 (M2) | 0/2 | 0/0 | - | 0/2, 2 none | snippet |
 | unity_ads | 1/1 (M1) | 1/1 (M1) | 1/1 (M1) | class_prefix, manifest_component, meta_data | 0/3, 3 none | snippet |
 | vk_sdk | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix, manifest_component | 0/4, 4 none | snippet |
 | wechat_open_sdk | 2/2 (M2) | 2/2 (M2) | 0/0 | class_prefix | 0/4, 4 none | snippet |
-| yandex_appmetrica | 4/4 (M4) | 4/4 (M4) | 0/0 | class_prefix, manifest_component | 0/8, 8 none | snippet |
-| yandex_mobile_ads | 2/2 (M2) | 2/2 (M2) | 1/1 (M1) | class_prefix, manifest_component | 0/5, 5 none | snippet |
+| yandex_appmetrica | 4/4 (M4) | 4/4 (M4) | 0/0 | class_prefix, manifest_component, maven_artifact | 0/8, 8 none | snippet |
+| yandex_mobile_ads | 2/2 (M2) | 2/2 (M2) | 1/1 (M1) | class_prefix, manifest_component, maven_artifact | 0/5, 5 none | snippet |
 
 ### Version detection
 
@@ -193,7 +193,9 @@ carried the finding in R8 builds.
 No version was ever wrong, but only Google SDKs (AdMob, UMP, Firebase Analytics) state one: they
 ship `<artifact>.properties` files. None of the other 51 SDKs ship a `META-INF/*.version` or
 properties file with a version, so sdklens reports no version for them on Android, with or
-without R8 (issue 6).
+without R8 (issue 6). The Google Play SDK Index files that seven of them ship name the Maven
+artifact but hold only a token, and no registry SDK's artifact has a `pom.properties`, so
+neither changes this.
 
 ### Negative and decoy apps
 
@@ -276,11 +278,14 @@ The two declared-but-not-found entries:
 - **Thunderbird, glean**: a corpus truth error. The F-Droid recipe deletes the Glean module
   from `settings.gradle.kts` (the corpus notes say so) but the dependency line in
   `feature/telemetry/glean` was not flagged as removed. The APK has no Glean code.
-- **Jitsi Meet, amplitude**: a probable real miss. F-Droid removes Amplitude's native Android
-  code, but `@amplitude/analytics-react-native` is a JavaScript dependency, and the React
-  Native bundle contains the string `api2.amplitude.com` twice. sdklens names npm packages in a
+- **Jitsi Meet, amplitude**: a probable real miss, still open. F-Droid removes Amplitude's
+  native Android code, but `@amplitude/analytics-react-native` is a JavaScript dependency, and
+  the React Native bundle contains the string `api2.amplitude.com` twice. The registry already
+  lists `npm:@amplitude/analytics-react-native` and `npm:@amplitude/react-native` (both
+  checked on npm, published from Amplitude's repositories), but sdklens names npm packages in a
   bundle only from module paths and error strings, which release bundles mostly drop. It does
-  not use network endpoints.
+  not use network endpoints: the registry has no field for weak string signals, so an endpoint
+  family (`api2.amplitude.com` as LOW evidence) is future work.
 
 ### Framework package recovery (same corpus)
 
@@ -309,15 +314,17 @@ bundles.
 
 | SDK (version) | Frameworks | Found | Confidence | Version reported | Evidence kinds |
 |---|---|---|---|---|---|
-| AppsFlyer (7.0.4) | AppsFlyerLib | yes | MEDIUM | **1.0** | framework_bundle, objc_class, swift_module |
+| AppsFlyer (7.0.4) | AppsFlyerLib | yes | MEDIUM | 7.0.4 | framework_bundle, objc_class, swift_module |
 | Adjust (5.8.2) | AdjustSdk | yes | MEDIUM | 5.8.2 | framework_bundle, objc_class |
-| Facebook (19.0.1) | FBSDKCoreKit, FBSDKCoreKit_Basics, FBAEMKit | yes | **HIGH** | **1.0** | framework_bundle, linked_library, objc_class, swift_module |
+| Facebook (19.0.1) | FBSDKCoreKit, FBSDKCoreKit_Basics, FBAEMKit | yes | MEDIUM | 19.0.1 | framework_bundle, linked_library, objc_class, swift_module |
 | Bugsnag (7.1.0) | Bugsnag | yes | MEDIUM | 7.1.0 | framework_bundle, objc_class |
-| OneSignal (5.8.1) | OneSignalCore, OneSignalFramework | yes | **HIGH** | **1.0** | framework_bundle, linked_library, objc_class, swift_module |
+| OneSignal (5.8.1) | OneSignalCore, OneSignalFramework | yes | MEDIUM | none | framework_bundle, linked_library, objc_class, swift_module |
 
 All five were found, alone and together in one app, with no other SDK named, and all 8 privacy
-manifests were read. Two problems (issues 4 and 5 below): three versions are wrong, and two SDKs
-reach HIGH from their own frameworks linking each other.
+manifests were read. Four versions are exact and OneSignal's is reported as unknown (its
+frameworks state `1.0` and `1`); all five are MEDIUM, since nothing outside the vendors' own
+frameworks refers to them (issues 4 and 5, fixed). Before the fixes three versions read `1.0`
+and Facebook and OneSignal were HIGH.
 
 ## Issues found
 
@@ -336,35 +343,56 @@ reach HIGH from their own frameworks linking each other.
      lists; the synthetic app does not. Missed in 4 of 4 R8 apps and in r8agg.
    - Umeng common 10.0.2 and AMap location 11.3.101: plain JARs, so no manifest and no consumer
      rules. The vendors' guides ask apps to add keep rules (and, for AMap, the
-     `com.amap.api.location.APSService` service, which the registry lists). Umeng's registry
-     entry has no manifest or meta-data signal at all; its guide's `UMENG_APPKEY` /
-     `UMENG_CHANNEL` meta-data could be added after checking the guide (not done: it is not in
-     the artifact).
-   With the synthetic lock file all three are reported as "only in source".
+     `com.amap.api.location.APSService` service, which the registry lists).
+   With the synthetic lock file all three are reported as "only in source". Added since, none of
+   which the synthetic apps contain, so the numbers above do not change: Umeng's
+   `UMENG_APPKEY` and `UMENG_CHANNEL` meta-data (read by `UMUtils` in common 10.0.2; its
+   integration guide refers to an appkey and channel set in `AndroidManifest.xml`), and AMap's
+   `libapssdk.so`, which the location jar carries under `lib/<abi>/` (the benchmark does not
+   package native libraries from plain jars). AMap's `com.amap.api.v2.apikey` is not used: every
+   AMap SDK reads it and the registry has only the location SDK, so it would name the location
+   SDK in a map-only app. Branch's `io.branch.sdk.BranchKey` was already listed. Keys the app
+   adds stay in the `android_library` origin (see `core/confidence.py`), so they give MEDIUM at
+   most; a key left after the dependency is dropped would be a false positive.
 3. **Detections that rest on a few unrenamed classes after R8** (fragile): Mixpanel (3 classes,
    no manifest entries, consumer rules only `-dontwarn`) was found in 1 of 2 R8 apps and missed
    in `multi19-r8`; App Center (1 class), Bugly (1), Kochava (4) and Crashlytics (2, now also its
    `ComponentDiscoveryService` registrar meta-data) were found, but only because R8 happened to
    keep a name. AppsFlyer, Amplitude, PostHog, myTracker and WeChat also rest on class names
-   alone after R8, with more classes kept.
-4. **iOS versions read as 1.0.** AppsFlyerLib 7.0.4, FBSDKCoreKit 19.0.1 and OneSignalCore 5.8.1
-   all have `CFBundleShortVersionString = 1.0` in the framework Info.plist; AppsFlyer and
-   Facebook put the real version in `CFBundleVersion` (OneSignal has `1`). sdklens reports 1.0.
-   Suggested fix (core, not done here): when the short version is `1.0` and `CFBundleVersion`
-   looks like a dotted release, use `CFBundleVersion`, or report no version.
-5. **iOS HIGH from one vendor's own frameworks.** Facebook and OneSignal reach HIGH in an app
-   with no main executable, from `FBSDKCoreKit` linking `FBAEMKit` and `FBSDKCoreKit_Basics`
-   (and `OneSignalFramework` linking `OneSignalCore`). These frameworks ship in one vendor
-   release, so they are correlated evidence of one SDK, as the review's W4 warned for Android.
-   The level should probably count a vendor's frameworks as one origin unless the app's own
-   binary links them.
-6. **No version for 51 of 54 Android SDKs.** Commercial SDKs do not ship
-   `META-INF/<group>_<artifact>.version`. Six of them (ironSource mediation and ad-quality,
-   Sentry replay, Yandex Mobile Ads, AppMetrica, PostHog, DT FairBid) do ship Google Play SDK
-   Index files, `META-INF/<group path>/<artifact>/verification.properties`, which name the exact
-   Maven artifact and are packaged as Java resources, so they survive R8. The Android extractor
-   reads only root `*.properties` and `META-INF/*.version`, so these are unused. They give the
-   artifact, not the version, but would be a strong R8-proof signal.
+   alone after R8, with more classes kept. Checked since in the artifacts: Bugly ships
+   `libBugly_Native.so` (now in the registry; it carries Bugly in all its R8 apps alongside the
+   one class), PostHog an SDK Index file (issue 6). Mixpanel 8.13.0, App Center 5.0.6 and
+   Kochava 5.7.1 ship no manifest components, native libraries, version or SDK Index files;
+   App Center's and Kochava's consumer rules keep some class names, Mixpanel's keep none, so
+   Mixpanel stays fragile.
+4. **iOS versions read as 1.0 (fixed).** AppsFlyerLib 7.0.4, FBSDKCoreKit 19.0.1 and
+   OneSignalCore 5.8.1 all have `CFBundleShortVersionString = 1.0` in the framework Info.plist;
+   AppsFlyer and Facebook put the real version in `CFBundleVersion` (OneSignal has `1`). sdklens
+   reported 1.0. Now a placeholder short version (`1`, `1.0`, `0.0.0` and the like) gives way to
+   a `CFBundleVersion` that looks like a dotted release, and otherwise the version is unknown:
+   7.0.4, 19.0.1 and none for OneSignal. A real release `1.0` is now reported as unknown too.
+5. **iOS HIGH from one vendor's own frameworks (fixed).** Facebook and OneSignal reached HIGH in
+   an app with no main executable, from `FBSDKCoreKit` linking `FBAEMKit` and
+   `FBSDKCoreKit_Basics` (and `OneSignalFramework` linking `OneSignalCore`). These frameworks
+   ship in one vendor release, so they are correlated evidence of one SDK. Now every framework,
+   dylib and resource bundle that the registry gives an SDK is one origin
+   (`ios:FBAEMKit+FBSDKCoreKit+FBSDKCoreKit_Basics`); code in another binary (the app's
+   executable defining or importing the SDK's classes) is still a second one. Both are MEDIUM.
+6. **No version for 51 of 54 Android SDKs (SDK Index files now read; versions still
+   missing).** Commercial SDKs do not ship `META-INF/<group>_<artifact>.version`. Seven of them
+   (ironSource mediation and ad-quality, Sentry replay, Yandex Mobile Ads, AppMetrica, PostHog,
+   DT FairBid, Pangle) ship Google Play SDK Index files,
+   `META-INF/<group path>/<artifact>/verification.properties`. Each holds a comment naming
+   `group:artifact` and a token, no version (checked in all eight in the Maven cache). They are
+   packaged as Java resources and survive R8. sdklens now reads them as `maven_artifact`
+   evidence, matched through the registry's `maven:` names (Pangle's file says
+   `com.pangle.global:pag-sdk` although its Maven artifact is `pag-sdk-ad`). They are in the
+   same `android_library` origin as the classes, since they sit in the same jar, so they change
+   no level. On this benchmark they add evidence to 7 SDKs and change no count, because none of
+   the missed SDKs ships one; they would keep those 7 found if R8 removed every class name. On
+   the F-Droid corpus they add evidence to the two Sentry findings, and the 5 other
+   SDK Index files there (kotlinx-serialization, AboutLibraries, Landscapist) match no registry
+   SDK.
 7. **Exodus-style matching over-matches on string prefixes.** On the decoy app it named 9
    trackers (Adjust, AppLovin, AppsFlyer, Bugsnag, Flurry, Mixpanel, OneSignal, Sentry,
    myTarget) from look-alike packages such as `com.applovinx.core`; sdklens named none. It also

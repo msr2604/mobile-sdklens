@@ -16,7 +16,7 @@ from sdklens.core import (
     UnsupportedInputError,
 )
 from sdklens.platforms.android import AndroidExtractor
-from sdklens.platforms.android.extract import FLUTTER_NOTE, REACT_NATIVE_NOTE
+from sdklens.platforms.android.extract import FLUTTER_NOTE, REACT_NATIVE_NOTE, sdk_index_artifact
 
 EXTRACT = AndroidExtractor()
 
@@ -48,6 +48,10 @@ def test_apk_signals(tmp_path: Path) -> None:
             "META-INF/com.vendor_sdk.version": b"4.5.6\n",
             "META-INF/sub/ignored.version": b"1",
             "vendor-sdk.properties": b"version=7.8.9\nclient=vendor-sdk\n",
+            "META-INF/com/vendor/ads-mediation/vendor-sdk/verification.properties": (
+                b"#This is the verification token for the com.vendor.ads-mediation:vendor-sdk "
+                b"SDK.\ntoken=ABC\n"
+            ),
             "res/raw/other.properties": b"version=1",
             "assets/index.android.bundle": b"//js",
         },
@@ -93,6 +97,14 @@ def test_apk_signals(tmp_path: Path) -> None:
         "META-INF/com.vendor_sdk.version": "4.5.6",
         "vendor-sdk.properties": "7.8.9",
     }
+    index_files = [s for s in app.signals if s.kind is SignalKind.MAVEN_ARTIFACT]
+    assert [(s.value, s.location, s.detail) for s in index_files] == [
+        (
+            "com.vendor.ads-mediation:vendor-sdk",
+            "META-INF/com/vendor/ads-mediation/vendor-sdk/verification.properties",
+            "Google Play SDK Index file",
+        )
+    ]
     assert [p.name for p in app.permissions] == [
         "android.permission.CAMERA",
         "com.google.android.gms.permission.AD_ID",
@@ -252,3 +264,25 @@ def test_meta_data_inside_components(tmp_path: Path) -> None:
     assert app.meta_data == (
         MetaData("com.vendor.Registrar", "x", "AndroidManifest.xml <service com.vendor.Discovery>"),
     )
+
+
+@pytest.mark.parametrize(
+    ("inner", "artifact"),
+    [
+        (
+            "META-INF/com/posthog/posthog-android/verification.properties",
+            "com.posthog:posthog-android",
+        ),
+        (
+            "META-INF/io/sentry/sentry-android-replay/verification.properties",
+            "io.sentry:sentry-android-replay",
+        ),
+        ("META-INF/x/verification.properties", None),  # no group
+        ("META-INF/verification.properties", None),
+        ("META-INF/a//b/verification.properties", None),
+        ("com/a/b/verification.properties", None),  # not under META-INF
+        ("META-INF/com/a/b/other.properties", None),
+    ],
+)
+def test_sdk_index_artifact(inner: str, artifact: str | None) -> None:
+    assert sdk_index_artifact(inner) == artifact

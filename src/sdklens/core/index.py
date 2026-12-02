@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from sdklens.core.android import maven_version_files
 from sdklens.core.namespaces import prefixes
-from sdklens.core.packages import package_index
+from sdklens.core.packages import PackageIndex, package_index
 from sdklens.registry.schema import Platform, Registry
 
 
@@ -25,6 +25,7 @@ class SignalIndex:
     native_libs: dict[str, str] = field(default_factory=dict)
     version_files: dict[str, str] = field(default_factory=dict)
     explicit_version_files: set[str] = field(default_factory=set)
+    packages: PackageIndex = field(default_factory=PackageIndex)  # Maven artifacts -> id
     ios_frameworks: dict[str, str] = field(default_factory=dict)  # framework / module -> id
     ios_bundles: dict[str, str] = field(default_factory=dict)  # resource bundle name -> id
     # ObjC class prefix -> id, grouped by prefix length (longest first), so a class name is
@@ -57,6 +58,7 @@ def build_index(registry: Registry, platform: str) -> SignalIndex:
     if platform != Platform.ANDROID:
         return index
     packages = package_index(registry)
+    index.packages = packages
     for sdk in ordered:
         signals = sdk.signals
         for prefix in signals.android_packages:

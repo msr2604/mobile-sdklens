@@ -20,7 +20,14 @@ from sdklens.core.data_reach import APP_LEVEL_NOTE, IOS_NOTE, data_reach, declar
 from sdklens.core.evidence import Signal, SignalKind
 from sdklens.core.framework import FrameworkSignals, framework_evidence, framework_results
 from sdklens.core.index import SignalIndex, build_index
-from sdklens.core.ios import bundle_owner, foreign_frameworks, objc_evidence, unmatched_bundles
+from sdklens.core.ios import (
+    bundle_owner,
+    foreign_frameworks,
+    objc_evidence,
+    own_bundles,
+    unmatched_bundles,
+)
+from sdklens.core.packages import MAVEN
 from sdklens.core.privacy import attribute
 from sdklens.core.result import DeclaredPrivacy, ScanResult, SdkFinding
 from sdklens.core.settings import settings
@@ -40,6 +47,8 @@ def signal_owner(index: SignalIndex, signal: Signal) -> str | None:
         return index.native_libs.get(value)
     if kind is SignalKind.VERSION_FILE:
         return index.version_files.get(value)
+    if kind is SignalKind.MAVEN_ARTIFACT:
+        return index.packages.owner(MAVEN, value)
     if kind in (SignalKind.MANIFEST_COMPONENT, SignalKind.META_DATA, SignalKind.MANIFEST_QUERY):
         if value in index.manifest:
             return index.manifest[value]
@@ -120,7 +129,9 @@ def match(
             continue
         sdk = registry.sdk(sdk_id)
         version, source = _version(index, signals, sdk)
-        findings.append(SdkFinding(make_finding(sdk_id, version, signals), sdk, source))
+        findings.append(
+            SdkFinding(make_finding(sdk_id, version, signals, own_bundles(sdk)), sdk, source)
+        )
 
     found_ids = {f.sdk_id for f in findings}
     declared = tuple(DeclaredPrivacy(m, attribute(index, m)) for m in app.privacy_manifests)

@@ -26,6 +26,7 @@ from sdklens.core.age import age_checks
 from sdklens.core.app import AppIdentity, InputKind
 from sdklens.core.confidence import make_finding
 from sdklens.core.evidence import Signal, SignalKind
+from sdklens.core.ios import own_bundles
 from sdklens.core.packages import MAVEN, PackageIndex, package_index
 from sdklens.core.result import (
     PLATFORM_UNKNOWN,
@@ -297,7 +298,7 @@ def _with_source(finding: SdkFinding, item: SourceSdk) -> SdkFinding:
         version, where = declared.version, declared.version_source
     return dataclasses.replace(
         finding,
-        finding=make_finding(finding.sdk_id, version, evidence),
+        finding=make_finding(finding.sdk_id, version, evidence, own_bundles(finding.sdk)),
         version_source=where,
     )
 
@@ -447,7 +448,9 @@ def source_only(source: SourceResult, registry: Registry) -> ScanResult:
         relevant = _source_sdk(item.sdk, deps)
         findings.append(
             SdkFinding(
-                make_finding(item.sdk_id, relevant.version, relevant.evidence),
+                make_finding(
+                    item.sdk_id, relevant.version, relevant.evidence, own_bundles(item.sdk)
+                ),
                 item.sdk,
                 relevant.version_source,
             )

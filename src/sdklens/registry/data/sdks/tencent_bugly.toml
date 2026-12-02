@@ -7,9 +7,11 @@ platforms = ["android", "ios"]
 #          https://bugly.qq.com/docs/user-guide/instruction-manual-ios/
 #          https://search.maven.org/search?q=g:com.tencent.bugly
 #          https://cdn.cocoapods.org/Specs/ (Bugly 2.6.1 podspec: Bugly.framework, author bugly@tencent.com)
+# libBugly_Native.so: jni/<abi>/ in com.tencent.bugly:crashreport:4.1.9.7 (read 2026-12-02).
 [signals]
 android_packages = ["com.tencent.bugly"]
 android_manifest = ["BUGLY_APPID", "BUGLY_APP_VERSION", "BUGLY_APP_CHANNEL", "BUGLY_ENABLE_DEBUG"]
+android_native_libs = ["libBugly_Native.so"]
 ios_frameworks = ["Bugly"]
 ios_objc_prefixes = ["Bugly"]
 lockfile_names = [

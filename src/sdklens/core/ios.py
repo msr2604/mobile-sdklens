@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING
 
 from sdklens.core.app import AppSignals, ObjcClass
@@ -36,6 +36,24 @@ def bundle_owner(index: SignalIndex, name: str) -> str | None:
         if named and (best is None or len(framework) > len(best[0])):
             best = (framework, sdk_id)
     return best[1] if best else None
+
+
+def own_bundles(sdk: Sdk) -> Callable[[str], bool]:
+    """Whether an iOS bundle name (a framework or dylib without its suffix or `lib`, or a
+    resource bundle `X.bundle`) is one of the SDK's own, by the same naming rules as
+    bundle_owner. For sdklens.core.confidence: a vendor's bundles are one origin."""
+    frameworks = frozenset(sdk.signals.ios_frameworks)
+    bundles = frozenset(sdk.signals.ios_bundles)
+
+    def check(name: str) -> bool:
+        if not name.endswith(".bundle"):
+            return name in frameworks or name.removeprefix("lib") in frameworks
+        if name in bundles:
+            return True
+        stem = name.removesuffix(".bundle")
+        return any(stem in (f, f + "Resources") or stem.startswith(f + "_") for f in frameworks)
+
+    return check
 
 
 def objc_owner(index: SignalIndex, name: str) -> tuple[str, str] | None:

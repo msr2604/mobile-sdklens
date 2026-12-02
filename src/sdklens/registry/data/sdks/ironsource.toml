@@ -31,6 +31,7 @@ ios_objc_prefixes = [
 ]
 lockfile_names = [
     "maven:com.unity3d.ads-mediation:mediation-sdk",
+    "maven:com.unity3d.ads-mediation:adquality-sdk",
     "maven:com.ironsource.sdk:mediationsdk",
     "pod:IronSourceSDK",
     "pub:unity_levelplay_mediation",

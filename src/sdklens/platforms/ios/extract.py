@@ -267,12 +267,31 @@ def _framework_info(files: AppFiles, prefix: str, scan: _Scan) -> Mapping[str, A
     return None
 
 
+_PLACEHOLDER = re.compile(r"[01](?:\.0+)*|0+(?:\.0+)*")
+_RELEASE = re.compile(r"\d+(?:\.\d+){1,3}")
+
+
+def framework_version(info: Mapping[str, Any]) -> str | None:
+    """The SDK version a framework's Info.plist states. Many vendor frameworks leave
+    CFBundleShortVersionString at Xcode's default (`1.0`; AppsFlyerLib 7.0.4, FBSDKCoreKit
+    19.0.1 and OneSignalCore 5.8.1 all do) and some put the release in CFBundleVersion. So a
+    placeholder short version (1, 1.0, 0.0.0 and the like) gives way to a CFBundleVersion that
+    looks like a dotted release; otherwise the version is unknown rather than `1.0`."""
+    short = _str(info.get("CFBundleShortVersionString"))
+    if short and not _PLACEHOLDER.fullmatch(short.strip()):
+        return short
+    build = (_str(info.get("CFBundleVersion")) or "").strip()
+    if _RELEASE.fullmatch(build) and not _PLACEHOLDER.fullmatch(build):
+        return build
+    return None
+
+
 def _framework(files: AppFiles, bundle: CodeBundle, app_root: str | None, scan: _Scan) -> None:
     scan.frameworks += 1
     stem = PurePosixPath(bundle.path).stem
     info = _framework_info(files, bundle.path, scan) or {}
     bundle_id = _str(info.get("CFBundleIdentifier"))
-    version = _str(info.get("CFBundleShortVersionString"))
+    version = framework_version(info)
     if app_root and bundle_id and bundle_id.startswith(app_root + "."):
         scan.own.add(stem)
     parts = []

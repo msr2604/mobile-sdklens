@@ -14,6 +14,9 @@ class SignalKind(StrEnum):
     META_DATA = "meta_data"  # an Android manifest <meta-data> name
     NATIVE_LIB = "native_lib"  # a native library file (.so)
     VERSION_FILE = "version_file"  # a file that names a library and its version
+    # a Maven artifact (`group:artifact`) named by a file the library ships: the Google Play SDK
+    # Index file META-INF/<group path>/<artifact>/verification.properties
+    MAVEN_ARTIFACT = "maven_artifact"
     FRAMEWORK_BUNDLE = "framework_bundle"  # an iOS framework or resource bundle
     OBJC_CLASS = "objc_class"  # an Objective-C class name in a Mach-O binary
     LINKED_LIBRARY = "linked_library"  # a library a Mach-O binary links (LC_LOAD_DYLIB)
