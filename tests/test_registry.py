@@ -7,7 +7,14 @@ from pathlib import Path
 import pytest
 
 from sdklens.registry import RegistryError, default_root, load, validate
-from sdklens.registry.schema import FactConfidence, FactField, Platform, SourceType
+from sdklens.registry.schema import (
+    ControlType,
+    FactConfidence,
+    FactField,
+    LeiStatus,
+    Platform,
+    SourceType,
+)
 
 TODAY = date(2026, 12, 1)
 
@@ -145,6 +152,138 @@ def test_bad_sdk_file_is_an_error(
         load(root, TODAY)
 
 
+DISPUTED_FACTS = """
+[[facts]]
+id = "hq_vendor"
+field = "country_hq"
+value = "US"
+statement = "The vendor's site gives a US address."
+scope = "Stated mailing address"
+conflicts_with = ["hq_news"]
+source_url = "https://example.com/about"
+source_type = "vendor_site"
+retrieved = 2026-11-01
+confidence = "medium"
+
+[[facts]]
+id = "hq_news"
+field = "country_hq"
+value = "CN"
+statement = "A news report says the company is run from China."
+conflicts_with = ["hq_vendor"]
+note = "The vendor denies this."
+source_url = "https://news.example.com/story"
+source_type = "news"
+retrieved = 2026-11-01
+confidence = "low"
+
+[[facts]]
+field = "parent"
+value = "Example Holdings"
+statement = "Example Holdings controls Example Ads Inc. by contract, per its filing."
+control_type = "contractual_vie"
+valid_from = 2019-01-01
+valid_to = 2024-07-15
+source_url = "https://example.gov/filing/2"
+source_type = "official_filing"
+retrieved = 2026-11-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "5493000000000000XX00"
+statement = "GLEIF lists this LEI for Example Ads Inc., status LAPSED."
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493000000000000XX00"
+source_type = "lei_registry"
+retrieved = 2026-11-01
+confidence = "high"
+"""
+
+RICH_SDK = GOOD_SDK + DISPUTED_FACTS
+
+
+def test_optional_fact_keys_load(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"example_ads": RICH_SDK})
+    result = validate(root, TODAY)
+    assert result.ok and not result.warnings, result.issues
+    facts = load(root, TODAY).sdk("example_ads").facts
+    vendor, news, parent, lei = facts[2:]
+    assert vendor.id == "hq_vendor" and vendor.conflicts_with == ("hq_news",)
+    assert vendor.scope == "Stated mailing address"
+    assert news.note == "The vendor denies this."
+    assert parent.control_type is ControlType.CONTRACTUAL_VIE
+    assert parent.valid_from == date(2019, 1, 1) and parent.valid_to == date(2024, 7, 15)
+    assert parent.historical and not vendor.historical
+    assert lei.lei_status is LeiStatus.LAPSED
+    assert facts[0].id is None and facts[0].conflicts_with == () and facts[0].scope is None
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        # conflicts must name existing fact ids, not the fact itself
+        (
+            lambda t: t.replace('conflicts_with = ["hq_news"]', 'conflicts_with = ["hq_gone"]'),
+            "which is no fact's id",
+        ),
+        (
+            lambda t: t.replace('conflicts_with = ["hq_news"]', 'conflicts_with = ["hq_vendor"]'),
+            "names the fact itself",
+        ),
+        (
+            lambda t: t.replace('conflicts_with = ["hq_news"]', "conflicts_with = []"),
+            "non-empty list of fact ids",
+        ),
+        (
+            lambda t: t.replace('conflicts_with = ["hq_news"]', 'conflicts_with = "hq_news"'),
+            "non-empty list of fact ids",
+        ),
+        (lambda t: t.replace('id = "hq_news"', 'id = "hq_vendor"'), "used twice"),
+        (lambda t: t.replace('id = "hq_news"', 'id = "HQ News"'), "must be lower case"),
+        # dates
+        (
+            lambda t: t.replace("valid_from = 2019-01-01", "valid_from = 2025-01-01"),
+            "'valid_to' 2024-07-15 is before 'valid_from' 2025-01-01",
+        ),
+        (
+            lambda t: t.replace("valid_to = 2024-07-15", 'valid_to = "soon"'),
+            "'valid_to' must be a date",
+        ),
+        # control type and LEI status
+        (lambda t: t.replace('"contractual_vie"', '"friendship"'), "'control_type'"),
+        (
+            lambda t: t.replace('scope = "Stated mailing address"', 'control_type = "equity"'),
+            "only for parent and ultimate_parent",
+        ),
+        (lambda t: t.replace('"lapsed"', '"expired"'), "'lei_status'"),
+        (
+            lambda t: t.replace('note = "The vendor denies this."', 'lei_status = "issued"'),
+            "only for lei facts",
+        ),
+        (lambda t: t.replace('scope = "Stated mailing address"', 'scope = ""'), "'scope'"),
+        # the required keys stay required when optional ones are present
+        (
+            lambda t: t.replace('source_url = "https://news.example.com/story"\n', ""),
+            "'source_url'",
+        ),
+        (
+            lambda t: t.replace('retrieved = 2026-11-01\nconfidence = "low"', 'confidence = "low"'),
+            "'retrieved' must be a date",
+        ),
+        (lambda t: t.replace('confidence = "low"', ""), "'confidence'"),
+    ],
+)
+def test_bad_optional_fact_keys_are_errors(
+    tmp_path: Path, change: Callable[[str], str], expected: str
+) -> None:
+    text = change(RICH_SDK)
+    assert text != RICH_SDK
+    root = make_registry(tmp_path, {"example_ads": text})
+    found = messages(root)
+    assert any(expected in m for m in found), found
+
+
 def test_empty_signals_is_an_error(tmp_path: Path) -> None:
     text = GOOD_SDK.replace('android_packages = ["com.example.ads"]\n', "").replace(
         'lockfile_names = ["maven:com.example:ads"]\n', ""
@@ -224,8 +363,24 @@ def test_repo_registry_seed() -> None:
         "google_ads_identifier",  # phase 1: keeps the ad-ID library apart from AdMob
         "google_play_age_signals",  # phase 1: the platform age-signal API
     }
-    # Owner facts are researched and added separately.
-    assert all(sdk.owner_unknown and not sdk.facts for sdk in registry.sdks)
+    not_researched = {"google_ads_identifier", "google_play_age_signals"}
+    for sdk in registry.sdks:
+        assert sdk.owner_unknown == (sdk.id in not_researched), sdk.id
+        assert bool(sdk.facts) != sdk.owner_unknown, sdk.id
+
+
+def test_repo_registry_records_disagreement_control_and_history() -> None:
+    registry = load()
+    jpush_parents = [f for f in registry.sdk("jpush").facts if f.field is FactField.PARENT]
+    assert {f.control_type for f in jpush_parents} == {ControlType.CONTRACTUAL_VIE}
+    pushwoosh = [f for f in registry.sdk("pushwoosh").facts if f.conflicts_with]
+    assert {f.value for f in pushwoosh} == {"US", "RU"}
+    huawei = registry.sdk("huawei_hms_core").facts
+    assert any(f.id == "gleif_no_parent" and f.conflicts_with for f in huawei)
+    nebius = [f for f in registry.sdk("yandex_mobile_ads").facts if "Nebius" in f.value]
+    assert nebius and all(f.historical and f.valid_to == date(2024, 7, 15) for f in nebius)
+    lapsed = [f for f in registry.sdk("facebook_sdk").facts if f.lei_status is LeiStatus.LAPSED]
+    assert [f.value for f in lapsed] == ["635400IRYI5QC7GUYI75"]
 
 
 def test_repo_country_lists_are_kept_apart() -> None:

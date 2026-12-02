@@ -1,0 +1,482 @@
+"""The iOS extractor: reads an .ipa or a .app folder and returns the signals the core matcher
+needs.
+
+readytoship opens the app: the app's Info.plist, every code bundle (the app, frameworks,
+extensions, nested apps) with its binaries' imported symbols, privacy manifests, and the
+resource bundles. This module adds what readytoship does not read:
+
+- each framework's own Info.plist (name, bundle id, version);
+- Mach-O load commands (macho.py): linked libraries, encryption info, build version, and the
+  entitlements in the code signature;
+- Objective-C class names from the class-name section, and Swift module names from the
+  mangled Swift class names there.
+
+App Store downloads are encrypted (FairPlay). sdklens never decrypts: for an encrypted binary
+it skips the class-name section (ciphertext) and says so, and still reads what encryption
+leaves readable: the bundle layout, Info.plists, privacy manifests, resource bundle names, load
+commands, the symbol table and the code signature.
+"""
+
+from __future__ import annotations
+
+import plistlib
+import re
+import zipfile
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from readytoship.core import LoadError, freeze, is_array
+from readytoship.ios.load import load as load_ios
+from readytoship.ios.model import CodeBundle, IosApp
+from readytoship.ios.model import PrivacyManifest as RtsManifest
+
+from sdklens.core import (
+    AppIdentity,
+    AppSignals,
+    InputKind,
+    MetaData,
+    Permission,
+    Signal,
+    SignalKind,
+    UnreadableInputError,
+)
+from sdklens.core.app import AccessedApi, CollectedDataType, ObjcClass, PrivacyManifest
+from sdklens.platforms.ios.files import ZIP_ERRORS, AppFiles, open_app
+from sdklens.platforms.ios.macho import (
+    MachO,
+    MachOError,
+    class_names,
+    entitlements_blob,
+    read_macho,
+)
+
+PLATFORM = "ios"
+
+MAX_PLIST = 1 << 20  # a framework's Info.plist is a few KiB
+MAX_CLASS_NAMES_TOTAL = 1_000_000  # Objective-C names kept from the whole app
+MAX_VALUE = 200  # longest Info.plist or entitlement value kept as evidence detail
+
+ENCRYPTED = (
+    "{path}: encrypted by the App Store; code-level signals unavailable (Objective-C class "
+    "names and Swift modules in this binary). Its load commands, imported symbols, the "
+    "Info.plists, privacy manifests and bundle names were still read. Scan your own "
+    "unencrypted build for full results."
+)
+STATIC_NOTE = (
+    "SDKs linked statically into an app binary have no bundle of their own. sdklens finds "
+    "them by Objective-C class prefixes, Swift module names and resource bundle names, which "
+    "is less certain than a framework bundle with its Info.plist; an SDK with none of these "
+    "can be missed."
+)
+FLUTTER_NOTE = (
+    "Flutter app (Flutter.framework): Dart code in App.framework is not read yet, so SDKs "
+    "written only in Dart can be missed. Native SDKs that Flutter plugins bundle are still found."
+)
+REACT_NATIVE_NOTE = (
+    "React Native app (main.jsbundle): the JavaScript bundle is not read yet, so SDKs written "
+    "only in JavaScript can be missed. Native SDKs are still found."
+)
+
+_USAGE_KEY = re.compile(r"NS\w+UsageDescription")
+_OBJC_CLASS_SYMBOL = "_OBJC_CLASS_$_"
+# Swift classes and protocols in the ObjC runtime: _TtC<len><module><len><class>,
+# _TtCC... for nested classes, _TtP<len><module>...; "_TtCs" is the standard library.
+_SWIFT_NAME = re.compile(r"_Tt[CPG]{1,4}(\d{1,3})")
+_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+@dataclass
+class _Scan:
+    signals: list[Signal] = field(default_factory=list)
+    objc: dict[tuple[str, str, bool], None] = field(default_factory=dict)
+    manifests: list[PrivacyManifest] = field(default_factory=list)
+    own: set[str] = field(default_factory=set)
+    unreadable: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    binaries: int = 0
+    encrypted: int = 0
+    frameworks: int = 0
+    linked: set[str] = field(default_factory=set)
+
+
+class IosExtractor:
+    """Implements sdklens.core.Extractor for iOS apps."""
+
+    name = "ios"
+    kinds = frozenset({InputKind.IPA, InputKind.IOS_APP})
+
+    def extract(self, paths: Sequence[Path], kind: InputKind) -> AppSignals:
+        if len(paths) != 1:
+            raise UnreadableInputError("scan one iOS app at a time")
+        try:
+            app = load_ios(paths)
+        except LoadError as e:
+            raise UnreadableInputError(str(e)) from e
+        try:
+            with open_app(paths[0]) as files:
+                return _extract(app, files, kind, paths[0])
+        except (zipfile.BadZipFile, OSError) as e:
+            raise UnreadableInputError(f"cannot read {paths[0].name}: {e}") from e
+
+
+# --- helpers ----------------------------------------------------------------------------------
+
+
+def _plist(data: bytes) -> Mapping[str, Any]:
+    """A property list's top-level dictionary, read-only (readytoship's freeze caps its size).
+    Anything wrong is a ValueError."""
+    try:
+        value = plistlib.loads(data)
+        if not isinstance(value, dict):
+            raise ValueError("the top level is not a dictionary")
+        frozen: Mapping[str, Any] = freeze(value)
+        return frozen
+    except ValueError:
+        raise
+    except RecursionError:
+        raise ValueError("nested too deeply") from None
+    except Exception as e:  # plistlib raises many types on malformed input
+        raise ValueError(f"not a property list ({type(e).__name__})") from e
+
+
+def _text(value: object) -> str:
+    """A plist value as short text: true/false, numbers, strings, lists of those."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int | float | str):
+        text = str(value)
+    elif is_array(value):
+        text = ", ".join(_text(v) for v in list(value)[:10])
+    else:
+        text = f"({type(value).__name__})"
+    return text if len(text) <= MAX_VALUE else text[:MAX_VALUE] + "..."
+
+
+def _str(value: object) -> str | None:
+    return value if isinstance(value, str) and value else None
+
+
+def _module_name(executable: str) -> str:
+    """Xcode's default module name for a target: non-identifier characters become _."""
+    name = re.sub(r"\W", "_", executable)
+    return "_" + name if name[:1].isdigit() else name
+
+
+def swift_module(class_name: str) -> str | None:
+    """The module of a mangled Swift class or protocol name: _TtC7MyKit4View -> MyKit."""
+    m = _SWIFT_NAME.match(class_name)
+    if not m:
+        return None
+    size = int(m.group(1))
+    name = class_name[m.end() : m.end() + size]
+    rest = class_name[m.end() + size :]
+    # The module is followed by the length and name of the class or protocol.
+    after = re.match(r"(\d{1,3})", rest)
+    if len(name) != size or not _IDENTIFIER.fullmatch(name) or not after:
+        return None
+    return name if len(rest) >= len(after.group(1)) + int(after.group(1)) else None
+
+
+def _app_root(bundle_id: str) -> str | None:
+    """com.example.app -> com.example: frameworks under it are the app maker's own."""
+    parts = bundle_id.split(".")
+    return ".".join(parts[:2]) if len(parts) >= 2 and all(parts[:2]) else None
+
+
+# --- the parts of the app ----------------------------------------------------------------------
+
+
+def _framework_info(files: AppFiles, prefix: str, scan: _Scan) -> Mapping[str, Any] | None:
+    for name in (f"{prefix}/Info.plist", f"{prefix}/Resources/Info.plist"):
+        if name not in files.names:
+            continue
+        data = files.read(name, MAX_PLIST)
+        if data is None:
+            scan.unreadable.append(f"{name}: larger than {MAX_PLIST >> 10} KiB; not read")
+            return None
+        try:
+            return _plist(data)
+        except ValueError as e:
+            scan.unreadable.append(f"{name}: unreadable ({e})")
+            return None
+    return None
+
+
+def _framework(files: AppFiles, bundle: CodeBundle, app_root: str | None, scan: _Scan) -> None:
+    scan.frameworks += 1
+    stem = PurePosixPath(bundle.path).stem
+    info = _framework_info(files, bundle.path, scan) or {}
+    bundle_id = _str(info.get("CFBundleIdentifier"))
+    version = _str(info.get("CFBundleShortVersionString"))
+    if app_root and bundle_id and bundle_id.startswith(app_root + "."):
+        scan.own.add(stem)
+    parts = []
+    if bundle_id:
+        parts.append(f"bundle id {bundle_id}")
+    if version:
+        parts.append(f"version {version}")
+    if not info:
+        parts.append("no readable Info.plist")
+    if bundle.manifests:
+        parts.append("with a privacy manifest")
+    scan.signals.append(
+        Signal(SignalKind.FRAMEWORK_BUNDLE, stem, bundle.path, ", ".join(parts), version)
+    )
+
+
+def _dylib_bundles(files: AppFiles, scan: _Scan) -> None:
+    """Loose dynamic libraries in Frameworks/ (not the old Swift runtime, libswift*)."""
+    for name in sorted(files.names):
+        parts = name.split("/")
+        if len(parts) == 2 and parts[0] == "Frameworks" and parts[1].endswith(".dylib"):
+            if parts[1].startswith("libswift"):
+                continue
+            stem = parts[1].removesuffix(".dylib")
+            scan.signals.append(Signal(SignalKind.FRAMEWORK_BUNDLE, stem, name, "dynamic library"))
+
+
+def _resource_bundles(app: IosApp, scan: _Scan) -> None:
+    for rb in app.resource_bundles:
+        if rb.path == "Settings.bundle":  # the app's own Settings page, by Apple's convention
+            continue
+        detail = "resource bundle" + (" with a privacy manifest" if rb.has_manifest else "")
+        scan.signals.append(Signal(SignalKind.FRAMEWORK_BUNDLE, rb.name, rb.path, detail))
+
+
+def _binary(
+    files: AppFiles,
+    path: str,
+    symbols: frozenset[str],
+    error: str,
+    main_executable: bool,
+    scan: _Scan,
+) -> None:
+    scan.binaries += 1
+    if error:
+        scan.unreadable.append(f"{path}: imported symbols not read ({error})")
+    for symbol in symbols:
+        if symbol.startswith(_OBJC_CLASS_SYMBOL):
+            name = symbol[len(_OBJC_CLASS_SYMBOL) :]
+            if name and len(scan.objc) < MAX_CLASS_NAMES_TOTAL:
+                scan.objc[(name, path, True)] = None
+    try:
+        with files.source(path) as src:
+            macho = read_macho(src)
+            _load_commands(macho, path, scan)
+            if macho.encrypted:
+                scan.encrypted += 1
+                scan.unreadable.append(ENCRYPTED.format(path=path))
+            else:
+                _classes(class_names(src, macho.main), path, scan)
+            if main_executable:
+                _entitlements(entitlements_blob(src, macho.main), path, scan)
+    except MachOError as e:
+        scan.unreadable.append(f"{path}: load commands not read ({e})")
+    except ZIP_ERRORS as e:
+        scan.unreadable.append(f"{path}: unreadable ({e})")
+
+
+def _load_commands(macho: MachO, path: str, scan: _Scan) -> None:
+    main = macho.main
+    if not macho.has_arm64:
+        cpus = ", ".join(s.cpu for s in macho.slices)
+        scan.notes.append(f"{path}: no 64-bit arm64 slice ({cpus}); the {main.cpu} slice was read.")
+    if main.platform and main.platform.endswith("-simulator"):
+        scan.notes.append(f"{path}: built for the {main.platform}, not for devices.")
+    for dylib in macho.dylibs:
+        scan.linked.add(dylib.path)
+        detail = dylib.path + (" (weak)" if dylib.weak else "")
+        scan.signals.append(Signal(SignalKind.LINKED_LIBRARY, dylib.name, path, detail))
+
+
+def _classes(names: Sequence[str], path: str, scan: _Scan) -> None:
+    modules: dict[str, int] = {}
+    for name in names:
+        if name.startswith("_Tt"):
+            module = swift_module(name)
+            if module and module != "__C":
+                modules[module] = modules.get(module, 0) + 1
+        elif len(scan.objc) < MAX_CLASS_NAMES_TOTAL:
+            scan.objc[(name, path, False)] = None
+    for module, count in sorted(modules.items()):
+        scan.signals.append(
+            Signal(SignalKind.SWIFT_MODULE, module, path, f"{count} Swift classes or protocols")
+        )
+
+
+def _entitlements(blob: bytes | None, path: str, scan: _Scan) -> None:
+    if blob is None:
+        return
+    try:
+        entitlements = _plist(blob)
+    except ValueError as e:
+        scan.unreadable.append(f"{path}: entitlements in the code signature not read ({e})")
+        return
+    for key, value in sorted(entitlements.items()):
+        location = f"{path} (code signature)"
+        scan.signals.append(Signal(SignalKind.ENTITLEMENT, str(key), location, _text(value)))
+
+
+def _bool(value: object) -> bool | None:
+    return value if isinstance(value, bool) else None
+
+
+def _strings(value: object) -> tuple[str, ...]:
+    return tuple(v for v in value if isinstance(v, str)) if is_array(value) else ()
+
+
+def _manifest_owner(bundle: CodeBundle, path: str, own_bundle: bool) -> tuple[str, str, bool]:
+    """(bundle path, bundle name, own) for a manifest of `bundle`. A manifest in a resource
+    bundle at the top of the app or an extension belongs to that resource bundle (how static
+    SDKs ship theirs); one anywhere inside a framework belongs to the framework."""
+    rest = path[len(bundle.path) + 1 :] if bundle.path else path
+    if bundle.kind == "framework":
+        return bundle.path, PurePosixPath(bundle.path).stem, own_bundle
+    if "/" in rest:
+        folder = rest.split("/")[0]
+        full = f"{bundle.path}/{folder}" if bundle.path else folder
+        return full, folder, False
+    return bundle.path, PurePosixPath(bundle.path).name if bundle.path else "", True
+
+
+def _manifest(m: RtsManifest, bundle: CodeBundle, own_bundle: bool) -> PrivacyManifest:
+    where, name, own = _manifest_owner(bundle, m.path, own_bundle)
+    if m.content is None:
+        return PrivacyManifest(m.path, where, name, own, error=m.error or "unreadable")
+    c = m.content
+    collected = []
+    raw_collected = c.get("NSPrivacyCollectedDataTypes")
+    for item in raw_collected if is_array(raw_collected) else ():
+        if not isinstance(item, Mapping):
+            continue
+        kind = _str(item.get("NSPrivacyCollectedDataType"))
+        if kind is None:
+            continue
+        collected.append(
+            CollectedDataType(
+                kind,
+                _bool(item.get("NSPrivacyCollectedDataTypeLinked")),
+                _bool(item.get("NSPrivacyCollectedDataTypeTracking")),
+                _strings(item.get("NSPrivacyCollectedDataTypePurposes")),
+            )
+        )
+    apis = []
+    raw_apis = c.get("NSPrivacyAccessedAPITypes")
+    for item in raw_apis if is_array(raw_apis) else ():
+        if isinstance(item, Mapping) and (api := _str(item.get("NSPrivacyAccessedAPIType"))):
+            apis.append(AccessedApi(api, _strings(item.get("NSPrivacyAccessedAPITypeReasons"))))
+    return PrivacyManifest(
+        location=m.path,
+        bundle=where,
+        bundle_name=name,
+        own=own,
+        tracking=_bool(c.get("NSPrivacyTracking")),
+        tracking_domains=_strings(c.get("NSPrivacyTrackingDomains")),
+        collected=tuple(collected),
+        accessed_apis=tuple(apis),
+    )
+
+
+def _usage_descriptions(app: IosApp) -> tuple[Permission, ...]:
+    """Usage-description keys with a text value, from the app's and its extensions'
+    Info.plists ("NSCameraUsageDescription~ipad" counts as NSCameraUsageDescription)."""
+    found: dict[tuple[str, str], None] = {}
+    sources: list[tuple[str, Mapping[str, Any]]] = [("Info.plist", app.info)]
+    sources += [(f"{b.path}/Info.plist", b.info) for b in app.bundles if b.info is not None]
+    for location, info in sources:
+        for key, value in info.items():
+            base = str(key).split("~", 1)[0]
+            if _USAGE_KEY.fullmatch(base) and isinstance(value, str) and value.strip():
+                found[(base, location)] = None
+    return tuple(Permission(name, None, location) for name, location in sorted(found))
+
+
+def _settings(info: Mapping[str, Any]) -> tuple[MetaData, ...]:
+    """The Info.plist's top-level plain values, where SDKs read settings from."""
+    return tuple(
+        MetaData(str(key), _text(value), "Info.plist")
+        for key, value in sorted(info.items())
+        if isinstance(value, bool | int | float | str)
+    )
+
+
+# --- putting it together ------------------------------------------------------------------------
+
+
+def _extract(app: IosApp, files: AppFiles, kind: InputKind, path: Path) -> AppSignals:
+    info = app.info
+    bundle_id = _str(info.get("CFBundleIdentifier")) or "?"
+    executable = _str(info.get("CFBundleExecutable"))
+    app_root = _app_root(bundle_id)
+    scan = _Scan()
+    scan.own.add(bundle_id)
+    if executable:
+        scan.own.add(_module_name(executable))
+
+    for bundle in app.bundles:
+        own_bundle = bundle.kind != "framework"
+        if bundle.kind == "framework":
+            _framework(files, bundle, app_root, scan)
+            own_bundle = PurePosixPath(bundle.path).stem in scan.own
+        elif bundle.kind != "app":
+            exe = _str((bundle.info or {}).get("CFBundleExecutable"))
+            scan.own.add(_module_name(exe or PurePosixPath(bundle.path).stem))
+        for binary in bundle.binaries:
+            is_main = bundle.kind == "app" and binary.path == executable
+            _binary(files, binary.path, binary.symbols, binary.error, is_main, scan)
+        for m in bundle.manifests:
+            manifest = _manifest(m, bundle, own_bundle)
+            scan.manifests.append(manifest)
+            if manifest.error:
+                scan.unreadable.append(f"{m.path}: unreadable privacy manifest ({manifest.error})")
+            # No separate PRIVACY_MANIFEST signal: the manifest is part of the bundle already
+            # counted as a FRAMEWORK_BUNDLE, not independent evidence for the confidence level.
+    _dylib_bundles(files, scan)
+    _resource_bundles(app, scan)
+
+    if executable and executable not in files.names:
+        scan.unreadable.append(f"{executable}: the main executable named in Info.plist is missing")
+    if scan.binaries == 0:
+        scan.unreadable.append("No Mach-O binary found, so no code-level signals could be read.")
+    scan.notes.append(STATIC_NOTE)
+    if any(b.path == "Frameworks/Flutter.framework" for b in app.bundles):
+        scan.notes.append(FLUTTER_NOTE)
+    if "main.jsbundle" in files.names:
+        scan.notes.append(REACT_NATIVE_NOTE)
+
+    objc = tuple(ObjcClass(n, loc, imported) for n, loc, imported in scan.objc)
+    signals = tuple(dict.fromkeys(scan.signals))
+    permissions = _usage_descriptions(app)
+    identity = AppIdentity(
+        platform=PLATFORM,
+        app_id=bundle_id,
+        version_name=_str(info.get("CFBundleShortVersionString")),
+        version_code=_str(info.get("CFBundleVersion")),
+        input_kind=kind,
+        files=(path.name,),
+    )
+    stats = (
+        ("binaries", scan.binaries),
+        ("encrypted_binaries", scan.encrypted),
+        ("frameworks", scan.frameworks),
+        ("resource_bundles", len(app.resource_bundles)),
+        ("privacy_manifests", len(scan.manifests)),
+        ("objc_classes", sum(1 for c in objc if not c.imported)),
+        ("objc_classes_imported", sum(1 for c in objc if c.imported)),
+        ("linked_libraries", len(scan.linked)),
+        ("usage_descriptions", len(permissions)),
+    )
+    return AppSignals(
+        identity=identity,
+        signals=signals,
+        permissions=permissions,
+        meta_data=_settings(info),
+        objc_classes=objc,
+        privacy_manifests=tuple(scan.manifests),
+        own_namespaces=tuple(sorted(scan.own)),
+        unreadable=tuple(dict.fromkeys(scan.unreadable)),
+        notes=tuple(dict.fromkeys(scan.notes)),
+        stats=stats,
+    )

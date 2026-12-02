@@ -2,7 +2,6 @@ id = "appsflyer"
 name = "AppsFlyer SDK"
 category = "attribution"
 platforms = ["android", "ios"]
-owner_unknown = true  # owner facts are researched separately
 
 [signals]
 android_packages = ["com.appsflyer"]
@@ -14,3 +13,97 @@ lockfile_names = [
     "pub:appsflyer_sdk",
     "npm:react-native-appsflyer",
 ]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "AppsFlyer Ltd."
+statement = "AppsFlyer's Terms of Use name AppsFlyer Ltd., 14 Maskit St., Herzliya, Israel as the contracting entity for customers outside the US/Canada and the listed UK-served countries."
+scope = "Customers outside the US, Canada and the countries served by AppsFlyer UK Ltd."
+source_url = "https://www.appsflyer.com/legal/terms-of-use/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "AppsFlyer Inc."
+statement = "AppsFlyer's Terms of Use name AppsFlyer Inc. (100 First St., San Francisco) for US/Canada customers and AppsFlyer UK Ltd. (London) for listed countries."
+scope = "US and Canada customers"
+source_url = "https://www.appsflyer.com/legal/terms-of-use/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "AppsFlyer UK Ltd."
+statement = "AppsFlyer's Terms of Use name AppsFlyer Inc. (100 First St., San Francisco) for US/Canada customers and AppsFlyer UK Ltd. (London) for listed countries."
+scope = "UK, France and other listed countries"
+source_url = "https://www.appsflyer.com/legal/terms-of-use/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300RVX0S7WMD63273"
+statement = "GLEIF lists LEI 549300RVX0S7WMD63273 for 'אפספלייר בע\"מ' (AppsFlyer Ltd.), jurisdiction IL, Israeli company no. 514708106, address Maskit 14, Herzliya."
+scope = "AppsFlyer Ltd."
+note = "GLEIF gives the legal name in Hebrew only."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300RVX0S7WMD63273"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "AppsFlyer Ltd."
+statement = "GLEIF reports no parent for AppsFlyer Ltd., with reporting exception NON_CONSOLIDATING for direct and ultimate parent."
+note = "GLEIF reports no parent that consolidates AppsFlyer Ltd."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300RVX0S7WMD63273/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "254900RU66UQ9NIK7Z38"
+statement = "GLEIF lists LEI 254900RU66UQ9NIK7Z38 for APPSFLYER INC., jurisdiction US-DE, HQ 100 First Street, San Francisco."
+scope = "AppsFlyer Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900RU66UQ9NIK7Z38"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "AppsFlyer Ltd."
+statement = "GLEIF reports AppsFlyer Ltd. (LEI 549300RVX0S7WMD63273) as the direct parent of APPSFLYER INC."
+scope = "AppsFlyer Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900RU66UQ9NIK7Z38/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IL"
+statement = "AppsFlyer Ltd. is registered in Israel (jurisdiction IL) per GLEIF."
+scope = "AppsFlyer Ltd."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300RVX0S7WMD63273"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IL"
+statement = "GLEIF lists AppsFlyer Ltd.'s headquarters address in Herzliya, IL."
+scope = "AppsFlyer Ltd."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300RVX0S7WMD63273"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

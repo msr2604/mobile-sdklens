@@ -82,12 +82,65 @@ REFERENCE = "(resource reference)"
 
 
 @dataclass(frozen=True, slots=True)
+class ObjcClass:
+    """An Objective-C class (or category or protocol) name seen in an iOS binary: defined in
+    its class-name section, or referenced through an imported `_OBJC_CLASS_$_` symbol."""
+
+    name: str
+    location: str  # the binary, relative to the .app
+    imported: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class CollectedDataType:
+    """One NSPrivacyCollectedDataTypes entry of a privacy manifest."""
+
+    type: str  # NSPrivacyCollectedDataType..., as written
+    linked: bool | None  # linked to the user's identity; None when not stated
+    tracking: bool | None  # used for tracking; None when not stated
+    purposes: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class AccessedApi:
+    """One NSPrivacyAccessedAPITypes entry: a required-reason API category and its reasons."""
+
+    type: str
+    reasons: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class PrivacyManifest:
+    """A PrivacyInfo.xcprivacy file and the bundle it belongs to.
+
+    `bundle_name` is the name the matcher compares with the registry: a framework's name
+    without .framework, or a resource bundle's file name (FirebaseCore_Privacy.bundle).
+    `own` is true for the app's own bundles (the app, its extensions, frameworks under the
+    app's bundle id)."""
+
+    location: str
+    bundle: str  # the bundle's path in the app; "" for the app itself
+    bundle_name: str
+    own: bool
+    tracking: bool | None = None
+    tracking_domains: tuple[str, ...] = ()
+    collected: tuple[CollectedDataType, ...] = ()
+    accessed_apis: tuple[AccessedApi, ...] = ()
+    error: str | None = None  # why the file could not be read; the fields are then empty
+
+
+@dataclass(frozen=True, slots=True)
 class AppSignals:
     """Everything a platform module saw in one app, before any registry matching.
 
     `signals` holds the evidence the matcher compares with the registry (components,
-    <meta-data> names, native libraries, version files, queries). Code packages are kept apart
-    because there are thousands of them; the matcher turns matching ones into evidence.
+    <meta-data> names, native libraries, version files, queries; on iOS framework and resource
+    bundles, linked libraries, Swift modules, privacy manifests and entitlements).
+    `permissions` holds Android permissions, or on iOS the Info.plist usage-description keys
+    (NSCameraUsageDescription...). `meta_data` holds <meta-data> entries, or on iOS the
+    Info.plist's top-level values, where SDKs also read their settings. Code packages and
+    Objective-C class names are kept apart because there are thousands of them; the matcher
+    turns matching ones into evidence.
     """
 
     identity: AppIdentity
@@ -98,6 +151,9 @@ class AppSignals:
     # Package roots that are the app's own code (from its package name, application class and
     # launcher activities), so they are never reported as third-party.
     own_namespaces: tuple[str, ...] = ()
+    # iOS: Objective-C class names and privacy manifests (empty for Android).
+    objc_classes: tuple[ObjcClass, ...] = ()
+    privacy_manifests: tuple[PrivacyManifest, ...] = ()
     # Parts of the app that could not be read, each with the reason, in plain words.
     unreadable: tuple[str, ...] = ()
     # Other things worth knowing about how the scan went (obfuscated code, frameworks seen).

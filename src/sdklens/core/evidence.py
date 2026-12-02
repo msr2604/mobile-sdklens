@@ -17,6 +17,9 @@ class SignalKind(StrEnum):
     FRAMEWORK_BUNDLE = "framework_bundle"  # an iOS framework or resource bundle
     OBJC_CLASS = "objc_class"  # an Objective-C class name in a Mach-O binary
     PRIVACY_MANIFEST = "privacy_manifest"  # an SDK's PrivacyInfo.xcprivacy
+    LINKED_LIBRARY = "linked_library"  # a library a Mach-O binary links (LC_LOAD_DYLIB)
+    SWIFT_MODULE = "swift_module"  # a Swift module named in a binary's class or symbol names
+    ENTITLEMENT = "entitlement"  # an entitlement in an iOS binary's code signature
     LOCKFILE = "lockfile"  # an entry in a dependency lock file
     MANIFEST_QUERY = "manifest_query"  # a package or intent the app asks to see (<queries>)
     STRING = "string"  # a plain string match anywhere
@@ -37,12 +40,15 @@ class Signal:
 
     `detail` carries extra facts about the value when there are any: the version a version
     file names, the value of a <meta-data> entry, or how many classes a package match covers.
+    `version` is set when the signal itself states the SDK's version (an iOS framework's
+    Info.plist); it is also part of `detail`, for people.
     """
 
     kind: SignalKind
     value: str
     location: str
     detail: str | None = None
+    version: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

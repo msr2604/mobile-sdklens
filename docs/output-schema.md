@@ -1,7 +1,8 @@
 # sdklens scan output (JSON, schema version 1)
 
 `sdklens scan APP --format json` prints one JSON object. This page describes every field.
-Fields are only added in a new version of the schema, never renamed or removed within one.
+Fields are never renamed or removed within a schema version. New fields may be added, and are
+marked here as added; programs should ignore fields they do not know.
 Programs reading the output should check `schema_version` first.
 
 `--format markdown` prints the same content for people to read. The Markdown layout is not a
@@ -16,28 +17,30 @@ stable interface; use the JSON for tools.
 | `app` | object | Which app was scanned; see below |
 | `findings` | list | SDKs from the registry found in the app; see below |
 | `settings` | list | Known settings of the SDKs found, and what the app sets; see below |
-| `age_signals` | list | Platform age-signal libraries (Google Play Age Signals) and whether each was found |
-| `permissions` | list | Permissions the app asks for: `name`, and `max_sdk` (only asked up to this API level) or `null` |
+| `age_signals` | list | Platform age-signal APIs (Google Play Age Signals, Apple Declared Age Range) and whether each was found; see below |
+| `permissions` | list | Permissions the app asks for: `name`, and `max_sdk` (only asked up to this API level) or `null`. On iOS, the Info.plist usage-description keys (`NSCameraUsageDescription`...), with `max_sdk` `null` |
 | `data_reach` | object | Kinds of personal data the app can reach; see below |
 | `queries` | list | Packages and providers the app asks to see in `<queries>`, as evidence items |
+| `privacy_manifests` | list | iOS privacy manifests (`PrivacyInfo.xcprivacy`) and who each speaks for; see below. Empty on Android. Added within version 1 |
+| `entitlements` | list | iOS entitlements from the main binary's code signature, as evidence items (`value` the key, `detail` the value). Empty on Android or when the binary is unsigned. Added within version 1 |
 | `unmatched` | object | Things that look like third-party code but are not in the registry; see below |
 | `unreadable` | list of strings | Parts of the app that could not be read, each with the reason |
-| `notes` | list of strings | Other things that affect the result (renamed code, Flutter or React Native code not read yet) |
-| `stats` | object | Counts: `dex_files`, `classes`, `packages`, `renamed_classes`, `manifest_components`, `native_libraries`, `version_files` |
+| `notes` | list of strings | Other things that affect the result (renamed code, Flutter or React Native code not read yet, no arm64 slice, how static iOS SDKs are found) |
+| `stats` | object | Counts. Android: `dex_files`, `classes`, `packages`, `renamed_classes`, `manifest_components`, `native_libraries`, `version_files`. iOS: `binaries`, `encrypted_binaries`, `frameworks`, `resource_bundles`, `privacy_manifests`, `objc_classes`, `objc_classes_imported`, `linked_libraries`, `usage_descriptions` |
 | `limits` | string | The limits of the scan, in plain words. Every output carries it |
 
 ## `app`
 
 | Field | Type | Meaning |
 |---|---|---|
-| `platform` | string | `android` (later also `ios`) |
+| `platform` | string | `android` or `ios` |
 | `id` | string | The package name (Android) or bundle id (iOS) |
 | `version_name` | string or null | The version shown to users |
 | `version_code` | string or null | The internal version number |
-| `input_kind` | string | `apk`, `apk_set` (a base APK and its splits), `aab` |
+| `input_kind` | string | `apk`, `apk_set` (a base APK and its splits), `aab`, `ipa`, `ios_app` (a .app folder) |
 | `files` | list of strings | The file names scanned (names only, never full paths) |
 | `partial` | boolean | `true` when only part of the app was given, for example a split APK without its base |
-| `own_namespaces` | list of strings | Package roots treated as the app's own code, from its package name, application class and launcher activities |
+| `own_namespaces` | list of strings | Android: package roots treated as the app's own code, from its package name, application class and launcher activities. iOS: the bundle id, the module names of the app's and its extensions' executables, and frameworks whose bundle id starts with the app's (`com.example` for `com.example.app`) |
 
 ## `findings[]`
 
@@ -46,14 +49,36 @@ stable interface; use the JSON for tools.
 | `sdk_id` | string | The registry id |
 | `name` | string | The SDK's name |
 | `category` | string | `ads`, `analytics`, `attribution`, `push`, `crash`, `auth`, `payments`, `social`, `platform` or `other` |
-| `version` | string or null | The version, from the SDK's version files; `null` when unknown |
+| `version` | string or null | The version, from the SDK's version files (Android) or its framework's Info.plist `CFBundleShortVersionString` (iOS; the framework the registry lists first wins); `null` when unknown |
 | `version_source` | string or null | The file the version was read from |
 | `confidence` | string | `high`, `medium` or `low` (REQUIREMENTS.md section 7) |
 | `owner_known` | boolean | `false` while the registry has no owner facts for this SDK |
+| `ownership` | object | The registry's owner facts for this SDK; see below. Added within version 1 |
 | `evidence` | list | What was seen; see below |
 
-Owner facts, parent chains and countries are added to the output by the `origin` report
-(phase 3). They are not part of schema version 1.
+### `findings[].ownership`
+
+Added to schema version 1 without breaking it: older readers can ignore it. All lists are empty
+when `owner_known` is `false`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `owners` | list of strings | Values of the current `owner` facts, without repeats. Several when the publishing company depends on the region |
+| `ultimate_parents` | list of strings | Values of the current `ultimate_parent` facts |
+| `countries` | list of strings | Country codes from the current `country_incorporation` and `country_hq` facts |
+| `sources_disagree` | boolean | `true` when some facts are marked as disagreeing; both sides are in `facts` |
+| `facts` | list | Every owner fact, history included, in registry order; see below |
+
+Each fact has the registry's fields: `field` (`owner`, `parent`, `ultimate_parent`,
+`country_incorporation`, `country_hq`, `ownership_percent`, `lei`), `value`, `statement`,
+`source_url`, `source_type`, `retrieved` (YYYY-MM-DD) and `confidence`; and these, `null` or
+empty when unused: `id`, `scope` (the entity or region the fact is about), `control_type`
+(`equity`, `contractual_vie`, `unknown`), `lei_status` (as GLEIF gives it, for example
+`lapsed`), `valid_from`, `valid_to`, `conflicts_with` (ids of facts that disagree), `note`.
+`historical` is `true` when the fact has a `valid_to`: it is kept for the record and left out
+of the summary lists. `disputed` is `true` when the fact is on either side of a disagreement.
+
+The `origin` report (phase 3) adds countries-of-concern checks on top of these facts.
 
 ### Evidence items
 
@@ -61,7 +86,7 @@ Used in `findings[].evidence` and `queries`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `kind` | string | `class_prefix`, `manifest_component`, `meta_data`, `native_lib`, `version_file`, `manifest_query` (and for later platforms `framework_bundle`, `objc_class`, `privacy_manifest`, `lockfile`, `string`) |
+| `kind` | string | Android: `class_prefix`, `manifest_component`, `meta_data`, `native_lib`, `version_file`, `manifest_query`. iOS: `framework_bundle`, `objc_class`, `swift_module`, `linked_library`, `entitlement`. Later: `privacy_manifest`, `lockfile`, `string` |
 | `value` | string | What was seen: a registry package prefix, a component class, a `<meta-data>` name, a library or file name |
 | `location` | string | Where: `classes2.dex`, `AndroidManifest.xml <application>`, `lib/arm64-v8a/libfoo.so`. With several input files, the file name comes first: `split.apk!lib/...` |
 | `detail` | string or null | Extra facts: the version a version file names, a `<meta-data>` value, `"412 classes in 37 packages"` for a package match, the ABIs of a native library |
@@ -70,6 +95,31 @@ How code matches: a package matches a registry prefix only on a package boundary
 (`com.facebook.ads` matches `com.facebook.ads.internal`, not `com.facebook.adsx`), and each
 package counts for the most specific prefix only. One `class_prefix` item sums all packages
 under one prefix.
+
+On iOS:
+
+- `framework_bundle`: an embedded framework (`value` is its name without `.framework`,
+  `location` its folder, `detail` its bundle id and version), a loose `.dylib` in `Frameworks/`,
+  or a resource bundle (`value` is the file name, `GoogleMobileAdsResources.bundle`). A resource
+  bundle matches the registry's `ios_bundles`, or a registry framework `X` as `X.bundle`,
+  `X_<target>.bundle`, `X_Privacy.bundle` or `XResources.bundle`.
+- `linked_library`: a library a binary links (`LC_LOAD_DYLIB` and its weak, lazy, upward and
+  re-export forms); `value` is the framework or library name, `detail` the install name and
+  `(weak)` for a weak link.
+- `objc_class`: one item per registry class prefix; `detail` counts the classes defined in the
+  binaries' class-name sections and those referenced through imported `_OBJC_CLASS_$_` symbols.
+  A prefix matches only at a word boundary (`GAD` matches `GADBannerView`, not `GADget`), and
+  each class counts for the longest matching prefix.
+- `swift_module`: a Swift module named by the mangled Swift class names a binary defines
+  (`_TtC12FBSDKCoreKit...`), matched against the registry's framework names.
+
+A privacy manifest is not a separate evidence item (it is part of the bundle already counted);
+the `detail` of its bundle says "with a privacy manifest", and `privacy_manifests` lists what
+it declares. The `privacy_manifest` kind is kept for later inputs.
+
+Class names and Swift modules are not read from binaries encrypted by the App Store: that part
+is ciphertext. Such binaries are listed in `unreadable`; their load commands, imported symbols
+and code signature are still read.
 
 ## `settings[]`
 
@@ -96,20 +146,55 @@ One item per known setting (from the registry) of each SDK found.
 - `not_visible`: made in code, which a manifest check cannot see (see `doc_url`);
 - `not_checked`: a kind of setting sdklens does not check yet.
 
+On iOS, a setting whose `where` starts with `Info.plist` is checked against the app's
+Info.plist top-level values the same way as a `<meta-data>` entry on Android.
+
 ## `data_reach`
 
 | Field | Type | Meaning |
 |---|---|---|
-| `note` | string | Why data reach is given for the whole app |
-| `categories` | list | One item per kind of data the app's permissions reach |
+| `note` | string | Where the data reach comes from, and what can and cannot be attributed |
+| `categories` | list | One item per kind of data the app's permissions reach, and (iOS) per kind of data each privacy manifest declares |
 
 Each category has `category` (an id such as `location_precise`), `label`, `permissions` (the
-names that give it), `attributed_to` (`"app"`) and `sources` (the pages that define the
-permissions). The mapping is in `src/sdklens/core/data/data_reach.toml`.
+names that give it), `attributed_to` and `sources` (the pages that define the permissions or
+data types). Added within version 1: `basis` (`permission`, `usage_description` or
+`privacy_manifest`), `declared_types` (the privacy-manifest data types, else empty) and
+`declared_in` (the manifest's path, else `null`). The mapping is in
+`src/sdklens/core/data/data_reach.toml`.
 
-`attributed_to` is always `"app"` in version 1: the build merges every library's permissions
-into one manifest, so the finished app does not show which SDK asked for which permission.
-"Can reach" never means "sends".
+For permissions and usage descriptions, `attributed_to` is `"app"`: the build merges every
+library's permissions into one manifest (Android) and there is one Info.plist (iOS), so the
+finished app does not show which SDK asked for which permission. For a privacy-manifest entry,
+`attributed_to` is the SDK id when the manifest lives inside that SDK's bundle (the SDK's own
+declaration), `"app"` for the app's own bundles, or `"bundle:<path>"` for a third-party bundle
+the registry does not know. "Can reach" never means "sends".
+
+## `age_signals[]`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `sdk_id` | string | The registry id (`google_play_age_signals`) or the platform API id (`apple_declared_age_range`) |
+| `name` | string | Its name |
+| `found` | boolean | Whether the app uses it |
+| `kind` | string | `sdk` (a library found like any SDK) or `platform_api` (an operating-system API, seen through the system framework the app links or the entitlement it is signed with). Added within version 1 |
+| `evidence` | list | For `platform_api`: the evidence items behind `found` (`linked_library` `DeclaredAgeRange`, `entitlement` `com.apple.developer.declared-age-range`). Added within version 1 |
+
+## `privacy_manifests[]` (iOS)
+
+One item per `PrivacyInfo.xcprivacy` in the app, its frameworks, extensions and resource
+bundles.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `location` | string | The file's path in the app |
+| `bundle` | string | The bundle it belongs to (`""` for the app). A manifest anywhere inside a framework belongs to the framework; one in a resource bundle at the top of the app or an extension belongs to that resource bundle (how static SDKs ship theirs) |
+| `attributed_to` | string | As in `data_reach`: an SDK id, `"app"`, or `"bundle:<path>"` |
+| `tracking` | boolean or null | `NSPrivacyTracking`; `null` when not stated |
+| `tracking_domains` | list of strings | `NSPrivacyTrackingDomains` |
+| `collected` | list | `NSPrivacyCollectedDataTypes`: `type`, `linked`, `tracking` (booleans or `null`), `purposes` |
+| `accessed_apis` | list | `NSPrivacyAccessedAPITypes`: `type`, `reasons` |
+| `error` | string or null | Why the file could not be read; the other fields are then empty |
 
 ## `unmatched`
 
@@ -120,6 +205,7 @@ Leads for growing the registry. These are not findings.
 | `package_roots` | list | Code package roots that are not the app's own, not platform code (`android`, `androidx`, `kotlin`...), not renamed by a shrinker, and not matched by the registry. Each has `root`, `classes`, `packages`, `locations`; largest first |
 | `version_files` | list | Library version files not matched by the registry (platform libraries left out): `file`, `location`, `version` |
 | `native_libraries` | list | Native libraries not matched by the registry: `name`, `location`, `detail` |
+| `bundles` | list | iOS: framework and resource bundles, loose dylibs and Swift modules that are not the app's own and not matched by the registry, as evidence items. Added within version 1 |
 
 A root has two segments (`io.sentry`), plus one more while it is a namespace shared by many
 libraries (`com.google.android.gms.common`, `io.github.alice`). The lists are in
@@ -131,7 +217,8 @@ libraries (`com.google.android.gms.common`, `io.github.alice`). The lists are in
 |---|---|
 | 0 | The scan ran (whether or not SDKs were found) |
 | 2 | Usage error: bad arguments, a file that does not exist, an input kind sdklens does not read yet, or a registry with errors |
-| 3 | The app could not be read (not a zip, no manifest, corrupt manifest) |
+| 3 | The app could not be read (not a zip, no manifest or Info.plist, corrupt manifest) |
 
-A part of the app that cannot be read (for example one malformed DEX file) does not stop the
-scan: it is listed in `unreadable` and the exit code stays 0.
+A part of the app that cannot be read (for example one malformed DEX file, or an iOS binary
+encrypted by the App Store) does not stop the scan: it is listed in `unreadable` and the exit
+code stays 0. The Markdown output lists these first.

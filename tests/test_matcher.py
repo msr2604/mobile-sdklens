@@ -287,11 +287,21 @@ def test_data_reach_is_app_level() -> None:
 
 def test_data_reach_mapping_is_well_formed() -> None:
     seen: set[str] = set()
+    keys: set[str] = set()
+    collected: set[str] = set()
     for category in categories():
-        assert category.sources and all(s.startswith("https://") for s in category.sources)
-        assert category.permissions or category.prefixes
+        assert all(s.startswith("https://") for s in category.sources + category.ios_sources)
+        assert bool(category.sources) == bool(category.permissions or category.prefixes)
+        assert bool(category.ios_sources) == bool(category.ios_keys)
+        assert category.permissions or category.prefixes or category.ios_collected
         assert not category.permissions & seen, f"{category.id} repeats a permission"
+        assert not category.ios_keys & keys, f"{category.id} repeats an iOS key"
+        assert not category.ios_collected & collected, f"{category.id} repeats a data type"
         seen |= category.permissions
+        keys |= category.ios_keys
+        collected |= category.ios_collected
+    assert len(collected) == 35  # every NSPrivacyCollectedDataType Apple lists
+    assert all(k.startswith("NS") and k.endswith("UsageDescription") for k in keys)
     assert data_reach([]) == ()
 
 

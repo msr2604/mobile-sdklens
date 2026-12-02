@@ -17,11 +17,14 @@ from urllib.parse import urlparse
 
 from sdklens.registry.schema import (
     CATEGORIES,
+    CONTROL_FIELDS,
     COUNTRY_FIELDS,
     LOCKFILE_ECOSYSTEMS,
     SIGNAL_FIELDS,
+    ControlType,
     FactConfidence,
     FactField,
+    LeiStatus,
     Platform,
     SourceType,
 )
@@ -43,6 +46,15 @@ _FACT_KEYS = {
     "source_type",
     "retrieved",
     "confidence",
+    # optional
+    "id",
+    "scope",
+    "control_type",
+    "lei_status",
+    "valid_from",
+    "valid_to",
+    "conflicts_with",
+    "note",
 }
 _LIST_KEYS = {
     "id",
@@ -124,16 +136,21 @@ class _Collector:
             return None
         return value
 
-    def retrieved(self, file: str, where: str, table: dict[str, Any]) -> None:
-        value = table.get("retrieved")
+    def day(self, file: str, where: str, table: dict[str, Any], key: str) -> date | None:
+        value = table.get(key)
         if isinstance(value, str):
             try:
                 value = date.fromisoformat(value)
             except ValueError:
-                self.error(file, f"{where}: 'retrieved' must be a date (YYYY-MM-DD)")
-                return
+                value = None
         if not isinstance(value, date):
-            self.error(file, f"{where}: 'retrieved' must be a date (YYYY-MM-DD)")
+            self.error(file, f"{where}: '{key}' must be a date (YYYY-MM-DD)")
+            return None
+        return value
+
+    def retrieved(self, file: str, where: str, table: dict[str, Any]) -> None:
+        value = self.day(file, where, table, "retrieved")
+        if value is None:
             return
         if value > self.today:
             self.error(file, f"{where}: 'retrieved' {value} is in the future")
@@ -213,6 +230,47 @@ def _countries(root: Path, out: _Collector) -> set[str]:
     return codes
 
 
+def _optional_fact_keys(
+    file: str,
+    where: str,
+    fact: dict[str, Any],
+    field: str | None,
+    fact_ids: set[str],
+    out: _Collector,
+) -> None:
+    """Checks a fact's optional keys: scope, note, control_type, lei_status, dates, conflicts."""
+    for key in ("scope", "note"):
+        if key in fact:
+            out.text(file, where, fact, key)
+    if "control_type" in fact:
+        out.choice(file, where, fact, "control_type", {c.value for c in ControlType})
+        if field is not None and field not in {f.value for f in CONTROL_FIELDS}:
+            out.error(file, f"{where}: 'control_type' is only for parent and ultimate_parent facts")
+    if "lei_status" in fact:
+        out.choice(file, where, fact, "lei_status", {s.value for s in LeiStatus})
+        if field is not None and field != FactField.LEI:
+            out.error(file, f"{where}: 'lei_status' is only for lei facts")
+    valid_from = out.day(file, where, fact, "valid_from") if "valid_from" in fact else None
+    valid_to = out.day(file, where, fact, "valid_to") if "valid_to" in fact else None
+    if valid_from is not None and valid_to is not None and valid_to < valid_from:
+        out.error(file, f"{where}: 'valid_to' {valid_to} is before 'valid_from' {valid_from}")
+    if "conflicts_with" not in fact:
+        return
+    others = fact["conflicts_with"]
+    if (
+        not isinstance(others, list)
+        or not others
+        or not all(isinstance(o, str) and o.strip() for o in others)
+    ):
+        out.error(file, f"{where}: 'conflicts_with' must be a non-empty list of fact ids")
+        return
+    for other in others:
+        if other == fact.get("id"):
+            out.error(file, f"{where}: 'conflicts_with' names the fact itself")
+        elif other not in fact_ids:
+            out.error(file, f"{where}: 'conflicts_with' names {other!r}, which is no fact's id")
+
+
 def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector) -> str | None:
     """Checks one SDK file and returns its id."""
     file = f"{SDKS_DIR}/{path.name}"
@@ -274,7 +332,19 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
         out.url(file, where, setting, "doc_url")
 
     has_owner = False
-    for index, fact in enumerate(_tables(file, "facts", data.get("facts"), out)):
+    facts = _tables(file, "facts", data.get("facts"), out)
+    fact_ids: set[str] = set()
+    for index, fact in enumerate(facts):
+        fact_id = fact.get("id")
+        if fact_id is None:
+            continue
+        if not isinstance(fact_id, str) or not _ID.match(fact_id):
+            out.error(file, f"facts[{index}]: id {fact_id!r} must be lower case, digits and _")
+        elif fact_id in fact_ids:
+            out.error(file, f"facts[{index}]: fact id {fact_id!r} is used twice")
+        else:
+            fact_ids.add(fact_id)
+    for index, fact in enumerate(facts):
         where = f"facts[{index}]"
         out.unknown_keys(file, where, fact, _FACT_KEYS)
         field = out.choice(file, where, fact, "field", {f.value for f in FactField})
@@ -284,6 +354,7 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
         out.choice(file, where, fact, "source_type", {s.value for s in SourceType})
         out.choice(file, where, fact, "confidence", {c.value for c in FactConfidence})
         out.retrieved(file, where, fact)
+        _optional_fact_keys(file, where, fact, field, fact_ids, out)
         if field == FactField.OWNER:
             has_owner = True
         if (

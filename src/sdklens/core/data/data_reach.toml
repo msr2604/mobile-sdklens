@@ -5,42 +5,73 @@
 #
 # `permissions` are exact names. `prefixes` match any permission that starts with the text.
 # Each entry links the official page that defines the permissions.
+#
+# iOS: `ios_keys` are Info.plist usage-description keys (an app must have one to ask for the
+# permission), with `ios_sources` linking Apple's page for the key. iOS gives precise location
+# unless the user turns it off, so the location keys map to precise location.
+# `ios_collected` are the data types an iOS privacy manifest can declare
+# (NSPrivacyCollectedDataTypes): these are what a bundle says it collects, not a permission.
 
 [[category]]
 id = "location_precise"
 label = "Precise location"
 permissions = ["android.permission.ACCESS_FINE_LOCATION"]
 sources = ["https://developer.android.com/reference/android/Manifest.permission#ACCESS_FINE_LOCATION"]
+ios_keys = ["NSLocationWhenInUseUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nslocationwheninuseusagedescription",
+]
+ios_collected = ["NSPrivacyCollectedDataTypePreciseLocation"]
 
 [[category]]
 id = "location_approximate"
 label = "Approximate location"
 permissions = ["android.permission.ACCESS_COARSE_LOCATION"]
 sources = ["https://developer.android.com/reference/android/Manifest.permission#ACCESS_COARSE_LOCATION"]
+ios_collected = ["NSPrivacyCollectedDataTypeCoarseLocation"]
 
 [[category]]
 id = "location_background"
 label = "Location while the app is in the background"
 permissions = ["android.permission.ACCESS_BACKGROUND_LOCATION"]
 sources = ["https://developer.android.com/reference/android/Manifest.permission#ACCESS_BACKGROUND_LOCATION"]
+ios_keys = ["NSLocationAlwaysAndWhenInUseUsageDescription", "NSLocationAlwaysUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nslocationalwaysandwheninuseusagedescription",
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nslocationalwaysusagedescription",
+]
 
 [[category]]
 id = "contacts"
 label = "Contacts"
 permissions = ["android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS"]
 sources = ["https://developer.android.com/reference/android/Manifest.permission#READ_CONTACTS"]
+ios_keys = ["NSContactsUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nscontactsusagedescription",
+]
+ios_collected = ["NSPrivacyCollectedDataTypeContacts"]
 
 [[category]]
 id = "camera"
 label = "Camera"
 permissions = ["android.permission.CAMERA"]
 sources = ["https://developer.android.com/reference/android/Manifest.permission#CAMERA"]
+ios_keys = ["NSCameraUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nscamerausagedescription",
+]
 
 [[category]]
 id = "microphone"
 label = "Microphone"
 permissions = ["android.permission.RECORD_AUDIO"]
 sources = ["https://developer.android.com/reference/android/Manifest.permission#RECORD_AUDIO"]
+ios_keys = ["NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nsmicrophoneusagedescription",
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nsspeechrecognitionusagedescription",
+]
 
 [[category]]
 id = "phone_device_ids"
@@ -54,6 +85,7 @@ sources = [
     "https://developer.android.com/reference/android/Manifest.permission#READ_PHONE_STATE",
     "https://developer.android.com/reference/android/Manifest.permission#READ_PHONE_NUMBERS",
 ]
+ios_collected = ["NSPrivacyCollectedDataTypeDeviceID"]
 
 [[category]]
 id = "call_log"
@@ -66,6 +98,11 @@ id = "calendar"
 label = "Calendar"
 permissions = ["android.permission.READ_CALENDAR", "android.permission.WRITE_CALENDAR"]
 sources = ["https://developer.android.com/reference/android/Manifest.permission#READ_CALENDAR"]
+ios_keys = ["NSCalendarsUsageDescription", "NSCalendarsFullAccessUsageDescription", "NSCalendarsWriteOnlyAccessUsageDescription", "NSRemindersUsageDescription", "NSRemindersFullAccessUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nscalendarsusagedescription",
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nscalendarsfullaccessusagedescription",
+]
 
 [[category]]
 id = "sms"
@@ -91,12 +128,23 @@ sources = [
     "https://developer.android.com/reference/android/Manifest.permission#BODY_SENSORS",
     "https://developer.android.com/health-and-fitness/guides/health-connect/plan/data-types",
 ]
+ios_keys = ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription", "NSHealthClinicalHealthRecordsShareUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nshealthshareusagedescription",
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nshealthupdateusagedescription",
+]
+ios_collected = ["NSPrivacyCollectedDataTypeHealth"]
 
 [[category]]
 id = "physical_activity"
 label = "Physical activity"
 permissions = ["android.permission.ACTIVITY_RECOGNITION"]
 sources = ["https://developer.android.com/reference/android/Manifest.permission#ACTIVITY_RECOGNITION"]
+ios_keys = ["NSMotionUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nsmotionusagedescription",
+]
+ios_collected = ["NSPrivacyCollectedDataTypeFitness"]
 
 [[category]]
 id = "nearby_devices"
@@ -113,6 +161,11 @@ permissions = [
 sources = [
     "https://developer.android.com/reference/android/Manifest.permission#BLUETOOTH_SCAN",
     "https://developer.android.com/reference/android/Manifest.permission#NEARBY_WIFI_DEVICES",
+]
+ios_keys = ["NSBluetoothAlwaysUsageDescription", "NSBluetoothPeripheralUsageDescription", "NSLocalNetworkUsageDescription", "NSNearbyInteractionUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nsbluetoothalwaysusagedescription",
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nsbluetoothperipheralusagedescription",
 ]
 
 [[category]]
@@ -133,6 +186,12 @@ sources = [
     "https://developer.android.com/reference/android/Manifest.permission#READ_MEDIA_IMAGES",
     "https://developer.android.com/reference/android/Manifest.permission#ACCESS_MEDIA_LOCATION",
 ]
+ios_keys = ["NSPhotoLibraryUsageDescription", "NSPhotoLibraryAddUsageDescription", "NSAppleMusicUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nsphotolibraryusagedescription",
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nsphotolibraryaddusagedescription",
+]
+ios_collected = ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeAudioData"]
 
 [[category]]
 id = "accounts"
@@ -148,8 +207,76 @@ sources = ["https://developer.android.com/reference/android/Manifest.permission#
 
 [[category]]
 id = "advertising_id"
-label = "Advertising ID"
+label = "Advertising ID and cross-app tracking"
 permissions = ["com.google.android.gms.permission.AD_ID"]
 sources = [
     "https://developers.google.com/android/reference/com/google/android/gms/ads/identifier/AdvertisingIdClient.Info",
 ]
+ios_keys = ["NSUserTrackingUsageDescription"]
+ios_sources = [
+    "https://developer.apple.com/documentation/bundleresources/information-property-list/nsusertrackingusagedescription",
+]
+
+# Categories below have no Android permission: they come only from the data types an iOS privacy
+# manifest declares (NSPrivacyCollectedDataTypes). Apple lists every data type at
+# https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacycollecteddatatypes/nsprivacycollecteddatatype
+
+[[category]]
+id = "contact_info"
+label = "Contact details (name, email, phone, address)"
+ios_collected = ["NSPrivacyCollectedDataTypeName", "NSPrivacyCollectedDataTypeEmailAddress", "NSPrivacyCollectedDataTypePhoneNumber", "NSPrivacyCollectedDataTypePhysicalAddress", "NSPrivacyCollectedDataTypeOtherUserContactInfo"]
+
+[[category]]
+id = "financial"
+label = "Payment and financial information"
+ios_collected = ["NSPrivacyCollectedDataTypePaymentInfo", "NSPrivacyCollectedDataTypeCreditInfo", "NSPrivacyCollectedDataTypeOtherFinancialInfo"]
+
+[[category]]
+id = "sensitive_info"
+label = "Sensitive information (as Apple defines it)"
+ios_collected = ["NSPrivacyCollectedDataTypeSensitiveInfo"]
+
+[[category]]
+id = "user_content"
+label = "Messages and other user content"
+ios_collected = ["NSPrivacyCollectedDataTypeEmailsOrTextMessages", "NSPrivacyCollectedDataTypeGameplayContent", "NSPrivacyCollectedDataTypeCustomerSupport", "NSPrivacyCollectedDataTypeOtherUserContent"]
+
+[[category]]
+id = "browsing_search_history"
+label = "Browsing and search history"
+ios_collected = ["NSPrivacyCollectedDataTypeBrowsingHistory", "NSPrivacyCollectedDataTypeSearchHistory"]
+
+[[category]]
+id = "user_id"
+label = "User ID"
+ios_collected = ["NSPrivacyCollectedDataTypeUserID"]
+
+[[category]]
+id = "purchases"
+label = "Purchase history"
+ios_collected = ["NSPrivacyCollectedDataTypePurchaseHistory"]
+
+[[category]]
+id = "usage_data"
+label = "Product interaction, advertising and other usage data"
+ios_collected = ["NSPrivacyCollectedDataTypeProductInteraction", "NSPrivacyCollectedDataTypeAdvertisingData", "NSPrivacyCollectedDataTypeOtherUsageData"]
+
+[[category]]
+id = "diagnostics"
+label = "Crash, performance and other diagnostic data"
+ios_collected = ["NSPrivacyCollectedDataTypeCrashData", "NSPrivacyCollectedDataTypePerformanceData", "NSPrivacyCollectedDataTypeOtherDiagnosticData"]
+
+[[category]]
+id = "surroundings"
+label = "Surroundings (environment scanning)"
+ios_collected = ["NSPrivacyCollectedDataTypeEnvironmentScanning"]
+
+[[category]]
+id = "body"
+label = "Body (hand and head movement)"
+ios_collected = ["NSPrivacyCollectedDataTypeHands", "NSPrivacyCollectedDataTypeHead"]
+
+[[category]]
+id = "other_data"
+label = "Other data types"
+ios_collected = ["NSPrivacyCollectedDataTypeOtherDataTypes"]

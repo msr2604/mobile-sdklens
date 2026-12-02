@@ -45,6 +45,10 @@ needs.
 
 ## Phase 2: iOS
 
+Status: 2.1 to 2.5 built (`platforms/ios`): readytoship opens the app; a small guarded Mach-O
+reader adds load commands, the encryption check, Objective-C class names and code-signature
+entitlements. Registry iOS signals are proposed in `registry/proposed_ios_signals.toml`.
+
 | # | Step | Signals |
 |---|---|---|
 | 2.1 | Load IPA/.app via readytoship; **encryption check** (`LC_ENCRYPTION_INFO`); say what could not be read | Encrypted or not |

@@ -2,7 +2,6 @@ id = "firebase_analytics"
 name = "Google Analytics for Firebase"
 category = "analytics"
 platforms = ["android", "ios"]
-owner_unknown = true  # owner facts are researched separately
 
 # Version files: sdklens derives them from the maven: names below (<artifact>.properties at the
 # APK root, as Google libraries ship them, and META-INF/<group>_<artifact>.version).
@@ -53,3 +52,105 @@ where = "manifest meta-data in <application>"
 key = "google_analytics_default_allow_ad_personalization_signals"
 safe_value = "false"
 doc_url = "https://firebase.google.com/docs/analytics/android/configure-data-collection"
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in ../README.md.
+
+[[facts]]
+field = "owner"
+value = "Google LLC"
+statement = "Google's consumer Terms of Service state that Google services are provided by, and you are contracting with, Google LLC, organized under the laws of the State of Delaware, USA."
+source_url = "https://policies.google.com/terms?hl=en&gl=us"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Google LLC"
+statement = "The Google Analytics Terms of Service (US version, which now cover former Google Analytics for Firebase properties) are entered into by Google LLC."
+source_url = "https://marketingplatform.google.com/about/analytics/terms/us/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "7ZW8QJWVPR4P1J1KQY45"
+statement = "GLEIF lists LEI 7ZW8QJWVPR4P1J1KQY45 for GOOGLE LLC, jurisdiction US-DE, status ISSUED."
+scope = "Google LLC"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Alphabet Inc."
+statement = "GLEIF reports ALPHABET INC. (LEI 5493006MHB84DD0ZWV18) as the direct parent of GOOGLE LLC."
+scope = "Google LLC"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Alphabet Inc."
+statement = "GLEIF reports ALPHABET INC. (LEI 5493006MHB84DD0ZWV18) as the ultimate parent of GOOGLE LLC."
+scope = "Google LLC"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Alphabet Inc."
+statement = "Alphabet's 10-K for FY2025, Exhibit 21.01, lists Google LLC (Delaware) as a subsidiary of Alphabet Inc."
+scope = "Google LLC"
+source_url = "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/googexhibit2101q42025.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Google LLC is registered in Delaware, USA (jurisdiction US-DE) per its GLEIF LEI record."
+scope = "Google LLC (Delaware)"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Google's Terms of Service give Google LLC's address as 1600 Amphitheatre Parkway, Mountain View, California 94043, USA."
+scope = "Google LLC"
+source_url = "https://policies.google.com/terms?hl=en&gl=us"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "5493006MHB84DD0ZWV18"
+statement = "GLEIF lists LEI 5493006MHB84DD0ZWV18 for ALPHABET INC., jurisdiction US-DE, headquarters Mountain View, US."
+scope = "Alphabet Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Alphabet Inc. is registered in Delaware (US-DE) with headquarters in Mountain View, US, per its GLEIF record and SEC EDGAR profile."
+scope = "Alphabet Inc., ultimate parent (Delaware)"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+confidence = "high"

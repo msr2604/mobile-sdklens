@@ -16,6 +16,7 @@ from sdklens.core import (
 )
 from sdklens.inputs import binary
 from sdklens.platforms.android import AndroidExtractor
+from sdklens.platforms.ios import IosExtractor
 from sdklens.registry import RegistryError, default_root, load
 from sdklens.registry import command as registry_command
 from sdklens.reports.scan import render_json, render_markdown
@@ -27,7 +28,7 @@ UNREADABLE = 3  # the app could not be read
 
 def extractors() -> ExtractorTable:
     """Every platform extractor sdklens has. New platforms register here."""
-    return ExtractorTable([AndroidExtractor()])
+    return ExtractorTable([AndroidExtractor(), IosExtractor()])
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -40,8 +41,8 @@ def _parser() -> argparse.ArgumentParser:
     scan = sub.add_parser(
         "scan",
         help="scan a finished app",
-        description="Scan an APK, an App Bundle (.aab), or a base APK with its split APKs "
-        "(as several files or one folder).",
+        description="Scan an APK, an App Bundle (.aab), a base APK with its split APKs "
+        "(as several files or one folder), an iOS .ipa or a .app folder.",
     )
     scan.add_argument("paths", nargs="+", type=Path, metavar="PATH", help="the app to scan")
     scan.add_argument(

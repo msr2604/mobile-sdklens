@@ -9,11 +9,13 @@ from typing import Any
 
 from sdklens.registry.schema import (
     SIGNAL_FIELDS,
+    ControlType,
     Country,
     CountryList,
     Fact,
     FactConfidence,
     FactField,
+    LeiStatus,
     Platform,
     Registry,
     Sdk,
@@ -45,6 +47,32 @@ def _date(value: object) -> date:
     return value if isinstance(value, date) else date.fromisoformat(str(value))
 
 
+def _optional_date(value: object) -> date | None:
+    return None if value is None else _date(value)
+
+
+def _fact(f: dict[str, Any]) -> Fact:
+    control = f.get("control_type")
+    lei_status = f.get("lei_status")
+    return Fact(
+        field=FactField(f["field"]),
+        value=f["value"],
+        statement=f["statement"],
+        source_url=f["source_url"],
+        source_type=SourceType(f["source_type"]),
+        retrieved=_date(f["retrieved"]),
+        confidence=FactConfidence(f["confidence"]),
+        id=f.get("id"),
+        scope=f.get("scope"),
+        control_type=ControlType(control) if control is not None else None,
+        lei_status=LeiStatus(lei_status) if lei_status is not None else None,
+        valid_from=_optional_date(f.get("valid_from")),
+        valid_to=_optional_date(f.get("valid_to")),
+        conflicts_with=tuple(f.get("conflicts_with", ())),
+        note=f.get("note"),
+    )
+
+
 def _toml(path: Path) -> dict[str, Any]:
     with path.open("rb") as handle:
         return tomllib.load(handle)
@@ -64,18 +92,7 @@ def _sdk(data: dict[str, Any]) -> Sdk:
         )
         for s in data.get("settings", ())
     )
-    facts = tuple(
-        Fact(
-            field=FactField(f["field"]),
-            value=f["value"],
-            statement=f["statement"],
-            source_url=f["source_url"],
-            source_type=SourceType(f["source_type"]),
-            retrieved=_date(f["retrieved"]),
-            confidence=FactConfidence(f["confidence"]),
-        )
-        for f in data.get("facts", ())
-    )
+    facts = tuple(_fact(f) for f in data.get("facts", ()))
     return Sdk(
         id=data["id"],
         name=data["name"],

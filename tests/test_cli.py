@@ -87,6 +87,8 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         "permissions",
         "data_reach",
         "queries",
+        "privacy_manifests",
+        "entitlements",
         "unmatched",
         "unreadable",
         "notes",
@@ -99,7 +101,16 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert found["google_mobile_ads"]["confidence"] == "high"
     assert found["google_mobile_ads"]["version"] is None  # play-services-ads-lite is not named
     assert found["firebase_analytics"]["version"] == "22.1.2"
-    assert found["firebase_analytics"]["owner_known"] is False
+    assert found["firebase_analytics"]["owner_known"] is True
+    owned = found["firebase_analytics"]["ownership"]
+    assert owned["owners"] == ["Google LLC"]
+    assert owned["ultimate_parents"] == ["Alphabet Inc."]
+    assert owned["countries"] == ["US"]
+    assert owned["sources_disagree"] is False
+    fact = owned["facts"][0]
+    assert fact["field"] == "owner" and fact["source_url"].startswith("https://")
+    assert fact["retrieved"] == "2026-12-01" and fact["confidence"] == "medium"
+    assert set(fact) >= {"scope", "control_type", "valid_to", "conflicts_with", "disputed"}
     settings = {s["key"]: s["status"] for s in doc["settings"]}
     assert settings["firebase_analytics_collection_enabled"] == "safe"
     assert settings["google_analytics_adid_collection_enabled"] == "not_set"
@@ -107,7 +118,13 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert [r["root"] for r in doc["unmatched"]["package_roots"]] == ["io.sentry"]
     assert [c["category"] for c in doc["data_reach"]["categories"]] == ["location_precise"]
     assert doc["age_signals"] == [
-        {"sdk_id": "google_play_age_signals", "name": "Google Play Age Signals API", "found": False}
+        {
+            "sdk_id": "google_play_age_signals",
+            "name": "Google Play Age Signals API",
+            "found": False,
+            "kind": "sdk",
+            "evidence": [],
+        }
     ]
     assert "not legal advice" in doc["limits"]
 
@@ -118,6 +135,9 @@ def test_scan_markdown_to_file(tmp_path: Path) -> None:
     text = out.read_text()
     assert text.startswith("# sdklens scan: com.example.app")
     assert "| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | unknown | high |" in text
+    assert "- Ultimate parent: Alphabet Inc." in text
+    assert "- Countries named: US" in text
+    assert "Source: https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45" in text
     assert "not visible in the manifest; set in code" in text
     assert "`io.sentry`" in text
 

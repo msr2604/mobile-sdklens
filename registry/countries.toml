@@ -33,6 +33,24 @@ name = "Russia"
 code = "VE"
 name = "Venezuela"
 
+# Countries that registry facts name. Being listed here says nothing about any legal list.
+
+[[country]]
+code = "US"
+name = "United States"
+
+[[country]]
+code = "IE"
+name = "Ireland"
+
+[[country]]
+code = "IL"
+name = "Israel"
+
+[[country]]
+code = "KY"
+name = "Cayman Islands"
+
 [[list]]
 id = "doj_28cfr202_601"
 name = "Countries of concern under the DOJ Data Security Program (28 CFR 202.601)"

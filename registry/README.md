@@ -56,6 +56,18 @@ source_type = "vendor_site"         # official_filing, lei_registry, vendor_site
                                     # news or other
 retrieved = 2026-12-01              # the day the source was read; not in the future
 confidence = "medium"               # high, medium or low
+
+# Optional keys, only when they apply:
+# id = "hq_vendor"                  # names the fact, so another fact can point at it
+# scope = "EEA customers"           # which entity or region the fact is about
+# control_type = "equity"           # parent and ultimate_parent only: equity,
+#                                   # contractual_vie (control by contracts, not shares) or unknown
+# lei_status = "lapsed"             # lei only: issued, lapsed, retired, annulled, merged,
+#                                   # duplicate, pending_transfer or pending_archival (as GLEIF says)
+# valid_from = 2019-01-01           # when the stated relation began, if a source dates it
+# valid_to = 2024-07-15             # when it ended; a fact with valid_to is history, not current
+# conflicts_with = ["hq_news"]      # ids of facts in this file that disagree with this one
+# note = "Not checked in the company registry."   # a caveat, in plain words
 ```
 
 Version files need not be listed when the SDK has `maven:` lockfile names: sdklens derives
@@ -72,15 +84,35 @@ Rules the validator checks:
 - Every SDK has at least one `owner` fact, or `owner_unknown = true`, never both.
 - Every fact has all seven fields, an https link, and a date that is not in the future.
 - `country_incorporation` and `country_hq` values are country codes from `countries.toml`.
+  Put the entity or the state (`Google LLC (Delaware)`) in `scope`, and give one fact per country.
+- Optional keys: `control_type` only on parent and ultimate_parent facts, `lei_status` only on lei
+  facts, `valid_to` not before `valid_from`. Fact ids are unique in a file, and every id in
+  `conflicts_with` must be another fact's id in the same file.
 - Ids are unique and match the file name. Unknown keys are errors, to catch typos.
 
 Fact confidence follows REQUIREMENTS.md section 7: high for an official filing or registry such
 as GLEIF checked within 12 months, medium for the company's own site, low for news or other
 secondary sources.
 
-Write facts as plain statements anyone can check against the source ("registered in X per
-[filing]"), never as labels. A registered address is not proof of control: where they differ,
-record both. Do not copy data from share-alike or non-commercial datasets.
+## How we state ownership
+
+- **Facts, not labels.** Each fact is one sentence anyone can check against its source
+  ("registered in X per [filing]"). We do not call a company "foreign-controlled", "risky" or
+  similar. A registered address is not proof of control.
+- **Percentages as the source gives them.** Say what the number is: share of equity, or of
+  voting power. If no source states a percentage, there is no `ownership_percent` fact.
+- **Say how control works.** Control by shares is `equity`; control by contracts (a variable
+  interest entity, or VIE) is `contractual_vie`. They are not the same.
+- **Say who and where.** When the publishing company depends on the customer's region, record
+  each company with a `scope`.
+- **Sources disagree: show both.** Keep each side as its own fact with its own source, and link
+  them with `conflicts_with`. Reports then say "sources disagree" instead of picking one.
+- **Dated.** Every fact has the day it was read. Former owners stay, with `valid_to`, so the
+  history is visible and never shown as current.
+- **Corrections.** If a fact is wrong or out of date, open an issue on this repository or email
+  the maintainers. We reply with the sources we checked and change the fact if they support it.
+
+Do not copy data from share-alike or non-commercial datasets.
 
 ## countries.toml
 

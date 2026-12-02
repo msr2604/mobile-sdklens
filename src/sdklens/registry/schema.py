@@ -44,6 +44,32 @@ class FactConfidence(StrEnum):
     LOW = "low"
 
 
+class ControlType(StrEnum):
+    """How a parent controls the company below it."""
+
+    EQUITY = "equity"  # it owns shares
+    CONTRACTUAL_VIE = "contractual_vie"  # contracts, not shares (a variable interest entity)
+    UNKNOWN = "unknown"
+
+
+# Facts that may say how control works.
+CONTROL_FIELDS: frozenset[FactField] = frozenset({FactField.PARENT, FactField.ULTIMATE_PARENT})
+
+
+class LeiStatus(StrEnum):
+    """The registration status GLEIF gives an LEI. A lapsed LEI was not renewed: its data is
+    still on record but no longer re-checked."""
+
+    ISSUED = "issued"
+    LAPSED = "lapsed"
+    RETIRED = "retired"
+    ANNULLED = "annulled"
+    MERGED = "merged"
+    DUPLICATE = "duplicate"
+    PENDING_TRANSFER = "pending_transfer"
+    PENDING_ARCHIVAL = "pending_archival"
+
+
 class Platform(StrEnum):
     ANDROID = "android"
     IOS = "ios"
@@ -116,6 +142,19 @@ class Fact:
     source_type: SourceType
     retrieved: date
     confidence: FactConfidence
+    # Optional. `id` names the fact so others can point at it in `conflicts_with`.
+    id: str | None = None
+    scope: str | None = None  # which entity or region the fact is about, when it matters
+    control_type: ControlType | None = None  # parent and ultimate_parent facts only
+    lei_status: LeiStatus | None = None  # lei facts only
+    valid_from: date | None = None  # when the stated relation began, if a source dates it
+    valid_to: date | None = None  # when it ended; a fact with valid_to is history
+    conflicts_with: tuple[str, ...] = ()  # ids of facts in the same file that disagree
+    note: str | None = None  # a caveat, in plain words
+
+    @property
+    def historical(self) -> bool:
+        return self.valid_to is not None
 
 
 @dataclass(frozen=True, slots=True)

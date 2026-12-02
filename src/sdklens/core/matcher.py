@@ -12,9 +12,26 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 
-from sdklens.core.app import REFERENCE, AppIdentity, AppSignals, CodePackage, MetaData, Permission
+from sdklens.core.app import (
+    REFERENCE,
+    AppIdentity,
+    AppSignals,
+    CodePackage,
+    MetaData,
+    ObjcClass,
+    Permission,
+    PrivacyManifest,
+)
 from sdklens.core.confidence import make_finding
-from sdklens.core.data_reach import APP_LEVEL_NOTE, DataReach, data_reach
+from sdklens.core.data_reach import (
+    APP,
+    APP_LEVEL_NOTE,
+    BUNDLE_PREFIX,
+    IOS_NOTE,
+    DataReach,
+    data_reach,
+    declared_reach,
+)
 from sdklens.core.evidence import Confidence, Finding, Signal, SignalKind
 from sdklens.core.namespaces import (
     is_platform,
@@ -35,6 +52,32 @@ LIMITS = (
 
 # Registry SDKs that give an app the platform's age signals (Google Play Age Signals).
 AGE_SIGNAL_SDKS: tuple[str, ...] = ("google_play_age_signals",)
+
+
+@dataclass(frozen=True, slots=True)
+class PlatformAgeApi:
+    """An age-signal API that is part of the operating system rather than a library the app
+    bundles, so it is not a registry SDK. Seen through the system library the app links or the
+    entitlement it is signed with."""
+
+    id: str
+    name: str
+    platform: str
+    libraries: tuple[str, ...]  # LINKED_LIBRARY values (framework names)
+    entitlements: tuple[str, ...]  # ENTITLEMENT keys
+    doc_url: str
+
+
+PLATFORM_AGE_APIS: tuple[PlatformAgeApi, ...] = (
+    PlatformAgeApi(
+        id="apple_declared_age_range",
+        name="Apple Declared Age Range",
+        platform="ios",
+        libraries=("DeclaredAgeRange",),
+        entitlements=("com.apple.developer.declared-age-range",),
+        doc_url="https://developer.apple.com/documentation/declaredagerange",
+    ),
+)
 
 
 class SettingStatus(StrEnum):
@@ -92,9 +135,25 @@ class PackageRoot:
 
 @dataclass(frozen=True, slots=True)
 class AgeSignalCheck:
-    sdk_id: str
+    """Whether the app uses a platform age-signal API: a registry SDK ("sdk", for example
+    Google Play Age Signals) or an operating-system API ("platform_api", for example Apple's
+    Declared Age Range)."""
+
+    sdk_id: str  # the registry id, or the PlatformAgeApi id
     name: str
     found: bool
+    kind: str = "sdk"
+    evidence: tuple[Signal, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class DeclaredPrivacy:
+    """A privacy manifest and who it speaks for: APP for the app's own bundles, an SDK id when
+    the manifest lives inside that SDK's bundle (the SDK's own declaration), or BUNDLE_PREFIX
+    and the bundle path for a third-party bundle the registry does not know."""
+
+    manifest: PrivacyManifest
+    attributed_to: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,6 +175,10 @@ class ScanResult:
     data_reach_note: str = APP_LEVEL_NOTE
     limits: str = LIMITS
     own_namespaces: tuple[str, ...] = field(default=())
+    privacy_manifests: tuple[DeclaredPrivacy, ...] = ()
+    entitlements: tuple[Signal, ...] = ()
+    # iOS: framework and resource bundles and Swift modules not in the registry.
+    unmatched_bundles: tuple[Signal, ...] = ()
 
 
 # --- registry indexes ----------------------------------------------------------------------
@@ -150,12 +213,24 @@ class _Index:
     native_libs: dict[str, str] = field(default_factory=dict)
     version_files: dict[str, str] = field(default_factory=dict)
     explicit_version_files: set[str] = field(default_factory=set)
+    ios_frameworks: dict[str, str] = field(default_factory=dict)  # framework / module -> id
+    ios_bundles: dict[str, str] = field(default_factory=dict)  # resource bundle name -> id
+    objc_prefixes: dict[str, str] = field(default_factory=dict)  # ObjC class prefix -> id
 
 
 def _index(registry: Registry, platform: str) -> _Index:
     index = _Index()
+    if platform == Platform.IOS:
+        for sdk in sorted(registry.sdks, key=lambda s: s.id):
+            for name in sdk.signals.ios_frameworks:
+                index.ios_frameworks.setdefault(name, sdk.id)
+            for name in sdk.signals.ios_bundles:
+                index.ios_bundles.setdefault(name, sdk.id)
+            for prefix in sdk.signals.ios_objc_prefixes:
+                index.objc_prefixes.setdefault(prefix, sdk.id)
+        return index
     if platform != Platform.ANDROID:
-        return index  # iOS signals arrive in phase 2
+        return index
     # Sorted by id, so when two SDKs list the same value the first id wins, every run.
     for sdk in sorted(registry.sdks, key=lambda s: s.id):
         signals = sdk.signals
@@ -223,9 +298,79 @@ def _package_evidence(
     return evidence, matched
 
 
+def _bundle_owner(index: _Index, name: str) -> str | None:
+    """The SDK an iOS bundle name points to. A framework or dylib is named without its
+    suffix (FBSDKCoreKit, libFoo). A resource bundle (X.bundle) matches the registry's bundle
+    names, or a registry framework X as X.bundle, X_<target>.bundle, X_Privacy.bundle (the
+    CocoaPods and Swift Package Manager naming) or XResources.bundle (as Google and Unity name
+    theirs); the longest framework name wins."""
+    if not name.endswith(".bundle"):
+        return index.ios_frameworks.get(name) or index.ios_frameworks.get(name.removeprefix("lib"))
+    if name in index.ios_bundles:
+        return index.ios_bundles[name]
+    stem = name.removesuffix(".bundle")
+    best: tuple[str, str] | None = None
+    for framework, sdk_id in index.ios_frameworks.items():
+        named = stem in (framework, framework + "Resources") or stem.startswith(framework + "_")
+        if named and (best is None or len(framework) > len(best[0])):
+            best = (framework, sdk_id)
+    return best[1] if best else None
+
+
+def _objc_owner(index: _Index, name: str) -> tuple[str, str] | None:
+    """The longest registry prefix an ObjC class name starts with, on a word boundary (the
+    next character is not lower case: GAD matches GADBannerView, not GADget)."""
+    best: tuple[str, str] | None = None
+    for prefix, sdk_id in index.objc_prefixes.items():
+        if not name.startswith(prefix) or (best is not None and len(prefix) <= len(best[0])):
+            continue
+        rest = name[len(prefix) :]
+        if not rest or not rest[0].islower():
+            best = (prefix, sdk_id)
+    return best
+
+
+def _objc_evidence(index: _Index, classes: Sequence[ObjcClass]) -> dict[str, list[Signal]]:
+    """One OBJC_CLASS signal per (SDK, prefix), counting defined and imported classes."""
+    defined: dict[tuple[str, str], set[str]] = defaultdict(set)
+    imported: dict[tuple[str, str], set[str]] = defaultdict(set)
+    locations: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for cls in classes:
+        found = _objc_owner(index, cls.name)
+        if found is None:
+            continue
+        key = (found[1], found[0])
+        (imported if cls.imported else defined)[key].add(cls.name)
+        locations[key].add(cls.location)
+    evidence: dict[str, list[Signal]] = defaultdict(list)
+    for key in sorted(locations):
+        sdk_id, prefix = key
+        parts = []
+        if defined[key]:
+            parts.append(f"{len(defined[key])} classes defined")
+        if imported[key]:
+            parts.append(f"{len(imported[key])} classes imported")
+        example = sorted(defined[key] or imported[key])[0]
+        evidence[sdk_id].append(
+            Signal(
+                SignalKind.OBJC_CLASS,
+                prefix,
+                ", ".join(sorted(locations[key])),
+                f"{', '.join(parts)}, for example {example}",
+            )
+        )
+    return evidence
+
+
 def _signal_owner(index: _Index, signal: Signal) -> str | None:
     """The SDK a non-code signal points to, if any."""
     kind, value = signal.kind, signal.value
+    if kind in (SignalKind.FRAMEWORK_BUNDLE, SignalKind.PRIVACY_MANIFEST):
+        return _bundle_owner(index, value)
+    if kind in (SignalKind.LINKED_LIBRARY, SignalKind.SWIFT_MODULE):
+        return index.ios_frameworks.get(value)
+    if kind is SignalKind.ENTITLEMENT:
+        return None
     if kind is SignalKind.NATIVE_LIB:
         return index.native_libs.get(value)
     if kind is SignalKind.VERSION_FILE:
@@ -244,14 +389,21 @@ def _signal_owner(index: _Index, signal: Signal) -> str | None:
     return None
 
 
-def _version(index: _Index, evidence: Iterable[Signal]) -> tuple[str | None, str | None]:
+def _version(index: _Index, evidence: Iterable[Signal], sdk: Sdk) -> tuple[str | None, str | None]:
     """The version from the SDK's version files: files the registry names first, then files
-    named after its Maven artifacts."""
-    files = [s for s in evidence if s.kind is SignalKind.VERSION_FILE and s.detail]
+    named after its Maven artifacts. On iOS, from the Info.plist of the SDK's framework that
+    the registry lists first (its core framework)."""
+    signals = list(evidence)
+    files = [s for s in signals if s.kind is SignalKind.VERSION_FILE and s.detail]
     files.sort(key=lambda s: s.value not in index.explicit_version_files)
-    if not files:
-        return None, None
-    return files[0].detail, files[0].location
+    if files:
+        return files[0].detail, files[0].location
+    order = {name: i for i, name in enumerate(sdk.signals.ios_frameworks)}
+    stated = [s for s in signals if s.version]
+    stated.sort(key=lambda s: order.get(s.value, len(order)))
+    if stated:
+        return stated[0].version, f"{stated[0].location}/Info.plist"
+    return None, None
 
 
 def _settings(
@@ -273,7 +425,7 @@ def _setting(sdk_id: str, setting: Setting, by_name: dict[str, MetaData]) -> Set
     where = setting.where
     if where.startswith("code"):
         return SettingResult(sdk_id, setting, SettingStatus.NOT_VISIBLE, None, None)
-    if not where.startswith("manifest meta-data"):
+    if not where.startswith(("manifest meta-data", "Info.plist")):
         return SettingResult(sdk_id, setting, SettingStatus.NOT_CHECKED, None, None)
     entry = by_name.get(setting.key)
     if entry is None:
@@ -317,10 +469,48 @@ def _is_platform_version_file(name: str) -> bool:
     return is_platform(stem.split("_", 1)[0])
 
 
+def _platform_age_checks(app: AppSignals) -> tuple[AgeSignalCheck, ...]:
+    checks = []
+    for api in PLATFORM_AGE_APIS:
+        if api.platform != app.identity.platform:
+            continue
+        seen = tuple(
+            s
+            for s in app.signals
+            if (s.kind is SignalKind.LINKED_LIBRARY and s.value in api.libraries)
+            or (
+                s.kind is SignalKind.ENTITLEMENT
+                and s.value in api.entitlements
+                and (s.detail or "").lower() != "false"
+            )
+        )
+        checks.append(AgeSignalCheck(api.id, api.name, bool(seen), "platform_api", seen))
+    return tuple(checks)
+
+
+def _attribute(index: _Index, manifest: PrivacyManifest) -> str:
+    if manifest.own:
+        return APP
+    return _bundle_owner(index, manifest.bundle_name) or BUNDLE_PREFIX + manifest.bundle
+
+
+def _unmatched_bundles(app: AppSignals, used: set[Signal]) -> tuple[Signal, ...]:
+    own = set(app.own_namespaces)
+    return tuple(
+        s
+        for s in app.signals
+        if s.kind in (SignalKind.FRAMEWORK_BUNDLE, SignalKind.SWIFT_MODULE)
+        and s not in used
+        and s.value not in own
+    )
+
+
 def match(app: AppSignals, registry: Registry) -> ScanResult:
     platform = app.identity.platform
     index = _index(registry, platform)
     evidence, matched_packages = _package_evidence(index, app.packages)
+    for objc_owner, objc_signals in _objc_evidence(index, app.objc_classes).items():
+        evidence[objc_owner].extend(objc_signals)
     used: set[Signal] = set()
     for signal in app.signals:
         sdk_id = _signal_owner(index, signal)
@@ -331,7 +521,7 @@ def match(app: AppSignals, registry: Registry) -> ScanResult:
     findings: list[SdkFinding] = []
     for sdk_id in sorted(evidence):
         signals = evidence[sdk_id]
-        version, source = _version(index, signals)
+        version, source = _version(index, signals, registry.sdk(sdk_id))
         findings.append(
             SdkFinding(make_finding(sdk_id, version, signals), registry.sdk(sdk_id), source)
         )
@@ -342,6 +532,10 @@ def match(app: AppSignals, registry: Registry) -> ScanResult:
         AgeSignalCheck(sdk_id, registry.sdk(sdk_id).name, sdk_id in found_ids)
         for sdk_id in AGE_SIGNAL_SDKS
         if sdk_id in known_ids and platform in registry.sdk(sdk_id).platforms
+    ) + _platform_age_checks(app)
+    declared = tuple(DeclaredPrivacy(m, _attribute(index, m)) for m in app.privacy_manifests)
+    reach = data_reach(app.permissions, platform) + tuple(
+        r for d in declared for r in declared_reach(d.manifest, d.attributed_to)
     )
     unmatched_files = tuple(
         s
@@ -359,7 +553,7 @@ def match(app: AppSignals, registry: Registry) -> ScanResult:
             s for s in app.signals if s.kind is SignalKind.NATIVE_LIB and s not in used
         ),
         permissions=app.permissions,
-        data_reach=data_reach(app.permissions),
+        data_reach=reach,
         settings=_settings(findings, app.meta_data, platform),
         age_signals=age,
         queries=tuple(s for s in app.signals if s.kind is SignalKind.MANIFEST_QUERY),
@@ -368,4 +562,8 @@ def match(app: AppSignals, registry: Registry) -> ScanResult:
         stats=app.stats,
         registry_size=len(registry.sdks),
         own_namespaces=app.own_namespaces,
+        data_reach_note=IOS_NOTE if platform == Platform.IOS else APP_LEVEL_NOTE,
+        privacy_manifests=declared,
+        entitlements=tuple(s for s in app.signals if s.kind is SignalKind.ENTITLEMENT),
+        unmatched_bundles=_unmatched_bundles(app, used),
     )

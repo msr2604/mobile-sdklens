@@ -7,13 +7,17 @@ from typing import Any
 
 from sdklens.core import (
     DataReach,
+    Fact,
+    Ownership,
     PackageRoot,
     ScanResult,
     SdkFinding,
     SettingResult,
     SettingStatus,
     Signal,
+    ownership,
 )
+from sdklens.reports.scan.privacy import manifest_dict, manifest_markdown, short, who
 
 SCHEMA_VERSION = 1
 MARKDOWN_ROOTS = 30  # Markdown lists this many unmatched roots; JSON lists them all
@@ -37,6 +41,37 @@ def _signal(signal: Signal) -> dict[str, Any]:
     }
 
 
+def _ownership(owned: Ownership) -> dict[str, Any]:
+    return {
+        "owners": list(owned.owners),
+        "ultimate_parents": list(owned.ultimate_parents),
+        "countries": list(owned.countries),
+        "sources_disagree": owned.sources_disagree,
+        "facts": [
+            {
+                "id": f.id,
+                "field": f.field.value,
+                "value": f.value,
+                "statement": f.statement,
+                "scope": f.scope,
+                "control_type": f.control_type.value if f.control_type else None,
+                "lei_status": f.lei_status.value if f.lei_status else None,
+                "valid_from": f.valid_from.isoformat() if f.valid_from else None,
+                "valid_to": f.valid_to.isoformat() if f.valid_to else None,
+                "historical": f.historical,
+                "conflicts_with": list(f.conflicts_with),
+                "disputed": f.id in owned.disputed if f.id else bool(f.conflicts_with),
+                "note": f.note,
+                "source_url": f.source_url,
+                "source_type": f.source_type.value,
+                "retrieved": f.retrieved.isoformat(),
+                "confidence": f.confidence.value,
+            }
+            for f in owned.facts
+        ],
+    }
+
+
 def _finding(item: SdkFinding) -> dict[str, Any]:
     sdk = item.sdk
     return {
@@ -47,6 +82,7 @@ def _finding(item: SdkFinding) -> dict[str, Any]:
         "version_source": item.version_source,
         "confidence": item.confidence.value,
         "owner_known": not sdk.owner_unknown,
+        "ownership": _ownership(ownership(sdk)),
         "evidence": [_signal(s) for s in item.evidence],
     }
 
@@ -73,6 +109,9 @@ def _reach(item: DataReach) -> dict[str, Any]:
         "permissions": [p.name for p in item.permissions],
         "attributed_to": item.attributed_to,
         "sources": list(item.sources),
+        "basis": item.basis,
+        "declared_types": list(item.declared),
+        "declared_in": item.declared_in,
     }
 
 
@@ -104,7 +143,14 @@ def to_dict(result: ScanResult, tool_version: str) -> dict[str, Any]:
         "findings": [_finding(f) for f in result.findings],
         "settings": [_setting(s) for s in result.settings],
         "age_signals": [
-            {"sdk_id": a.sdk_id, "name": a.name, "found": a.found} for a in result.age_signals
+            {
+                "sdk_id": a.sdk_id,
+                "name": a.name,
+                "found": a.found,
+                "kind": a.kind,
+                "evidence": [_signal(s) for s in a.evidence],
+            }
+            for a in result.age_signals
         ],
         "permissions": [{"name": p.name, "max_sdk": p.max_sdk} for p in result.permissions],
         "data_reach": {
@@ -112,6 +158,8 @@ def to_dict(result: ScanResult, tool_version: str) -> dict[str, Any]:
             "categories": [_reach(r) for r in result.data_reach],
         },
         "queries": [_signal(s) for s in result.queries],
+        "privacy_manifests": [manifest_dict(m) for m in result.privacy_manifests],
+        "entitlements": [_signal(s) for s in result.entitlements],
         "unmatched": {
             "package_roots": [_root(r) for r in result.unmatched_roots],
             "version_files": [
@@ -122,6 +170,7 @@ def to_dict(result: ScanResult, tool_version: str) -> dict[str, Any]:
                 {"name": s.value, "location": s.location, "detail": s.detail}
                 for s in result.unmatched_native_libs
             ],
+            "bundles": [_signal(s) for s in result.unmatched_bundles],
         },
         "unreadable": list(result.unreadable),
         "notes": list(result.notes),
@@ -147,6 +196,58 @@ def _table(header: list[str], rows: list[list[object]]) -> list[str]:
     return lines + [""]
 
 
+def _owner_cell(item: SdkFinding) -> str:
+    if item.sdk.owner_unknown:
+        return "unknown (not researched yet)"
+    owned = ownership(item.sdk)
+    text = "; ".join(owned.owners) or "see the facts below"
+    return text + (" (sources disagree)" if owned.sources_disagree else "")
+
+
+def _fact_line(fact: Fact, disputed: frozenset[str]) -> str:
+    extras = [
+        x
+        for x in (
+            fact.scope,
+            f"control: {fact.control_type.value}" if fact.control_type else None,
+            f"LEI status: {fact.lei_status.value}" if fact.lei_status else None,
+            f"from {fact.valid_from}" if fact.valid_from else None,
+            f"until {fact.valid_to}" if fact.valid_to else None,
+        )
+        if x
+    ]
+    line = f"- {fact.field.value}: {fact.value}"
+    if extras:
+        line += f" ({'; '.join(extras)})"
+    line += (
+        f" - {fact.statement} Source: {fact.source_url} ({fact.source_type.value}, "
+        f"read {fact.retrieved}, confidence {fact.confidence.value})."
+    )
+    if fact.note:
+        line += f" Note: {fact.note}"
+    if fact.conflicts_with or (fact.id is not None and fact.id in disputed):
+        line += " **Sources disagree on this.**"
+    return line
+
+
+def _ownership_lines(item: SdkFinding) -> list[str]:
+    if item.sdk.owner_unknown:
+        return ["Owner: unknown (not researched yet).", ""]
+    owned = ownership(item.sdk)
+    out = [
+        "Ownership, as the sources state it:",
+        "",
+        f"- Owner: {'; '.join(owned.owners) or 'not stated'}",
+        f"- Ultimate parent: {'; '.join(owned.ultimate_parents) or 'not stated'}",
+        f"- Countries named: {', '.join(owned.countries) or 'none'}",
+    ]
+    if owned.sources_disagree:
+        out.append("- Sources disagree: both sides are listed below.")
+    out += ["", "Facts:", ""]
+    out += [_fact_line(f, owned.disputed) for f in owned.facts]
+    return out + [""]
+
+
 def render_markdown(result: ScanResult, tool_version: str) -> str:
     app = result.identity
     out = [f"# sdklens scan: {app.app_id}", ""]
@@ -161,9 +262,17 @@ def render_markdown(result: ScanResult, tool_version: str) -> str:
         "",
         f"> {result.limits}",
         "",
-        "## SDKs found",
-        "",
     ]
+    if result.unreadable:
+        out += [
+            "## Not read: check this first",
+            "",
+            "Parts of the app sdklens could not read. SDKs that show up only there can be "
+            "missing below.",
+            "",
+        ]
+        out += [f"- **{u}**" for u in result.unreadable] + [""]
+    out += ["## SDKs found", ""]
     if result.findings:
         out += _table(
             ["SDK", "Category", "Version", "Confidence", "Owner"],
@@ -173,7 +282,7 @@ def render_markdown(result: ScanResult, tool_version: str) -> str:
                     f.sdk.category,
                     f.version or "unknown",
                     f.confidence.value,
-                    "unknown (not researched yet)" if f.sdk.owner_unknown else "see registry",
+                    _owner_cell(f),
                 ]
                 for f in result.findings
             ],
@@ -184,6 +293,7 @@ def render_markdown(result: ScanResult, tool_version: str) -> str:
                 detail = f" ({s.detail})" if s.detail else ""
                 out.append(f"- {s.kind.value}: `{s.value}` in {s.location}{detail}")
             out.append("")
+            out += _ownership_lines(f)
     else:
         out += ["No SDK from the registry was found.", ""]
 
@@ -208,17 +318,33 @@ def render_markdown(result: ScanResult, tool_version: str) -> str:
     if result.age_signals:
         out += ["## Age signals", ""]
         for a in result.age_signals:
-            out.append(f"- {a.name}: {'found' if a.found else 'not found'}")
+            seen = "; ".join(f"{s.kind.value} `{s.value}` in {s.location}" for s in a.evidence)
+            found = f"found ({seen})" if seen else "found" if a.found else "not found"
+            out.append(f"- {a.name}: {found}")
         out.append("")
+
+    out += manifest_markdown(result)
 
     out += ["## Data the app can reach", "", result.data_reach_note, ""]
     if result.data_reach:
         out += _table(
-            ["Data", "Permissions"],
-            [[r.label, ", ".join(p.name for p in r.permissions)] for r in result.data_reach],
+            ["Data", "From", "Attributed to"],
+            [
+                [
+                    r.label,
+                    ", ".join(p.name for p in r.permissions)
+                    or "declared: " + ", ".join(short(t) for t in r.declared),
+                    who(result, r.attributed_to),
+                ]
+                for r in result.data_reach
+            ],
         )
     else:
         out += ["No permission that maps to personal data was found.", ""]
+
+    if result.entitlements:
+        out += ["## Entitlements", ""]
+        out += [f"- `{s.value}`: {s.detail}" for s in result.entitlements] + [""]
 
     roots = result.unmatched_roots
     if roots:
@@ -247,8 +373,20 @@ def render_markdown(result: ScanResult, tool_version: str) -> str:
         out += [f"- `{s.value}` ({s.detail})" for s in result.unmatched_native_libs]
         out.append("")
 
-    if result.unreadable:
-        out += ["## Not read", ""] + [f"- {u}" for u in result.unreadable] + [""]
+    if result.unmatched_bundles:
+        out += [
+            "## Other frameworks and bundles",
+            "",
+            "Not the app's own and not in the registry. Not findings: a list to check when "
+            "growing the registry.",
+            "",
+        ]
+        out += [
+            f"- {s.kind.value}: `{s.value}` in {s.location}"
+            + (f" ({s.detail})" if s.detail else "")
+            for s in result.unmatched_bundles
+        ]
+        out.append("")
     if result.notes:
         out += ["## Notes", ""] + [f"- {n}" for n in result.notes] + [""]
     return "\n".join(out).rstrip("\n") + "\n"

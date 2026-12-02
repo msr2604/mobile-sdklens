@@ -30,12 +30,18 @@ STRONG_KINDS: frozenset[SignalKind] = frozenset(
         SignalKind.OBJC_CLASS,
         SignalKind.PRIVACY_MANIFEST,
         SignalKind.LOCKFILE,
+        SignalKind.LINKED_LIBRARY,
+        SignalKind.SWIFT_MODULE,
     }
 )
 
 # These can appear for many reasons (a URL in a comment, a name in a list of SDKs, an app
 # the app only asks to see).
-WEAK_KINDS: frozenset[SignalKind] = frozenset({SignalKind.STRING, SignalKind.MANIFEST_QUERY})
+# An entitlement never names a third-party SDK on its own; it is listed here so every kind has
+# a level.
+WEAK_KINDS: frozenset[SignalKind] = frozenset(
+    {SignalKind.STRING, SignalKind.MANIFEST_QUERY, SignalKind.ENTITLEMENT}
+)
 
 
 def confidence_of(evidence: Iterable[Signal]) -> Confidence:

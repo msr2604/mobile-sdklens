@@ -64,7 +64,7 @@ def _file_kind(path: Path) -> InputKind:
     if kind is None:
         sniffed = _sniff(path)
         if sniffed is None:
-            raise UnsupportedInputError(f"{path.name}: not an app sdklens knows (.apk, .aab)")
+            raise UnsupportedInputError(f"{path.name}: not an app sdklens knows (.apk, .aab, .ipa)")
         if sniffed is not InputKind.APK:
             raise UnsupportedInputError(
                 f"{path.name}: looks like {sniffed.value}; rename it to end in .{sniffed.value}"
