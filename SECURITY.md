@@ -14,9 +14,8 @@ sdklens is before 1.0. Security fixes go into the latest release only.
 
 Please report security problems privately. Do not open a public issue.
 
-- Preferred: open a [private security advisory](https://github.com/msr2604/mobile-sdklens/security/advisories/new)
-  on this repository.
-- Or email the maintainer listed in `pyproject.toml`: `<maintainer email>`.
+Open a [private security advisory](https://github.com/msr2604/mobile-sdklens/security/advisories/new)
+on this repository (GitHub's private vulnerability reporting). Only the maintainers can see it.
 
 Include the sdklens version, your operating system and Python version, the command you ran,
 and a way to reproduce the problem. If it needs an input file, send a small **synthetic** file
