@@ -1,0 +1,236 @@
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from sdklens.registry import RegistryError, default_root, load, validate
+from sdklens.registry.schema import FactConfidence, FactField, Platform, SourceType
+
+TODAY = date(2026, 12, 1)
+
+COUNTRIES = """\
+[[country]]
+code = "CN"
+name = "China"
+
+[[country]]
+code = "US"
+name = "United States"
+
+[[list]]
+id = "test_list"
+name = "A test list"
+countries = ["CN"]
+note = "For tests."
+citation = "Test 1.1"
+source_url = "https://example.gov/list"
+source_type = "government"
+retrieved = 2026-11-01
+confidence = "high"
+"""
+
+GOOD_SDK = """\
+id = "example_ads"
+name = "Example Ads"
+category = "ads"
+platforms = ["android"]
+
+[signals]
+android_packages = ["com.example.ads"]
+lockfile_names = ["maven:com.example:ads"]
+
+[[settings]]
+name = "Auto logging"
+platform = "android"
+where = "manifest meta-data in <application>"
+key = "com.example.ads.AutoLog"
+safe_value = "false"
+doc_url = "https://example.com/docs"
+
+[[facts]]
+field = "owner"
+value = "Example Ads Inc."
+statement = "Example Ads is published by Example Ads Inc., per its terms."
+source_url = "https://example.com/terms"
+source_type = "vendor_site"
+retrieved = 2026-11-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Example Ads Inc. is incorporated in the US, per its filing."
+source_url = "https://example.gov/filing/1"
+source_type = "official_filing"
+retrieved = 2026-11-01
+confidence = "high"
+"""
+
+
+def make_registry(root: Path, sdks: dict[str, str], countries: str = COUNTRIES) -> Path:
+    (root / "sdks").mkdir(parents=True)
+    (root / "countries.toml").write_text(countries, encoding="utf-8")
+    for name, text in sdks.items():
+        (root / "sdks" / f"{name}.toml").write_text(text, encoding="utf-8")
+    return root
+
+
+def messages(root: Path) -> list[str]:
+    return [issue.message for issue in validate(root, TODAY).errors]
+
+
+def test_good_registry_loads_into_typed_records(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK})
+    result = validate(root, TODAY)
+    assert result.ok and not result.warnings, result.issues
+    registry = load(root, TODAY)
+    sdk = registry.sdk("example_ads")
+    assert sdk.platforms == (Platform.ANDROID,)
+    assert sdk.signals.android_packages == ("com.example.ads",)
+    assert sdk.signals.ios_frameworks == ()
+    assert sdk.settings[0].platform is Platform.ANDROID
+    owner = sdk.facts[0]
+    assert owner.field is FactField.OWNER
+    assert owner.source_type is SourceType.VENDOR_SITE
+    assert owner.confidence is FactConfidence.MEDIUM
+    assert owner.retrieved == date(2026, 11, 1)
+    assert registry.country_list("test_list").countries == ("CN",)
+    assert not sdk.owner_unknown
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (lambda t: t.replace('id = "example_ads"', 'id = "other"'), "must match the file name"),
+        (lambda t: t.replace('category = "ads"', 'category = "spyware"'), "'category'"),
+        (lambda t: t.replace('platforms = ["android"]', 'platforms = ["windows"]'), "platforms"),
+        (lambda t: t.replace('name = "Example Ads"\n', ""), "'name' must be"),
+        (
+            lambda t: t.replace("https://example.com/terms", "http://example.com/terms"),
+            "https URL",
+        ),
+        (lambda t: t.replace("https://example.com/terms", "not a url"), "https URL"),
+        (
+            lambda t: t.replace(
+                'retrieved = 2026-11-01\nconfidence = "medium"',
+                'retrieved = 2027-01-01\nconfidence = "medium"',
+            ),
+            "in the future",
+        ),
+        (lambda t: t.replace('source_type = "vendor_site"', 'source_type = "blog"'), "source_type"),
+        (lambda t: t.replace('confidence = "medium"', 'confidence = "sure"'), "'confidence'"),
+        (lambda t: t.replace('field = "owner"', 'field = "boss"'), "'field'"),
+        (lambda t: t.replace('statement = "Example Ads is', 'statemnt = "x'), "'statement'"),
+        (lambda t: t.replace('value = "US"', 'value = "ZZ"'), "is not defined"),
+        (lambda t: t.replace('field = "owner"', 'field = "parent"'), "needs an owner fact"),
+        (lambda t: t.replace("[signals]", "owner_unknown = true\n\n[signals]"), "keep one"),
+        (
+            lambda t: t.replace('"maven:com.example:ads"', '"gradle:com.example:ads"'),
+            "lockfile_names entry",
+        ),
+        (lambda t: t.replace("android_packages", "android_pakages"), "unknown key"),
+        (lambda t: t.replace('doc_url = "https://example.com/docs"', ""), "'doc_url'"),
+    ],
+)
+def test_bad_sdk_file_is_an_error(
+    tmp_path: Path, change: Callable[[str], str], expected: str
+) -> None:
+    root = make_registry(tmp_path, {"example_ads": change(GOOD_SDK)})
+    found = messages(root)
+    assert any(expected in m for m in found), found
+    with pytest.raises(RegistryError):
+        load(root, TODAY)
+
+
+def test_empty_signals_is_an_error(tmp_path: Path) -> None:
+    text = GOOD_SDK.replace('android_packages = ["com.example.ads"]\n', "").replace(
+        'lockfile_names = ["maven:com.example:ads"]\n', ""
+    )
+    assert any("[signals] is empty" in m for m in messages(make_registry(tmp_path, {"a": text})))
+
+
+def test_duplicate_ids_are_an_error(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK, "copy": GOOD_SDK})
+    assert any("is also used by" in m for m in messages(root))
+
+
+def test_unreadable_toml_is_an_error(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK + "\nbroken = [\n"})
+    assert any("cannot read" in m for m in messages(root))
+
+
+def test_old_fact_is_a_warning_not_an_error(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK.replace("2026-11-01", "2025-06-01")})
+    result = validate(root, TODAY)
+    assert result.ok
+    assert any("over 12 months" in w.message for w in result.warnings)
+
+
+def test_owner_unknown_needs_no_facts(tmp_path: Path) -> None:
+    text = GOOD_SDK.split("[[facts]]")[0].replace("[signals]", "owner_unknown = true\n\n[signals]")
+    assert validate(make_registry(tmp_path, {"example_ads": text}), TODAY).ok
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (lambda t: t.replace('countries = ["CN"]', 'countries = ["XX"]'), "not defined"),
+        (lambda t: t.replace('countries = ["CN"]', "countries = []"), "non-empty list"),
+        (lambda t: t.replace('code = "US"', 'code = "usa"'), "two capital letters"),
+        (lambda t: t.replace('code = "US"', 'code = "CN"'), "listed twice"),
+        (lambda t: t.replace("https://example.gov/list", "ftp://example.gov"), "https URL"),
+        (lambda t: t.replace('citation = "Test 1.1"\n', ""), "'citation'"),
+    ],
+)
+def test_bad_countries_file_is_an_error(
+    tmp_path: Path, change: Callable[[str], str], expected: str
+) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK}, countries=change(COUNTRIES))
+    found = messages(root)
+    assert any(expected in m for m in found), found
+
+
+def test_missing_files_are_errors(tmp_path: Path) -> None:
+    found = messages(tmp_path)
+    assert any(m == "missing" for m in found)
+    assert any(m == "no SDK files" for m in found)
+
+
+# The real registry in this repo.
+
+
+def test_repo_registry_is_valid() -> None:
+    result = validate(default_root())
+    assert result.ok, [str(i) for i in result.errors]
+
+
+def test_repo_registry_seed() -> None:
+    registry = load()
+    ids = {sdk.id for sdk in registry.sdks}
+    assert ids == {
+        "firebase_analytics",
+        "google_mobile_ads",
+        "facebook_sdk",
+        "appsflyer",
+        "unity_ads",
+        "jpush",
+        "umeng",
+        "pushwoosh",
+        "yandex_mobile_ads",
+        "huawei_hms_core",
+    }
+    # Owner facts are researched and added separately.
+    assert all(sdk.owner_unknown and not sdk.facts for sdk in registry.sdks)
+
+
+def test_repo_country_lists_are_kept_apart() -> None:
+    registry = load()
+    doj = registry.country_list("doj_28cfr202_601")
+    padfa = registry.country_list("padfa")
+    assert set(doj.countries) == {"CN", "HK", "MO", "CU", "IR", "KP", "RU", "VE"}
+    assert set(padfa.countries) == {"CN", "RU", "IR", "KP"}
+    assert doj.confidence is FactConfidence.HIGH
+    assert padfa.confidence is FactConfidence.MEDIUM

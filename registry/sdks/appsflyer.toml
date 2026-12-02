@@ -1,0 +1,16 @@
+id = "appsflyer"
+name = "AppsFlyer SDK"
+category = "attribution"
+platforms = ["android", "ios"]
+owner_unknown = true  # owner facts are researched separately
+
+[signals]
+android_packages = ["com.appsflyer"]
+ios_frameworks = ["AppsFlyerLib"]
+ios_objc_prefixes = ["AppsFlyer"]
+lockfile_names = [
+    "maven:com.appsflyer:af-android-sdk",
+    "pod:AppsFlyerFramework",
+    "pub:appsflyer_sdk",
+    "npm:react-native-appsflyer",
+]

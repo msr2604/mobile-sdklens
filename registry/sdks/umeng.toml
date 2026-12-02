@@ -1,0 +1,11 @@
+id = "umeng"
+name = "Umeng (U-App) analytics SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+owner_unknown = true  # owner facts are researched separately
+
+[signals]
+android_packages = ["com.umeng"]
+ios_frameworks = ["UMCommon"]
+ios_objc_prefixes = ["UMConfigure"]
+lockfile_names = ["maven:com.umeng.umsdk:common", "pod:UMCommon"]

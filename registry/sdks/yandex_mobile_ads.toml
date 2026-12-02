@@ -1,0 +1,11 @@
+id = "yandex_mobile_ads"
+name = "Yandex Mobile Ads SDK"
+category = "ads"
+platforms = ["android", "ios"]
+owner_unknown = true  # owner facts are researched separately
+
+[signals]
+android_packages = ["com.yandex.mobile.ads"]
+ios_frameworks = ["YandexMobileAds"]
+ios_objc_prefixes = ["YMA"]
+lockfile_names = ["maven:com.yandex.android:mobileads", "pod:YandexMobileAds"]

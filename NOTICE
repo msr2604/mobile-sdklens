@@ -1,0 +1,15 @@
+sdklens
+Copyright 2026 Mayuresh Raut
+
+sdklens was created by Mayuresh Raut.
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Under section 4(d) of that license, any redistribution of this work or of a work derived
+from it must carry a readable copy of the attribution notices in this NOTICE file. Please
+keep this file, and the credit above, in copies, forks and derived products.
+
+The registry in registry/ records facts published by others (SDK names, package names,
+settings, laws and regulations) with a link to each source. Those sources remain the
+authority; sdklens is not affiliated with or endorsed by any SDK vendor or government.
+Product and company names are trademarks of their owners.

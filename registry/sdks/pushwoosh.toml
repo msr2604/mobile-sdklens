@@ -1,0 +1,14 @@
+id = "pushwoosh"
+name = "Pushwoosh SDK"
+category = "push"
+platforms = ["android", "ios"]
+owner_unknown = true  # owner facts are researched separately
+
+[signals]
+android_packages = ["com.pushwoosh"]
+ios_frameworks = ["Pushwoosh"]
+lockfile_names = [
+    "maven:com.pushwoosh:pushwoosh",
+    "pod:Pushwoosh",
+    "npm:pushwoosh-react-native-plugin",
+]

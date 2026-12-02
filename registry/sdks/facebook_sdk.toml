@@ -1,0 +1,46 @@
+id = "facebook_sdk"
+name = "Facebook SDK and Audience Network"
+category = "analytics"
+platforms = ["android", "ios"]
+owner_unknown = true  # owner facts are researched separately
+
+# Not the bare `com.facebook` prefix: React Native, Fresco, SoLoader and Hermes also live
+# under it, so it would match apps that do not include the Facebook SDK.
+[signals]
+android_packages = [
+    "com.facebook.appevents",
+    "com.facebook.login",
+    "com.facebook.share",
+    "com.facebook.ads",
+]
+android_manifest = [
+    "com.facebook.FacebookActivity",
+    "com.facebook.sdk.ApplicationId",
+]
+ios_frameworks = ["FBSDKCoreKit", "FBSDKLoginKit", "FBSDKShareKit", "FBAudienceNetwork"]
+ios_objc_prefixes = ["FBSDK"]
+lockfile_names = [
+    "maven:com.facebook.android:facebook-android-sdk",
+    "maven:com.facebook.android:facebook-core",
+    "maven:com.facebook.android:audience-network-sdk",
+    "pod:FBSDKCoreKit",
+    "pod:FBAudienceNetwork",
+    "spm:facebook-ios-sdk",
+    "npm:react-native-fbsdk-next",
+]
+
+[[settings]]
+name = "Automatic app event logging"
+platform = "android"
+where = "manifest meta-data in <application>"
+key = "com.facebook.sdk.AutoLogAppEventsEnabled"
+safe_value = "false"
+doc_url = "https://developers.facebook.com/docs/app-events/getting-started-app-events-android"
+
+[[settings]]
+name = "Advertiser ID collection"
+platform = "android"
+where = "manifest meta-data in <application>"
+key = "com.facebook.sdk.AdvertiserIDCollectionEnabled"
+safe_value = "false"
+doc_url = "https://developers.facebook.com/docs/app-events/getting-started-app-events-android"

@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sdklens"
+dynamic = ["version"]
+description = "Find the third-party SDKs in a mobile app, who owns them, and how they are set up."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Mayuresh Raut" }]
+maintainers = [{ name = "Mayuresh Raut" }]
+requires-python = ">=3.12"
+dependencies = ["readytoship~=0.5"]  # standard library otherwise
+keywords = ["android", "ios", "sdk", "apk", "ipa", "static analysis", "privacy", "coppa"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff==0.17.6", "mypy==2.4.1"]  # pinned: new lint rules should land in a PR, not break CI
+
+[project.scripts]
+sdklens = "sdklens.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sdklens = ["py.typed"]
+
+[tool.setuptools.dynamic]
+version = { attr = "sdklens.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+mypy_path = "src"

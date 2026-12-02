@@ -1,0 +1,38 @@
+id = "google_mobile_ads"
+name = "Google Mobile Ads SDK (AdMob)"
+category = "ads"
+platforms = ["android", "ios"]
+owner_unknown = true  # owner facts are researched separately
+
+[signals]
+android_packages = ["com.google.android.gms.ads"]
+android_manifest = [
+    "com.google.android.gms.ads.AdActivity",
+    "com.google.android.gms.ads.APPLICATION_ID",
+]
+android_version_files = ["META-INF/com.google.android.gms_play-services-ads.version"]
+ios_frameworks = ["GoogleMobileAds"]
+ios_objc_prefixes = ["GAD"]
+lockfile_names = [
+    "maven:com.google.android.gms:play-services-ads",
+    "pod:Google-Mobile-Ads-SDK",
+    "spm:swift-package-manager-google-mobile-ads",
+    "pub:google_mobile_ads",
+    "npm:react-native-google-mobile-ads",
+]
+
+[[settings]]
+name = "Child age treatment for ad requests"
+platform = "android"
+where = "code: RequestConfiguration.Builder.setAgeRestrictedTreatment()"
+key = "setAgeRestrictedTreatment"
+safe_value = "AgeRestrictedTreatment.CHILD"
+doc_url = "https://developers.google.com/admob/android/targeting"
+
+[[settings]]
+name = "Child-directed treatment tag (deprecated)"
+platform = "android"
+where = "code: RequestConfiguration.Builder.setTagForChildDirectedTreatment()"
+key = "setTagForChildDirectedTreatment"
+safe_value = "TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE"
+doc_url = "https://developers.google.com/admob/android/targeting"

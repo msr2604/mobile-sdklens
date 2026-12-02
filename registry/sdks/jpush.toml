@@ -1,0 +1,15 @@
+id = "jpush"
+name = "JPush (Jiguang push SDK)"
+category = "push"
+platforms = ["android", "ios"]
+owner_unknown = true  # owner facts are researched separately
+
+[signals]
+android_packages = ["cn.jpush", "cn.jiguang"]
+ios_objc_prefixes = ["JPUSHService"]
+lockfile_names = [
+    "maven:cn.jiguang.sdk:jpush",
+    "pod:JPush",
+    "pub:jpush_flutter",
+    "npm:jpush-react-native",
+]

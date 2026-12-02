@@ -1,0 +1,21 @@
+id = "firebase_analytics"
+name = "Google Analytics for Firebase"
+category = "analytics"
+platforms = ["android", "ios"]
+owner_unknown = true  # owner facts are researched separately
+
+[signals]
+android_packages = ["com.google.firebase.analytics", "com.google.android.gms.measurement"]
+android_manifest = [
+    "com.google.android.gms.measurement.AppMeasurementReceiver",
+    "com.google.android.gms.measurement.AppMeasurementService",
+]
+android_version_files = ["META-INF/com.google.firebase_firebase-analytics.version"]
+ios_frameworks = ["FirebaseAnalytics", "GoogleAppMeasurement"]
+ios_objc_prefixes = ["FIRAnalytics"]
+lockfile_names = [
+    "maven:com.google.firebase:firebase-analytics",
+    "pod:FirebaseAnalytics",
+    "pub:firebase_analytics",
+    "npm:@react-native-firebase/analytics",
+]

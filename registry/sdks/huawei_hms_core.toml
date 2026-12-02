@@ -1,0 +1,10 @@
+id = "huawei_hms_core"
+name = "Huawei HMS Core SDK"
+category = "platform"
+platforms = ["android"]
+owner_unknown = true  # owner facts are researched separately
+
+[signals]
+android_packages = ["com.huawei.hms"]
+android_manifest = ["com.huawei.hms.client.appid"]
+lockfile_names = ["maven:com.huawei.hms:base"]

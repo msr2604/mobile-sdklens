@@ -1,0 +1,11 @@
+id = "unity_ads"
+name = "Unity Ads"
+category = "ads"
+platforms = ["android", "ios"]
+owner_unknown = true  # owner facts are researched separately
+
+[signals]
+android_packages = ["com.unity3d.ads", "com.unity3d.services"]
+ios_frameworks = ["UnityAds"]
+ios_objc_prefixes = ["UnityAds"]
+lockfile_names = ["maven:com.unity3d.ads:unity-ads", "pod:UnityAds"]
