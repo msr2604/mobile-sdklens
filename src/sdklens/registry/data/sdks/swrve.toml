@@ -1,0 +1,38 @@
+id = "swrve"
+name = "Swrve SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.swrve.sdk.android:swrve-firebase 12.4.0 (Maven Central); pod SwrveSDK 10.12.0
+[signals]
+android_packages = ["com.swrve.sdk"]
+android_manifest = ["com.swrve.sdk.SwrveFirebaseMessagingService"]
+ios_frameworks = ["SwrveSDK"]
+lockfile_names = ["maven:com.swrve.sdk.android:swrve-firebase", "pod:SwrveSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Swrve New Media Inc."
+statement = "Swrve's Terms of Use (hosted by MessageGears) say that within North America the Swrve Service is made available by Swrve New Media Inc., a Delaware corporation, San Francisco."
+scope = "North America"
+entity_id = "swrve-new-media-inc"
+note = "Read via a rendering browser (curl gets 403). swrve.com redirects to messagegears.com/swrve/."
+source_url = "https://messagegears.com/terms-of-use-swrve/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "New Game Technologies Limited"
+statement = "Swrve's Terms of Use say that for the UK and outside North America the Swrve Service is provided by New Game Technologies Limited t/a Swrve New Media UK (UK registered office in London; Irish registered office in Dublin)."
+scope = "UK and customers outside North America"
+entity_id = "new-game-technologies-limited"
+note = "The terms describe the entity once as organized under UK law (London) and once under Irish law (Dublin); there may be two companies with the same name."
+source_url = "https://messagegears.com/terms-of-use-swrve/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

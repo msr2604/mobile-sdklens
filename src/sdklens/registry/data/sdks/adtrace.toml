@@ -1,0 +1,44 @@
+id = "adtrace"
+name = "AdTrace SDK (attribution)"
+category = "attribution"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: io.adtrace:android-sdk 2.6.1 (Maven Central; AAR package
+# io.adtrace.sdk, all classes under io.adtrace.sdk; POM organization adtrace, https://www.adtrace.io).
+# Pod Adtrace 1.1.0 (CocoaPods trunk; source github.com/adtrace/adtrace_sdk_iOS, built from source).
+# pub adtrace_sdk 0.1.3 and npm react-native-adtrace 3.0.1 (github.com/adtrace).
+[signals]
+android_packages = ["io.adtrace.sdk"]
+lockfile_names = [
+    "maven:io.adtrace:android-sdk",
+    "maven:io.adtrace:adtrace-android",
+    "maven:io.adtrace.sdk:android_sdk",
+    "pod:Adtrace",
+    "pub:adtrace_sdk",
+    "npm:react-native-adtrace",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "شرکت هوش ماندگار شایا (Hoosh Mandegar Shaya)"
+statement = "The footer of AdTrace's privacy policy (last updated 1402/12/01) names 'شرکت هوش ماندگار شایا (ادتریس)' as the holder of rights, i.e. the company behind AdTrace."
+entity_id = "hoosh-mandegar-shaya"
+note = "Named in the footer, not in the policy text; recorded as publisher. The GitHub LICENSE of adtrace_sdk_android reads 'Copyright (c) 2022 AdTrace'. The English name is a transliteration."
+source_url = "https://adtrace.io/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "The contact block ('تماس با ما') of AdTrace's privacy policy page gives the address 'تهران، شهرک غرب، خیابان مهستان، کوچه ۱۱، پلاک ۱۵' (Tehran, Shahrak-e Gharb, Mahestan St, Alley 11, No. 15)."
+scope = "شرکت هوش ماندگار شایا (AdTrace)"
+entity_id = "hoosh-mandegar-shaya"
+source_url = "https://adtrace.io/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

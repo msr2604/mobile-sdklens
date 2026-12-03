@@ -1,0 +1,140 @@
+id = "elastic_apm"
+name = "Elastic APM Android agent"
+category = "crash"
+platforms = ["android"]
+
+[hosting]
+modes = ["vendor_cloud", "self_hostable"]
+statement = "Elastic documents Elastic Cloud deployments and a self-managed option to install, configure and run Elastic on your own premises."
+source_url = "https://www.elastic.co/docs/deploy-manage/deploy"
+retrieved = 2026-12-02
+
+# Signals checked 2026-12-02 against: co.elastic.otel.android:agent-sdk 1.11.0 (Maven Central)
+[signals]
+android_packages = ["co.elastic.otel.android"]
+lockfile_names = ["maven:co.elastic.otel.android:agent-sdk"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Elasticsearch B.V."
+statement = "The NOTICE file of the Elastic APM Android Agent gives copyright to Elasticsearch B.V."
+entity_id = "254900TIKDUGXLVDW894"
+source_url = "https://raw.githubusercontent.com/elastic/apm-agent-android/main/NOTICE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Elasticsearch B.V."
+statement = "Elastic's Cloud Trial Terms form an agreement between elasticsearch B.V. and the person registering for an Elastic Cloud free trial account."
+scope = "Elastic Cloud free trial accounts"
+entity_id = "254900TIKDUGXLVDW894"
+note = "Trial terms only; paid customer agreement page was not found (404)."
+source_url = "https://www.elastic.co/legal/elastic-cloud-account-terms"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "254900TIKDUGXLVDW894"
+statement = "GLEIF lists LEI 254900TIKDUGXLVDW894 for Elasticsearch B.V., jurisdiction NL, headquarters Amsterdam, NL, registration status ISSUED."
+scope = "Elasticsearch B.V."
+entity_id = "254900TIKDUGXLVDW894"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900TIKDUGXLVDW894"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-23
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "NL"
+statement = "Elasticsearch B.V. is registered in jurisdiction NL per its GLEIF record."
+scope = "Elasticsearch B.V."
+entity_id = "254900TIKDUGXLVDW894"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900TIKDUGXLVDW894"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-23
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "NL"
+statement = "GLEIF lists Elasticsearch B.V.'s headquarters address in Amsterdam, NL."
+scope = "Elasticsearch B.V."
+entity_id = "254900TIKDUGXLVDW894"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900TIKDUGXLVDW894"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-23
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Elastic N.V."
+statement = "GLEIF reports Elastic N.V. (LEI 2549003I48WHHH937I59) as the direct parent of Elasticsearch B.V.."
+scope = "Elasticsearch B.V."
+entity_id = "2549003I48WHHH937I59"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900TIKDUGXLVDW894/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-23
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Elastic N.V."
+statement = "GLEIF reports Elastic N.V. (LEI 2549003I48WHHH937I59) as the ultimate parent of Elasticsearch B.V.."
+scope = "Elasticsearch B.V."
+entity_id = "2549003I48WHHH937I59"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900TIKDUGXLVDW894/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-23
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "2549003I48WHHH937I59"
+statement = "GLEIF lists LEI 2549003I48WHHH937I59 for Elastic N.V., jurisdiction NL, headquarters Mountain View, US, registration status ISSUED."
+scope = "Elastic N.V."
+entity_id = "2549003I48WHHH937I59"
+source_url = "https://api.gleif.org/api/v1/lei-records/2549003I48WHHH937I59"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-23
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "NL"
+statement = "Elastic N.V. is registered in jurisdiction NL per its GLEIF record."
+scope = "Elastic N.V."
+entity_id = "2549003I48WHHH937I59"
+source_url = "https://api.gleif.org/api/v1/lei-records/2549003I48WHHH937I59"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-23
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Elastic N.V.'s headquarters address in Mountain View, US."
+scope = "Elastic N.V."
+entity_id = "2549003I48WHHH937I59"
+source_url = "https://api.gleif.org/api/v1/lei-records/2549003I48WHHH937I59"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-23
+confidence = "high"

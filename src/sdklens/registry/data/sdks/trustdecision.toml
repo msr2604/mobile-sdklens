@@ -1,0 +1,65 @@
+id = "trustdecision"
+name = "TrustDecision TrustDevice / mobrisk SDK (Tongdun international brand)"
+category = "other"
+platforms = ["android"]
+
+[signals]
+# Signals checked 2026-12-02 against: com.trustdecision.android:mobrisk 1.1.5 (classes in
+# cn.tongdun.mobrisk; libtddevicefingerprint.so) and 5.1.1 (com.trustdecision.mobrisk), and
+# com.trustdecision.android:trustdevice-pro 5.1.1 (com.trustdecision.android; libtrustdevice.so)
+# on Maven Central (POM developer "trustdecision", url github.com/trustdecision/trustdevice-android).
+# Every artifact in the com.trustdecision.android group is TrustDecision's.
+# Tongdun's mainland SDK (FMAgent, cn.tongdun.android.shell) is not listed: no vendor-published
+# artifact or document naming that package was found.
+android_packages = ["com.trustdecision.mobrisk", "com.trustdecision.android", "cn.tongdun.mobrisk"]
+android_native_libs = ["libtddevicefingerprint.so", "libtrustdevice.so"]
+lockfile_names = ["maven:com.trustdecision.android:*"]
+
+[[facts]]
+field = "owner"
+value = "TrustDecision Pte. Ltd."
+statement = "TrustDecision's privacy policy (effective 2025-09-23) is provided by TrustDecision Pte. Ltd. and its affiliates, and says they use mobile SDKs embedded in client apps to collect behavioural, device and connection data."
+entity_id = "trustdecision-pte-ltd"
+source_url = "https://trustdecision.com/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-09-23
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "同盾科技有限公司 (Tongdun Technology Co., Ltd.)"
+statement = "A PR Newswire release dated 2022-07-21 says Tongdun Technology launched TrustDecision as its global risk intelligence brand, 'incubated by Tongdun Technology for many years', that Tongdun International established its headquarters in Singapore, and that Tongdun Technology's co-founder Jackal Ma is Executive Vice Chairman of TrustDecision."
+scope = "TrustDecision"
+entity_id = "300300R04KHNFYOKJV29"
+control_type = "unknown"
+note = "A press release about a brand; it does not state an equity relationship with TrustDecision Pte. Ltd., and TrustDecision's privacy policy (2025-09-23) does not mention Tongdun. Reported, not confirmed; no newer source on the relationship was found on 2026-12-02. GLEIF record 300300R04KHNFYOKJV29 (同盾科技有限公司, Hangzhou, lapsed) is the entity id used for Tongdun Technology."
+source_url = "https://technode.global/prnasia/trustdecision-new-overseas-brands-officially-launched-in-huawei-intelligent-finance-summit/"
+source_type = "news"
+retrieved = 2026-12-02
+as_of = 2022-07-21
+confidence = "low"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "GLEIF record 300300R04KHNFYOKJV29 gives 同盾科技有限公司's jurisdiction as CN and its legal address in 余杭区, Hangzhou; status LAPSED."
+scope = "同盾科技有限公司 (Tongdun Technology)"
+entity_id = "300300R04KHNFYOKJV29"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/300300R04KHNFYOKJV29"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2022-12-27
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for 'TrustDecision' and 'Tongdun International' on 2026-12-02 returned no LEI record."
+scope = "TrustDecision Pte. Ltd."
+entity_id = "trustdecision-pte-ltd"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=TrustDecision"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+confidence = "medium"

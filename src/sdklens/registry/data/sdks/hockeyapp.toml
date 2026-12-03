@@ -1,0 +1,57 @@
+id = "hockeyapp"
+name = "HockeyApp SDK (HockeySDK)"
+category = "crash"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: net.hockeyapp.android:HockeySDK 5.2.0 (Maven Central; classes.jar
+# and AndroidManifest.xml) and the HockeySDK 5.1.4 podspec on cdn.cocoapods.org (vendored HockeySDK.framework).
+[signals]
+android_packages = ["net.hockeyapp.android"]
+android_manifest = [
+    "net.hockeyapp.android.UpdateActivity",
+    "net.hockeyapp.android.FeedbackActivity",
+    "net.hockeyapp.android.LoginActivity",
+    "net.hockeyapp.android.PaintActivity",
+    "net.hockeyapp.android.ExpiryInfoActivity",
+]
+ios_frameworks = ["HockeySDK"]
+lockfile_names = ["maven:net.hockeyapp.android:HockeySDK", "pod:HockeySDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Microsoft Corporation"
+statement = "The MIT licence of the archived HockeySDK-Android repository reads 'Copyright (c) Microsoft Corporation. All rights reserved.', and the 5.2.0 POM names the developer 'Microsoft Corporation'."
+entity_id = "INR2EJN1ERAN0W5ZP974"
+source_url = "https://github.com/bitstadium/HockeySDK-Android/blob/develop/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "INR2EJN1ERAN0W5ZP974"
+statement = "GLEIF lists LEI INR2EJN1ERAN0W5ZP974 for MICROSOFT CORPORATION, jurisdiction US-WA, headquarters Redmond, US, status ISSUED."
+scope = "Microsoft Corporation"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-04-07
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Microsoft Corporation is registered in jurisdiction US-WA per its GLEIF record."
+scope = "Microsoft Corporation"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-04-07
+confidence = "high"

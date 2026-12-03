@@ -1,0 +1,37 @@
+id = "airbridge"
+name = "Airbridge SDK"
+category = "attribution"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: io.airbridge:sdk-android 4.14.0 (sdk-download.airbridge.io/maven); pod airbridge-ios-sdk 4.13.0
+[signals]
+android_packages = ["co.ab180.airbridge"]
+android_manifest = ["co.ab180.airbridge.internal.runtime.AirbridgeLifecycleProvider"]
+android_native_libs = ["libairbridgelib.so"]
+ios_frameworks = ["Airbridge", "AirBridge"]
+lockfile_names = ["maven:io.airbridge:sdk-android", "pod:airbridge-ios-sdk", "pod:AirBridge"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "AB180 Inc."
+statement = "Airbridge's Terms of Service govern the Solution and Services provided by AB180 Inc."
+entity_id = "ab180-inc"
+note = "The page text may contain a non-breaking space between 'by' and 'AB180'; normalise whitespace when checking."
+source_url = "https://www.airbridge.io/en/terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "AB180 Inc."
+statement = "Airbridge's Privacy Policy is issued by AB180 Inc. under Korea's Personal Information Protection Act."
+entity_id = "ab180-inc"
+source_url = "https://www.airbridge.io/en/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-10-21
+confidence = "medium"

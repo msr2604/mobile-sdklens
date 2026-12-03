@@ -1,0 +1,74 @@
+id = "localytics"
+name = "Localytics SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.localytics.android:library 6.1.0 (localytics.jfrog.io/artifactory/public,
+# the target of maven.localytics.com; classes under com/localytics/android; manifest components and
+# meta-data LOCALYTICS_APP_KEY) and the Localytics 7.0.1 podspec on cdn.cocoapods.org (vendored
+# Localytics.xcframework).
+[signals]
+android_packages = ["com.localytics.android"]
+android_manifest = [
+    "LOCALYTICS_APP_KEY",
+    "com.localytics.android.BackgroundService",
+    "com.localytics.android.PushTrackingActivity",
+    "com.localytics.android.ReferralReceiver",
+    "com.localytics.android.LocationUpdateReceiver",
+]
+ios_frameworks = ["Localytics"]
+lockfile_names = ["maven:com.localytics.android:library", "pod:Localytics"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Char Software, Inc."
+statement = "The Localytics 7.0.1 podspec names the author 'Char Software, Inc. d/b/a Localytics' and the homepage www.localytics.com."
+entity_id = "char-software-inc"
+source_url = "https://cdn.cocoapods.org/Specs/0/b/9/Localytics/7.0.1/Localytics.podspec.json"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "UPLAND SOFTWARE, INC."
+statement = "Upland Software's press release of 2020-02-07 (Exhibit 99.1 to its 8-K) says 'Upland Software, Inc. (Nasdaq: UPLD) ... has acquired Localytics, a leading provider of mobile app personalization and analytics solutions.'"
+scope = "Localytics"
+entity_id = "549300NS277POYJ63W89"
+control_type = "unknown"
+valid_from = 2020-02-07
+note = "The release names the business, not the legal entity acquired; that Char Software, Inc. is that entity is not stated in it. The Localytics pod's CocoaPods trunk owners include addresses at uplandsoftware.com (checked 2026-12-02). Later changes were not checked."
+source_url = "https://www.sec.gov/Archives/edgar/data/1505155/000150515520000007/exhibit991-landopressr.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2020-02-07
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300NS277POYJ63W89"
+statement = "GLEIF lists LEI 549300NS277POYJ63W89 for UPLAND SOFTWARE, INC., jurisdiction US-DE, headquarters Austin, US, status ISSUED."
+scope = "UPLAND SOFTWARE, INC."
+entity_id = "549300NS277POYJ63W89"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300NS277POYJ63W89"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-17
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "UPLAND SOFTWARE, INC. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "UPLAND SOFTWARE, INC."
+entity_id = "549300NS277POYJ63W89"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300NS277POYJ63W89"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-17
+confidence = "high"

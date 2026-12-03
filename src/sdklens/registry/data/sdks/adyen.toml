@@ -1,0 +1,65 @@
+id = "adyen"
+name = "Adyen Checkout SDK"
+category = "payments"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.adyen.checkout:components-core and checkout-core (Maven Central); pod Adyen 5.27.0
+[signals]
+android_packages = ["com.adyen.checkout"]
+lockfile_names = [
+    "maven:com.adyen.checkout:components-core",
+    "maven:com.adyen.checkout:checkout-core",
+    "maven:com.adyen.checkout:drop-in",
+    "pod:Adyen",
+    "spm:adyen-ios",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Adyen N.V."
+statement = "Adyen's Terms and Conditions define Adyen as Adyen N.V., registered with the Dutch Chamber of Commerce under number 34259528, seated in Amsterdam."
+entity_id = "724500973ODKK3IFQ447"
+source_url = "https://www.adyen.com/legal/terms-and-conditions"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "724500973ODKK3IFQ447"
+statement = "GLEIF lists LEI 724500973ODKK3IFQ447 for Adyen N.V., jurisdiction NL, headquarters Amsterdam, NL, registration status ISSUED."
+scope = "Adyen N.V."
+entity_id = "724500973ODKK3IFQ447"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/724500973ODKK3IFQ447"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-05-15
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "NL"
+statement = "Adyen N.V. is registered in jurisdiction NL per its GLEIF record."
+scope = "Adyen N.V."
+entity_id = "724500973ODKK3IFQ447"
+source_url = "https://api.gleif.org/api/v1/lei-records/724500973ODKK3IFQ447"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-05-15
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "NL"
+statement = "GLEIF lists Adyen N.V.'s headquarters address in Amsterdam, NL."
+scope = "Adyen N.V."
+entity_id = "724500973ODKK3IFQ447"
+source_url = "https://api.gleif.org/api/v1/lei-records/724500973ODKK3IFQ447"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-05-15
+confidence = "high"

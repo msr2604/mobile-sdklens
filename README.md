@@ -159,7 +159,7 @@ Inputs, outputs and a non-GitHub example are in [docs/github-action.md](docs/git
 ## The registry
 
 The [registry](src/sdklens/registry/data/) is the data behind the reports: one TOML file per SDK with detection
-signals, known settings, and ownership facts. It covers 77 SDKs today.
+signals, known settings, and ownership facts. It covers 234 SDKs today.
 
 - **Sourced and dated.** Every fact has a source link, a source type (official filing, LEI
   registry, vendor site, government, news, other), the day it was read, and a confidence level.

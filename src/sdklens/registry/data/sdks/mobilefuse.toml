@@ -1,0 +1,24 @@
+id = "mobilefuse"
+name = "MobileFuse SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.mobilefuse.sdk:mobilefuse-sdk-core 1.13.1 (Maven Central); pod MobileFuseSDK 1.13.1
+[signals]
+android_packages = ["com.mobilefuse.sdk"]
+android_manifest = ["com.mobilefuse.sdk.MobileFuseSdkInitProvider"]
+ios_frameworks = ["MobileFuseSDK"]
+lockfile_names = ["maven:com.mobilefuse.sdk:mobilefuse-sdk-core", "pod:MobileFuseSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "MobileFuse, LLC"
+statement = "MobileFuse's Privacy Policy is issued by MobileFuse, LLC and its affiliates, with a contact address at PO Box 37, Stirling, NJ, and covers information about apps integrated with its SDK."
+entity_id = "mobilefuse-llc"
+source_url = "https://privacy.mobilefuse.com/policies?name=privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

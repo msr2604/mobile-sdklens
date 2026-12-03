@@ -1,0 +1,61 @@
+id = "netcore_smartech"
+name = "Netcore Smartech SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.netcore.android:smartech-sdk 3.9.1 (artifacts.netcore.co.in); pod Smartech-iOS-SDK 3.9.0
+[signals]
+android_packages = ["com.netcore.android"]
+ios_frameworks = ["Smartech"]
+lockfile_names = ["maven:com.netcore.android:smartech-sdk", "pod:Smartech-iOS-SDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Netcore Pvt. Ltd."
+statement = "Netcore's Privacy Policy governs information collected from its clients by Netcore Pvt. Ltd, Peninsula Towers, Lower Parel, Mumbai."
+entity_id = "335800D5HMC8KSL7M338"
+note = "netcorecloud.com redirects to netcore.ai, which returns 403 to curl; read via a rendering browser. Policy covers information collected from clients; no SDK-specific policy or terms found."
+source_url = "https://netcore.ai/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "335800D5HMC8KSL7M338"
+statement = "GLEIF lists LEI 335800D5HMC8KSL7M338 for NETCORE PRIVATE LIMITED, jurisdiction IN, headquarters MUMBAI, IN, registration status ISSUED."
+scope = "Netcore Pvt. Ltd."
+entity_id = "335800D5HMC8KSL7M338"
+note = "GLEIF reports parent reporting exception NO_LEI (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/335800D5HMC8KSL7M338"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-21
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IN"
+statement = "Netcore Pvt. Ltd. is registered in jurisdiction IN per its GLEIF record."
+scope = "Netcore Pvt. Ltd."
+entity_id = "335800D5HMC8KSL7M338"
+source_url = "https://api.gleif.org/api/v1/lei-records/335800D5HMC8KSL7M338"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-21
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IN"
+statement = "GLEIF lists Netcore Pvt. Ltd.'s headquarters address in MUMBAI, IN."
+scope = "Netcore Pvt. Ltd."
+entity_id = "335800D5HMC8KSL7M338"
+source_url = "https://api.gleif.org/api/v1/lei-records/335800D5HMC8KSL7M338"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-21
+confidence = "high"

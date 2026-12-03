@@ -1,0 +1,75 @@
+id = "easemob"
+name = "Easemob IM SDK (环信, Hyphenate)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: io.hyphenate:hyphenate-chat 5.2.1 (Maven Central); pod HyphenateChat 5.2.0
+[signals]
+android_packages = ["com.hyphenate"]
+android_native_libs = ["libhyphenate.so"]
+lockfile_names = ["maven:io.hyphenate:hyphenate-chat", "pod:HyphenateChat"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "北京亿思摩博网络科技有限公司 (Beijing Yisimobo Network Technology Co., Ltd.)"
+statement = "The 环信即时通讯 IM SDK隐私政策 (updated and effective 2026-05-11) says the Easemob IM SDK is a public-cloud product provided by 北京亿思摩博网络科技有限公司."
+entity_id = "beijing-yisimobo-network-technology-co-ltd"
+note = "The English name is a transliteration."
+source_url = "https://www.easemob.com/protocol"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-05-11
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "北京亿思摩博网络科技有限公司 (Beijing Yisimobo Network Technology Co., Ltd.)"
+statement = "The 环信即时通讯云服务使用协议 is an agreement between 北京亿思摩博网络科技有限公司, operator of the Easemob website, and the user."
+entity_id = "beijing-yisimobo-network-technology-co-ltd"
+source_url = "https://www.easemob.com/agreement"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Agora, Inc."
+statement = "Agora's 2025 Form 20-F says that on February 28, 2021 the Company acquired 100% equity interests of Easemob, which provides instant messaging APIs in China; it sold Easemob's customer engagement cloud business, completed February 1, 2023."
+scope = "Easemob (环信) business"
+entity_id = "agora-inc"
+control_type = "equity"
+valid_from = 2021-02-28
+note = "The 20-F does not name 北京亿思摩博网络科技有限公司, so this links Agora to the Easemob group/brand, not to that legal entity. easemob.com's page title reads '环信IM - 即时通讯SDK | 实时音视频RTC | AI集成 - 声网旗下 - 环信' (声网旗下 = part of Shengwang)."
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "The cover page of Agora's 2025 Form 20-F gives the Cayman Islands as Agora, Inc.'s jurisdiction of incorporation."
+scope = "Agora, Inc."
+entity_id = "agora-inc"
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The cover page of Agora's 2025 Form 20-F gives Agora, Inc.'s address of principal executive offices as 333 Songhu Road, Yangpu District, Shanghai, People's Republic of China."
+scope = "Agora, Inc."
+entity_id = "agora-inc"
+note = "Principal executive offices as the filing states them."
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"

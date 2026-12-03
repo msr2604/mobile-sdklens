@@ -1,0 +1,64 @@
+id = "aliyun_sls"
+name = "Alibaba Cloud Log Service SDK (日志服务 SLS)"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.aliyun.openservices:aliyun-log-android-sdk 2.6.13 (Maven Central;
+# classes under com/aliyun/sls/android; native lib libsls_producer.so; manifest provider) and the
+# AliyunLogProducer 4.3.3 podspec on cdn.cocoapods.org (homepage github.com/aliyun/aliyun-log-ios-sdk).
+[signals]
+android_packages = ["com.aliyun.sls.android"]
+android_manifest = ["com.aliyun.sls.android.producer.provider.SLSContentProvider"]
+android_native_libs = ["libsls_producer.so"]
+lockfile_names = ["maven:com.aliyun.openservices:aliyun-log-android-sdk", "pod:AliyunLogProducer"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "阿里云计算有限公司 (Alibaba Cloud Computing Ltd.)"
+statement = "The 日志服务（SLS）SDK隐私权政策 (modified 2026-11-19, effective 2026-12-19) names 阿里云计算有限公司 as '我们', registered at 浙江省杭州市西湖区三墩镇灯彩街1008号云谷园区."
+entity_id = "alibaba-cloud-computing-ltd"
+note = "This version of the policy takes effect on 2026-12-19, after it was read. English name is our translation. The SLS SDK compliance guide (help.aliyun.com/zh/sls/log-storage-sdk-compliance-guide) links this policy and names the same operator."
+source_url = "https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud202112131013_69952.html"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-11-19
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The SLS SDK privacy policy gives 阿里云计算有限公司's registered address as 浙江省杭州市西湖区三墩镇灯彩街1008号云谷园区, Hangzhou, Zhejiang, China."
+scope = "阿里云计算有限公司 (Alibaba Cloud Computing Ltd.)"
+entity_id = "alibaba-cloud-computing-ltd"
+source_url = "https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud202112131013_69952.html"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Alibaba Group Holding Limited"
+statement = "Alibaba's FY2026 Form 20-F (filed 2026-05-20) says 'for fiscal year 2026, our representative VIEs are Zhejiang Taobao Network Co., Ltd., Zhejiang Tmall Network Co., Ltd., Zhejiang Diantao Good Things Network Co., Ltd., and Alibaba Cloud Computing Ltd.' and 'We and, through us, our shareholders do not own any equity interests in the VIEs.'"
+scope = "Alibaba Cloud Computing Ltd. (阿里云计算有限公司)"
+entity_id = "5493001NTNQJDH60PM02"
+control_type = "contractual_vie"
+note = "Re-read 2026-12-02; the alibaba_httpdns version of this fact adds 'primarily involved in the operation of Cloud Intelligence Group', which was not found in the filing text. The Chinese name is matched to the filing's English name by name only."
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-03-31
+confidence = "high"
+
+[[facts]]
+field = "publisher"
+value = "Alibaba Cloud"
+statement = "The MIT licence of the aliyun-log-android-sdk repository reads 'Copyright (c) 2016 Alibaba Cloud'."
+entity_id = "alibaba-cloud-computing-ltd"
+note = "A brand in a copyright line, not a legal name."
+source_url = "https://github.com/aliyun/aliyun-log-android-sdk/blob/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

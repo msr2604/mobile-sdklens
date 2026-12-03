@@ -1,0 +1,59 @@
+id = "reveal_mobile"
+name = "Reveal Mobile SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: reveal-1.4.22-android12.aar, the vendor binary bundled in mParticle's
+# official integration github.com/mparticle-integrations/mparticle-android-integration-revealmobile (libs/;
+# classes under com/stepleaderdigital/reveal; manifest BeaconService, BeaconIntentProcessor,
+# StartupBroadcastReceiver), and mParticle's iOS integration, which depends on pod 'Reveal' (~> 1.3)
+# and uses classes Reveal and RVLBeaconDelegate. The Reveal 1.3.39 podspec gives homepage
+# revealmobile.com and author 'Reveal Mobile'. The module name 'Reveal' is a common word (and the name
+# of an unrelated iOS debugging tool), so no framework name is listed.
+[signals]
+android_packages = ["com.stepleaderdigital.reveal"]
+android_manifest = [
+    "com.stepleaderdigital.reveal.BeaconService",
+    "com.stepleaderdigital.reveal.BeaconIntentProcessor",
+    "com.stepleaderdigital.reveal.StartupBroadcastReceiver",
+]
+ios_objc_prefixes = ["RVLBeacon"]
+lockfile_names = ["pod:Reveal"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Reveal Mobile, Inc."
+statement = "Reveal Mobile's privacy policy (last updated 2024-11-08) is issued by Reveal Mobile, Inc., gives the address 5540 Centerview Dr., Suite 200, Raleigh, NC 27606, and says it collects location data from opted-in mobile devices through its mobile product."
+entity_id = "reveal-mobile-inc"
+source_url = "https://revealmobile.com/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2024-11-08
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Reveal Mobile's privacy policy gives its address as 5540 Centerview Dr., Suite 200, Raleigh, NC 27606."
+scope = "Reveal Mobile, Inc."
+entity_id = "reveal-mobile-inc"
+note = "A mailing address on the vendor's site, not a registry record."
+source_url = "https://revealmobile.com/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2024-11-08
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "A GLEIF full-text search for 'Reveal Mobile' on 2026-12-02 returned no matching LEI record."
+scope = "Reveal Mobile, Inc."
+entity_id = "reveal-mobile-inc"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Reveal%20Mobile"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+confidence = "medium"

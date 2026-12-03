@@ -162,3 +162,28 @@ source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2025-12-31
 confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "[Russia] Huawei Technologies Co., Ltd."
+statement = "The same Huawei statement (published 2026-11-13) names '[Russia] Huawei Technologies Co., Ltd., a Huawei subsidiary incorporated in the Russian Federation' as contracting entity and data controller for accounts registered in Part IV regions."
+scope = "Accounts in Exhibit A Part IV regions"
+entity_id = "russia-huawei-technologies-co-ltd"
+note = "Name as the statement gives it; the Russian legal name was not checked in a Russian registry."
+source_url = "https://developer.huawei.com/consumer/en/devservice/term"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-11-13
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "Huawei's developer privacy statement says [Russia] Huawei Technologies Co., Ltd. is a Huawei subsidiary incorporated in the Russian Federation."
+scope = "[Russia] Huawei Technologies Co., Ltd."
+entity_id = "russia-huawei-technologies-co-ltd"
+source_url = "https://developer.huawei.com/consumer/en/devservice/term"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-11-13
+confidence = "medium"

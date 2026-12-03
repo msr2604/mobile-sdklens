@@ -1,0 +1,49 @@
+id = "iflytek_msc"
+name = "iFlytek MSC speech SDK (讯飞开放平台 MSC)"
+category = "other"
+platforms = ["android"]
+
+[signals]
+# Signals checked 2026-12-02 against: https://www.xfyun.cn/doc/asr/voicedictation/Android-SDK.html
+# (ProGuard rule "-keep class com.iflytek.**{*;}", msc.jar, libmsc.so). com.iflytek is iFlytek's own
+# namespace, so the prefix also covers other iFlytek SDKs. libmsc.so is not listed: the name is short
+# and not vendor-specific.
+android_packages = ["com.iflytek"]
+
+[[facts]]
+field = "owner"
+value = "科大讯飞股份有限公司 (iFLYTEK Co., Ltd.)"
+statement = "The 讯飞开放平台隐私政策 (updated and effective 2022-10-09) says it applies to the 讯飞开放平台 products and services provided by 科大讯飞股份有限公司, which it calls the operator of the platform, with '注册地址/常用办公地址：合肥市蜀山区高新技术产业开发区望江西路666号'."
+entity_id = "3003000T23C63KVWOH32"
+note = "Separately, the BIS final rule of 2019-10-09 (84 FR 54002, https://www.federalregister.gov/documents/2019/10/09/2019-22210/addition-of-certain-entities-to-the-entity-list) added an entry 'IFLYTEK' to the Entity List under the destination of China. The rule's entry gives the address 'National Intelligent Speech High-tech Industrialization Base, No. 666, Wangjiang Road West, Hefei City, Anhui Province, China', the same street address (望江西路666号) that the policy gives as 科大讯飞股份有限公司's registered/office address; the rule names no legal entity, so the entry is not matched here to a specific company."
+source_url = "https://www.xfyun.cn/doc/policy/privacy.html"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2022-10-09
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "3003000T23C63KVWOH32"
+statement = "GLEIF record 3003000T23C63KVWOH32 is for 科大讯飞股份有限公司, registered as 91340000711771143J, legal address 合肥市高新开发区望江西路666号; status LAPSED."
+scope = "科大讯飞股份有限公司"
+entity_id = "3003000T23C63KVWOH32"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/3003000T23C63KVWOH32"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2022-12-27
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "GLEIF record 3003000T23C63KVWOH32 gives 科大讯飞股份有限公司's jurisdiction as CN and its legal address in Hefei."
+scope = "科大讯飞股份有限公司"
+entity_id = "3003000T23C63KVWOH32"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/3003000T23C63KVWOH32"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2022-12-27
+confidence = "medium"

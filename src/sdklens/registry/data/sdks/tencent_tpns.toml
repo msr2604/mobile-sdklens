@@ -1,0 +1,169 @@
+id = "tencent_tpns"
+name = "Tencent Push Notification Service SDK (TPNS, 信鸽)"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.tencent.tpns:tpns 1.4.4.13-release (Maven Central); pod TPNS-iOS 1.4.0.9
+[signals]
+android_packages = ["com.tencent.android.tpush", "com.tencent.android.tpns", "com.tencent.tpns"]
+android_manifest = ["com.tencent.android.tpush.XGPushProvider"]
+android_native_libs = ["libxgVipSecurity.so"]
+lockfile_names = ["maven:com.tencent.tpns:tpns", "pod:TPNS-iOS"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+# Tencent group facts copied from tencent_bugly.
+
+[[facts]]
+field = "owner"
+value = "深圳市腾讯计算机系统有限公司 (Shenzhen Tencent Computer Systems Company Limited)"
+statement = "The 移动推送隐私保护指引 (updated 2026-10-16, effective 2026-10-26), linked from Tencent Cloud's TPNS 'SDK 隐私保护协议' page, says 移动推送 is a push SDK product provided by 深圳市腾讯计算机系统有限公司."
+entity_id = "3003003GL29VJ4WRJJ64"
+note = "Read via the page's own JSON API https://privacy.qq.com/document_ext_api/product-doc/detail?id=<doc id> (the preview page is JS-rendered); quote is from the section text there. Linked from https://cloud.tencent.com/document/product/548/50955."
+source_url = "https://privacy.qq.com/document/preview/8565a4a2d26e480187ed86b0cc81d727"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-10-16
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Tencent Technology (Shenzhen) Company Limited (腾讯科技（深圳）有限公司)"
+statement = "Tencent's 2025 Annual Report (Note 1) says Tencent Technology, a wholly foreign owned enterprise in the PRC, controls Tencent Computer through a series of contractual arrangements ('Structure Contracts')."
+scope = "Shenzhen Tencent Computer Systems Company Limited"
+entity_id = "tencent-technology-company-limited"
+control_type = "contractual_vie"
+source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Tencent Holdings Limited"
+statement = "Tencent's 2025 Annual Report (Note 48) lists Tencent Computer as a material controlled structured entity in which the Company has no direct or indirect legal equity ownership but which it controls through contractual agreements."
+scope = "Shenzhen Tencent Computer Systems Company Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+control_type = "contractual_vie"
+source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Tencent Holdings Limited"
+statement = "Tencent Holdings Limited's 2025 Annual Report (HKEX stock code 700) says Tencent Computer is accounted for as a controlled structured entity and consolidated by the Group."
+entity_id = "254900N4SLUMW4XUYY11"
+control_type = "contractual_vie"
+note = "Tencent Holdings Limited is a Cayman Islands company. Its control of Tencent Computer is by contracts, not shares."
+source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "54.29% of registered capital"
+statement = "Tencent's 2025 Annual Report lists the registered owners of Tencent Computer as at 2025-12-31 as Ma Huateng 54.29%, Zhang Zhidong 22.85%, Xu Chenye 11.43% and Chen Yidan 11.43%."
+scope = "Ma Huateng, in Shenzhen Tencent Computer Systems Company Limited"
+note = "Legal registered capital of the operating entity, held by individuals; Tencent Holdings holds no equity in it and controls it by contract."
+source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Tencent's 2025 Annual Report (Note 48) lists Tencent Computer as 'Established in the PRC, limited liability company'."
+scope = "Shenzhen Tencent Computer Systems Company Limited (operating entity)"
+entity_id = "3003003GL29VJ4WRJJ64"
+source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "GLEIF lists 深圳市腾讯计算机系统有限公司 with headquarters at 深圳市南山区粤海街道麻岭社区科技中一路腾讯大厦35层, Shenzhen, China."
+scope = "Shenzhen Tencent Computer Systems Company Limited (operating entity)"
+entity_id = "3003003GL29VJ4WRJJ64"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/3003003GL29VJ4WRJJ64"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2022-12-27
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Tencent's 2025 Annual Report (Note 1) says the Company was incorporated in the Cayman Islands with limited liability, with its registered office in Grand Cayman."
+scope = "Tencent Holdings Limited (holding company)"
+entity_id = "254900N4SLUMW4XUYY11"
+source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Tencent's 2025 Annual Report gives the 'Tencent Group Head Office' as Tencent Binhai Towers, No. 33 Haitian 2nd Road, Nanshan District, Shenzhen, the PRC."
+scope = "Tencent Holdings Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+note = "The same report also gives a principal place of business in Hong Kong (Three Pacific Place, Wanchai); the two addresses serve different roles. The company states more than one office; this is not a disagreement between sources."
+source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+id = "hq_head_office"
+
+[[facts]]
+field = "country_hq"
+value = "HK"
+statement = "GLEIF lists 騰訊控股有限公司 (Tencent Holdings Limited) with headquarters address 29/F., Three Pacific Place, No. 1 Queen's Road East, Wanchai, Hong Kong."
+scope = "Tencent Holdings Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+note = "This is the address the annual report calls its principal place of business in Hong Kong. The company states more than one office; this is not a disagreement between sources."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900N4SLUMW4XUYY11"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-01-09
+confidence = "high"
+id = "hq_gleif"
+
+[[facts]]
+field = "lei"
+value = "254900N4SLUMW4XUYY11"
+statement = "GLEIF lists LEI 254900N4SLUMW4XUYY11 for 騰訊控股有限公司 (Tencent Holdings Limited), jurisdiction KY, registration status issued."
+scope = "Tencent Holdings Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900N4SLUMW4XUYY11"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-01-09
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "3003003GL29VJ4WRJJ64"
+statement = "GLEIF lists LEI 3003003GL29VJ4WRJJ64 for 深圳市腾讯计算机系统有限公司, jurisdiction CN, registration status lapsed (next renewal date 2023-12-27)."
+scope = "Shenzhen Tencent Computer Systems Company Limited"
+entity_id = "3003003GL29VJ4WRJJ64"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/3003003GL29VJ4WRJJ64"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2022-12-27
+confidence = "high"

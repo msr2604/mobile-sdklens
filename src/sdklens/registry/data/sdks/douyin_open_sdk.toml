@@ -1,0 +1,62 @@
+id = "douyin_open_sdk"
+name = "Douyin Open SDK (抖音开放平台 SDK)"
+category = "auth"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: com.bytedance.ies.ugc.aweme:opensdk-china-external 0.2.0.11 (artifact.bytedance.com AwemeOpenSDK)
+[signals]
+android_packages = ["com.bytedance.sdk.open.douyin"]
+android_manifest = ["com.bytedance.sdk.open.douyin.ui.DouYinWebAuthorizeActivity"]
+lockfile_names = ["maven:com.bytedance.ies.ugc.aweme:opensdk-china-external"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "北京抖音科技有限公司 (Beijing Douyin Technology Co., Ltd.)"
+statement = "The 抖音 privacy policy (updated 2026-09-11, effective 2026-09-18) says 抖音 refers to 北京抖音科技有限公司 (formerly 北京微播视界科技有限公司) and its affiliates, which own and operate 抖音 apps, websites and the SDKs and APIs provided for third-party sites and apps."
+entity_id = "beijing-douyin-technology-co-ltd"
+note = "Reached from https://www.douyin.com/privacy/ (redirect). JS-rendered; read in a rendering browser. The same sentence continues '…以及供第三方网站和应用程序使用的软件开发工具包（SDK）和应用程序编程接口（API）'. This is Douyin's general privacy policy, not an Open SDK-specific one; the open-platform developer agreement (open.douyin.com/platform/agreement/developerServiceAgreement redirects to the developer.open-douyin.com home page) could not be opened."
+source_url = "https://www.douyin.com/draft/douyin_agreement/douyin_agreement_privacy.html?id=6773901168964798477"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-09-11
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "成都聚沙成塔科技有限公司 (Chengdu Jushachengta Technology Co., Ltd.)"
+statement = "The footer of the Douyin Open Platform site (developer.open-douyin.com) shows '2026 © 抖音' with the business licence of 成都聚沙成塔科技有限公司 and ICP licence 川B2-20220549."
+entity_id = "chengdu-jushachengta-technology-co-ltd"
+note = "Website-operator footer only (ICP filing holder for the developer portal); The English name is a translation. JS-rendered; read in a rendering browser."
+source_url = "https://developer.open-douyin.com/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "ByteDance Ltd."
+statement = "ByteDance's Products & Services page lists Douyin among ByteDance's platforms specific to the China market."
+scope = "Douyin (抖音) brand"
+entity_id = "54930057HU24VGK3CO92"
+control_type = "unknown"
+note = "Brand-level statement; the page does not name 北京抖音科技有限公司 or how ByteDance holds it. Same source and pattern as existing ByteDance facts."
+source_url = "https://www.bytedance.com/en/products-services"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The footer of the 抖音 privacy policy page names 北京抖音科技有限公司 with the address 北京市海淀区北三环西路甲18号院4号楼 (Haidian District, Beijing, China) and ICP filing 京ICP备16016397号-3."
+scope = "北京抖音科技有限公司 (Beijing Douyin Technology Co., Ltd.)"
+entity_id = "beijing-douyin-technology-co-ltd"
+note = "An address in a website footer; the page does not say whether it is the registered office, and it says nothing about control. JS-rendered; read in a rendering browser."
+source_url = "https://www.douyin.com/draft/douyin_agreement/douyin_agreement_privacy.html?id=6773901168964798477"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-09-11
+confidence = "medium"

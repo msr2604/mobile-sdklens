@@ -1,0 +1,62 @@
+id = "freshchat"
+name = "Freshchat SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.github.freshdesk:freshchat-android 8.2.0 (JitPack); pod FreshchatSDK 6.5.1
+[signals]
+android_packages = ["com.freshchat.consumer.sdk"]
+android_manifest = ["com.freshchat.consumer.sdk.service.FreshchatService"]
+ios_frameworks = ["FreshchatSDK"]
+lockfile_names = ["maven:com.github.freshdesk:freshchat-android", "pod:FreshchatSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Freshworks Inc."
+statement = "Freshworks' Terms of Service are entered into between Freshworks Inc., a Delaware corporation, and the person or entity ordering or accessing the Service or Software."
+entity_id = "254900ULRGCUEIK0K191"
+note = "Page text has spaces before commas/parentheses as extracted; machine-check may need whitespace normalisation."
+source_url = "https://www.freshworks.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "254900ULRGCUEIK0K191"
+statement = "GLEIF lists LEI 254900ULRGCUEIK0K191 for FRESHWORKS INC., jurisdiction US-DE, headquarters San Mateo, US, registration status ISSUED."
+scope = "Freshworks Inc."
+entity_id = "254900ULRGCUEIK0K191"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ULRGCUEIK0K191"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-19
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Freshworks Inc. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "Freshworks Inc."
+entity_id = "254900ULRGCUEIK0K191"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ULRGCUEIK0K191"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-19
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Freshworks Inc.'s headquarters address in San Mateo, US."
+scope = "Freshworks Inc."
+entity_id = "254900ULRGCUEIK0K191"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ULRGCUEIK0K191"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-19
+confidence = "high"

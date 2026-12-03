@@ -1,0 +1,23 @@
+id = "sendbird"
+name = "Sendbird Chat SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.sendbird.sdk:sendbird-chat 4.36.5 (Maven Central); pod SendbirdChatSDK 4.39.10
+[signals]
+android_packages = ["com.sendbird.android"]
+ios_frameworks = ["SendbirdChatSDK"]
+lockfile_names = ["maven:com.sendbird.sdk:sendbird-chat", "pod:SendbirdChatSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Sendbird, Inc."
+statement = "Sendbird's Terms of Service are a legal agreement between the customer and Sendbird, Inc. and its subsidiaries and affiliates, as applicable."
+entity_id = "sendbird-inc"
+source_url = "https://sendbird.com/terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

@@ -1,0 +1,24 @@
+id = "rollbar"
+name = "Rollbar SDK"
+category = "crash"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.rollbar:rollbar-android 2.4.0 (Maven Central); pod RollbarNotifier 3.4.0
+[signals]
+android_packages = ["com.rollbar.android"]
+ios_frameworks = ["RollbarNotifier"]
+lockfile_names = ["maven:com.rollbar:rollbar-android", "pod:RollbarNotifier"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Rollbar, Inc."
+statement = "Rollbar's Terms of Service describe Rollbar.com as the website and online service of Rollbar, Inc., with notices to 548 Market St, San Francisco."
+entity_id = "rollbar-inc"
+note = "rollbar.com/terms/ redirected to docs.rollbar.com/docs/terms-of-service."
+source_url = "https://docs.rollbar.com/docs/terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

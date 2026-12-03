@@ -1,0 +1,117 @@
+id = "ok_sdk"
+name = "OK (Odnoklassniki) SDK"
+category = "social"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: ru.ok:odnoklassniki-android-sdk 2.1.8 (Maven Central; AAR
+# package ru.ok.android.sdk, all classes under it; POM url github.com/odnoklassniki/ok-android-sdk).
+# iOS: pod ok-ios-sdk (CocoaPods trunk); github.com/odnoklassniki/ok-ios-sdk has OKSDK.h/OKSDK.m,
+# class OKSDK. Neither repository has been updated since 2023 (Android) / 2017 (iOS).
+[signals]
+android_packages = ["ru.ok.android.sdk"]
+ios_objc_prefixes = ["OKSDK"]
+lockfile_names = ["maven:ru.ok:odnoklassniki-android-sdk", "pod:ok-ios-sdk"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+# Group facts for VK LLC copied from mytarget / vk_sdk (read 2026-12-01).
+
+[[facts]]
+field = "owner"
+value = "ООО «ВК» (VK LLC)"
+statement = "VK's 'VK Ecosystem Services' page lists 'OK Social Network' with legal entity 'VK LLC'."
+entity_id = "vk-llc"
+note = "The page names the operator of the OK service, not the SDK by name; the SDK is published by the odnoklassniki GitHub organisation for the OK API, whose site apiok.ru shows only '© Проект Одноклассники'. The iOS LICENSE reads 'Copyright (c) 2014 APIOK'."
+source_url = "https://vk.ru/vk_ecosystem_services"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "МКПАО «ВК» (VK IPJSC)"
+statement = "Note 10 of the audited 2025 IFRS consolidated statements of MKPAO VK, in VK's 2025 annual report, lists ООО «ВК» (online portal services, online games, social network) as a significant subsidiary with a 100.0% effective interest at 31 Dec 2025 and 2024."
+scope = "ООО «ВК» (VK LLC)"
+entity_id = "vk-mkpao"
+control_type = "equity"
+note = "The 100% is the combined direct and indirect effective interest; the same note lists ООО «Компания ВК» as a 100%-owned holding company."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "100.0% (effective, direct and indirect)"
+statement = "MKPAO VK's 2025 IFRS statements (Note 10) give a 100.0% combined direct and indirect effective interest in ООО «ВК» at 31 December 2025."
+scope = "МКПАО «ВК» in ООО «ВК»"
+entity_id = "vk-mkpao"
+note = "Copied from mytarget (read there 2026-12-01); not re-read for this file."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "АО «МФ Технологии» (JSC MF Technologies)"
+statement = "Note 1 of MKPAO VK's 2025 IFRS statements says the parent company of MKPAO VK is АО «МФ Технологии», which has no single controlling shareholder."
+scope = "МКПАО «ВК»"
+control_type = "unknown"
+note = "Note 23 of the same statements says that at 31 Dec 2025 the Russian Federation has significant influence over АО «СОГАЗ», one of the shareholders of АО «МФ Технологии», and controls another group of its shareholders; decisions on significant matters of АО «МФ Технологии» need the consent of both shareholder groups."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "АО «МФ Технологии» (JSC MF Technologies)"
+statement = "MKPAO VK's 2025 IFRS statements name АО «МФ Технологии» as the parent company of MKPAO VK and say it has no single controlling shareholder."
+control_type = "unknown"
+note = "Highest entity named in the filing. The filing does not name a controlling party above it."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "MKPAO VK's 2025 IFRS statements say it was registered on 26 September 2023 as an international public joint-stock company under Russian law, at Oktyabrskaya ul. 12, Kaliningrad."
+scope = "МКПАО «ВК»"
+entity_id = "vk-mkpao"
+note = "Copied from mytarget (read there 2026-12-01); not re-read for this file."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "VK's partner offer (effective 2026-10-01) names ООО «ВК» (OGRN 1027739850962), Leningradsky pr. 39/79, Moscow, РФ (Russian Federation)."
+scope = "ООО «ВК» (VK LLC)"
+entity_id = "vk-llc"
+note = "Copied from mytarget (read there 2026-12-01); not re-read for this file."
+source_url = "https://help.mail.ru/legal/terms/adsvk/partners-doc-offer-for-residents/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "VK's partner offer (effective 2026-10-01) gives ООО «ВК»'s address as 125167, Leningradsky pr. 39/79, Moscow, Russian Federation."
+scope = "ООО «ВК» (VK LLC)"
+entity_id = "vk-llc"
+note = "Copied from mytarget (read there 2026-12-01); not re-read for this file."
+source_url = "https://help.mail.ru/legal/terms/adsvk/partners-doc-offer-for-residents/"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
