@@ -57,6 +57,7 @@ def test_statuses_and_summary() -> None:
         "owner_unknown": 0,
         "sources_disagree": 1,
         "possible": 0,
+        "us_lists": 0,
     }
     assert set(STATUSES) <= set(data["summary"])
 
@@ -330,6 +331,7 @@ def test_wording_has_no_labels() -> None:
         own = own.replace(form, "")
     own = own.replace("controlled by a foreign adversary", "")  # PADFA's defined term, quoted
     own = own.replace("foreign adversary countries", "").replace("foreign-adversary-control", "")
+    own = own.replace("Chinese Military-Industrial Complex Companies List", "")  # OFAC's list name
     assert not FORBIDDEN.search(own), FORBIDDEN.findall(own)
     assert "Not legal advice" in out.data["limits"]
     assert "**on the DOJ 28 CFR 202.601 list and PADFA list**" in text

@@ -29,6 +29,18 @@ Three things are versioned separately:
   older apps (MoPub, Twitter Kit, HockeyApp, Parse, Localytics).
 - An iOS framework named only `SupportSDK` or `ConsentViewController` is treated as a common
   name: without the vendor's bundle id, a match is reported as possible.
+- **US government lists in the origin report.** A separate section shows when a company in an
+  SDK's records (owner, parent, ultimate parent, data controller or publisher) appears on the
+  Commerce Entity List, the FCC Covered List, the OFAC SDN List or OFAC's non-SDN lists. Links
+  are hand-reviewed, each with sources and a written reason, in the new registry file
+  `us_lists.toml`; names are never matched automatically. Each line gives the role's scope
+  when it has one (for example "for Chinese-mainland accounts") and the source the role rests
+  on. First links: Huawei Technologies, Huawei Software Technologies and iFLYTEK (Entity
+  List), Huawei Investment & Holding and Huawei Technologies
+  (OFAC non-SDN CMIC list), Sberbank and T-Bank (OFAC SDN List). Choose lists with
+  `--us-lists` or `us_lists` in `sdklens.toml` (default: all). The validator checks the new
+  file. JSON schema version 3 (new fields only) and a new SARIF rule,
+  `sdklens/origin/us-government-list`.
 
 ## [0.1.0] - Unreleased
 

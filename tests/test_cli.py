@@ -80,7 +80,7 @@ def _app(tmp_path: Path) -> Path:
 def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["scan", str(_app(tmp_path))]) == 0
     doc = json.loads(capsys.readouterr().out)
-    assert doc["schema_version"] == SCHEMA_VERSION == 2
+    assert doc["schema_version"] == SCHEMA_VERSION == 3
     assert set(doc) == {
         "schema_version",
         "tool",

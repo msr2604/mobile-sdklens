@@ -251,6 +251,99 @@ class CountryList:
     confidence: FactConfidence
 
 
+class CitationKind(StrEnum):
+    """Where a list entry was published."""
+
+    FEDERAL_REGISTER = "federal_register"  # "84 FR 22961", with the FR document number
+    FCC_PUBLIC_NOTICE = "fcc_public_notice"  # "DA 26-870"
+
+
+class ListAuthority(StrEnum):
+    """Who publishes a party list. It decides what each entry must cite."""
+
+    BIS = "bis"  # Commerce, Bureau of Industry and Security: a Federal Register citation
+    FCC = "fcc"  # Federal Communications Commission: an FCC public notice
+    OFAC = "ofac"  # Treasury, OFAC: the record number and its programme tags
+
+
+class LinkBasis(StrEnum):
+    """How a link shows that a listed party and a registry company are the same."""
+
+    # The list entry publishes a registration number, tax ID or LEI that the company's own
+    # record (GLEIF or a filing) also gives.
+    IDENTIFIER = "identifier"
+    # The listed name and a listed street address match the company's published name and
+    # registered address.
+    NAME_AND_ADDRESS = "name_and_address"
+    # The listed name is the company's full legal name, and the list gives only a city, which
+    # matches the company's published address.
+    NAME_AND_CITY = "name_and_city"
+
+
+@dataclass(frozen=True, slots=True)
+class PartyList:
+    """A US government list that names companies (the Commerce Entity List, the FCC Covered
+    List, OFAC's lists). Kept apart from the country lists."""
+
+    id: str
+    name: str
+    short_name: str
+    authority: ListAuthority  # who publishes it; decides what an entry must cite
+    legal_basis: str  # "15 CFR Part 744, Supplement No. 4"
+    about: str  # what the list is, in plain words
+    source_url: str
+    source_type: SourceType
+    retrieved: date
+    as_of: date | None = None  # the list version read ("up to date as of")
+    note: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ListCitation:
+    """Where an entry was published: a Federal Register rule or an FCC public notice."""
+
+    kind: CitationKind
+    cite: str  # "84 FR 22961", "DA 26-870"
+    published: date  # the `date` key in the data file
+    url: str
+    document: str | None = None  # the FR document number, "2019-10616"
+
+
+@dataclass(frozen=True, slots=True)
+class PartyListEntry:
+    """One entry of one or more party lists, as published. Only entries a link points at are
+    kept in the registry."""
+
+    id: str
+    lists: tuple[str, ...]  # PartyList ids
+    listed_name: str  # exactly as published
+    source_url: str  # where the entry's text was read
+    retrieved: date
+    aliases: tuple[str, ...] = ()
+    addresses: tuple[str, ...] = ()
+    identifiers: tuple[str, ...] = ()  # registration numbers, tax IDs, LEIs the entry gives
+    listed_under: str | None = None  # the country heading the entry sits under, if any
+    citations: tuple[ListCitation, ...] = ()
+    record_id: str | None = None  # OFAC's record number
+    programs: tuple[str, ...] = ()  # OFAC programme tags, "RUSSIA-EO14024"
+    listed_on: date | None = None  # a listing date the source gives
+    as_of: date | None = None
+    note: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PartyListLink:
+    """A hand-reviewed statement that registry companies (by entity_id) are the party a list
+    entry names. Never made by matching names."""
+
+    entry: str  # a PartyListEntry id
+    entity_ids: tuple[str, ...]  # registry entity_ids of the same company
+    basis: LinkBasis
+    statement: str  # why they are the same, citing what each side publishes
+    source_urls: tuple[str, ...]  # sources for the registry side
+    retrieved: date
+
+
 @dataclass(frozen=True, slots=True)
 class RegistryInfo:
     """Which registry a run used, for the run manifest."""
@@ -266,6 +359,9 @@ class Registry:
     countries: tuple[Country, ...]
     country_lists: tuple[CountryList, ...]
     info: RegistryInfo | None = None  # None only for registries built in code (tests)
+    party_lists: tuple[PartyList, ...] = ()
+    party_list_entries: tuple[PartyListEntry, ...] = ()
+    party_list_links: tuple[PartyListLink, ...] = ()
 
     @property
     def version(self) -> str:
@@ -289,4 +385,10 @@ class Registry:
         for country_list in self.country_lists:
             if country_list.id == list_id:
                 return country_list
+        raise KeyError(list_id)
+
+    def party_list(self, list_id: str) -> PartyList:
+        for party_list in self.party_lists:
+            if party_list.id == list_id:
+                return party_list
         raise KeyError(list_id)

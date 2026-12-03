@@ -122,7 +122,10 @@ Two reports follow the scan summary. Pick them with `--reports origin,kids` (def
 
 - **origin**: the owner, parent chain and countries of each SDK, as the sources state them, and
   whether the DOJ list (28 CFR 202.601) or the PADFA list names those countries. It explains the
-  DOJ data thresholds in plain words but never says whether one is met.
+  DOJ data thresholds in plain words but never says whether one is met. In a separate section,
+  it shows which companies in an SDK's records appear on the Commerce Entity List, the FCC
+  Covered List or OFAC's sanctions lists, only through hand-reviewed links with sources, never
+  by matching names (`--us-lists`; see [the FAQ](docs/faq.md#us-government-lists)).
 - **kids**: ad, analytics, attribution and tracking SDKs; their known settings (at the more
   protective value the vendor documents, a different value, not found, set in code), with
   child-directed or COPPA settings told apart from general data-collection switches; SDKs with

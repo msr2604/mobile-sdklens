@@ -1,6 +1,9 @@
 """The origin report: for each SDK found, the companies its registry facts name (grouped by
 entity), the countries each named rule picks from the owner chain, and which chosen country
-lists name those countries, with sources.
+lists name those countries, with sources. Apart from that, the US government lists that name
+companies (Commerce Entity List, FCC Covered List, OFAC lists): which companies in the SDK's
+records a reviewed registry link ties to an entry on a chosen list (sdklens.core.party_lists).
+These never change the country status.
 
 Wording rules: facts and list names only, never a label for a company. The status is set only
 by current, counting facts (sdklens.core.ownership.counts); news, low-confidence, historical,
@@ -25,6 +28,9 @@ from sdklens.core import (
     CountryList,
     Fact,
     FactField,
+    ListAuthority,
+    PartyList,
+    PartyListMatch,
     ReportContext,
     ReportOutput,
     SarifResult,
@@ -32,6 +38,7 @@ from sdklens.core import (
     ScanResult,
     SdkFinding,
     ownership,
+    party_list_matches,
 )
 from sdklens.core.ownership import (
     COUNTRIES,
@@ -123,7 +130,34 @@ RULE_OWNER_UNKNOWN = SarifRule(
     "review, not legal advice.",
     HELP_URI,
 )
-RULES = (RULE_COUNTRY_LIST, RULE_DISAGREE, RULE_OWNER_UNKNOWN)
+RULE_US_LIST = SarifRule(
+    "sdklens/origin/us-government-list",
+    "CompanyInOwnershipRecordOnUsGovernmentList",
+    "A company in this SDK's ownership records (owner, parent, ultimate parent, data controller "
+    "or publisher) appears on a chosen US government list, through a reviewed link in the "
+    "registry. Evidence for review, not legal advice.",
+    HELP_URI,
+)
+RULES = (RULE_COUNTRY_LIST, RULE_DISAGREE, RULE_OWNER_UNKNOWN, RULE_US_LIST)
+
+US_LISTS_NOTE = (
+    "These lists are separate from the country lists and never change the owner-country "
+    "status. sdklens ties a company to a list entry only through a hand-reviewed link in its "
+    "registry, with sources and a written reason; it never matches names automatically, so a "
+    "company not shown here may still be on a list. A company is checked when current facts "
+    "name it as owner, parent, ultimate parent, data controller or publisher. Appearing on a "
+    "list does not by itself mean that using an SDK is unlawful: what a listing means depends "
+    "on the list, the facts and the law, which sdklens does not assess. This is evidence for "
+    "review, not legal advice."
+)
+LINK_BASIS_TEXT = {
+    "identifier": "the entry gives a registration number, tax ID or LEI that the company's own "
+    "record also gives",
+    "name_and_address": "the listed name and street address match the company's published name "
+    "and registered address",
+    "name_and_city": "the listed name is the company's full legal name, and the listed city "
+    "matches its published address",
+}
 
 
 # --- data file -----------------------------------------------------------------------------
@@ -317,6 +351,13 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
         for f in facts
         if not f.historical and f.field in (FactField.DATA_CONTROLLER, FactField.PUBLISHER)
     ]
+    matches = (
+        party_list_matches(
+            owned, context.party_lists, context.party_list_entries, context.party_list_links
+        )
+        if known
+        else ()
+    )
     return {
         "sdk_id": item.sdk_id,
         "name": sdk.name,
@@ -350,6 +391,141 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
         "reported": reported,
         "other_entities": others,
         "historical": [_fact_entry(f, owned, context) for f in facts if f.historical],
+        "us_lists": [_us_match(m, context) for m in matches],
+    }
+
+
+# --- US government lists ---------------------------------------------------------------------
+
+ROLE_PHRASE = {
+    "owner": "The owner, {name},",
+    "parent": "The owner's parent, {name},",
+    "ultimate_parent": "The owner's ultimate parent, {name},",
+    "data_controller": "{name}, named as a data controller for this SDK,",
+    "publisher": "{name}, named as this SDK's publisher,",
+}
+# When every fact giving that role is scoped (a region, or the company a parent fact is
+# about), the sentence says so: "The owner, X, for Chinese-mainland accounts, appears ...".
+SCOPE_PHRASE = {
+    "owner": " for {scope},",
+    "parent": " as parent of {scope},",
+    "ultimate_parent": " as ultimate parent of {scope},",
+    "data_controller": " for {scope},",
+    "publisher": " for {scope},",
+}
+
+
+def _role_scope(m: PartyListMatch) -> str | None:
+    """The scope of the role, when every fact giving it has one; else None (unscoped)."""
+    scopes = [f.scope for f in m.role_facts]
+    if not scopes or not all(scopes):
+        return None
+    return "; ".join(dict.fromkeys(s for s in scopes if s))
+
+
+def _stale(read: date, today: date | None) -> bool:
+    return today is not None and (today - read).days > STALE_AFTER_DAYS
+
+
+def _listing_text(m: PartyListMatch, authority: ListAuthority | None) -> str:
+    """`84 FR 22961, 2019-05-21` or `OFAC record 32087; programs CMIC-EO13959; listed
+    2021-06-03`: where the entry was published, as its list cites it."""
+    entry = m.entry
+    if authority is ListAuthority.OFAC:
+        parts = []
+        if entry.record_id:
+            parts.append(f"OFAC record {entry.record_id}")
+        if entry.programs:
+            parts.append(f"programs {', '.join(entry.programs)}")
+        if entry.listed_on:
+            parts.append(f"listed {entry.listed_on.isoformat()}")
+        return "; ".join(parts)
+    return "; ".join(f"{c.cite}, {c.published.isoformat()}" for c in entry.citations)
+
+
+def _us_match(m: PartyListMatch, context: ReportContext) -> dict[str, Any]:
+    chosen = {c.id: c for c in context.party_lists}
+    lists = [chosen[i] for i in m.lists]
+    authority = lists[0].authority if lists else None
+    names = " and the ".join(c.short_name for c in lists)
+    listing = _listing_text(m, authority)
+    scope = _role_scope(m)
+    text = (
+        ROLE_PHRASE[m.role].format(name=m.entity_name)
+        + (SCOPE_PHRASE[m.role].format(scope=scope) if scope else "")
+        + f" appears on the {names} as '{m.entry.listed_name}'"
+        + (f" ({listing})" if listing else "")
+        + "."
+    )
+    entry = m.entry
+    return {
+        "entity": m.entity_name,
+        "entity_id": m.entity_id,
+        "role": m.role,
+        "roles": list(m.roles),
+        "lists": list(m.lists),
+        "role_scope": scope,
+        "role_sources": [
+            {
+                "source_url": f.source_url,
+                "retrieved": f.retrieved.isoformat(),
+                "as_of": _date(f.as_of),
+                "old": _stale(f.as_of or f.retrieved, context.today),
+            }
+            for f in m.role_facts
+        ],
+        "text": text,
+        "entry": {
+            "id": entry.id,
+            "listed_name": entry.listed_name,
+            "aliases": list(entry.aliases),
+            "addresses": list(entry.addresses),
+            "identifiers": list(entry.identifiers),
+            "listed_under": entry.listed_under,
+            "citations": [
+                {
+                    "kind": c.kind.value,
+                    "cite": c.cite,
+                    "date": c.published.isoformat(),
+                    "document": c.document,
+                    "url": c.url,
+                }
+                for c in entry.citations
+            ],
+            "record_id": entry.record_id,
+            "programs": list(entry.programs),
+            "listed_on": _date(entry.listed_on),
+            "note": entry.note,
+            "source": {
+                "url": entry.source_url,
+                "retrieved": entry.retrieved.isoformat(),
+                "as_of": _date(entry.as_of),
+                "stale": _stale(entry.retrieved, context.today),
+            },
+        },
+        "link": {
+            "basis": m.link.basis.value,
+            "basis_text": LINK_BASIS_TEXT[m.link.basis.value],
+            "statement": m.link.statement,
+            "source_urls": list(m.link.source_urls),
+            "retrieved": m.link.retrieved.isoformat(),
+            "stale": _stale(m.link.retrieved, context.today),
+        },
+    }
+
+
+def _us_list(c: PartyList) -> dict[str, Any]:
+    return {
+        "id": c.id,
+        "name": c.name,
+        "short_name": c.short_name,
+        "authority": c.authority.value,
+        "legal_basis": c.legal_basis,
+        "about": c.about,
+        "source_url": c.source_url,
+        "retrieved": c.retrieved.isoformat(),
+        "as_of": _date(c.as_of),
+        "note": c.note,
     }
 
 
@@ -435,6 +611,8 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
         "rule_set": {"id": "default", "rules": list(DEFAULT_RULES), "text": RULE_SET_TEXT},
         "rules": [{"id": r.id, "text": r.text} for r in COUNTRY_RULES],
         "country_lists": [_country_list(c) for c in context.country_lists],
+        "us_lists": [_us_list(c) for c in context.party_lists],
+        "us_lists_note": US_LISTS_NOTE,
         "ownership_tests": [
             {
                 "list": t["list"],
@@ -452,6 +630,7 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
             **{status: sum(s["status"] == status for s in sdks) for status in STATUSES},
             "sources_disagree": sum(s["sources_disagree"] for s in sdks),
             "possible": sum(s["detection"] == "possible" for s in sdks),
+            "us_lists": sum(bool(s["us_lists"]) for s in sdks),
         },
         "sdks": sdks,
         "doj_context": doj,
@@ -491,6 +670,23 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
                     f"{sdk['name']}: the registry records no owner, or no owner country. "
                     "Evidence for review, not legal advice.",
                     props,
+                )
+            )
+        if sdk["us_lists"]:
+            out.append(
+                SarifResult(
+                    RULE_US_LIST.id,
+                    NOTE,
+                    f"{sdk['name']}: "
+                    + " ".join(m["text"] for m in sdk["us_lists"])
+                    + " Evidence for review, not legal advice.",
+                    {
+                        **props,
+                        "us_lists": list(
+                            dict.fromkeys(i for m in sdk["us_lists"] for i in m["lists"])
+                        ),
+                        "entries": [m["entry"]["id"] for m in sdk["us_lists"]],
+                    },
                 )
             )
         if sdk["sources_disagree"]:
@@ -689,6 +885,9 @@ def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
     hosting = sdk["hosting"]
     if hosting and hosting["caveat"]:
         out.append(f"- Hosting: {hosting['caveat']} Source: {link(hosting['source_url'])}.")
+    if sdk["us_lists"]:
+        out.append("- US government lists (separate from the owner-country status):")
+        out += [_us_match_md(m) for m in sdk["us_lists"]]
     if sdk["reported"]:
         out.append("- Reported, not confirmed (news or low-confidence sources; never sets a "
                    "status):")  # fmt: skip
@@ -701,6 +900,44 @@ def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
         out.append("- History (not current):")
         out += [_fact_md(h, ROLE_LABEL[FactField(h["field"])]) for h in sdk["historical"]]
     return out
+
+
+def _us_match_md(m: dict[str, Any]) -> str:
+    entry, link_ = m["entry"], m["link"]
+    line = f"  - {md(m['text'])}"
+    line += f" Entry read at {link(entry['source']['url'])} on {entry['source']['retrieved']}"
+    if entry["source"]["stale"]:
+        line += " **(more than 12 months before this scan)**"
+    line += (
+        f". Why this is the same company ({md(link_['basis_text'])}): {md(link_['statement'])} "
+        f"Sources: {', '.join(link(u) for u in link_['source_urls'])}, read {link_['retrieved']}"
+    )
+    if link_["stale"]:
+        line += " **(more than 12 months before this scan)**"
+    roles = [
+        f"{link(r['source_url'])} ("
+        + (f"as of {r['as_of']}" if r["as_of"] else f"read {r['retrieved']}")
+        + (", **more than 12 months before this scan**" if r["old"] else "")
+        + ")"
+        for r in m["role_sources"]
+    ]
+    if roles:
+        line += f". Its role in this SDK rests on: {', '.join(roles)}"
+    return line + "."
+
+
+def us_lists_markdown(data: dict[str, Any]) -> list[str]:
+    """The report-level section on the US government lists: what each chosen list is."""
+    out = ["## US government lists", "", f"- {md(data['us_lists_note'])}"]
+    if not data["us_lists"]:
+        out.append("- No US government list was chosen, so none was checked.")
+    for c in data["us_lists"]:
+        read = f"read {c['retrieved']}" + (f", as of {c['as_of']}" if c["as_of"] else "")
+        out.append(
+            f"- **{md(c['short_name'])}** ({md(c['legal_basis'])}; {link(c['source_url'])}, "
+            f"{read}): {md(c['about'])}"
+        )
+    return [*out, ""]
 
 
 def _doj_md(doj: dict[str, Any]) -> list[str]:
@@ -727,8 +964,8 @@ def _doj_md(doj: dict[str, Any]) -> list[str]:
 
 
 def context_markdown(data: dict[str, Any]) -> list[str]:
-    """The report-level sections: lists applied, ownership tests (when an SDK is on a list)
-    and the DOJ context (when an SDK is on the DOJ list)."""
+    """The report-level sections: lists applied, ownership tests (when an SDK is on a list),
+    the DOJ context (when an SDK is on the DOJ list) and the US government lists."""
     out = ["## Country lists and rules", ""]
     if data["country_lists"]:
         out += [
@@ -746,7 +983,7 @@ def context_markdown(data: dict[str, Any]) -> list[str]:
         out += _doj_md(data["doj_context"])
     elif data["doj_not_shown"]:
         out += [data["doj_not_shown"], ""]
-    return out
+    return out + us_lists_markdown(data)
 
 
 def build_markdown(data: dict[str, Any]) -> list[str]:

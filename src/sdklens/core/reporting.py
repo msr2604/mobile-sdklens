@@ -18,7 +18,13 @@ from sdklens.core.data_reach import BUNDLE_PREFIX, DataReach
 from sdklens.core.evidence import Confidence
 from sdklens.core.result import ScanResult, SdkFinding
 from sdklens.core.source import ComparedSdk, Comparison, Presence
-from sdklens.registry.schema import Country, CountryList
+from sdklens.registry.schema import (
+    Country,
+    CountryList,
+    PartyList,
+    PartyListEntry,
+    PartyListLink,
+)
 
 # Lowest first. A finding is shown when its level is at or above the minimum.
 CONFIDENCE_ORDER: tuple[Confidence, ...] = (
@@ -47,6 +53,11 @@ class ReportContext:
     hidden_findings: tuple[str, ...] = ()  # SDK ids left out because of min_confidence
     # The scan's date (UTC): facts read more than 12 months before it are marked as such.
     today: date | None = None
+    # US government lists that name companies: only the lists the user chose to apply, and
+    # every list entry and reviewed link the registry has (sdklens.core.party_lists).
+    party_lists: tuple[PartyList, ...] = ()
+    party_list_entries: tuple[PartyListEntry, ...] = ()
+    party_list_links: tuple[PartyListLink, ...] = ()
 
     def country_name(self, code: str) -> str:
         for country in self.countries:
