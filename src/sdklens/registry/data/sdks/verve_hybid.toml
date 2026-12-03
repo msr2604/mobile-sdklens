@@ -9,6 +9,12 @@ android_packages = ["net.pubnative.lite.sdk"]
 android_manifest = ["net.pubnative.lite.sdk.interstitial.activity.MraidInterstitialActivity"]
 lockfile_names = ["maven:net.pubnative:hybid.sdk", "pod:HyBid"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'Verve Group Europe GMBH (Previously PubNative)' in the vendor's own list
+# https://verve.com/skadnetworkids.json.
+skadnetwork_ids = ["tl55sbb4fm.skadnetwork"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

@@ -13,6 +13,12 @@ ios_frameworks = ["MyTargetSDK"]
 ios_objc_prefixes = ["MTRG"]
 lockfile_names = ["maven:com.my.target:mytarget-sdk", "pod:myTargetSDK"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# The only ID on https://ads.vk.ru/en/help/general/apps/skadnetwork, under the myTarget SDK
+# heading. It may be VK Ads' ID rather than legacy myTarget's; an older ID could not be checked.
+skadnetwork_ids = ["r26jy69rpl.skadnetwork"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 # The myTarget site (target.vk.ru) now redirects to VK Ads (ads.vk.ru); no SDK-specific

@@ -14,6 +14,25 @@ Three things are versioned separately:
 
 ### Added
 
+- **Info.plist clues for iOS (JSON schema version 4, registry 2026.12.4).** App Store
+  (FairPlay-encrypted) builds hide the code but not the Info.plist, so sdklens now reads its
+  setup keys, URL schemes, `LSApplicationQueriesSchemes` and `SKAdNetworkItems`, without
+  decrypting anything. They show the app is *set up for* an SDK, not that its code is there:
+  an SDK known only from them is low confidence (*possible, set up only*), every report says
+  "the app is set up for ...", and they never raise the confidence of an SDK found by its code.
+  SKAdNetwork IDs are never findings: they are listed apart as "ad networks the app is set up
+  for", because apps list them for their mediation partners too. New JSON: evidence kinds
+  `plist_key`, `url_scheme`, `query_scheme`, `skadnetwork_id`; `set_up_only` on findings and
+  report SDKs; top-level `ad_networks`; new summary and stats counts. A kids-report SARIF result
+  for a set-up-only SDK is a note. Batch `findings.csv` gained `set_up_only`.
+- Registry: new optional signal fields `skadnetwork_ids` (17 ad networks: each network's own ID
+  from its own docs or published list), `ios_plist_keys` (7 SDKs), `ios_url_schemes` (8 SDKs)
+  and `ios_query_schemes` (9 SDKs), from vendor setup guides read 2026-12-02. URL scheme
+  patterns are literal text with at most one trailing placeholder (`fb{digits}`); the
+  validator rejects anything else (so no regular expression can backtrack badly), checks
+  formats, and treats an SKAdNetwork ID or overlapping scheme pattern claimed by two SDKs as an
+  error unless `registry.toml` allows it with a reason.
+
 - **Registry 2026.12.2: 234 SDKs (was 77).** 157 new SDK files: ad networks (for example
   Criteo, Moloco, BIGO Ads, Ogury, KIDOZ, SuperAwesome), attribution and engagement, analytics
   and session replay, crash and performance monitoring, support chat, consent (CMP), maps and

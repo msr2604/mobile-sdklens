@@ -262,8 +262,12 @@ def test_encrypted_app_still_finds_sdks(encrypted_ipa: Path) -> None:
     assert set(found) == {"facebook_sdk", "google_mobile_ads"}
     assert found["facebook_sdk"].version == "17.0.0"
     gma_kinds = {s.kind for s in found["google_mobile_ads"].evidence}
-    assert gma_kinds == {K.FRAMEWORK_BUNDLE}  # its resource bundle only: no class names
+    # its resource bundle (no class names) and its Info.plist setup key, which is not a second
+    # source: the level stays MEDIUM
+    assert gma_kinds == {K.FRAMEWORK_BUNDLE, K.PLIST_KEY}
     assert found["google_mobile_ads"].confidence is Confidence.MEDIUM
+    assert found["google_mobile_ads"].sources == ("ios:GoogleMobileAdsResources.bundle",)
+    assert not found["google_mobile_ads"].set_up_only
 
 
 def _ios_sdk(**signals: tuple[str, ...]) -> Sdk:

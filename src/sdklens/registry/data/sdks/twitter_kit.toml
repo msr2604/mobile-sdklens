@@ -13,6 +13,14 @@ android_manifest = ["com.twitter.sdk.android.core.identity.OAuthActivity"]
 ios_frameworks = ["TwitterKit", "TwitterCore"]
 lockfile_names = ["maven:com.twitter.sdk.android:twitter", "pod:TwitterKit", "pod:TwitterCore"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# From 'Configure Info.Plist' in the official wiki
+# https://github.com/twitter-archive/twitter-kit-ios/wiki/Installation. `twitter` is left out: any
+# app may ask for the Twitter app.
+ios_url_schemes = ["twitterkit-{alnum}"]
+ios_query_schemes = ["twitterauth"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

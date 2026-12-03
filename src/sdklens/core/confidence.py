@@ -48,12 +48,29 @@ Levels (REQUIREMENTS.md section 7):
 - MEDIUM: strong evidence from one origin, however many signals or kinds it has. A binary scan
   of a native Android app therefore gives MEDIUM at most: everything in it comes from the
   library itself. A manifest entry with no classes is MEDIUM too.
-- LOW: only weak signals (a plain string, a `<queries>` entry, an entitlement).
+- LOW: only weak signals (a plain string, a `<queries>` entry, an entitlement), or only
+  configuration clues (below).
 - UNKNOWN: no evidence.
 
-A weak signal never raises the level. Test, debug and build-only dependencies never reach
-this function as evidence (sdklens.core.compare leaves them out). Each finding carries its raw
-signal vector (`signal_counts`) and its origins (`sources`) so the levels can be calibrated
+A weak signal never raises the level.
+
+Configuration clues (`CONFIG_KINDS`): an iOS app's own Info.plist names SDKs it is *set up*
+for: setup keys (`GADApplicationIdentifier`, `FacebookAppID`), URL schemes (`fb<app id>`),
+`LSApplicationQueriesSchemes` entries (`fbapi`) and SKAdNetwork identifiers. App Store builds
+encrypt the code but not the Info.plist, so these are often the only clue left. But the app
+maker writes them, not the SDK: they can outlive the dependency, and an SKAdNetwork ID is often
+listed for ad networks the app reaches only through a mediation partner. So:
+
+- they have no origin: they never count as an independent source, and never raise a finding
+  that code evidence supports (code MEDIUM plus a clue stays MEDIUM);
+- a finding resting only on them is LOW (*possible*), and every output says "the app is set
+  up for <SDK>", never that its code is in the app (`set_up_only`);
+- SKAdNetwork identifiers never make a finding at all: the matcher lists them apart, as ad
+  networks the app is set up for (sdklens.core.result.AdNetworkClue).
+
+Test, debug and build-only dependencies never reach this function as evidence
+(sdklens.core.compare leaves them out). Each finding carries its raw signal vector
+(`signal_counts`) and its origins (`sources`) so the levels can be calibrated
 against apps with known answers.
 """
 
@@ -89,6 +106,16 @@ STRONG_KINDS: frozenset[SignalKind] = frozenset(
 # listed here so every kind has a level.
 WEAK_KINDS: frozenset[SignalKind] = frozenset(
     {SignalKind.STRING, SignalKind.MANIFEST_QUERY, SignalKind.ENTITLEMENT}
+)
+
+# Info.plist clues that the app is set up for an SDK (see the module docstring). Never strong.
+CONFIG_KINDS: frozenset[SignalKind] = frozenset(
+    {
+        SignalKind.PLIST_KEY,
+        SignalKind.URL_SCHEME,
+        SignalKind.QUERY_SCHEME,
+        SignalKind.SKADNETWORK_ID,
+    }
 )
 
 ANDROID_LIBRARY = "android_library"
@@ -188,9 +215,16 @@ def confidence_of(
         return Confidence.HIGH
     if sources:
         return Confidence.MEDIUM
-    if any(s.kind in WEAK_KINDS for s in signals):
+    if any(s.kind in WEAK_KINDS or s.kind in CONFIG_KINDS for s in signals):
         return Confidence.LOW
     return Confidence.UNKNOWN
+
+
+def set_up_only(evidence: Iterable[Signal]) -> bool:
+    """True when the evidence is configuration clues only (no other kind of signal): the app
+    is set up for the SDK, but nothing shows the SDK's code is in it."""
+    signals = list(evidence)
+    return bool(signals) and all(s.kind in CONFIG_KINDS for s in signals)
 
 
 def make_finding(

@@ -9,7 +9,10 @@ resource bundles. This module adds what readytoship does not read:
 - Mach-O load commands (macho.py): linked libraries, encryption info, build version, and the
   entitlements in the code signature;
 - Objective-C class names from the class-name section, and Swift module names from the
-  mangled Swift class names there.
+  mangled Swift class names there;
+- configuration clues in the app's own Info.plist: its top-level keys, URL schemes
+  (CFBundleURLTypes), LSApplicationQueriesSchemes and SKAdNetworkItems. They say what the app
+  is set up for, not what code it holds (sdklens.core.confidence, CONFIG_KINDS).
 
 App Store downloads are encrypted (FairPlay). sdklens never decrypts: for an encrypted binary
 it skips the class-name section (ciphertext) and says so, and still reads what encryption
@@ -63,6 +66,7 @@ PLATFORM = "ios"
 MAX_PLIST = 1 << 20  # a framework's Info.plist is a few KiB
 MAX_CLASS_NAMES_TOTAL = 1_000_000  # Objective-C names kept from the whole app
 MAX_VALUE = 200  # longest Info.plist or entitlement value kept as evidence detail
+MAX_CLUES = 1000  # Info.plist clues of each kind kept (real apps list a few hundred at most)
 
 ENCRYPTED = (
     "{path}: encrypted by the App Store; code-level signals unavailable (Objective-C class "
@@ -522,6 +526,47 @@ def _settings(info: Mapping[str, Any]) -> tuple[MetaData, ...]:
     )
 
 
+def _clue_strings(value: object) -> list[str]:
+    """Short, non-empty strings of a property-list array, at most MAX_CLUES."""
+    items = [v.strip() for v in value if isinstance(v, str)] if is_array(value) else []
+    return [v for v in items if v and len(v) <= MAX_VALUE][:MAX_CLUES]
+
+
+def _dicts(value: object) -> list[Mapping[str, Any]]:
+    return [v for v in value if isinstance(v, Mapping)] if is_array(value) else []
+
+
+def plist_clues(info: Mapping[str, Any]) -> tuple[list[Signal], list[tuple[str, int]]]:
+    """Configuration clues in the app's Info.plist, and how many of each kind. Values are
+    not kept for setup keys (an app id or client token is the app maker's, not evidence)."""
+    where = "Info.plist"
+    keys = [k for k, _ in _string_items(info) if k and len(k) <= MAX_VALUE][:MAX_CLUES]
+    signals = [Signal(SignalKind.PLIST_KEY, k, where) for k in keys]
+    schemes: list[str] = []
+    for url_type in _dicts(info.get("CFBundleURLTypes")):
+        schemes += _clue_strings(url_type.get("CFBundleURLSchemes"))
+    schemes = list(dict.fromkeys(schemes))[:MAX_CLUES]
+    signals += [Signal(SignalKind.URL_SCHEME, v, f"{where} CFBundleURLTypes") for v in schemes]
+    queries = list(dict.fromkeys(_clue_strings(info.get("LSApplicationQueriesSchemes"))))
+    signals += [
+        Signal(SignalKind.QUERY_SCHEME, v, f"{where} LSApplicationQueriesSchemes") for v in queries
+    ]
+    ids: list[str] = []
+    for item in _dicts(info.get("SKAdNetworkItems"))[:MAX_CLUES]:
+        value = item.get("SKAdNetworkIdentifier")
+        if isinstance(value, str) and value.strip() and len(value) <= MAX_VALUE:
+            ids.append(value.strip())
+    ids = list(dict.fromkeys(ids))
+    signals += [Signal(SignalKind.SKADNETWORK_ID, v, f"{where} SKAdNetworkItems") for v in ids]
+    counts = [
+        ("info_plist_keys", len(keys)),
+        ("url_schemes", len(schemes)),
+        ("query_schemes", len(queries)),
+        ("skadnetwork_ids", len(ids)),
+    ]
+    return signals, counts
+
+
 # --- putting it together ------------------------------------------------------------------------
 
 
@@ -555,6 +600,8 @@ def _extract(app: IosApp, files: AppFiles, kind: InputKind, path: Path) -> AppSi
             # counted as a FRAMEWORK_BUNDLE, not independent evidence for the confidence level.
     _dylib_bundles(files, scan)
     _resource_bundles(app, scan)
+    clues, clue_counts = plist_clues(info)
+    scan.signals += clues
 
     if executable and executable not in files.names:
         scan.unreadable.append(f"{executable}: the main executable named in Info.plist is missing")
@@ -587,6 +634,7 @@ def _extract(app: IosApp, files: AppFiles, kind: InputKind, path: Path) -> AppSi
         ("objc_classes_imported", sum(1 for c in objc if c.imported)),
         ("linked_libraries", len(scan.linked)),
         ("usage_descriptions", len(permissions)),
+        *clue_counts,
     )
     return AppSignals(
         identity=identity,

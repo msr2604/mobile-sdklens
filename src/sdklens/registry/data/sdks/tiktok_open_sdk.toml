@@ -14,6 +14,14 @@ lockfile_names = [
     "pod:TikTokOpenSDKCore",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# From the Info.plist step of https://developers.tiktok.com/doc/mobile-sdk-ios-quickstart. Its
+# snssdk* query schemes are left out: Douyin uses them too. The URL scheme is the bare client key
+# (no fixed prefix).
+ios_plist_keys = ["TikTokClientKey"]
+ios_query_schemes = ["tiktokopensdk", "tiktoksharesdk"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

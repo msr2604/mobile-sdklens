@@ -10,6 +10,12 @@ android_manifest = ["com.adcolony.sdk.AdColonyInterstitialActivity"]
 ios_frameworks = ["AdColony"]
 lockfile_names = ["maven:com.adcolony:sdk", "pod:AdColony"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'AdColony, Inc.' in Digital Turbine's (AdColony's owner) own list
+# https://github.com/DigitalTurbine/SKAdNetworks/blob/master/docs/index.json.
+skadnetwork_ids = ["4pfyvq9l8r.skadnetwork"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

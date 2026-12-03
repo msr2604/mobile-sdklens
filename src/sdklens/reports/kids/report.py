@@ -23,6 +23,7 @@ from sdklens.core import (
     LIMITS,
     NOTE,
     WARNING,
+    Confidence,
     ReportContext,
     ReportOutput,
     SarifResult,
@@ -40,8 +41,11 @@ from sdklens.core.wording import (
     NOT_FOUND,
     NOT_VISIBLE,
     PURPOSE_TEXT,
+    SET_UP_SHORT,
     SETTING_STATUSES,
     detection,
+    detection_label,
+    set_up_text,
     setting_note,
     setting_status,
     setting_text,
@@ -109,6 +113,7 @@ def _sdk(item: SdkFinding, result: ScanResult, categories: list[str]) -> dict[st
         "category": item.sdk.category,
         "confidence": item.confidence.value,
         "detection": detection(item.confidence),
+        "set_up_only": item.set_up_only,
         "reasons": reasons,
         "documented_settings": bool(settings),
         "settings": settings,
@@ -140,6 +145,7 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
         "summary": {
             "sdks": len(sdks),
             "sdks_possible": sum(s["detection"] == "possible" for s in sdks),
+            "sdks_set_up_only": sum(s["set_up_only"] for s in sdks),
             "sdks_without_documented_settings": sum(not s["documented_settings"] for s in sdks),
             "settings": len(statuses),
             "checked": sum(s in CHECKED for s in statuses),
@@ -194,10 +200,18 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
     in the build (note). Listing an SDK is not a result on its own."""
     out = []
     for sdk in data["sdks"]:
-        props = {"sdk_id": sdk["sdk_id"], "confidence": sdk["confidence"]}
+        props = {
+            "sdk_id": sdk["sdk_id"],
+            "confidence": sdk["confidence"],
+            "set_up_only": sdk["set_up_only"],
+        }
+        name = sdk["name"] + (
+            f" ({SET_UP_SHORT}: the app is set up for it)" if sdk["set_up_only"] else ""
+        )
         for s in sdk["settings"]:
             if s["status"] == DIFFERS:
-                rule, level = RULE_DIFFERS.id, WARNING
+                # A note, not a warning, when only Info.plist clues show the SDK (low confidence).
+                rule, level = RULE_DIFFERS.id, NOTE if sdk["set_up_only"] else WARNING
             elif s["status"] == NOT_FOUND:
                 rule, level = RULE_NOT_FOUND.id, NOTE
             else:
@@ -206,7 +220,7 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
                 SarifResult(
                     rule,
                     level,
-                    f"{sdk['name']}: {s['name']} ({s['key']}): {s['status_text']}. More "
+                    f"{name}: {s['name']} ({s['key']}): {s['status_text']}. More "
                     f"protective value per the vendor's docs: {s['documented_value']} "
                     f"(purpose: {PURPOSE_TEXT[s['purpose']]}). Docs: "
                     f"{s['doc_url']}. Evidence for review, not legal advice.",
@@ -266,7 +280,10 @@ def build_markdown(data: dict[str, Any]) -> list[str]:
     out = ["## Kids report: third parties and child-directed settings", ""]
     out += [f"- {summary_line(data)}.", ""]
     for sdk in data["sdks"]:
-        out += [f"### {md(sdk['name'])} ({md(sdk['detection'])})", ""]
+        label = detection_label(Confidence(sdk["confidence"]), sdk["set_up_only"])
+        out += [f"### {md(sdk['name'])} ({md(label)})", ""]
+        if sdk["set_up_only"]:
+            out += [f"{md(set_up_text(sdk['name']))}.", ""]
         if sdk["settings"]:
             out += [*settings_table(sdk["settings"]), ""]
         else:

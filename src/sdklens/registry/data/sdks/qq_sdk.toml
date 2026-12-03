@@ -13,6 +13,29 @@ ios_frameworks = ["TencentOpenAPI"]
 ios_bundles = ["TencentOpenApi_IOS_Bundle.bundle"]
 ios_objc_prefixes = ["TencentOAuth"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# From 4.1 (1) URL Scheme (tencent + app id; QQ + the app id in 8 hex digits) and (2)
+# LSApplicationQueriesSchemes of
+# https://wiki.connect.qq.com/ios_sdk%e7%8e%af%e5%a2%83%e6%90%ad%e5%bb%ba/. Left out: mqq, mqzone
+# and tim, which any app may ask for.
+ios_url_schemes = ["tencent{digits}", "qq{hex}"]
+ios_query_schemes = [
+    "mqqapi",
+    "mqqopensdkapiv2",
+    "mqqopensdknopasteboard",
+    "mqqopensdknopasteboardios16",
+    "mqqopensdkssologin",
+    "mqqgamebindinggroup",
+    "mqqopensdkavatar",
+    "mqqopensdkfriend",
+    "mqqopensdklaunchminiapp",
+    "mqqthirdappgroup",
+    "mqqopensdkminiapp",
+    "tencentapi.qq.reqcontent",
+    "tencentapi.qzone.reqcontent",
+]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

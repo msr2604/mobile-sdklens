@@ -10,6 +10,14 @@ ios_bundles = ["UnityAdsResources.bundle"]
 ios_objc_prefixes = ["UnityAds", "UADS", "USRV", "UANA"]
 lockfile_names = ["maven:com.unity3d.ads:unity-ads", "pod:UnityAds"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Row 'UnityAds' in
+# https://docs.unity.com/en-us/grow/levelplay/sdk/ios/add-skadnetwork-ids-manually; entity_name
+# 'Unity Technologies' in Unity's own list
+# https://skan.mz.unity3d.com/v3/partner/skadnetworks.plist.json. Not LevelPlay's ID (ironsource).
+skadnetwork_ids = ["4dzt52r2t5.skadnetwork"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

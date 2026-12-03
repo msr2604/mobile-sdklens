@@ -32,7 +32,7 @@ There are two separate levels.
 |---|---|
 | high | Strong evidence from two independent sources, for example the app's code and the project's lock file |
 | medium | Strong evidence from one source, however many kinds of it, for example the SDK's classes and its manifest component |
-| low (shown as *possible*) | Only weak evidence, such as a string match, a `<queries>` entry, or an iOS framework with a common-word name (Segment, Heap) that the registry cannot confirm by its vendor's bundle id |
+| low (shown as *possible*) | Only weak evidence, such as a string match, a `<queries>` entry, an iOS framework with a common-word name (Segment, Heap) that the registry cannot confirm by its vendor's bundle id, or only iOS Info.plist clues (shown as *possible, set up only*; see the App Store question) |
 
 sdklens counts sources, not kinds of signal. Everything one Android library brings into a build
 (classes, manifest entries, native libraries, version files) is one source, so a scan of an
@@ -79,6 +79,34 @@ bypasses any protection. It still reads the parts that are not encrypted, such a
 framework names, their `Info.plist` files and privacy manifests, and it lists what it could not
 read. For a full scan, use your own development, ad hoc or archive build, which is not
 encrypted.
+
+### What are "Info.plist clues" and "set up only"?
+
+The app's own `Info.plist` is never encrypted. Many SDKs ask the app maker to add things to it,
+and sdklens reads them:
+
+- **setup keys**, such as `GADApplicationIdentifier` (AdMob) or `FacebookAppID` (sdklens notes
+  the key, not its value);
+- **URL schemes** the app registers, such as `fb1234567890` for Facebook Login;
+- **apps the app asks about** (`LSApplicationQueriesSchemes`), such as `fbapi`;
+- **SKAdNetwork IDs** of ad networks (`SKAdNetworkItems`), such as `cstr6suwn9.skadnetwork`
+  (Google).
+
+These show the app is **set up for** an SDK. They do not show the SDK's code is in the app: the
+app maker writes them, and they can stay after the SDK is removed. So sdklens:
+
+- reports an SDK known only from these clues as *possible, set up only* (low confidence), with
+  the words "the app is set up for ...";
+- never lets a clue raise the confidence of an SDK found by its code (code at medium plus a
+  clue stays medium);
+- never turns an SKAdNetwork ID into an SDK finding. Apps often list dozens of these IDs, one
+  for every ad network a mediation partner (AdMob, AppLovin MAX, LevelPlay) may buy ads from.
+  They appear in a separate list, "Ad networks the app is set up for", which says the network's
+  SDK may not be in the app.
+
+The registry records only each network's own SKAdNetwork ID, and only setup keys and URL
+schemes that the vendor's own setup guide names, each with its source and the date it was read.
+Generic app queries that any app may make (`twitter`, `snapchat`, `weixin`) are left out.
 
 ## Is this legal advice? Does a finding mean my app breaks the law?
 

@@ -28,11 +28,13 @@ from sdklens.core.app import (
     UnsupportedInputError,
 )
 from sdklens.core.confidence import (
+    CONFIG_KINDS,
     STRONG_KINDS,
     WEAK_KINDS,
     confidence_of,
     make_finding,
     origins_of,
+    set_up_only,
     signal_counts,
     sources_of,
 )
@@ -72,6 +74,7 @@ from sdklens.core.reporting import (
 from sdklens.core.result import (
     LIMITS,
     PLATFORM_UNKNOWN,
+    AdNetworkClue,
     AgeSignalCheck,
     DeclaredPrivacy,
     PackageRoot,
@@ -152,8 +155,11 @@ __all__ = [
     "LIMITS",
     "PLATFORM_AGE_APIS",
     "REFERENCE",
+    "CONFIG_KINDS",
     "STRONG_KINDS",
     "WEAK_KINDS",
+    "AdNetworkClue",
+    "set_up_only",
     "AccessedApi",
     "AgeSignalCheck",
     "AppIdentity",

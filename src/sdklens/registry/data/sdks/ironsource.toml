@@ -40,6 +40,13 @@ lockfile_names = [
     "npm:ironsource-mediation",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Row 'LevelPlay' and the Info.plist example in
+# https://docs.unity.com/en-us/grow/levelplay/sdk/ios/add-skadnetwork-ids-manually. Not Unity Ads'
+# ID (unity_ads).
+skadnetwork_ids = ["su67r6k2v3.skadnetwork"]
+
 [[settings]]
 name = "Child-directed user (COPPA), SDK 9.4.0+"
 platform = "android"

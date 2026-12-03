@@ -117,11 +117,44 @@ def detection(level: Confidence) -> str:
     return POSSIBLE if level in (Confidence.LOW, Confidence.UNKNOWN) else FOUND
 
 
+# --- Info.plist configuration clues (sdklens.core.confidence, CONFIG_KINDS) -------------------
+# Every output says the app is *set up for* such an SDK, never that its code is in the app.
+
+SET_UP_SHORT = "set up only"
+
+
+def detection_label(level: Confidence, set_up_only: bool) -> str:
+    """`found`, `possible`, or `possible, set up only` (for headings and table cells)."""
+    return f"{detection(level)}, {SET_UP_SHORT}" if set_up_only else detection(level)
+
+
+def set_up_text(name: str) -> str:
+    """The plain sentence for an SDK known only from Info.plist clues."""
+    return (
+        f"The app is set up for {name} (its Info.plist names it: a setup key, URL scheme or "
+        "app query); its code was not seen, so it may not be in the app"
+    )
+
+
+def ad_network_text(name: str, found: bool) -> str:
+    """The plain sentence for an ad network whose SKAdNetwork ID the app lists."""
+    text = (
+        f"The app lists {name}'s SKAdNetwork ID (often added for ad mediation partners); "
+        "the app is set up for its ad attribution"
+    )
+    if found:
+        return text + f", and {name} is also among the SDKs found by other evidence"
+    return text + "; its SDK may not be in the app"
+
+
 CONFIDENCE_EXPLAINED: tuple[str, ...] = (
     "**Detection confidence** says how sure sdklens is that an SDK is in the app: high when "
     "strong evidence comes from two independent sources (for example the app's code and the "
     "project's lock file), medium from one source, low (shown as *possible*) when only weak "
-    "hints were seen, such as a name in a string or a `<queries>` entry.",
+    "hints were seen, such as a name in a string or a `<queries>` entry. *Set up only* "
+    "means the app's Info.plist names the SDK (a setup key, URL scheme or app query) but its "
+    "code was not seen: the app is set up for it, which does not show the SDK is in the app; "
+    "such clues never raise the confidence of an SDK found by its code.",
     "**Fact confidence** says how strong the source of an ownership fact is: high for a "
     "regulator filing or a current LEI record, medium for the company's own site, low for "
     "news and other secondary sources. Low-confidence and news facts are shown as reported, "

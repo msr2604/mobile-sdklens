@@ -12,6 +12,12 @@ android_packages = ["ru.ok.android.sdk"]
 ios_objc_prefixes = ["OKSDK"]
 lockfile_names = ["maven:ru.ok:odnoklassniki-android-sdk", "pod:ok-ios-sdk"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# "Add ok{appId} schema to your app Info.plist file" in the README of
+# https://github.com/odnoklassniki/ok-ios-sdk.
+ios_url_schemes = ["ok{digits}"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 # Group facts for VK LLC copied from mytarget / vk_sdk (read 2026-12-01).

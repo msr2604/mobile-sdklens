@@ -29,6 +29,13 @@ lockfile_names = [
     "pod:Fyber_Marketplace_SDK",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'Fyber' in Digital Turbine's own list
+# https://github.com/DigitalTurbine/SKAdNetworks/blob/master/docs/index.json (linked from its iOS
+# integration guide). AdColony's ID there is listed under adcolony.
+skadnetwork_ids = ["9g2aggbj52.skadnetwork"]
+
 [[settings]]
 name = "Current user is a child (DT Exchange)"
 platform = "android"

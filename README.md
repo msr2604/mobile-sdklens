@@ -106,8 +106,8 @@ needs a second, independent source such as the project's lock files.
 | Input | What sdklens reads | Coverage |
 |---|---|---|
 | Android APK, split APKs, App Bundle | DEX class names, manifest components and `<meta-data>`, permissions, `<queries>`, native libraries, library version files | Good. Code renamed by R8/ProGuard can be missed |
-| iOS `.ipa` / `.app` (your own build) | Embedded frameworks and their `Info.plist`, privacy manifests, Objective-C class names, linked libraries, entitlements, usage descriptions | Good for unencrypted builds |
-| iOS app downloaded from the App Store | Same, but the encrypted main binary is skipped and reported as unreadable | Partial. sdklens never decrypts |
+| iOS `.ipa` / `.app` (your own build) | Embedded frameworks and their `Info.plist`, privacy manifests, Objective-C class names, linked libraries, entitlements, usage descriptions, and the app's Info.plist clues (setup keys, URL schemes, SKAdNetwork IDs) | Good for unencrypted builds |
+| iOS app downloaded from the App Store | Same, but the encrypted main binary is skipped and reported as unreadable. Info.plist clues still show which SDKs the app is *set up for* (low confidence) | Partial. sdklens never decrypts |
 | Flutter (inside Android or iOS) | `package:` URIs in the Dart snapshot, the generated plugin registrant, plugin frameworks | Partial. `--obfuscate` hides package names |
 | React Native (inside Android or iOS) | Module paths in plain JS bundles; the string table of Hermes bytecode (versions 59 to 96) | Basic. Release bundles keep few module paths |
 | Capacitor and Cordova | Their plugin lists (plain files in the app) | Good for plugins; web code is not analysed |

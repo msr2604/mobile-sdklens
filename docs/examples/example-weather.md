@@ -20,7 +20,7 @@
 4. Confirm in source how the settings of Google Mobile Ads SDK (AdMob) and Sentry SDK are made: some are set in code or were not found in the build.
 5. Check which server Sentry SDK is set up to send data to: an SDK that can be self-hosted may send data to a server the app maker runs, so its owner's country may not say where data goes.
 6. Check data flows with a network traffic test: sdklens sees what the app can reach, not what it sends.
-7. Review the vendor contracts and data-processing terms of the 3 SDK(s) found.
+7. Review the vendor contracts and data-processing terms of the 3 SDK(s) listed.
 
 ## SDKs
 
@@ -141,12 +141,12 @@ This report lists third parties and their settings that matter for children's da
 
 ## How to read this report
 
-- **Detection confidence** says how sure sdklens is that an SDK is in the app: high when strong evidence comes from two independent sources (for example the app's code and the project's lock file), medium from one source, low (shown as *possible*) when only weak hints were seen, such as a name in a string or a `<queries>` entry.
+- **Detection confidence** says how sure sdklens is that an SDK is in the app: high when strong evidence comes from two independent sources (for example the app's code and the project's lock file), medium from one source, low (shown as *possible*) when only weak hints were seen, such as a name in a string or a `<queries>` entry. *Set up only* means the app's Info.plist names the SDK (a setup key, URL scheme or app query) but its code was not seen: the app is set up for it, which does not show the SDK is in the app; such clues never raise the confidence of an SDK found by its code.
 - **Fact confidence** says how strong the source of an ownership fact is: high for a regulator filing or a current LEI record, medium for the company's own site, low for news and other secondary sources. Low-confidence and news facts are shown as reported, not confirmed, and never set an owner-country status.
 - Can reach, not sends: data reach comes from permissions and declarations, not from watching the app run.
 
 ---
 
-sdklens 0.1.0; registry 2026.12.3 (sha256 6dd9c7e97149, 234 SDKs); scanned 2026-12-03T02:17:30Z in 0.181 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
+sdklens 0.1.0; registry 2026.12.4 (sha256 c97995513740, 234 SDKs); scanned 2026-12-03T02:42:44Z in 0.171 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
 
 To report a wrong or outdated fact: [CORRECTIONS.md](<https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md>), or open a [registry correction issue](<https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml>).

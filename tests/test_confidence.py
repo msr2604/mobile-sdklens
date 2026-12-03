@@ -5,6 +5,7 @@ import dataclasses
 import pytest
 
 from sdklens.core import (
+    CONFIG_KINDS,
     STRONG_KINDS,
     WEAK_KINDS,
     Confidence,
@@ -13,6 +14,7 @@ from sdklens.core import (
     SignalKind,
     confidence_of,
     make_finding,
+    set_up_only,
     signal_counts,
     sources_of,
 )
@@ -25,8 +27,9 @@ def sig(kind: SignalKind, value: str = "x", location: str = "here") -> Signal:
 
 
 def test_every_kind_is_either_strong_or_weak() -> None:
-    assert set(SignalKind) == STRONG_KINDS | WEAK_KINDS
+    assert set(SignalKind) == STRONG_KINDS | WEAK_KINDS | CONFIG_KINDS
     assert not STRONG_KINDS & WEAK_KINDS
+    assert not CONFIG_KINDS & (STRONG_KINDS | WEAK_KINDS)
     assert {K.STRING, K.MANIFEST_QUERY, K.ENTITLEMENT} == WEAK_KINDS
 
 
@@ -162,3 +165,38 @@ def test_records_are_frozen() -> None:
     finding = make_finding("x", "1.0", [signal])
     with pytest.raises(dataclasses.FrozenInstanceError):
         finding.confidence = Confidence.HIGH  # type: ignore[misc]
+
+
+# --- Info.plist configuration clues -----------------------------------------------------------
+
+CLUES = (K.PLIST_KEY, K.URL_SCHEME, K.QUERY_SCHEME, K.SKADNETWORK_ID)
+
+
+@pytest.mark.parametrize("kind", CLUES)
+def test_a_configuration_clue_alone_is_low_and_set_up_only(kind: SignalKind) -> None:
+    signals = [sig(kind, "FacebookAppID", "Info.plist")]
+    assert confidence_of(signals) is Confidence.LOW
+    assert sources_of(signals) == ()
+    assert set_up_only(signals)
+
+
+def test_many_clues_of_every_kind_stay_low() -> None:
+    signals = [sig(kind, f"v{i}") for i, kind in enumerate(CLUES * 5)]
+    assert confidence_of(signals) is Confidence.LOW and set_up_only(signals)
+
+
+def test_clues_never_raise_code_evidence() -> None:
+    code = [sig(K.FRAMEWORK_BUNDLE, "GoogleMobileAdsResources.bundle", "x.bundle")]
+    assert confidence_of(code) is Confidence.MEDIUM
+    mixed = code + [sig(kind) for kind in CLUES]
+    finding = make_finding("gma", None, mixed)
+    assert finding.confidence is Confidence.MEDIUM  # not HIGH: a clue is not a second source
+    assert finding.sources == sources_of(code)
+    assert not set_up_only(mixed)
+
+
+def test_clues_with_a_weak_hint_are_low_but_not_set_up_only() -> None:
+    signals = [sig(K.PLIST_KEY), sig(K.STRING)]
+    assert confidence_of(signals) is Confidence.LOW
+    assert not set_up_only(signals)
+    assert not set_up_only([])
