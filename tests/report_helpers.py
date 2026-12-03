@@ -110,12 +110,18 @@ def context(
     lists: Sequence[str] = ("doj_28cfr202_601", "padfa"),
     min_confidence: Confidence = Confidence.LOW,
     hidden: Sequence[str] = (),
+    us_lists: Sequence[str] | None = None,
 ) -> ReportContext:
+    """`us_lists`: US government list ids to apply; None for every list the registry has."""
     reg = registry()
+    party = reg.party_lists if us_lists is None else tuple(reg.party_list(x) for x in us_lists)
     return ReportContext(
         tool_version="test",
         countries=reg.countries,
         country_lists=tuple(reg.country_list(x) for x in lists),
         min_confidence=min_confidence,
         hidden_findings=tuple(hidden),
+        party_lists=party,
+        party_list_entries=reg.party_list_entries,
+        party_list_links=reg.party_list_links,
     )

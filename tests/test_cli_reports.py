@@ -59,6 +59,7 @@ def test_default_runs_both_reports(app: Path, capsys: pytest.CaptureFixture[str]
         "owner_unknown": 0,
         "sources_disagree": 1,
         "possible": 0,
+        "us_lists": 0,
     }
     assert [s["sdk_id"] for s in doc["reports"]["kids"]["sdks"]] == ["google_mobile_ads"]
 
@@ -167,7 +168,7 @@ def test_several_formats_need_output(app: Path, tmp_path: Path) -> None:
     assert main(["scan", str(app), "--format", "json,markdown"]) == 2
     out = tmp_path / "result"
     assert main(["scan", str(app), "--format", "json,markdown,sarif", "-o", str(out)]) == 0
-    assert json.loads((tmp_path / "result.json").read_text())["schema_version"] == 2
+    assert json.loads((tmp_path / "result.json").read_text())["schema_version"] == 3
     assert (tmp_path / "result.md").read_text().startswith("# sdklens scan")
     assert json.loads((tmp_path / "result.sarif").read_text())["version"] == "2.1.0"
 

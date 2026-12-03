@@ -9,7 +9,7 @@ permissions. JPush is there so the reports show an SDK with a country on a chose
 | File | What it is |
 |---|---|
 | [example-weather.md](example-weather.md) | Markdown, for people: summary and next steps, SDK table, details, rule context |
-| [example-weather.json](example-weather.json) | JSON, for tools ([schema version 2](../output-schema.md)) |
+| [example-weather.json](example-weather.json) | JSON, for tools ([schema version 3](../output-schema.md)) |
 | [example-weather.sarif](example-weather.sarif) | SARIF 2.1.0, for code-scanning tools |
 
 All three come from one command:

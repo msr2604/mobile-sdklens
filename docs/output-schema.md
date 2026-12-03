@@ -1,4 +1,4 @@
-# sdklens scan output (JSON, schema version 2)
+# sdklens scan output (JSON, schema version 3)
 
 `sdklens scan APP --format json` prints one JSON object. Options are in
 [configuration.md](configuration.md). This page describes every field.
@@ -13,6 +13,15 @@ U+2066 to U+2069) and U+2028/U+2029 are written as `\uXXXX` escapes (C0 controls
 so the raw text is safe to print in a terminal. A lone UTF-16 surrogate in a JSON file the app or
 project holds (`"\ud800"`) is replaced by U+FFFD, so every output is valid UTF-8. The Markdown
 escapes the same characters and all Markdown structure in values taken from the app.
+
+## Changes in schema version 3
+
+Version 3 adds the US government lists that name companies; no field was renamed or removed.
+
+- `reports.origin`: added `us_lists` (the US lists applied) and `us_lists_note`; `summary`
+  gained `us_lists` (so `summary.owner_status` has it too); each `sdks[]` item gained
+  `us_lists` (the reviewed list matches for its companies). See "US government lists" below.
+- SARIF: new rule `sdklens/origin/us-government-list`.
 
 ## Changes in schema version 2 (sdklens 0.1.0)
 
@@ -54,7 +63,7 @@ Version 2 renames and removes fields, so it is a new version. Changes from versi
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema_version` | integer | `2` for this layout |
+| `schema_version` | integer | `3` for this layout |
 | `tool` | object | `name` (`"sdklens"`), `version`, and `registry_sdks` (how many SDKs the registry knew) |
 | `app` | object | Which app was scanned; see below |
 | `summary` | object | Counts and next steps for people and GRC tools; see below. Added in version 2 |
@@ -92,7 +101,7 @@ Added in version 2. The same counts as the Markdown "Summary".
 | `kids` | object or null | `reports.kids.summary`, or `null` when the kids report was not chosen |
 | `unreadable` | integer | Parts of the app that could not be read |
 | `coverage_note` | string or null | When 10% or more of the classes are in short or unnamed packages (renamed by a shrinker), how many: SDKs inside them cannot be named |
-| `next_steps` | list of strings | Concrete review steps generated from the findings (at most 8), most specific first: get unreadable parts, confirm `possible` SDKs, review ownership records with counsel, ask vendors about unrecorded owners, check settings in source, check where self-hostable SDKs send data, run a traffic test, review vendor contracts |
+| `next_steps` | list of strings | Concrete review steps generated from the findings (at most 8), most specific first: get unreadable parts, confirm `possible` SDKs, review ownership records with counsel, review US government list entries with counsel, ask vendors about unrecorded owners, check settings in source, check where self-hostable SDKs send data, run a traffic test, review vendor contracts |
 
 ## `app`
 
@@ -402,7 +411,9 @@ whether a company is a covered person.
 | `country_lists` | list | The lists applied: `id`, `label` (`DOJ 28 CFR 202.601 list`, `PADFA list`), `citation`, `countries`, `note`, `source_url`, `retrieved`, `unnamed_regions` and `unnamed_region_note` (codes a list does not name separately, such as Hong Kong for PADFA, and what to say instead of "not on the list") |
 | `ownership_tests` | list | The ownership test behind each list applied: `list`, `percent` (50 for the DOJ rule, 20 for PADFA), `text`, `citation`, `source_url`, `retrieved`. The Markdown shows them only when an SDK has a country on a list |
 | `determination_note` | string | Percentages are not a covered-person determination; consult counsel |
-| `summary` | object | How many SDKs have each `status` (`listed`, `not_listed`, `parent_unknown`, `owner_unknown`), how many have `sources_disagree`, and how many are `possible` |
+| `us_lists` | list | The US government lists applied (`--us-lists`): `id`, `name`, `short_name`, `authority` (`bis`, `fcc` or `ofac`), `legal_basis`, `about` (what the list is, in plain words), `source_url`, `retrieved`, `as_of`, `note`. Added in version 3 |
+| `us_lists_note` | string | What the list results mean and do not mean. Added in version 3 |
+| `summary` | object | How many SDKs have each `status` (`listed`, `not_listed`, `parent_unknown`, `owner_unknown`), how many have `sources_disagree`, how many are `possible`, and how many have a company linked to an entry on a chosen US list (`us_lists`, added in version 3) |
 | `sdks` | list | One item per SDK found; see below |
 | `doj_context` | object or null | The DOJ rule's definition of "bulk" and its thresholds, only when the DOJ list is applied and an SDK found has a country on it under the default rules; else `null`. See below |
 | `doj_not_shown` | string or null | The one line shown instead of `doj_context` when the DOJ list is applied but no SDK is on it |
@@ -427,6 +438,7 @@ Each `sdks[]` item:
 | `reported` | list | Current facts that do not count (news or low confidence): shown as reported, not confirmed |
 | `other_entities` | list | Current `data_controller` and `publisher` facts: shown apart, never ownership |
 | `historical` | list | Facts with a `valid_to`: never counted as current |
+| `us_lists` | list | Companies in this SDK's records that a reviewed registry link ties to an entry on a chosen US government list; see below. Never changes `status`. Added in version 3 |
 
 The fact layout used by `countries`, `reported`, `other_entities` and `historical`: `id` (the
 registry's fact id, or `null`), `field`, `value` (for a country fact, the code), `statement`
@@ -451,6 +463,23 @@ persons`), `app_can_reach`, `reach` (the `data_reach` categories behind it: `cat
 notes that networked SDKs typically receive IP addresses and device identifiers, which are
 listed identifiers (202.234). The thresholds and texts are data, in
 `src/sdklens/reports/origin/data/doj_rule.toml`.
+
+### US government lists (`reports.origin.sdks[].us_lists[]`)
+
+Added in version 3. A company counts when a current counting fact names it as the SDK's
+owner, parent, ultimate parent, data controller or publisher, and a link in the registry's
+`us_lists.toml` ties its `entity_id` to a list entry. Names are never matched. Each item:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `entity`, `entity_id` | string | The company, as the registry names it, and its registry id |
+| `role` | string | Its most senior role in this SDK: `owner`, `parent`, `ultimate_parent`, `data_controller` or `publisher`; `roles` lists all |
+| `lists` | list of strings | The chosen lists the entry is on |
+| `role_scope` | string or null | When every fact giving the role is scoped, the scope: a region for an owner ("Chinese-mainland accounts"), or the company a parent fact is about. `null` when the role is unscoped |
+| `role_sources` | list | The facts the role rests on: `source_url`, `retrieved`, `as_of`, `old` (true when `as_of`, or `retrieved` if there is none, is more than 12 months before the scan) |
+| `text` | string | One neutral sentence: "The owner's parent, X, as parent of Z, appears on the OFAC SDN List as 'Y' (OFAC record 1; programs ...)." (the scope clause only when `role_scope` is set) |
+| `entry` | object | The entry as published: `id`, `listed_name`, `aliases`, `addresses`, `identifiers`, `listed_under`, `citations` (each `kind` (`federal_register` or `fcc_public_notice`), `cite` (`84 FR 22961`), `date`, `document` (FR document number), `url`), `record_id` and `programs` (OFAC), `listed_on`, `note`, `source` (`url`, `retrieved`, `as_of`, `stale`) |
+| `link` | object | Why the registry treats them as the same company: `basis` (`identifier`, `name_and_address` or `name_and_city`), `basis_text`, `statement`, `source_urls`, `retrieved`, `stale` |
 
 ## `reports.kids`
 
@@ -563,6 +592,7 @@ result. Levels are `note` or `warning`, never `error`.
 | `sdklens/origin/country-list-match` | `CountryListMatchInOwnershipRecord` | note | SDK with a country on a chosen list in its owner chain |
 | `sdklens/origin/sources-disagree` | `OwnershipSourcesDisagree` | note | SDK whose ownership sources disagree |
 | `sdklens/origin/owner-not-recorded` | `OwnerNotRecorded` | note | SDK with no owner, or no owner country, recorded |
+| `sdklens/origin/us-government-list` | `CompanyInOwnershipRecordOnUsGovernmentList` | note | SDK with a company in its records linked to an entry on a chosen US government list (properties add `us_lists` and `entries`). Added in version 3 |
 | `sdklens/kids/setting-differs` | `KidsSettingNotAtDocumentedValue` | warning | setting found with a value other than the more protective one the vendor documents (the message gives its `purpose`) |
 | `sdklens/kids/setting-not-found` | `KidsSettingNotFound` | note | setting not found in the build |
 

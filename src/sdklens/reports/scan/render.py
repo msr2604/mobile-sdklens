@@ -52,7 +52,7 @@ from sdklens.core.wording import (
 from sdklens.reports.scan.privacy import manifest_dict, manifest_markdown, short, who
 from sdklens.reports.scan.source import comparison_dict, source_dict, source_markdown
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MARKDOWN_ROOTS = 15  # Markdown lists this many unmatched roots; JSON lists them all
 MARKDOWN_EVIDENCE = 3  # evidence items shown per SDK in Markdown
 MARKDOWN_PACKAGES = 30  # Markdown lists this many packages per framework; JSON lists them all
@@ -278,6 +278,12 @@ def next_steps(result: ScanResult, reports: Sequence[ReportOutput]) -> list[str]
                 "rule, which source) with counsel, and confirm the vendor's current corporate "
                 "structure in its contract."
             )
+        on_us_list = [s["name"] for s in origin["sdks"] if s.get("us_lists")]
+        if on_us_list:
+            steps.append(
+                f"Review the US government list entries shown for {_names(on_us_list)} (which "
+                "company, which list, why the registry links them) with counsel."
+            )
         disputed = [s["name"] for s in origin["sdks"] if s["sources_disagree"]]
         if disputed:
             steps.append(
@@ -369,7 +375,7 @@ def to_dict(
     min_confidence: Confidence = Confidence.LOW,
     hidden: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """The JSON document, schema version 2. docs/output-schema.md describes every field.
+    """The JSON document, schema version 3. docs/output-schema.md describes every field.
     `reports` are the outputs of the reports chosen; `hidden` the SDK ids left out of
     `findings` because their confidence is below `min_confidence`."""
     app = result.identity
@@ -564,6 +570,12 @@ def _summary_md(
         if s["sources_disagree"]:
             line += f"; sources disagree for {s['sources_disagree']}"
         out.append(line + ".")
+        us_lists = ", ".join(md(c["short_name"]) for c in origin["us_lists"]) or "none chosen"
+        out.append(
+            f"- **US government lists** (separate from owner countries; lists: {us_lists}): "
+            f"{s['us_lists']} SDK(s) with a company in their ownership records linked to an entry "
+            "on a chosen list."
+        )
     else:
         out.append("- **Owner countries:** not checked (the origin report was not chosen).")
     kids = _report(reports, "kids")

@@ -16,6 +16,7 @@ field = "owner"
 value = "Huawei Software Technologies Co., Ltd."
 statement = "Huawei's Statement About HUAWEI Developers and Privacy (published 2026-11-13) names Huawei Software Technologies Co., Ltd., 'a Huawei subsidiary incorporated in the People's Republic of China', as contracting entity and controller for Chinese-mainland accounts."
 scope = "Chinese-mainland accounts"
+entity_id = "huawei-software-technologies-co-ltd"
 source_url = "https://developer.huawei.com/consumer/en/devservice/term"
 source_type = "vendor_site"
 retrieved = 2026-12-01

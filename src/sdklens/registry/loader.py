@@ -11,6 +11,7 @@ from typing import Any
 
 from sdklens.registry.schema import (
     SIGNAL_FIELDS,
+    CitationKind,
     ControlType,
     Country,
     CountryList,
@@ -20,6 +21,12 @@ from sdklens.registry.schema import (
     Hosting,
     HostingInfo,
     LeiStatus,
+    LinkBasis,
+    ListAuthority,
+    ListCitation,
+    PartyList,
+    PartyListEntry,
+    PartyListLink,
     Platform,
     Registry,
     RegistryInfo,
@@ -31,6 +38,7 @@ from sdklens.registry.schema import (
 from sdklens.registry.validator import (
     COUNTRIES_FILE,
     INFO_FILE,
+    PARTY_LISTS_FILE,
     SDKS_DIR,
     Issue,
     Level,
@@ -75,9 +83,9 @@ def default_root() -> Path:
 
 
 def data_files(root: Path) -> list[Path]:
-    """Every data file of the registry, in a fixed order: registry.toml, countries.toml and
-    sdks/*.toml."""
-    files = [root / INFO_FILE, root / COUNTRIES_FILE]
+    """Every data file of the registry, in a fixed order: registry.toml, countries.toml,
+    us_lists.toml and sdks/*.toml."""
+    files = [root / INFO_FILE, root / COUNTRIES_FILE, root / PARTY_LISTS_FILE]
     files = [f for f in files if f.is_file()]
     sdk_dir = root / SDKS_DIR
     if sdk_dir.is_dir():
@@ -187,6 +195,72 @@ def _info(root: Path) -> RegistryInfo:
     )
 
 
+def _party_lists(
+    root: Path,
+) -> tuple[tuple[PartyList, ...], tuple[PartyListEntry, ...], tuple[PartyListLink, ...]]:
+    path = root / PARTY_LISTS_FILE
+    if not path.is_file():
+        return (), (), ()
+    data = _toml(path)
+    lists = tuple(
+        PartyList(
+            id=x["id"],
+            name=x["name"],
+            short_name=x["short_name"],
+            authority=ListAuthority(x["authority"]),
+            legal_basis=x["legal_basis"],
+            about=x["about"],
+            source_url=x["source_url"],
+            source_type=SourceType(x["source_type"]),
+            retrieved=_date(x["retrieved"]),
+            as_of=_optional_date(x.get("as_of")),
+            note=x.get("note"),
+        )
+        for x in data.get("list", ())
+    )
+    entries = tuple(
+        PartyListEntry(
+            id=x["id"],
+            lists=tuple(x["lists"]),
+            listed_name=x["listed_name"],
+            source_url=x["source_url"],
+            retrieved=_date(x["retrieved"]),
+            aliases=tuple(x.get("aliases", ())),
+            addresses=tuple(x.get("addresses", ())),
+            identifiers=tuple(x.get("identifiers", ())),
+            listed_under=x.get("listed_under"),
+            citations=tuple(
+                ListCitation(
+                    kind=CitationKind(c["kind"]),
+                    cite=c["cite"],
+                    published=_date(c["date"]),
+                    url=c["url"],
+                    document=c.get("document"),
+                )
+                for c in x.get("citation", ())
+            ),
+            record_id=x.get("record_id"),
+            programs=tuple(x.get("programs", ())),
+            listed_on=_optional_date(x.get("listed_on")),
+            as_of=_optional_date(x.get("as_of")),
+            note=x.get("note"),
+        )
+        for x in data.get("entry", ())
+    )
+    links = tuple(
+        PartyListLink(
+            entry=x["entry"],
+            entity_ids=tuple(x["entity_ids"]),
+            basis=LinkBasis(x["basis"]),
+            statement=x["statement"],
+            source_urls=tuple(x["source_urls"]),
+            retrieved=_date(x["retrieved"]),
+        )
+        for x in data.get("link", ())
+    )
+    return lists, entries, links
+
+
 def load(root: Path | None = None, today: date | None = None) -> Registry:
     """The registry under `root` (default: the packaged data). Raises RegistryNotFoundError when
     there is no registry there, and RegistryError if the validator finds errors."""
@@ -213,4 +287,13 @@ def load(root: Path | None = None, today: date | None = None) -> Registry:
         for entry in countries_data["list"]
     )
     sdks = tuple(_sdk(_toml(path)) for path in sorted((root / SDKS_DIR).glob("*.toml")))
-    return Registry(sdks=sdks, countries=countries, country_lists=lists, info=_info(root))
+    party_lists, entries, links = _party_lists(root)
+    return Registry(
+        sdks=sdks,
+        countries=countries,
+        country_lists=lists,
+        info=_info(root),
+        party_lists=party_lists,
+        party_list_entries=entries,
+        party_list_links=links,
+    )
