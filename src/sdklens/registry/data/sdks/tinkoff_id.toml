@@ -1,0 +1,112 @@
+id = "tinkoff_id"
+name = "Tinkoff ID / T-ID SDK (T-Bank sign-in)"
+category = "auth"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: ru.tinkoff.core.tinkoffauth:tinkoff-id 1.3.0 (Maven Central; AAR
+# package ru.tinkoff.core.tinkoffId, manifest activity
+# ru.tinkoff.core.tinkoffId.ui.webView.TinkoffWebViewAuthActivity; POM developer 'Tinkoff Credit
+# Systems', scm github.com/tinkoff-mobile-tech/TinkoffID-Android, archived). Pod TinkoffID 1.2.1
+# (CocoaPods trunk; Swift sources from github.com/tinkoff-mobile-tech/TinkoffID; module TinkoffID).
+# Separate from tbank_sdk (acquiring, ru.tinkoff.acquiring.sdk).
+[signals]
+android_packages = ["ru.tinkoff.core.tinkoffId"]
+android_manifest = ["ru.tinkoff.core.tinkoffId.ui.webView.TinkoffWebViewAuthActivity"]
+ios_frameworks = ["TinkoffID"]
+lockfile_names = ["maven:ru.tinkoff.core.tinkoffauth:tinkoff-id", "pod:TinkoffID"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+# Group facts for АО «ТБанк» copied from tbank_sdk; the bank's LEI record was re-read 2026-12-02.
+
+[[facts]]
+field = "publisher"
+value = "АО «ТБанк» (JSC TBank, formerly АО «Тинькофф Банк»)"
+statement = "The source file TinkoffIdAuth.kt in Tinkoff's TinkoffID-Android repository starts 'Copyright © 2021 Tinkoff Bank' (Apache-2.0)."
+entity_id = "2534000KL0PLD6KG7T76"
+note = "The source says 'Tinkoff Bank', the former name of АО «ТБанк»; the Maven POM names developer 'Tinkoff Credit Systems' (Tinkoff_id@tinkoff.ru). The repository is archived; no T-ID partner terms page was found."
+source_url = "https://github.com/tinkoff-mobile-tech/TinkoffID-Android/blob/main/tinkoff-id/src/main/java/ru/tinkoff/core/tinkoffId/TinkoffIdAuth.kt"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "2534000KL0PLD6KG7T76"
+statement = "GLEIF lists LEI 2534000KL0PLD6KG7T76 (ISSUED) for Акционерное общество \"ТБанк\" (previous legal name Акционерное общество \"Тинькофф Банк\"), jurisdiction RU, registration 1027739642281, 2-ya Khutorskaya ul. 38A, Moscow."
+scope = "АО «ТБанк»"
+entity_id = "2534000KL0PLD6KG7T76"
+lei_status = "issued"
+note = "Copied from tbank_sdk (read there 2026-12-01)."
+source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-09-08
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "МКПАО «Т-Технологии» (IPJSC T-Technologies)"
+statement = "GLEIF reports МКПАО \"Т-Технологии\" (LEI 549300XQRN9MR54V1W18) as both the direct and the ultimate accounting-consolidation parent of АО \"ТБанк\"."
+scope = "АО «ТБанк»"
+entity_id = "549300XQRN9MR54V1W18"
+control_type = "unknown"
+note = "GLEIF reports accounting consolidation; it does not state the share percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-05-05
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "МКПАО «Т-Технологии» (IPJSC T-Technologies)"
+statement = "GLEIF reports МКПАО \"Т-Технологии\" as the ultimate accounting-consolidation parent of АО \"ТБанк\"."
+entity_id = "549300XQRN9MR54V1W18"
+control_type = "unknown"
+note = "Top entity per GLEIF, which reports reason NO_KNOWN_PERSON for МКПАО \"Т-Технологии\"'s own parents. No filing was checked for its shareholders."
+source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-05-05
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300XQRN9MR54V1W18"
+statement = "GLEIF lists LEI 549300XQRN9MR54V1W18 (LAPSED) for Международная компания публичное акционерное общество \"Т-Технологии\" (previous legal name МКПАО \"ТКС Холдинг\"), jurisdiction RU, registration 1242500004383, Russky Island, Vladivostok."
+scope = "МКПАО «Т-Технологии»"
+entity_id = "549300XQRN9MR54V1W18"
+lei_status = "lapsed"
+note = "Copied from tbank_sdk and re-read 2026-12-02. Medium, not high: the record is LAPSED and was last updated more than 12 months ago."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300XQRN9MR54V1W18"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-10-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "GLEIF lists jurisdiction RU for both АО \"ТБанк\" (Moscow) and МКПАО \"Т-Технологии\" (Vladivostok)."
+scope = "АО «ТБанк» and МКПАО «Т-Технологии»"
+entity_id = "2534000KL0PLD6KG7T76"
+note = "Copied from tbank_sdk (read there 2026-12-01)."
+source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-09-08
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "GLEIF lists АО \"ТБанк\"'s headquarters address in Moscow, RU."
+scope = "АО «ТБанк»"
+entity_id = "2534000KL0PLD6KG7T76"
+note = "Copied from tbank_sdk (read there 2026-12-01)."
+source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-09-08
+confidence = "high"

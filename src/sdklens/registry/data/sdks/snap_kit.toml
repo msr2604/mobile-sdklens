@@ -1,0 +1,178 @@
+id = "snap_kit"
+name = "Snap Kit (Login Kit, Creative Kit)"
+category = "social"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.snap.loginkit:loginkit and com.snap.creativekit:creativekit 3.0.0 (Maven Central); pod SnapSDK 2.6.0
+[signals]
+android_packages = ["com.snap.loginkit", "com.snap.creativekit"]
+ios_frameworks = ["SCSDKCoreKit", "SCSDKLoginKit", "SCSDKCreativeKit"]
+lockfile_names = [
+    "maven:com.snap.loginkit:loginkit",
+    "maven:com.snap.creativekit:creativekit",
+    "pod:SnapSDK",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Snap Inc."
+statement = "Snap's Business Services Terms, which the Snap Developer Terms build on, say developers whose principal place of business is in the United States contract with Snap Inc."
+scope = "Developers with principal place of business in the United States"
+entity_id = "549300JNC0L6VP8A2Q35"
+note = "Snap Developer Terms (https://www.snap.com/terms/developer) govern the developer program and say developers are bound by the Business Services Terms."
+source_url = "https://www.snap.com/terms/business-services"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Snap Group Limited"
+statement = "Snap's Business Services Terms say developers whose principal place of business is outside the United States contract with Snap Group Limited."
+scope = "Developers with principal place of business outside the United States"
+entity_id = "5493007YTJ46QNK1CR60"
+note = "Quote cut to stay inside one sentence fragment; full clause continues 'located outside the United States'."
+source_url = "https://www.snap.com/terms/business-services"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300JNC0L6VP8A2Q35"
+statement = "GLEIF lists LEI 549300JNC0L6VP8A2Q35 for SNAP INC., jurisdiction US-DE, headquarters WILMINGTON, US, registration status ISSUED."
+scope = "Snap Inc."
+entity_id = "549300JNC0L6VP8A2Q35"
+note = "GLEIF reports parent reporting exception NO_KNOWN_PERSON (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300JNC0L6VP8A2Q35"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-12-29
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Snap Inc. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "Snap Inc."
+entity_id = "549300JNC0L6VP8A2Q35"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300JNC0L6VP8A2Q35"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-12-29
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Snap Inc.'s headquarters address in WILMINGTON, US."
+scope = "Snap Inc."
+entity_id = "549300JNC0L6VP8A2Q35"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300JNC0L6VP8A2Q35"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-12-29
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "5493007YTJ46QNK1CR60"
+statement = "GLEIF lists LEI 5493007YTJ46QNK1CR60 for SNAP GROUP LIMITED, jurisdiction GB, headquarters LONDON, GB, registration status ISSUED."
+scope = "Snap Group Limited"
+entity_id = "5493007YTJ46QNK1CR60"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493007YTJ46QNK1CR60"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "Snap Group Limited is registered in jurisdiction GB per its GLEIF record."
+scope = "Snap Group Limited"
+entity_id = "5493007YTJ46QNK1CR60"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493007YTJ46QNK1CR60"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "GB"
+statement = "GLEIF lists Snap Group Limited's headquarters address in LONDON, GB."
+scope = "Snap Group Limited"
+entity_id = "5493007YTJ46QNK1CR60"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493007YTJ46QNK1CR60"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-01
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "SNAP INTERNATIONAL II LIMITED"
+statement = "GLEIF reports SNAP INTERNATIONAL II LIMITED (LEI 549300YRMZSJERJDYJ24) as the direct parent of SNAP GROUP LIMITED."
+scope = "Snap Group Limited"
+entity_id = "549300YRMZSJERJDYJ24"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/5493007YTJ46QNK1CR60/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "SNAP INC."
+statement = "GLEIF reports SNAP INC. (LEI 549300JNC0L6VP8A2Q35) as the ultimate parent of SNAP GROUP LIMITED."
+scope = "Snap Group Limited"
+entity_id = "549300JNC0L6VP8A2Q35"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/5493007YTJ46QNK1CR60/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300YRMZSJERJDYJ24"
+statement = "GLEIF lists LEI 549300YRMZSJERJDYJ24 for SNAP INTERNATIONAL II LIMITED, jurisdiction GB, headquarters LONDON, GB, registration status ISSUED."
+scope = "SNAP INTERNATIONAL II LIMITED"
+entity_id = "549300YRMZSJERJDYJ24"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300YRMZSJERJDYJ24"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-26
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "SNAP INTERNATIONAL II LIMITED is registered in jurisdiction GB per its GLEIF record."
+scope = "SNAP INTERNATIONAL II LIMITED"
+entity_id = "549300YRMZSJERJDYJ24"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300YRMZSJERJDYJ24"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-26
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "GB"
+statement = "GLEIF lists SNAP INTERNATIONAL II LIMITED's headquarters address in LONDON, GB."
+scope = "SNAP INTERNATIONAL II LIMITED"
+entity_id = "549300YRMZSJERJDYJ24"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300YRMZSJERJDYJ24"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-26
+confidence = "high"

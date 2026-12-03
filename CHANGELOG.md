@@ -12,6 +12,24 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
+### Added
+
+- **Registry 2026.12.2: 234 SDKs (was 77).** 157 new SDK files: ad networks (for example
+  Criteo, Moloco, BIGO Ads, Ogury, KIDOZ, SuperAwesome), attribution and engagement, analytics
+  and session replay, crash and performance monitoring, support chat, consent (CMP), maps and
+  location, login, payments, feature flags, identity checks, push, and more China- and
+  Russia-linked SDKs (Tencent, Baidu, Huawei kits, Agora, NetEase, Honor, Meizu, Sber ID,
+  YooKassa, RuStore, 2GIS). Signals were checked against published Maven artifacts,
+  CocoaPods specs or vendor docs; every ownership fact has a source and the day it was read.
+  Countries added: Estonia, Japan, South Korea, Spain, Sweden.
+- **First Iranian SDKs and more high-risk SDKs:** Iranian ad, push, analytics and billing
+  SDKs (Tapsell, Adivery, Pushe, Metrix, Chabok, Najva, AdTrace, Cafe Bazaar, Myket), Chinese
+  device-risk, speech and face SDKs (GeeTest, Shumei, NetEase Yidun, Dingxiang, iFlytek, Megvii),
+  more Russian SDKs (OK, Tinkoff ID, AppMetrica Push, Varioqub), and retired SDKs still found in
+  older apps (MoPub, Twitter Kit, HockeyApp, Parse, Localytics).
+- An iOS framework named only `SupportSDK` or `ConsentViewController` is treated as a common
+  name: without the vendor's bundle id, a match is reported as possible.
+
 ## [0.1.0] - Unreleased
 
 First public release.

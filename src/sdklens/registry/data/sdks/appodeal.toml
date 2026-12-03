@@ -1,0 +1,34 @@
+id = "appodeal"
+name = "Appodeal SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.appodeal.ads.sdk:core 3.0.1 (Maven Central); pod Appodeal 4.4.2
+[signals]
+android_packages = ["com.appodeal.ads"]
+android_manifest = ["com.appodeal.ads.ApdContentProvider"]
+ios_frameworks = ["Appodeal", "AppodealMediationCore"]
+lockfile_names = ["maven:com.appodeal.ads.sdk:core", "maven:com.appodeal.ads:sdk", "pod:Appodeal"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Appodeal, Inc."
+statement = "Appodeal's Terms of Use are an agreement between the publisher partner and Appodeal, Inc., a Delaware corporation."
+entity_id = "appodeal-inc"
+source_url = "https://appodeal.com/terms-of-service/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Appodeal, Inc."
+statement = "Appodeal's Privacy Policy is issued by Appodeal, Inc., a Delaware corporation, and its affiliates and subsidiaries."
+entity_id = "appodeal-inc"
+source_url = "https://appodeal.com/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

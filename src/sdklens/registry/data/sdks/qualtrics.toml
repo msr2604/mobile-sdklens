@@ -1,0 +1,122 @@
+id = "qualtrics"
+name = "Qualtrics Digital SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.qualtrics:digital 2.41.0 (s3 si-mobile-sdks/android); pod Qualtrics 2.40.0
+[signals]
+android_packages = ["com.qualtrics.digital"]
+android_manifest = ["com.qualtrics.digital.QualtricsSurveyActivity"]
+ios_frameworks = ["Qualtrics"]
+lockfile_names = ["maven:com.qualtrics:digital", "pod:Qualtrics"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Qualtrics, LLC"
+statement = "Qualtrics' General Terms and Conditions are between the customer and Qualtrics, LLC."
+entity_id = "254900BWTXMMDWCBEN22"
+note = "Reached via redirect from /terms-of-service/."
+source_url = "https://www.qualtrics.com/legal/customers/gtcs/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Qualtrics, LLC"
+statement = "Qualtrics' Privacy Policy names Qualtrics, LLC as the entity responsible for processing personal information."
+entity_id = "254900BWTXMMDWCBEN22"
+source_url = "https://www.qualtrics.com/privacy-statement/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "254900BWTXMMDWCBEN22"
+statement = "GLEIF lists LEI 254900BWTXMMDWCBEN22 for QUALTRICS, LLC, jurisdiction US-DE, headquarters Provo, US, registration status ISSUED."
+scope = "Qualtrics, LLC"
+entity_id = "254900BWTXMMDWCBEN22"
+note = "GLEIF reports parent reporting exception NON_PUBLIC (direct parent): parent data not disclosed, not 'no parent'."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900BWTXMMDWCBEN22"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-04-27
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Qualtrics, LLC is registered in jurisdiction US-DE per its GLEIF record."
+scope = "Qualtrics, LLC"
+entity_id = "254900BWTXMMDWCBEN22"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900BWTXMMDWCBEN22"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-04-27
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Qualtrics, LLC's headquarters address in Provo, US."
+scope = "Qualtrics, LLC"
+entity_id = "254900BWTXMMDWCBEN22"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900BWTXMMDWCBEN22"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-04-27
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "QUARTZ HOLDCO, LLC"
+statement = "GLEIF reports QUARTZ HOLDCO, LLC (LEI 254900YNVRENWCGGY406) as the ultimate parent of QUALTRICS, LLC."
+scope = "Qualtrics, LLC"
+entity_id = "254900YNVRENWCGGY406"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900BWTXMMDWCBEN22/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-04-27
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "254900YNVRENWCGGY406"
+statement = "GLEIF lists LEI 254900YNVRENWCGGY406 for QUARTZ HOLDCO, LLC, jurisdiction US-DE, headquarters Provo, US, registration status ISSUED."
+scope = "QUARTZ HOLDCO, LLC"
+entity_id = "254900YNVRENWCGGY406"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900YNVRENWCGGY406"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-04-24
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "QUARTZ HOLDCO, LLC is registered in jurisdiction US-DE per its GLEIF record."
+scope = "QUARTZ HOLDCO, LLC"
+entity_id = "254900YNVRENWCGGY406"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900YNVRENWCGGY406"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-04-24
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists QUARTZ HOLDCO, LLC's headquarters address in Provo, US."
+scope = "QUARTZ HOLDCO, LLC"
+entity_id = "254900YNVRENWCGGY406"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900YNVRENWCGGY406"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-04-24
+confidence = "high"

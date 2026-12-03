@@ -99,6 +99,26 @@ name = "Turkey"
 code = "VG"
 name = "British Virgin Islands"
 
+[[country]]
+code = "SE"
+name = "Sweden"
+
+[[country]]
+code = "JP"
+name = "Japan"
+
+[[country]]
+code = "ES"
+name = "Spain"
+
+[[country]]
+code = "KR"
+name = "South Korea"
+
+[[country]]
+code = "EE"
+name = "Estonia"
+
 [[list]]
 id = "doj_28cfr202_601"
 name = "Countries of concern under the DOJ Data Security Program (28 CFR 202.601)"

@@ -44,11 +44,11 @@ MIN_OBJC_PREFIX = 4
 GENERIC_FRAMEWORK_WORDS: frozenset[str] = frozenset(
     {
         "ads", "amplitude", "analytics", "app", "auth", "branch", "bridge", "bugs", "cache",
-        "clarity", "client", "config", "core", "crash", "data", "events", "feed", "glean",
-        "heap", "kit", "location", "log", "logger", "logs", "maps", "messaging", "metrics",
-        "monitor", "network", "networking", "notifications", "payments", "purchases", "push",
-        "segment", "sentry", "session", "share", "signal", "singular", "storage", "sync",
-        "tracker", "tracking", "trace", "ui", "user", "utils",
+        "clarity", "client", "config", "consentviewcontroller", "core", "crash", "data", "events",
+        "feed", "glean", "heap", "kit", "location", "log", "logger", "logs", "maps", "messaging",
+        "metrics", "monitor", "network", "networking", "notifications", "payments", "purchases",
+        "push", "segment", "sentry", "session", "share", "signal", "singular", "storage",
+        "supportsdk", "sync", "trace", "tracker", "tracking", "ui", "user", "utils",
     }
 )  # fmt: skip
 

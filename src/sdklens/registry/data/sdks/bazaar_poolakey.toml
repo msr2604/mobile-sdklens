@@ -1,0 +1,57 @@
+id = "bazaar_poolakey"
+name = "Poolakey (Cafe Bazaar in-app billing SDK)"
+category = "payments"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: com.github.cafebazaar.Poolakey:poolakey 2.3.0 (JitPack, built
+# from github.com/cafebazaar/Poolakey tag 2.3.0; AAR package ir.cafebazaar.poolakey, manifest receiver
+# ir.cafebazaar.poolakey.receiver.BillingReceiver). The AAR also has the AIDL package
+# com.android.vending.billing, which other billing libraries ship too; not listed.
+# pub flutter_poolakey 2.2.0+1.0.0 (github.com/cafebazaar/flutter_poolakey).
+[signals]
+android_packages = ["ir.cafebazaar.poolakey"]
+android_manifest = ["ir.cafebazaar.poolakey.receiver.BillingReceiver"]
+lockfile_names = [
+    "maven:com.github.cafebazaar:Poolakey",
+    "maven:com.github.cafebazaar.Poolakey:poolakey",
+    "pub:flutter_poolakey",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "شرکت آوای همراه هوشمند هزاردستان (Avaye Hamrah Hooshmand Hezardastan)"
+statement = "Cafe Bazaar's about page reads 'تمامی حقوق این سایت متعلق به شرکت آوای همراه هوشمند هزاردستان (فروشگاه برنامه‌های موبایلی اندروید بازار) است' (all rights belong to Hezardastan, the Bazaar Android app store)."
+entity_id = "hezardastan"
+note = "A footer naming the store operator; Poolakey is published in Cafe Bazaar's GitHub organisation (cafebazaar), whose Apache-2.0 LICENSE has no copyright line. The Bazaar terms (updated Bahman 1404) name no other party. The English name is a transliteration."
+source_url = "https://cafebazaar.ir/about"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "گروه پگاه داده کاوان شریف (Pegah Dadeh Kavan Sharif Group)"
+statement = "Cafe Bazaar's about page says 'این برنامه متعلق به «گروه پگاه داده کاوان شریف» است و توسط «شرکت آوای همراه هوشمند هزاردستان» ساخته شده است' (this app belongs to Pegah Dadeh Kavan Sharif Group and was built by Avaye Hamrah Hooshmand Hezardastan)."
+scope = "Bazaar (app store brand)"
+entity_id = "pegah-dadeh-kavan-sharif"
+control_type = "unknown"
+note = "The page says the brand belongs to the group; it does not say how the group holds Hezardastan or give a share."
+source_url = "https://cafebazaar.ir/about"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "Cafe Bazaar's contact page gives its office address as 'تیموری، خیابان حبیب زادگان، خیابان قاسمی، پلاک ۷۹' (Teymouri, Habibzadegan St, Ghasemi St, No. 79) with 021 (Tehran) phone and fax numbers; the about page calls Bazaar 'بزرگ‌ترین اپ استور ایرانی' (the largest Iranian app store)."
+scope = "شرکت آوای همراه هوشمند هزاردستان (Cafe Bazaar)"
+entity_id = "hezardastan"
+note = "The page does not print the city; Teymouri is a district of Tehran."
+source_url = "https://cafebazaar.ir/contact"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

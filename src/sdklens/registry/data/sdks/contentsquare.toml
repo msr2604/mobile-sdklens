@@ -1,0 +1,158 @@
+id = "contentsquare"
+name = "Contentsquare SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.contentsquare.android:library 4.53.0 (Maven Central); pod ContentsquareSDK 1.13.4
+[signals]
+android_packages = ["com.contentsquare.android"]
+ios_frameworks = ["ContentsquareSDK"]
+lockfile_names = ["maven:com.contentsquare.android:library", "pod:ContentsquareSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Content Square SAS"
+statement = "Contentsquare's contracting-entity schedule names Content Square SAS, 7 rue de Madrid, Paris, for customers in France and other countries not listed."
+scope = "France, and customers in other countries not otherwise listed"
+entity_id = "894500GEMYP8TVC1H032"
+source_url = "https://contentsquare.com/legal/entity-schedule/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Content Square, Inc."
+statement = "Contentsquare's contracting-entity schedule names Content Square, Inc., 60 Hudson St, New York, for customers in the USA, Central and South America."
+scope = "USA, Central America and South America"
+entity_id = "content-square-inc"
+source_url = "https://contentsquare.com/legal/entity-schedule/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Content Square Ltd."
+statement = "Contentsquare's contracting-entity schedule names Content Square Ltd., London, for customers in the UK, Ireland and the Netherlands (and Australia/New Zealand)."
+scope = "UK, Ireland, Netherlands, Australia and New Zealand"
+entity_id = "89450049NJ5FB1AKXI39"
+source_url = "https://contentsquare.com/legal/entity-schedule/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Content Square Singapore Pte. Ltd."
+statement = "Contentsquare's contracting-entity schedule names Content Square Singapore Pte. Ltd. for Singapore and other Asia-Pacific countries not listed."
+scope = "Singapore and other Asia-Pacific countries not listed"
+entity_id = "content-square-singapore-pte-ltd"
+source_url = "https://contentsquare.com/legal/entity-schedule/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "894500GEMYP8TVC1H032"
+statement = "GLEIF lists LEI 894500GEMYP8TVC1H032 for CONTENT SQUARE, jurisdiction FR, headquarters PARIS, FR, registration status ISSUED."
+scope = "Content Square SAS"
+entity_id = "894500GEMYP8TVC1H032"
+note = "GLEIF reports parent reporting exception NATURAL_PERSONS (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/894500GEMYP8TVC1H032"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-12-18
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "FR"
+statement = "Content Square SAS is registered in jurisdiction FR per its GLEIF record."
+scope = "Content Square SAS"
+entity_id = "894500GEMYP8TVC1H032"
+source_url = "https://api.gleif.org/api/v1/lei-records/894500GEMYP8TVC1H032"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-12-18
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "FR"
+statement = "GLEIF lists Content Square SAS's headquarters address in PARIS, FR."
+scope = "Content Square SAS"
+entity_id = "894500GEMYP8TVC1H032"
+source_url = "https://api.gleif.org/api/v1/lei-records/894500GEMYP8TVC1H032"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-12-18
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "89450049NJ5FB1AKXI39"
+statement = "GLEIF lists LEI 89450049NJ5FB1AKXI39 for CONTENT SQUARE LTD, jurisdiction GB, headquarters London, GB, registration status ISSUED."
+scope = "Content Square Ltd."
+entity_id = "89450049NJ5FB1AKXI39"
+source_url = "https://api.gleif.org/api/v1/lei-records/89450049NJ5FB1AKXI39"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-13
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "Content Square Ltd. is registered in jurisdiction GB per its GLEIF record."
+scope = "Content Square Ltd."
+entity_id = "89450049NJ5FB1AKXI39"
+source_url = "https://api.gleif.org/api/v1/lei-records/89450049NJ5FB1AKXI39"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-13
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "GB"
+statement = "GLEIF lists Content Square Ltd.'s headquarters address in London, GB."
+scope = "Content Square Ltd."
+entity_id = "89450049NJ5FB1AKXI39"
+source_url = "https://api.gleif.org/api/v1/lei-records/89450049NJ5FB1AKXI39"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-13
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Content Square (Contentsquare)"
+statement = "GLEIF reports CONTENT SQUARE (LEI 894500GEMYP8TVC1H032) as the direct parent of CONTENT SQUARE LTD."
+scope = "Content Square Ltd."
+entity_id = "894500GEMYP8TVC1H032"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/89450049NJ5FB1AKXI39/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-13
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Content Square (Contentsquare)"
+statement = "GLEIF reports CONTENT SQUARE (LEI 894500GEMYP8TVC1H032) as the ultimate parent of CONTENT SQUARE LTD."
+scope = "Content Square Ltd."
+entity_id = "894500GEMYP8TVC1H032"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/89450049NJ5FB1AKXI39/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-13
+confidence = "high"

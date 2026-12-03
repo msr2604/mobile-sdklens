@@ -1,0 +1,51 @@
+id = "rustore"
+name = "RuStore SDK (billing)"
+category = "payments"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: ru.rustore.sdk:billingclient 10.0.0 (nexus-external.rustore.ru maven-rustore-exposed; AAR package ru.rustore.sdk.billingclient)
+[signals]
+android_packages = ["ru.rustore.sdk"]
+lockfile_names = ["maven:ru.rustore.sdk:billingclient"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "ООО «Много приложений» (Mnogo Prilozheniy LLC)"
+statement = "The RuStore developer agreement (Соглашение RuStore о распространении программных продуктов) governs relations between ООО «Много приложений» (OGRN 1237700094752, 1-я Тверская-Ямская 21, Moscow), rights holder of the RuStore service, and the developer."
+entity_id = "mnogo-prilozheniy-llc"
+note = "JS/anti-bot page (curl got HTTP 429); read in a rendering browser. No version date shown. The English name is a transliteration. The agreement still names ООО «ВК» only as provider of the VK ID tool."
+source_url = "https://www.rustore.ru/help/legal/devs/developers-agreement"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "МКПАО «ВК» (VK IPJSC)"
+statement = "VK's press release of 16 July 2026 says VK sold 100% of the RuStore app store to Dmitry Pankrushev, general director of the store's developer company."
+scope = "RuStore (app store business)"
+entity_id = "vk-mkpao"
+control_type = "equity"
+valid_to = 2026-07-16
+valid_to_approx = true
+note = "Former parent: the release reports the sale as done ('продала') but gives no closing date, so valid_to is the release date (treat as approximate, valid_to_approx). Release says 'VK' (group brand); value uses the existing listed-parent spelling. It does not name the selling or buying legal entity."
+source_url = "https://vk.company/ru/press/releases/12359/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-07-16
+confidence = "medium"
+
+[[facts]]
+field = "ownership_percent"
+value = "100% of RuStore"
+statement = "VK's 16 July 2026 press release says VK sold 100% of RuStore to Dmitry Pankrushev, general director of the developer company."
+scope = "Dmitry Pankrushev (Дмитрий Панкрушев), in RuStore"
+note = "Buyer is an individual; release does not say whether he holds it directly or via ООО «Много приложений»."
+source_url = "https://vk.company/ru/press/releases/12359/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-07-16
+confidence = "medium"

@@ -1,0 +1,134 @@
+id = "splunk_rum"
+name = "Splunk RUM agent (splunk-otel-android)"
+category = "crash"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.splunk:splunk-otel-android 2.4.0 and 1.9.0 (Maven Central); pod SplunkOtel 0.11.2
+[signals]
+android_packages = ["com.splunk.rum"]
+lockfile_names = ["maven:com.splunk:splunk-otel-android", "pod:SplunkOtel"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Splunk LLC"
+statement = "Splunk General Terms are an agreement with Splunk LLC, a Delaware limited liability company."
+entity_id = "549300XGDSGBP6UEI867"
+note = "splunk.com refused curl (403); page read with the WebFetch tool (rendered to markdown); quote as returned by that tool."
+source_url = "https://www.splunk.com/en_us/legal/splunk-general-terms.html"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "Splunk Inc."
+statement = "Source files in the splunk-otel-android repository carry a copyright notice for Splunk Inc. under the Apache License 2.0."
+entity_id = "splunk-inc"
+note = "File is the sample app in the SDK repository; GLEIF lists SPLUNK INC. as previous legal name of SPLUNK LLC."
+source_url = "https://raw.githubusercontent.com/signalfx/splunk-otel-android/develop/app/src/main/kotlin/com/splunk/app/App.kt"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300XGDSGBP6UEI867"
+statement = "GLEIF lists LEI 549300XGDSGBP6UEI867 for SPLUNK LLC, jurisdiction US-DE, headquarters San Jose, US, registration status ISSUED."
+scope = "Splunk LLC"
+entity_id = "549300XGDSGBP6UEI867"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300XGDSGBP6UEI867"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-11
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Splunk LLC is registered in jurisdiction US-DE per its GLEIF record."
+scope = "Splunk LLC"
+entity_id = "549300XGDSGBP6UEI867"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300XGDSGBP6UEI867"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-11
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Splunk LLC's headquarters address in San Jose, US."
+scope = "Splunk LLC"
+entity_id = "549300XGDSGBP6UEI867"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300XGDSGBP6UEI867"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-11
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "CISCO SYSTEMS, INC."
+statement = "GLEIF reports CISCO SYSTEMS, INC. (LEI 549300LKFJ962MZ46593) as the direct parent of SPLUNK LLC."
+scope = "Splunk LLC"
+entity_id = "549300LKFJ962MZ46593"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300XGDSGBP6UEI867/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-02-26
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "CISCO SYSTEMS, INC."
+statement = "GLEIF reports CISCO SYSTEMS, INC. (LEI 549300LKFJ962MZ46593) as the ultimate parent of SPLUNK LLC."
+scope = "Splunk LLC"
+entity_id = "549300LKFJ962MZ46593"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300XGDSGBP6UEI867/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-02-26
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300LKFJ962MZ46593"
+statement = "GLEIF lists LEI 549300LKFJ962MZ46593 for CISCO SYSTEMS, INC., jurisdiction US-DE, headquarters WILMINGTON, US, registration status ISSUED."
+scope = "CISCO SYSTEMS, INC."
+entity_id = "549300LKFJ962MZ46593"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300LKFJ962MZ46593"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-05-04
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "CISCO SYSTEMS, INC. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "CISCO SYSTEMS, INC."
+entity_id = "549300LKFJ962MZ46593"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300LKFJ962MZ46593"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-05-04
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists CISCO SYSTEMS, INC.'s headquarters address in WILMINGTON, US."
+scope = "CISCO SYSTEMS, INC."
+entity_id = "549300LKFJ962MZ46593"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300LKFJ962MZ46593"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-05-04
+confidence = "high"

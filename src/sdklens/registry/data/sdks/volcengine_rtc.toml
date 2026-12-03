@@ -1,0 +1,49 @@
+id = "volcengine_rtc"
+name = "Volcano Engine RTC SDK (火山引擎 RTC)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: class names com.ss.bytertc.engine.* in volcengine.com/docs/6348/70134; iOS VolcEngineRTC.xcframework served from volccdn.com
+[signals]
+android_packages = ["com.ss.bytertc"]
+ios_frameworks = ["VolcEngineRTC"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "北京火山引擎科技有限公司 (Beijing Volcano Engine Technology Ltd.)"
+statement = "The veRTC（SDK）隐私政策 (page updated 2026-12-01) says 北京火山引擎科技有限公司 is the provider of the veRTC SDK."
+entity_id = "beijing-volcano-engine-technology-ltd"
+note = "JS-rendered; read in a rendering browser. Existing files spell this entity 'Beijing Volcano Engine Technology Ltd.' (publisher in bytedance_applog); keep one spelling."
+source_url = "https://docs.volcengine.com/docs/real-time-communication/vertc-sdk-privacy-policy?lang=zh"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "ByteDance Ltd."
+statement = "ByteDance's Products & Services page says Volcano Engine is ByteDance's enterprise tech service platform in China."
+scope = "Volcano Engine brand"
+entity_id = "54930057HU24VGK3CO92"
+control_type = "unknown"
+note = "Same fact already exists in another file; brand-level only."
+source_url = "https://www.bytedance.com/en/products-services"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The footer of Volcano Engine's documentation site reads '© 北京火山引擎科技有限公司 2026 版权所有' and gives the address 北京市海淀区北三环西路甲18号院大钟寺广场1号楼 (Haidian District, Beijing, China)."
+scope = "北京火山引擎科技有限公司 (Beijing Volcano Engine Technology Ltd.)"
+entity_id = "beijing-volcano-engine-technology-ltd"
+note = "A contact address in a website footer; the page does not say whether it is the registered office, and it says nothing about control. JS-rendered; read in a rendering browser."
+source_url = "https://docs.volcengine.com/docs/real-time-communication/vertc-sdk-privacy-policy?lang=zh"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

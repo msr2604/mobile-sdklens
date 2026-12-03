@@ -1,0 +1,25 @@
+id = "conviva"
+name = "Conviva SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.conviva.sdk:conviva-core-sdk 4.1.0 (Maven Central); pod ConvivaSDK 4.4.1
+[signals]
+android_packages = ["com.conviva"]
+android_manifest = ["com.conviva.platforms.android.ProcessLaunchProvider"]
+ios_frameworks = ["ConvivaSDK"]
+lockfile_names = ["maven:com.conviva.sdk:conviva-core-sdk", "pod:ConvivaSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Conviva Inc."
+statement = "Conviva's privacy policy, which also covers information collected through services provided to its business customers, says its services are owned and operated by Conviva Inc."
+entity_id = "conviva-inc"
+note = "General company privacy policy (also covers data collected for business customers), not an SDK-specific contract."
+source_url = "https://www.conviva.ai/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

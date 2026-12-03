@@ -1,0 +1,25 @@
+id = "meizu_push"
+name = "Meizu Push SDK (魅族推送)"
+category = "push"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: com.meizu.flyme.internet:push-internal 5.0.3 (Maven Central)
+[signals]
+android_packages = ["com.meizu.cloud.pushsdk"]
+android_manifest = ["com.meizu.cloud.pushsdk.MzPushSystemReceiver"]
+lockfile_names = ["maven:com.meizu.flyme.internet:push-internal"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "珠海星纪魅族信息技术有限公司 (Zhuhai Xingji Meizu Information Technology Co., Ltd.)"
+statement = "The Meizu push service privacy policy on open.flyme.cn (updated 2024-12-04) names 珠海星纪魅族信息技术有限公司 and its affiliates as 'we' when providing the Meizu push service."
+entity_id = "zhuhai-xingji-meizu-information-technology-co-ltd"
+note = "JS-rendered; read in a rendering browser. Page footer: '©2025 珠海星纪魅族信息技术有限公司'. The English name is a translation."
+source_url = "https://open.flyme.cn/docs?id=202"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2024-12-04
+confidence = "medium"

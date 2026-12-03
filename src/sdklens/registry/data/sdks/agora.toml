@@ -1,0 +1,118 @@
+id = "agora"
+name = "Agora RTC SDK (声网)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: io.agora.rtc:full-rtc-basic (Maven Central; native libs libagora-rtc-sdk.so); pod AgoraRtcEngine_iOS 4.7.0
+[signals]
+android_packages = ["io.agora.rtc", "io.agora.rtc2"]
+android_native_libs = ["libagora-rtc-sdk.so"]
+ios_frameworks = ["AgoraRtcKit"]
+lockfile_names = [
+    "maven:io.agora.rtc:full-sdk",
+    "maven:io.agora.rtc:full-rtc-basic",
+    "pod:AgoraRtcEngine_iOS",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Agora, Inc."
+statement = "Agora's Terms of Service (last updated 06/02/2022) define 'Agora', 'we' and 'us' as Agora, Inc. and its affiliates, with notices to Agora, Inc., 2804 Mission College Blvd, Santa Clara, CA."
+scope = "Agora (outside China)"
+entity_id = "agora-inc"
+source_url = "https://www.agora.io/en/terms-of-service/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2022-06-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "上海声网科技有限公司 (Shanghai Shengwang Technology Co., Ltd.)"
+statement = "The 声网SDK云服务之主服务协议 (effective 2024-11-01) is concluded between 上海声网科技有限公司 and the customer for the Shengwang SDK cloud service."
+scope = "声网 Shengwang SDK cloud service (China)"
+entity_id = "shanghai-shengwang-technology-co-ltd"
+note = "The Shengwang SDK 隐私政策 (effective 2026-06-24, https://www.shengwang.cn/SDK-privacy-policy/) also says the SDK '由上海声网科技有限公司（以下简称“ 我们 ”）开发'. English name as in Agora's Exhibit 8.1."
+source_url = "https://www.shengwang.cn/master-service-agreement/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2024-11-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Agora, Inc."
+statement = "Agora's 2025 Form 20-F Exhibit 8.1 lists Shanghai Shengwang Technology Co., Ltd. (PRC) among its principal subsidiaries as of December 31, 2025."
+scope = "上海声网科技有限公司 (Shanghai Shengwang Technology Co., Ltd.)"
+entity_id = "agora-inc"
+control_type = "equity"
+note = "The 20-F says Agora terminated its contractual arrangements with its sole former VIE (Shanghai Zhaoyan Network Technology Co., Ltd.) in January 2025 and 'no longer maintain[s] any VIE structure'; Shengwang is a subsidiary, not a VIE."
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-ex8_1.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Agora, Inc."
+statement = "Agora's 2025 Form 20-F (filed 2026-04-15) says Agora, Inc. is the holding company of two independent divisions operating under the Agora and Shengwang brands; it is a Cayman Islands exempted company listed on Nasdaq (API)."
+entity_id = "agora-inc"
+control_type = "equity"
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "86.2% of aggregate voting power"
+statement = "Agora's 2025 Form 20-F says that as of March 31, 2026 its chief executive officer (Mr. Zhao) beneficially owned all Class B shares, about 27.0% of share capital and 86.2% of aggregate voting power."
+scope = "Chief executive officer (Mr. Zhao), in Agora, Inc."
+note = "Figure is as of March 31, 2026 per the filing; as_of set to the report period end."
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "The cover page of Agora's 2025 Form 20-F gives the Cayman Islands as Agora, Inc.'s jurisdiction of incorporation."
+scope = "Agora, Inc."
+entity_id = "agora-inc"
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The cover page of Agora's 2025 Form 20-F gives Agora, Inc.'s address of principal executive offices as 333 Songhu Road, Yangpu District, Shanghai, People's Republic of China."
+scope = "Agora, Inc."
+entity_id = "agora-inc"
+note = "Principal executive offices as the filing states them; the Terms of Service give a Santa Clara, CA notice address for Agora, Inc. Two offices, not a dispute."
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Exhibit 8.1 to Agora's 2025 Form 20-F gives the PRC as the place of incorporation of Shanghai Shengwang Technology Co., Ltd."
+scope = "上海声网科技有限公司 (Shanghai Shengwang Technology Co., Ltd.)"
+entity_id = "shanghai-shengwang-technology-co-ltd"
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-ex8_1.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "high"

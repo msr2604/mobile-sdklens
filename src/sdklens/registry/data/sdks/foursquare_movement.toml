@@ -1,0 +1,25 @@
+id = "foursquare_movement"
+name = "Foursquare Movement SDK (formerly Pilgrim)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.foursquare:movementsdk 4.0.2 (foursquare.jfrog.io libs-release); pod MovementSdk 4.0.7
+[signals]
+android_packages = ["com.foursquare.movement", "com.foursquare.pilgrim"]
+android_manifest = ["com.foursquare.pilgrim.PilgrimBootService"]
+ios_frameworks = ["MovementSdk"]
+lockfile_names = ["maven:com.foursquare:movementsdk", "pod:MovementSdk"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Foursquare Labs, Inc."
+statement = "Foursquare's Developer Master Terms are a legally binding contract between the developer and Foursquare Labs, Inc."
+entity_id = "foursquare-labs-inc"
+note = "Page body is JS-rendered; read with the WebFetch tool (rendered). The Movement SDK self-service EULA (https://foursquare.com/legal/terms/foursquare-movement-sdk-self-service-eula/) refers only to 'Foursquare' without a legal entity."
+source_url = "https://foursquare.com/legal/terms/developermasterterms/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

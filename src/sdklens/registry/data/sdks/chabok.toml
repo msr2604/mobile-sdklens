@@ -1,0 +1,55 @@
+id = "chabok"
+name = "Chabok Push SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.adpdigital.push:chabok-lib 3.7.3 (Maven Central; AAR
+# package com.adpdigital.push, manifest services com.adpdigital.push.PushService and
+# com.adpdigital.push.ChabokFirebaseMessaging; the AAR also has obfuscated top-level packages, not
+# listed). Pod ChabokPush 2.4.0 (CocoaPods trunk; vendored_frameworks AdpPushClient.framework,
+# module_name AdpPushClient). npm react-native-chabok 2.4.0 (github.com/chabok-io).
+[signals]
+android_packages = ["com.adpdigital.push"]
+android_manifest = ["com.adpdigital.push.PushService", "com.adpdigital.push.ChabokFirebaseMessaging"]
+ios_frameworks = ["AdpPushClient"]
+lockfile_names = [
+    "maven:com.adpdigital.push:chabok-lib",
+    "pod:ChabokPush",
+    "npm:react-native-chabok",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "شرکت آتیه داده پرداز (Atieh Dadeh Pardaz)"
+statement = "The website of Atieh Dadeh Pardaz (adpdigital.com, footer '© ۱۴۰۲ کلیه حقوق نزد شرکت آتیه داده پرداز محفوظ است') lists Chabok among the company's products: 'چابک، راهکار مبتنی بر بازاریابی دیجیتال است'."
+entity_id = "atieh-dadeh-pardaz"
+note = "The SDK's Maven group is com.adpdigital.push and the CocoaPods owner email is at adpdigital.com. The English name is a transliteration. chabok.io redirected to an unrelated site on 2026-12-02, so the product may be discontinued."
+source_url = "https://adpdigital.com/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "chabok.io"
+statement = "The LICENSE of the chabok-io/chabok-ios repository reads 'Copyright (c) 2024 chabok.io'."
+entity_id = "chabok-io"
+note = "Names only the product domain; Atieh Dadeh Pardaz lists Chabok as its product (see the owner fact)."
+source_url = "https://github.com/chabok-io/chabok-ios/blob/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "adpdigital.com gives the address of Atieh Dadeh Pardaz as 'تهران، میدان ونک، خیابان ملاصدرا، خیابان شیرازی شمالی، خیابان حکیم اعظم، پلاک ۱۹، ساختمان آتیه داده پرداز' (Tehran, Vanak Square, Mollasadra St, ... No. 19)."
+scope = "شرکت آتیه داده پرداز (Atieh Dadeh Pardaz)"
+entity_id = "atieh-dadeh-pardaz"
+source_url = "https://adpdigital.com/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

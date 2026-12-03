@@ -1,0 +1,73 @@
+id = "salesforce_marketing_cloud"
+name = "Salesforce Marketing Cloud MobilePush SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.salesforce.marketingcloud:marketingcloudsdk 9.0.1 (salesforce-marketingcloud.github.io repository); pod MarketingCloudSDK 11.0.3
+[signals]
+android_packages = ["com.salesforce.marketingcloud"]
+android_manifest = ["com.salesforce.marketingcloud.MCService"]
+ios_frameworks = ["MarketingCloudSDK"]
+lockfile_names = ["maven:com.salesforce.marketingcloud:marketingcloudsdk", "pod:MarketingCloudSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Salesforce, Inc."
+statement = "The licence file in Salesforce's MarketingCloudSDK-Android GitHub repository carries a Salesforce, Inc. copyright line."
+entity_id = "RCGZFPDMRW58VJ54VR07"
+note = "The repository holds the sample app and docs; the SDK binary itself is distributed via Salesforce's Maven repo."
+source_url = "https://raw.githubusercontent.com/salesforce-marketingcloud/MarketingCloudSDK-Android/master/LICENSE.txt"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "Salesforce, Inc."
+statement = "Salesforce's Privacy Statement names Salesforce, Inc. and/or its affiliated entities as controllers of personal data."
+entity_id = "RCGZFPDMRW58VJ54VR07"
+note = "Covers Salesforce acting as controller (website, marketing), not customer data processed via Marketing Cloud."
+source_url = "https://www.salesforce.com/company/privacy/full_privacy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "RCGZFPDMRW58VJ54VR07"
+statement = "GLEIF lists LEI RCGZFPDMRW58VJ54VR07 for SALESFORCE, INC., jurisdiction US-DE, headquarters San Francisco, US, registration status ISSUED."
+scope = "Salesforce, Inc."
+entity_id = "RCGZFPDMRW58VJ54VR07"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/RCGZFPDMRW58VJ54VR07"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-26
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Salesforce, Inc. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "Salesforce, Inc."
+entity_id = "RCGZFPDMRW58VJ54VR07"
+source_url = "https://api.gleif.org/api/v1/lei-records/RCGZFPDMRW58VJ54VR07"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-26
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Salesforce, Inc.'s headquarters address in San Francisco, US."
+scope = "Salesforce, Inc."
+entity_id = "RCGZFPDMRW58VJ54VR07"
+source_url = "https://api.gleif.org/api/v1/lei-records/RCGZFPDMRW58VJ54VR07"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-26
+confidence = "high"

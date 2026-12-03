@@ -1,0 +1,24 @@
+id = "launchdarkly"
+name = "LaunchDarkly client SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.launchdarkly:launchdarkly-android-client-sdk 5.19.0 (Maven Central); pod LaunchDarkly 11.8.1
+[signals]
+android_packages = ["com.launchdarkly.sdk.android"]
+lockfile_names = ["maven:com.launchdarkly:launchdarkly-android-client-sdk", "pod:LaunchDarkly"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Catamorphic Co."
+statement = "LaunchDarkly's Subscription Terms say the LaunchDarkly service is offered by Catamorphic, Co., a Delaware corporation doing business as LaunchDarkly."
+entity_id = "catamorphic-co"
+note = "Reached via redirect from /policies/terms-of-service/. Page text is uppercase as quoted."
+source_url = "https://launchdarkly.com/policies/subscription-terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-09-08
+confidence = "medium"

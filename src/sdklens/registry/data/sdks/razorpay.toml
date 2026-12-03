@@ -1,0 +1,109 @@
+id = "razorpay"
+name = "Razorpay Checkout SDK"
+category = "payments"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.razorpay:checkout 1.6.41 and standard-core 1.7.23 (Maven Central); pod razorpay-pod 1.5.9
+[signals]
+android_packages = ["com.razorpay"]
+android_manifest = ["com.razorpay.CheckoutActivity"]
+ios_frameworks = ["RazorpayStandard"]
+lockfile_names = ["maven:com.razorpay:checkout", "maven:com.razorpay:standard-core", "pod:razorpay-pod"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Razorpay Payments Private Limited"
+statement = "Razorpay's Payment Terms say the payment aggregation business and contracts moved from Razorpay Software Private Limited to Razorpay Payments Private Limited by demerger from January 1, 2026, which is the merchant's sole contracting party from then."
+entity_id = "3358006CKLQ4MQSR6E67"
+valid_from = 2026-01-01
+source_url = "https://razorpay.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "Razorpay Software Limited"
+statement = "Razorpay's website footer gives the registered office of Razorpay Software Limited, Bengaluru, CIN U62099KA2024PTC188982."
+entity_id = "335800MPTXBI8YNP7245"
+source_url = "https://razorpay.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "3358006CKLQ4MQSR6E67"
+statement = "GLEIF lists LEI 3358006CKLQ4MQSR6E67 for RAZORPAY PAYMENTS PRIVATE LIMITED, jurisdiction IN, headquarters BANGALORE, IN, registration status ISSUED."
+scope = "Razorpay Payments Private Limited"
+entity_id = "3358006CKLQ4MQSR6E67"
+note = "GLEIF reports parent reporting exception NON_PUBLIC (direct parent): parent data not disclosed, not 'no parent'."
+source_url = "https://api.gleif.org/api/v1/lei-records/3358006CKLQ4MQSR6E67"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-05-11
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IN"
+statement = "Razorpay Payments Private Limited is registered in jurisdiction IN per its GLEIF record."
+scope = "Razorpay Payments Private Limited"
+entity_id = "3358006CKLQ4MQSR6E67"
+source_url = "https://api.gleif.org/api/v1/lei-records/3358006CKLQ4MQSR6E67"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-05-11
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IN"
+statement = "GLEIF lists Razorpay Payments Private Limited's headquarters address in BANGALORE, IN."
+scope = "Razorpay Payments Private Limited"
+entity_id = "3358006CKLQ4MQSR6E67"
+source_url = "https://api.gleif.org/api/v1/lei-records/3358006CKLQ4MQSR6E67"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-05-11
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "335800MPTXBI8YNP7245"
+statement = "GLEIF lists LEI 335800MPTXBI8YNP7245 for RAZORPAY SOFTWARE LIMITED, jurisdiction IN, headquarters BANGALORE, IN, registration status ISSUED."
+scope = "Razorpay Software Limited"
+entity_id = "335800MPTXBI8YNP7245"
+note = "GLEIF reports parent reporting exception NON_PUBLIC (direct parent): parent data not disclosed, not 'no parent'."
+source_url = "https://api.gleif.org/api/v1/lei-records/335800MPTXBI8YNP7245"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-07
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IN"
+statement = "Razorpay Software Limited is registered in jurisdiction IN per its GLEIF record."
+scope = "Razorpay Software Limited"
+entity_id = "335800MPTXBI8YNP7245"
+source_url = "https://api.gleif.org/api/v1/lei-records/335800MPTXBI8YNP7245"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-07
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IN"
+statement = "GLEIF lists Razorpay Software Limited's headquarters address in BANGALORE, IN."
+scope = "Razorpay Software Limited"
+entity_id = "335800MPTXBI8YNP7245"
+source_url = "https://api.gleif.org/api/v1/lei-records/335800MPTXBI8YNP7245"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-07
+confidence = "high"

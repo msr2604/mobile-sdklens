@@ -1,0 +1,184 @@
+id = "adobe_experience_platform"
+name = "Adobe Experience Platform Mobile SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.adobe.marketing.mobile:core 3.11.0 (Maven Central); pod AEPCore 5.13.0
+[signals]
+android_packages = ["com.adobe.marketing.mobile"]
+ios_frameworks = ["AEPCore"]
+lockfile_names = ["maven:com.adobe.marketing.mobile:core", "pod:AEPCore"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Adobe Inc."
+statement = "Adobe's General Terms of Use say users in North America contract with Adobe Inc., a United States company."
+scope = "Users residing in North America"
+entity_id = "FU4LY2G4933NH2E1CP29"
+note = "Read via a rendering browser. General Terms for Adobe Services; enterprise Experience Platform customers sign separate agreements that were not checked."
+source_url = "https://www.adobe.com/legal/terms.html"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Adobe Systems Software Ireland Limited"
+statement = "Adobe's General Terms of Use say users outside North America and Japan contract with Adobe Systems Software Ireland Limited (Adobe KK for Japan)."
+scope = "Users residing outside North America and Japan"
+entity_id = "Y5MNX1NHXXHUYLLE9Y53"
+source_url = "https://www.adobe.com/legal/terms.html"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "Adobe"
+statement = "Source files of Adobe's aepsdk-core-android repository carry an 'Adobe' copyright line under the Apache 2.0 licence."
+entity_id = "adobe"
+note = "Brand name only, no legal suffix."
+source_url = "https://raw.githubusercontent.com/adobe/aepsdk-core-android/main/code/core/src/phone/java/com/adobe/marketing/mobile/MobileCore.java"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "FU4LY2G4933NH2E1CP29"
+statement = "GLEIF lists LEI FU4LY2G4933NH2E1CP29 for ADOBE INC., jurisdiction US-DE, headquarters San Jose, US, registration status ISSUED."
+scope = "Adobe Inc."
+entity_id = "FU4LY2G4933NH2E1CP29"
+note = "GLEIF reports parent reporting exception NO_KNOWN_PERSON (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/FU4LY2G4933NH2E1CP29"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-16
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Adobe Inc. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "Adobe Inc."
+entity_id = "FU4LY2G4933NH2E1CP29"
+source_url = "https://api.gleif.org/api/v1/lei-records/FU4LY2G4933NH2E1CP29"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-16
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Adobe Inc.'s headquarters address in San Jose, US."
+scope = "Adobe Inc."
+entity_id = "FU4LY2G4933NH2E1CP29"
+source_url = "https://api.gleif.org/api/v1/lei-records/FU4LY2G4933NH2E1CP29"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-16
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "Y5MNX1NHXXHUYLLE9Y53"
+statement = "GLEIF lists LEI Y5MNX1NHXXHUYLLE9Y53 for ADOBE SYSTEMS SOFTWARE IRELAND LIMITED, jurisdiction IE, headquarters SAGGART, IE, registration status ISSUED."
+scope = "Adobe Systems Software Ireland Limited"
+entity_id = "Y5MNX1NHXXHUYLLE9Y53"
+source_url = "https://api.gleif.org/api/v1/lei-records/Y5MNX1NHXXHUYLLE9Y53"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-28
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "Adobe Systems Software Ireland Limited is registered in jurisdiction IE per its GLEIF record."
+scope = "Adobe Systems Software Ireland Limited"
+entity_id = "Y5MNX1NHXXHUYLLE9Y53"
+source_url = "https://api.gleif.org/api/v1/lei-records/Y5MNX1NHXXHUYLLE9Y53"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-28
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IE"
+statement = "GLEIF lists Adobe Systems Software Ireland Limited's headquarters address in SAGGART, IE."
+scope = "Adobe Systems Software Ireland Limited"
+entity_id = "Y5MNX1NHXXHUYLLE9Y53"
+source_url = "https://api.gleif.org/api/v1/lei-records/Y5MNX1NHXXHUYLLE9Y53"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-28
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "ADOBE SOFTWARE TRADING COMPANY LIMITED"
+statement = "GLEIF reports ADOBE SOFTWARE TRADING COMPANY LIMITED (LEI 63XL6IGYHXXTKHHEZW42) as the direct parent of ADOBE SYSTEMS SOFTWARE IRELAND LIMITED."
+scope = "Adobe Systems Software Ireland Limited"
+entity_id = "63XL6IGYHXXTKHHEZW42"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/Y5MNX1NHXXHUYLLE9Y53/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-28
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "ADOBE INC."
+statement = "GLEIF reports ADOBE INC. (LEI FU4LY2G4933NH2E1CP29) as the ultimate parent of ADOBE SYSTEMS SOFTWARE IRELAND LIMITED."
+scope = "Adobe Systems Software Ireland Limited"
+entity_id = "FU4LY2G4933NH2E1CP29"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/Y5MNX1NHXXHUYLLE9Y53/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-28
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "63XL6IGYHXXTKHHEZW42"
+statement = "GLEIF lists LEI 63XL6IGYHXXTKHHEZW42 for ADOBE SOFTWARE TRADING COMPANY LIMITED, jurisdiction IE, headquarters DUBLIN, IE, registration status ISSUED."
+scope = "ADOBE SOFTWARE TRADING COMPANY LIMITED"
+entity_id = "63XL6IGYHXXTKHHEZW42"
+source_url = "https://api.gleif.org/api/v1/lei-records/63XL6IGYHXXTKHHEZW42"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-28
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "ADOBE SOFTWARE TRADING COMPANY LIMITED is registered in jurisdiction IE per its GLEIF record."
+scope = "ADOBE SOFTWARE TRADING COMPANY LIMITED"
+entity_id = "63XL6IGYHXXTKHHEZW42"
+source_url = "https://api.gleif.org/api/v1/lei-records/63XL6IGYHXXTKHHEZW42"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-28
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IE"
+statement = "GLEIF lists ADOBE SOFTWARE TRADING COMPANY LIMITED's headquarters address in DUBLIN, IE."
+scope = "ADOBE SOFTWARE TRADING COMPANY LIMITED"
+entity_id = "63XL6IGYHXXTKHHEZW42"
+source_url = "https://api.gleif.org/api/v1/lei-records/63XL6IGYHXXTKHHEZW42"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-07-28
+confidence = "high"

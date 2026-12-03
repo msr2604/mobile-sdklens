@@ -1,0 +1,60 @@
+id = "onfido"
+name = "Onfido identity verification SDK"
+category = "auth"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.onfido.sdk.capture:onfido-capture-sdk-core 22.9.2 (Maven Central;
+# classes under com/onfido/android/sdk and com/onfido/hosted/web; manifest activities) and the Onfido
+# 35.0.0 podspec on cdn.cocoapods.org (vendored Onfido.xcframework).
+[signals]
+android_packages = ["com.onfido.android.sdk", "com.onfido.hosted.web"]
+android_manifest = [
+    "com.onfido.android.sdk.capture.ui.OnfidoActivity",
+    "com.onfido.android.sdk.capture.core.CoreActivity",
+]
+ios_frameworks = ["Onfido"]
+lockfile_names = [
+    "maven:com.onfido.sdk.capture:onfido-capture-sdk",
+    "maven:com.onfido.sdk.capture:onfido-capture-sdk-core",
+    "pod:Onfido",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "ONFIDO LTD"
+statement = "The licence of Onfido's onfido-ios-sdk repository reads 'Copyright 2020 Onfido, Ltd. All rights reserved.'; the Android SDK licence refers to the customer's 'Onfido Services Agreement'."
+entity_id = "254900KZ4D0BVC9CPW92"
+source_url = "https://github.com/onfido/onfido-ios-sdk/blob/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "254900KZ4D0BVC9CPW92"
+statement = "GLEIF lists LEI 254900KZ4D0BVC9CPW92 for ONFIDO LTD, jurisdiction GB, company number 07479524, legal address 9 Devonshire Square, London, status ISSUED."
+scope = "ONFIDO LTD"
+entity_id = "254900KZ4D0BVC9CPW92"
+lei_status = "issued"
+note = "GLEIF reports reporting exception NATURAL_PERSONS for both the direct and ultimate accounting-consolidation parent."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900KZ4D0BVC9CPW92"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-27
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "ONFIDO LTD is registered in jurisdiction GB (company number 07479524) per its GLEIF record."
+scope = "ONFIDO LTD"
+entity_id = "254900KZ4D0BVC9CPW92"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900KZ4D0BVC9CPW92"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-27
+confidence = "high"

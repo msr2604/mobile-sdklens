@@ -1,0 +1,76 @@
+id = "intercom"
+name = "Intercom SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: io.intercom.android:intercom-sdk-base 19.0.0 (Maven Central); pod Intercom 19.13.0
+[signals]
+android_packages = ["io.intercom.android.sdk"]
+ios_frameworks = ["Intercom"]
+lockfile_names = [
+    "maven:io.intercom.android:intercom-sdk-base",
+    "maven:io.intercom.android:intercom-sdk",
+    "pod:Intercom",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Intercom, Inc."
+statement = "Intercom's subscription terms define Intercom as Intercom, Inc., a Delaware corporation in San Francisco, if the customer's Order Form shipping address is in the USA or Brazil."
+scope = "Customers in the USA (incl. territories) and Brazil"
+entity_id = "intercom-inc"
+source_url = "https://www.intercom.com/legal/terms-and-policies"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Intercom R&D Unlimited Company"
+statement = "Intercom's subscription terms define Intercom as Intercom R&D Unlimited Company, an Irish company in Dublin, for customers outside the USA and Brazil."
+scope = "Customers outside the USA and Brazil"
+entity_id = "6354007ABVFAJABTVQ84"
+source_url = "https://www.intercom.com/legal/terms-and-policies"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "6354007ABVFAJABTVQ84"
+statement = "GLEIF lists LEI 6354007ABVFAJABTVQ84 for INTERCOM R&D UNLIMITED COMPANY, jurisdiction IE, headquarters Dublin, IE, registration status ISSUED."
+scope = "Intercom R&D Unlimited Company"
+entity_id = "6354007ABVFAJABTVQ84"
+note = "GLEIF reports parent reporting exception NO_LEI (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/6354007ABVFAJABTVQ84"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-27
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "Intercom R&D Unlimited Company is registered in jurisdiction IE per its GLEIF record."
+scope = "Intercom R&D Unlimited Company"
+entity_id = "6354007ABVFAJABTVQ84"
+source_url = "https://api.gleif.org/api/v1/lei-records/6354007ABVFAJABTVQ84"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-27
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IE"
+statement = "GLEIF lists Intercom R&D Unlimited Company's headquarters address in Dublin, IE."
+scope = "Intercom R&D Unlimited Company"
+entity_id = "6354007ABVFAJABTVQ84"
+source_url = "https://api.gleif.org/api/v1/lei-records/6354007ABVFAJABTVQ84"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-27
+confidence = "high"

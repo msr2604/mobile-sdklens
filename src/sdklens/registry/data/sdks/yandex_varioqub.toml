@@ -1,0 +1,111 @@
+id = "yandex_varioqub"
+name = "Varioqub SDK (Yandex A/B testing and remote config)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.yandex.varioqub:config 0.7.0 (Maven Central; AAR package
+# com.yandex.varioqub.config, classes under com.yandex.varioqub; POM 'Varioqub library for AB testing
+# and remote configs', developer AppMetrica). Pod Varioqub (CocoaPods trunk; podspec in
+# github.com/appmetrica/varioqub-sdk-ios, subspecs Core and ObjC).
+[signals]
+android_packages = ["com.yandex.varioqub"]
+lockfile_names = [
+    "maven:com.yandex.varioqub:config",
+    "maven:com.yandex.varioqub:appmetrica-adapter",
+    "pod:Varioqub",
+    "spm:varioqub-sdk-ios",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "YANDEX LLC (ООО «ЯНДЕКС»)"
+statement = "The LICENSE of AppMetrica's varioqub-sdk-ios repository reads 'Copyright (c) 2025 YANDEX LLC'."
+entity_id = "253400QS6NB20B1EVG74"
+note = "The Android artifact's POM names developer 'AppMetrica' (https://appmetrica.yandex.com/) and has no public repository."
+source_url = "https://github.com/appmetrica/varioqub-sdk-ios/blob/main/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+# Group facts for YANDEX LLC: the LEI record was re-read on 2026-12-02; the IFRS facts are copied
+# from yandex_id (read 2026-12-01).
+
+[[facts]]
+field = "lei"
+value = "253400QS6NB20B1EVG74"
+statement = "GLEIF lists LEI 253400QS6NB20B1EVG74 (status ISSUED) for ООО «ЯНДЕКС» (YANDEX LLC), jurisdiction RU, registration 1027700229193, headquarters Moscow."
+scope = "YANDEX LLC"
+entity_id = "253400QS6NB20B1EVG74"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-02
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+statement = "MKPAO Yandex's audited consolidated IFRS statements for 2025 list ООО «ЯНДЕКС» (Russian Federation) as a significant subsidiary with a 100% interest at 31 Dec 2025 and 2024."
+scope = "YANDEX LLC"
+entity_id = "yandex-mkpao"
+control_type = "equity"
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "100%"
+statement = "MKPAO Yandex's 2025 IFRS statements report a 100% ownership interest in ООО «ЯНДЕКС» at 31 December 2025."
+scope = "МКПАО «ЯНДЕКС» in YANDEX LLC"
+entity_id = "yandex-mkpao"
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+statement = "MKPAO Yandex's 2025 IFRS statements say it was formed in December 2023 under Russian law, is registered in Kaliningrad, and has had shares trading on the Moscow Exchange (YDEX) since July 2024."
+entity_id = "yandex-mkpao"
+control_type = "equity"
+note = "Top of the consolidated group. The report names no controlling party."
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "GLEIF lists YANDEX LLC with legal jurisdiction RU (registration 1027700229193)."
+scope = "YANDEX LLC"
+entity_id = "253400QS6NB20B1EVG74"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-02
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "GLEIF lists YANDEX LLC's headquarters address in Moscow, RU."
+scope = "YANDEX LLC"
+entity_id = "253400QS6NB20B1EVG74"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-02
+confidence = "high"

@@ -1,0 +1,57 @@
+id = "adivery"
+name = "Adivery SDK (Yektanet in-app ads)"
+category = "ads"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: com.adivery:sdk 4.8.3 (Maven Central; AAR package
+# com.adivery.sdk, classes under com.adivery.sdk, com.adivery.mediation and com.adivery.data;
+# manifest com.adivery.sdk.networks.adivery.AdActivity, com.adivery.data.location.LocationJobService).
+# The AAR also bundles ir.apptimize.messaging (Countly-based); not listed.
+# pub adivery 4.10.0 and npm adivery 4.10.0 point at adivery.com / github.com/adivery.
+[signals]
+android_packages = ["com.adivery"]
+android_manifest = ["com.adivery.sdk.networks.adivery.AdActivity", "com.adivery.data.location.LocationJobService"]
+lockfile_names = [
+    "maven:com.adivery:sdk",
+    "maven:com.adivery:sdk-plus",
+    "maven:com.adivery:sdk-apptimize",
+    "pub:adivery",
+    "npm:adivery",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "شرکت نوآوران یکتانت (Noavaran Yektanet)"
+statement = "Adivery's about page calls it 'پلتفرم تبلیغات درون اپلیکشن و بازی یکتانت' (Yektanet's in-app and game advertising platform) and says 'در سال ۹۹ ادیوری در یکتانت ایجاد شد' (Adivery was created at Yektanet in 1399, about 2020)."
+entity_id = "noavaran-yektanet"
+note = "The about page names the brand Yektanet and gives the contact email adivery@yektanet.ir; the legal name شرکت نوآوران یکتانت is from the yektanet.ir footer ('© 1405 - تمام حقوق برای شرکت نوآوران یکتانت محفوظ است'). The English name is a transliteration. No registration number was found."
+source_url = "https://www.adivery.ir/about-us/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "Imazh Rayvar, Inc."
+statement = "The footer of adivery.ir reads 'Copyright © 2024 Imazh Rayvar, Inc.'"
+entity_id = "imazh-rayvar"
+note = "Named only in a copyright footer; no registration or address for this company was found, and no source says how it relates to Yektanet."
+source_url = "https://www.adivery.ir/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "Adivery's site gives its address as 'سعادت‌آباد، بالاتر از میدان کاج، بلوار بهزاد، نبش کوچه باغستان، پلاک ۲، طبقهٔ ۶' (Saadat Abad, above Kaj Square, Behzad Blvd, No. 2, 6th floor) with a 021 (Tehran) phone number, and describes Adivery as the in-app advertising platform of 'یکتانت، بزرگترین پلتفرم تبلیغات آنلاین ایران' (Yektanet, Iran's largest online advertising platform)."
+scope = "Adivery / Noavaran Yektanet"
+entity_id = "noavaran-yektanet"
+note = "The page does not print the city; Saadat Abad is a district of Tehran. yektanet.ir gives the same building (5th floor) for شرکت یکتانت."
+source_url = "https://www.adivery.ir/about-us/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

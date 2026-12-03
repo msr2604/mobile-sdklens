@@ -1,0 +1,49 @@
+id = "mobpush"
+name = "MobPush (MobTech push SDK)"
+category = "push"
+platforms = ["android", "ios"]
+
+[signals]
+# Signals checked 2026-12-02 against: github.com/MobClub/MobPush-for-Android (app/proguard-rules.pro
+# keeps com.mob.pushsdk.plugins.vivo.PushVivoReceiver and com.mob.pushsdk.plugins.xiaomi.*; manifest
+# names com.mob.pushsdk.plugins.honor.HonorPushService; README "SDK名称 MobPush") and podspec
+# mob_pushsdk 4.5.2 (MobPush.xcframework, MobPushServiceExtension.xcframework; depends on
+# MOBFoundation). com.mob and MOBFoundation are MobSDK core shared with ShareSDK and SecVerify,
+# so they are not listed.
+android_packages = ["com.mob.pushsdk"]
+ios_frameworks = ["MobPush", "MobPushServiceExtension"]
+lockfile_names = ["pod:mob_pushsdk"]
+
+[[facts]]
+field = "owner"
+value = "上海掌之淘信息技术有限公司"
+statement = "The MobPush 隐私政策 (last updated 2026-11-12) says MobPush is provided by 上海掌之淘信息技术有限公司 ('掌之淘' or '我们'), registered at 上海市闵行区合川路2679号8幢（A座）702A室."
+entity_id = "shanghai-zhangzhitao-information-technology-co-ltd"
+source_url = "https://policy.zztfly.com/sdk/mobpush/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-11-12
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The MobPush 隐私政策 gives 上海掌之淘信息技术有限公司's registered address as 上海市闵行区合川路2679号8幢（A座）702A室, Shanghai."
+scope = "上海掌之淘信息技术有限公司"
+entity_id = "shanghai-zhangzhitao-information-technology-co-ltd"
+source_url = "https://policy.zztfly.com/sdk/mobpush/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-11-12
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "A GLEIF full-text search for '掌之淘' on 2026-12-02 returned no LEI record."
+scope = "上海掌之淘信息技术有限公司"
+entity_id = "shanghai-zhangzhitao-information-technology-co-ltd"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E6%8E%8C%E4%B9%8B%E6%B7%98"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+confidence = "medium"

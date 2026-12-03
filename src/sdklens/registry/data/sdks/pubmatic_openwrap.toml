@@ -1,0 +1,24 @@
+id = "pubmatic_openwrap"
+name = "PubMatic OpenWrap SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.pubmatic.sdk:openwrap 5.6.0 (repo.pubmatic.com; depends on com.pubmatic.sdk:openwrapcore); pod OpenWrapSDK 5.6.0
+[signals]
+android_packages = ["com.pubmatic.sdk"]
+ios_frameworks = ["OpenWrapSDK"]
+lockfile_names = ["maven:com.pubmatic.sdk:openwrap", "pod:OpenWrapSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "PubMatic, Inc."
+statement = "PubMatic's Privacy Policy says 'PubMatic', 'we' or 'our' means PubMatic, Inc. and its global subsidiaries."
+entity_id = "pubmatic-inc"
+note = "Subsidiaries listed: PubMatic US, Inc., PubMatic Limited, PubMatic GmbH, PubMatic India Private Limited, PubMatic KK, PubMatic Pte. Ltd., PubMatic Software (Shanghai)."
+source_url = "https://www.pubmatic.com/legal/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

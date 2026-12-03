@@ -1,0 +1,51 @@
+id = "dingxiang_risk"
+name = "Dingxiang device fingerprint SDK (顶象 设备指纹 DXRisk)"
+category = "other"
+platforms = ["android", "ios"]
+
+[signals]
+# Signals checked 2026-12-02 against: https://www.dingxiang-inc.com/docs/detail/const-id (Android
+# ProGuard rule "-keep class com.dx.mobile.risk.**{*;}", import com.dx.mobile.risk.RiskSdk, AAR
+# dx-risk-v7_7_8r_45a63c79.aar; iOS DXRisk / DXRiskWithIDFA / DXRiskStatic / DXRiskStaticWithIDFA
+# xcframeworks). The same rules also keep com.security.inner and *.com.mobile.strenc; those names
+# are generic and not listed. The pod "DXRisk" (github.com/letspod/DXRisk) is not published from a
+# Dingxiang account, so it is not listed.
+android_packages = ["com.dx.mobile.risk"]
+ios_frameworks = ["DXRisk", "DXRiskWithIDFA", "DXRiskStatic", "DXRiskStaticWithIDFA"]
+
+[[facts]]
+field = "owner"
+value = "北京顶象技术有限公司 (Beijing Dingxiang Technology Co., Ltd.)"
+statement = "The 顶象用户隐私协议 is issued by 北京顶象技术有限公司 and/or its affiliates; the site footer reads 'Copyright © 2026 北京顶象技术有限公司 版权所有'."
+entity_id = "300300NIFA1100063488"
+note = "The device-fingerprint integration guide (https://www.dingxiang-inc.com/docs/detail/const-id) carries the same footer. The English name is a translation."
+source_url = "https://www.dingxiang-inc.com/about/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "300300NIFA1100063488"
+statement = "GLEIF record 300300NIFA1100063488 is for 北京顶象技术有限公司, registered as 91110108MA00E88F99, legal address 北京市海淀区上地信息路26号; status LAPSED."
+scope = "北京顶象技术有限公司"
+entity_id = "300300NIFA1100063488"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/300300NIFA1100063488"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2023-02-21
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "GLEIF record 300300NIFA1100063488 gives 北京顶象技术有限公司's jurisdiction as CN and its legal address in 海淀区, Beijing."
+scope = "北京顶象技术有限公司"
+entity_id = "300300NIFA1100063488"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/300300NIFA1100063488"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2023-02-21
+confidence = "medium"

@@ -1,0 +1,35 @@
+id = "shanyan"
+name = "Shanyan one-click login SDK (创蓝闪验)"
+category = "auth"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: keep rules com.chuanglan.shanyan_sdk in github.com/253CL/CLShanYan_Flutter (shanyan/android/consumer-rules.pro); pod CL_ShanYanSDK 2.3.7.7
+[signals]
+android_packages = ["com.chuanglan.shanyan_sdk"]
+lockfile_names = ["pod:CL_ShanYanSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "上海璟梦信息科技有限公司 (Shanghai Jingmeng Information Technology Co., Ltd.)"
+statement = "The 创蓝闪验SDK隐私政策 (updated and effective 2025-12-11) in Chuanglan's documentation centre is issued by 上海璟梦信息科技有限公司, which it says has a direct contract with developers who integrate its 创蓝闪验SDK."
+entity_id = "shanghai-jingmeng-information-technology-co-ltd"
+note = "JS-rendered; read in a rendering browser. The 创蓝闪验SDK合规使用指南 (https://doc.chuanglan.com/docs/2G0TG3LHHW4IQ3YM) gives the disclosure line 'SDK 开发者： 上海璟梦信息科技有限公司'. The English name is a translation."
+source_url = "https://doc.chuanglan.com/docs/G3B3HGNOJKODLXKU"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-12-11
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "上海创蓝云智信息科技股份有限公司 (Shanghai Chuanglan Yunzhi Information Technology Co., Ltd.)"
+statement = "The footer of Chuanglan's documentation centre reads '上海创蓝云智信息科技股份有限公司版权所有'."
+entity_id = "shanghai-chuanglan-yunzhi-information-technology-co-ltd"
+note = "Footer only. JS-rendered."
+source_url = "https://doc.chuanglan.com/docs/HT606M7VPC0IXQVF"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

@@ -1,0 +1,25 @@
+id = "rongcloud"
+name = "RongCloud IM SDK (融云)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: cn.rongcloud.sdk:im_lib 5.48.1 (Maven Central); pod RongCloudIM 5.48.1
+[signals]
+android_packages = ["io.rong.imlib"]
+ios_frameworks = ["RongIMLibCore"]
+lockfile_names = ["maven:cn.rongcloud.sdk:im_lib", "pod:RongCloudIM"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "北京云中融信网络科技股份有限公司 (Beijing Yunzhong Rongxin Network Technology Co., Ltd.)"
+statement = "The 融云 IM / RTC SDK 隐私政策 (effective 2026-01-06) says the SDK is developed by 北京云中融信网络科技股份有限公司."
+entity_id = "beijing-yunzhong-rongxin-network-technology-co-ltd"
+note = "The 融云 privacy policy (updated 2026-09-02, https://www.rongcloud.cn/privacy, JS-rendered) also says the service is provided by '北京云中融信网络科技股份有限公司、其附属公司及其关联公司'. The English name is a translation (股份有限公司 = company limited by shares)."
+source_url = "https://docs.rongcloud.cn/guides/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-01-06
+confidence = "medium"

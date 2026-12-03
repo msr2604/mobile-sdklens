@@ -1,0 +1,76 @@
+id = "line_sdk"
+name = "LINE SDK"
+category = "auth"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.linecorp.linesdk:linesdk 5.13.0 (Maven Central); pod LineSDKSwift 5.18.0 (module LineSDK)
+[signals]
+android_packages = ["com.linecorp.linesdk"]
+android_manifest = ["com.linecorp.linesdk.auth.internal.LineAuthenticationActivity"]
+ios_frameworks = ["LineSDK"]
+lockfile_names = ["maven:com.linecorp.linesdk:linesdk", "pod:LineSDKSwift"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "LY Corporation"
+statement = "The Maven POM of the LINE SDK for Android (com.linecorp.linesdk:linesdk 5.13.0, Apache-2.0) lists LY Corporation as developer."
+entity_id = "52990078MD2OL792YM35"
+note = "Quote is the <developer><name> element of the POM."
+source_url = "https://repo1.maven.org/maven2/com/linecorp/linesdk/linesdk/5.13.0/linesdk-5.13.0.pom"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "LY Corporation"
+statement = "LY Corporation's privacy policy says LY Corporation collects personal data in providing its products, apps and services."
+entity_id = "52990078MD2OL792YM35"
+note = "Requested https://line.me/en/terms/policy/ redirected here. General group privacy policy, not the LINE Developers Agreement (developers.line.biz refused automated fetch, 403)."
+source_url = "https://www.lycorp.co.jp/en/company/privacypolicy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "52990078MD2OL792YM35"
+statement = "GLEIF lists LEI 52990078MD2OL792YM35 for ＬＩＮＥヤフー株式会社, jurisdiction JP, headquarters 東京都, JP, registration status LAPSED."
+scope = "LY Corporation"
+entity_id = "52990078MD2OL792YM35"
+lei_status = "lapsed"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/52990078MD2OL792YM35"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-06
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "JP"
+statement = "LY Corporation is registered in jurisdiction JP per its GLEIF record."
+scope = "LY Corporation"
+entity_id = "52990078MD2OL792YM35"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/52990078MD2OL792YM35"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-06
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "JP"
+statement = "GLEIF lists LY Corporation's headquarters address in 東京都, JP."
+scope = "LY Corporation"
+entity_id = "52990078MD2OL792YM35"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/52990078MD2OL792YM35"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-06
+confidence = "high"

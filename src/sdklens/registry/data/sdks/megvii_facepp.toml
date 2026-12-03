@@ -1,0 +1,52 @@
+id = "megvii_facepp"
+name = "Megvii Face++ mobile SDK (旷视 Face⁺⁺)"
+category = "other"
+platforms = ["android"]
+
+[signals]
+# Signals checked 2026-12-02 against: MGFaceppSDK-0.5.2.aar (com.megvii.facepp.sdk;
+# libmegface-new.so, libMegviiFacepp-0.5.2.so) and MGLicenseManagerSDK-0.3.1.aar
+# (com.megvii.licensemanager.sdk) in github.com/FacePlusPlus/MegviiFacepp-Android-SDK (faceppdemo/libs,
+# last pushed 2018). No current official Android doc naming these was found (re-checked 2026-12-02);
+# treat libmegface-new.so as a legacy signal. com.megvii is Megvii's own namespace, so the prefix covers its other SDKs too.
+# Versioned .so names are not listed because they change with every release.
+android_packages = ["com.megvii"]
+android_native_libs = ["libmegface-new.so"]
+
+[[facts]]
+field = "owner"
+value = "北京旷视科技有限公司 (Beijing Megvii Technology Co., Ltd.)"
+statement = "The Face⁺⁺个人信息与隐私保护政策 (last updated 2025-09-02) is issued by 北京旷视科技有限公司 and its affiliates ('旷视') and lists the platform's SDK products, including the Face⁺⁺联网授权多合一SDK for Android and iOS."
+entity_id = "300300NIFA1100063973"
+note = "Separately, the BIS final rule of 2019-10-09 (84 FR 54002, https://www.federalregister.gov/documents/2019/10/09/2019-22210/addition-of-certain-entities-to-the-entity-list) added an entry 'Megvii Technology' (addresses in Rongke Information Center / Raycom Infotech Park, Haidian District, Beijing) to the Entity List under the destination of China; those addresses differ from the policy's and GLEIF's, so the entry is not matched here to a specific legal entity. The English name is a translation."
+source_url = "https://www.faceplusplus.com.cn/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-09-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "300300NIFA1100063973"
+statement = "GLEIF record 300300NIFA1100063973 is for 北京旷视科技有限公司, registered as 911101085844819439, legal address 北京市海淀区中关村大街1号; status LAPSED."
+scope = "北京旷视科技有限公司"
+entity_id = "300300NIFA1100063973"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/300300NIFA1100063973"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2023-02-21
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "GLEIF record 300300NIFA1100063973 gives 北京旷视科技有限公司's jurisdiction as CN and its legal address in 海淀区, Beijing."
+scope = "北京旷视科技有限公司"
+entity_id = "300300NIFA1100063973"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/300300NIFA1100063973"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2023-02-21
+confidence = "medium"
