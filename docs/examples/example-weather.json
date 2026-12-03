@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "tool": {
     "name": "sdklens",
     "version": "0.1.0",
@@ -23,6 +23,8 @@
     "sdks": 3,
     "found": 3,
     "possible": 0,
+    "set_up_only": 0,
+    "ad_networks": 0,
     "by_category": {
       "ads": 1,
       "push": 1,
@@ -43,6 +45,7 @@
     "kids": {
       "sdks": 1,
       "sdks_possible": 0,
+      "sdks_set_up_only": 0,
       "sdks_without_documented_settings": 0,
       "settings": 2,
       "checked": 0,
@@ -65,7 +68,7 @@
       "Confirm in source how the settings of Google Mobile Ads SDK (AdMob) and Sentry SDK are made: some are set in code or were not found in the build.",
       "Check which server Sentry SDK is set up to send data to: an SDK that can be self-hosted may send data to a server the app maker runs, so its owner's country may not say where data goes.",
       "Check data flows with a network traffic test: sdklens sees what the app can reach, not what it sends.",
-      "Review the vendor contracts and data-processing terms of the 3 SDK(s) found."
+      "Review the vendor contracts and data-processing terms of the 3 SDK(s) listed."
     ]
   },
   "findings": [
@@ -77,6 +80,7 @@
       "version_source": null,
       "confidence": "medium",
       "detection": "found",
+      "set_up_only": false,
       "independent_sources": [
         "android_library"
       ],
@@ -376,6 +380,7 @@
       "version_source": null,
       "confidence": "medium",
       "detection": "found",
+      "set_up_only": false,
       "independent_sources": [
         "android_library"
       ],
@@ -752,6 +757,7 @@
       "version_source": null,
       "confidence": "medium",
       "detection": "found",
+      "set_up_only": false,
       "independent_sources": [
         "android_library"
       ],
@@ -983,6 +989,7 @@
       ]
     }
   ],
+  "ad_networks": [],
   "settings": [
     {
       "sdk_id": "google_mobile_ads",
@@ -1344,6 +1351,7 @@
           "category": "ads",
           "confidence": "medium",
           "detection": "found",
+          "set_up_only": false,
           "status": "not_listed",
           "status_text": "no country recorded for the owner or its parents is on a chosen list",
           "status_short": "not on a chosen list",
@@ -1588,6 +1596,7 @@
           "category": "push",
           "confidence": "medium",
           "detection": "found",
+          "set_up_only": false,
           "status": "listed",
           "status_text": "a country in the owner chain is on a chosen list",
           "status_short": "on a chosen list",
@@ -1956,6 +1965,7 @@
           "category": "crash",
           "confidence": "medium",
           "detection": "found",
+          "set_up_only": false,
           "status": "parent_unknown",
           "status_text": "owner's country is not on a chosen list; parent company or its country not recorded",
           "status_short": "parent not recorded",
@@ -2260,6 +2270,7 @@
       "summary": {
         "sdks": 1,
         "sdks_possible": 0,
+        "sdks_set_up_only": 0,
         "sdks_without_documented_settings": 0,
         "settings": 2,
         "checked": 0,
@@ -2280,6 +2291,7 @@
           "category": "ads",
           "confidence": "medium",
           "detection": "found",
+          "set_up_only": false,
           "reasons": [
             "registry category: ads"
           ],
@@ -2375,8 +2387,8 @@
     "platform": "Darwin arm64",
     "readytoship_version": "0.5.2",
     "registry_path": "(built in)",
-    "registry_version": "2026.12.3",
-    "registry_content_hash": "sha256:6dd9c7e971495715d540474e41baaa2077aee03e01723d0191485fb2721374a5",
+    "registry_version": "2026.12.4",
+    "registry_content_hash": "sha256:c979955137402ec7972c7012166095efdfa62c2a2d64e8f0296ef4ba4ef7c1e2",
     "registry_sdks": 234,
     "config_path": null,
     "config_sha256": null,
@@ -2385,12 +2397,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1227,
-        "sha256": "c977778370e6aa3e1b7115421b287bb2e0310a4ec4eb3e318ce38938d91b63ba"
+        "sha256": "7fd3f65f5122672e7bc941b17c41c64f7b2b8ae918d68b9d2887ad43d45ca374"
       }
     ],
-    "started_at": "2026-12-03T02:17:30Z",
-    "duration_seconds": 0.181,
-    "peak_rss_bytes": 42926080,
+    "started_at": "2026-12-03T02:42:44Z",
+    "duration_seconds": 0.171,
+    "peak_rss_bytes": 43139072,
     "status": "complete",
     "findings": 3,
     "unreadable": 0

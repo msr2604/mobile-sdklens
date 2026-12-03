@@ -66,6 +66,11 @@ ios_objc_prefixes = ["EXAAd"]                    # Objective-C class name prefix
 ios_bundle_ids = ["com.example.ads."]            # the vendor frameworks' CFBundleIdentifier
 lockfile_names = ["maven:com.example:ads", "pod:ExampleAds", "spm:example-ads",
                   "pub:example_ads", "npm:example-ads"]   # ecosystem, a colon, the name
+# Info.plist clues (iOS): show the app is set up for the SDK, not that its code is there
+skadnetwork_ids = ["abcd123456.skadnetwork"]     # the network's own SKAdNetwork ID(s)
+ios_plist_keys = ["ExampleAdsAppID"]             # setup keys the vendor's guide adds
+ios_url_schemes = ["exads{digits}"]              # CFBundleURLSchemes patterns
+ios_query_schemes = ["exadsapi"]                 # LSApplicationQueriesSchemes patterns
 
 [[settings]]                        # optional; documented settings of the SDK
 name = "Automatic event logging"
@@ -226,6 +231,40 @@ framework-name match whose bundle id is not one of them is weak evidence (a firs
 can have the same name). Frameworks that CocoaPods builds get `org.cocoapods.<Name>` and are not
 vendor-specific, so they cannot confirm a match either way.
 
+### Info.plist clues
+
+`skadnetwork_ids`, `ios_plist_keys`, `ios_url_schemes` and `ios_query_schemes` are read from the
+app's own Info.plist, which App Store encryption leaves readable. They show that the app is
+**set up for** an SDK, not that the SDK's code is in it: the app maker writes them, and they can
+outlive the dependency. sdklens never counts them as an independent source, so they never raise
+a finding that code supports; an SDK known only from them is low confidence ("possible, set up
+only"); and an SKAdNetwork ID never makes a finding at all (it is listed under "ad networks the
+app is set up for"). See `src/sdklens/core/confidence.py`.
+
+What to list, from **primary sources only** (the vendor's own developer docs, its own published
+`skadnetworkids.json`, or its official repository; not third-party aggregated SKAdNetwork lists),
+with the source URL and the day it was read in a comment above the fields:
+
+- `skadnetwork_ids`: only the network's **own** ID(s), in lower case. Many vendors ask apps to
+  list dozens of partner IDs too; list only the one the vendor labels as its own. One ID belongs
+  to one SDK: when two registry SDKs really share one (an acquired network still using the
+  same ID), allow it in `registry.toml` `[[shared_signal_ok]]` with the reason.
+- `ios_plist_keys`: top-level keys the vendor's setup guide tells the app to add to set the SDK
+  up (app ids, client keys: `GADApplicationIdentifier`, `FacebookAppID`), as written (keys are
+  case-sensitive). Not opt-out switches; those belong in `[[settings]]`. sdklens never keeps the
+  key's value.
+- `ios_url_schemes` and `ios_query_schemes`: patterns in lower case (schemes are compared
+  without regard to case). A pattern is literal text (`a-z`, `0-9`, `.`, `+`, `-`, starting
+  with a letter), optionally ending in **one** placeholder: `{digits}`, `{hex}`, `{alnum}` or
+  `{any}` (letters, digits, `.`, `+`, `-`), each one or more characters, with at least two
+  literal characters before it (`fb{digits}` for `fb<app id>`). Patterns are anchored at both
+  ends. Regular expressions are not accepted, so no pattern can backtrack badly. Leave out
+  queries any app may make for its own reasons (`twitter`, `snapchat`, `weixin`) and schemes
+  two vendors use (TikTok's `snssdk*` are Douyin's too).
+
+Resource bundles an SDK ships (`GoogleMobileAdsResources.bundle`) are not clues: they are the
+SDK's own files and stay `ios_bundles` (strong evidence).
+
 ## Rules the validator checks
 
 Errors:
@@ -247,6 +286,11 @@ Errors:
 - `lockfile_names` must be a form some index can match: `maven:` needs a group and an artifact
   (or `:*`); pub and npm names are lower case; pod and spm names have no spaces or `owner/`.
 - `ios_bundle_ids` are reverse-DNS ids or prefixes.
+- `skadnetwork_ids` are lower-case SKAdNetwork ids (`abcd123456.skadnetwork`); `ios_plist_keys`
+  are plain key names; `ios_url_schemes` and `ios_query_schemes` follow the pattern form in
+  "Info.plist clues" (anything else, such as a regular expression, is an error). A scheme
+  pattern that matches another SDK's pattern (`fb{digits}` and `fb123`) counts as a value two
+  SDKs claim.
 - `hosting` has non-empty, known `modes`, a statement, an https source and a date.
 - `registry.toml`, when present, has a `YYYY.MM.N` version and a `built` date not in the future.
 

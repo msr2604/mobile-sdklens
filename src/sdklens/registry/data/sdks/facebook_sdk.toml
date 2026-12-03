@@ -43,6 +43,17 @@ lockfile_names = [
     "npm:react-native-fbsdk-next",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Meta's two IDs, the only ones in the Info.plist snippet of
+# https://developers.facebook.com/documentation/audience-network/setting-up/platform-setup/ios/SKAdNetwork.md.
+# Keys, the fb<APP-ID> URL scheme and the query schemes from 'Configure Your Project' in
+# https://developers.facebook.com/docs/ios/getting-started.
+skadnetwork_ids = ["v9wttpbfk9.skadnetwork", "n38lu8286q.skadnetwork"]
+ios_plist_keys = ["FacebookAppID", "FacebookClientToken", "FacebookDisplayName"]
+ios_url_schemes = ["fb{digits}"]
+ios_query_schemes = ["fbapi", "fb-messenger-share-api"]
+
 [[settings]]
 name = "Automatic app event logging"
 platform = "android"

@@ -13,6 +13,14 @@ lockfile_names = [
     "pod:SnapSDK",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# From 'Required Info.plist entries' in
+# https://developers.snap.com/snap-kit/login-kit/Tutorials/ios. The `snapchat` query scheme is
+# left out: any app may ask whether Snapchat is installed.
+ios_plist_keys = ["SCSDKClientId", "SCSDKRedirectUrl", "SCSDKScopes"]
+ios_query_schemes = ["bitmoji-sdk"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

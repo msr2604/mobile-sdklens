@@ -27,6 +27,13 @@ lockfile_names = [
     "pub:vungle",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'Vungle' in the vendor's own list https://vungle.com/skadnetworkids.json
+# (last_updated 2022-04-25). Liftoff's ad-buying ID 7ug5zh24hu there is not the SDK's and is not
+# listed.
+skadnetwork_ids = ["gta9lk7p23.skadnetwork"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

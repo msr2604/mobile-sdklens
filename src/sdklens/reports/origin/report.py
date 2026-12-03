@@ -24,6 +24,7 @@ from typing import Any
 
 from sdklens.core import (
     NOTE,
+    Confidence,
     ControlType,
     CountryList,
     Fact,
@@ -49,7 +50,7 @@ from sdklens.core.ownership import (
     counts,
 )
 from sdklens.core.text import link, md
-from sdklens.core.wording import detection
+from sdklens.core.wording import SET_UP_SHORT, detection, detection_label, set_up_text
 
 LISTED = "listed"
 NOT_LISTED = "not_listed"
@@ -364,6 +365,7 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
         "category": sdk.category,
         "confidence": item.confidence.value,
         "detection": detection(item.confidence),
+        "set_up_only": item.set_up_only,
         "status": status,
         "status_text": STATUS_TEXT[status],
         "status_short": SHORT_STATUS[status],
@@ -650,14 +652,21 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
     labels = {c["id"]: c["label"] for c in data["country_lists"]}
     out = []
     for sdk in data["sdks"]:
-        props = {"sdk_id": sdk["sdk_id"], "confidence": sdk["confidence"]}
+        props = {
+            "sdk_id": sdk["sdk_id"],
+            "confidence": sdk["confidence"],
+            "set_up_only": sdk["set_up_only"],
+        }
+        name = sdk["name"] + (
+            f" ({SET_UP_SHORT}: the app is set up for it)" if sdk["set_up_only"] else ""
+        )
         if sdk["status"] == LISTED:
             names = ", ".join(labels.get(i, i) for i in sdk["lists"])
             out.append(
                 SarifResult(
                     RULE_COUNTRY_LIST.id,
                     NOTE,
-                    f"{sdk['name']}: a country named in its ownership records is on the "
+                    f"{name}: a country named in its ownership records is on the "
                     f"{names}. Evidence for review, not legal advice.",
                     {**props, "lists": sdk["lists"], "status": sdk["status"]},
                 )
@@ -667,7 +676,7 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
                 SarifResult(
                     RULE_OWNER_UNKNOWN.id,
                     NOTE,
-                    f"{sdk['name']}: the registry records no owner, or no owner country. "
+                    f"{name}: the registry records no owner, or no owner country. "
                     "Evidence for review, not legal advice.",
                     props,
                 )
@@ -677,7 +686,7 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
                 SarifResult(
                     RULE_US_LIST.id,
                     NOTE,
-                    f"{sdk['name']}: "
+                    f"{name}: "
                     + " ".join(m["text"] for m in sdk["us_lists"])
                     + " Evidence for review, not legal advice.",
                     {
@@ -694,7 +703,7 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
                 SarifResult(
                     RULE_DISAGREE.id,
                     NOTE,
-                    f"{sdk['name']}: sources disagree about its ownership records; both sides "
+                    f"{name}: sources disagree about its ownership records; both sides "
                     "are listed. Evidence for review, not legal advice.",
                     props,
                 )
@@ -850,9 +859,17 @@ def _fact_md(entry: dict[str, Any], label: str, statement: bool = False) -> str:
 
 def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
     """The ownership lines of one SDK, for the scan's per-SDK details."""
+    set_up = (
+        [
+            f"- Set up only: {md(set_up_text(sdk['name']))}. The ownership facts below are "
+            "about the SDK's vendor."
+        ]
+        if sdk.get("set_up_only")
+        else []
+    )
     if not sdk["owner_known"]:
-        return ["- Owner: not recorded in the registry yet."]
-    out = [f"- Owner-country status: **{STATUS_TEXT[sdk['status']]}**."]
+        return [*set_up, "- Owner: not recorded in the registry yet."]
+    out = [*set_up, f"- Owner-country status: **{STATUS_TEXT[sdk['status']]}**."]
     out += _chain_md(sdk, data) or ["- Owner chain: no current owner fact that counts."]
     out.append(f"- Countries by rule: {_rules_md(sdk)}.")
     chain = {e["entity"] for e in sdk["owner_chain"]}
@@ -990,7 +1007,8 @@ def build_markdown(data: dict[str, Any]) -> list[str]:
     """The whole report on its own: used when it is rendered without the scan summary."""
     out = ["## Origin report: owners and country lists", "", f"> {data['limits']}", ""]
     for sdk in data["sdks"]:
-        out += [f"### {md(sdk['name'])} ({md(sdk['detection'])})", "", *sdk_markdown(sdk, data)]
+        label = detection_label(Confidence(sdk["confidence"]), sdk["set_up_only"])
+        out += [f"### {md(sdk['name'])} ({md(label)})", "", *sdk_markdown(sdk, data)]
         out.append("")
     return out + context_markdown(data)
 

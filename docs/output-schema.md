@@ -1,4 +1,4 @@
-# sdklens scan output (JSON, schema version 3)
+# sdklens scan output (JSON, schema version 4)
 
 `sdklens scan APP --format json` prints one JSON object. Options are in
 [configuration.md](configuration.md). This page describes every field.
@@ -13,6 +13,22 @@ U+2066 to U+2069) and U+2028/U+2029 are written as `\uXXXX` escapes (C0 controls
 so the raw text is safe to print in a terminal. A lone UTF-16 surrogate in a JSON file the app or
 project holds (`"\ud800"`) is replaced by U+FFFD, so every output is valid UTF-8. The Markdown
 escapes the same characters and all Markdown structure in values taken from the app.
+
+## Changes in schema version 4
+
+Version 4 adds Info.plist clues for iOS apps: what an app is *set up for*, readable even in
+App Store (FairPlay-encrypted) builds. No field was renamed or removed.
+
+- New evidence kinds `plist_key`, `url_scheme`, `query_scheme` and `skadnetwork_id`
+  (configuration clues; see "Info.plist clues" below).
+- `findings[]`, `reports.origin.sdks[]` and `reports.kids.sdks[]`: added `set_up_only`.
+- Added `ad_networks` (top level): ad networks whose SKAdNetwork ID the app lists. They are
+  not findings.
+- `summary`: added `set_up_only` and `ad_networks`; `reports.kids.summary` added
+  `sdks_set_up_only`.
+- `stats` (iOS): added `info_plist_keys`, `url_schemes`, `query_schemes`, `skadnetwork_ids`.
+- SARIF: a `sdklens/kids/setting-differs` result for a `set_up_only` SDK is a note, not a
+  warning; every result's `properties` gained `set_up_only`.
 
 ## Changes in schema version 3
 
@@ -63,11 +79,12 @@ Version 2 renames and removes fields, so it is a new version. Changes from versi
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema_version` | integer | `3` for this layout |
+| `schema_version` | integer | `4` for this layout |
 | `tool` | object | `name` (`"sdklens"`), `version`, and `registry_sdks` (how many SDKs the registry knew) |
 | `app` | object | Which app was scanned; see below |
 | `summary` | object | Counts and next steps for people and GRC tools; see below. Added in version 2 |
 | `findings` | list | SDKs from the registry found in the app; see below |
+| `ad_networks` | list | iOS: registry ad networks whose SKAdNetwork ID the app's Info.plist lists. Not findings: see "Info.plist clues" below. Added in version 4 |
 | `settings` | list | Known settings of the SDKs found, and what the app sets; see below |
 | `age_signals` | list | Platform age-signal APIs (Google Play Age Signals, Apple Declared Age Range) and whether each was found; see below |
 | `permissions` | list | Permissions the app asks for: `name`, and `max_sdk` (only asked up to this API level) or `null`. On iOS, the Info.plist usage-description keys (`NSCameraUsageDescription`...), with `max_sdk` `null` |
@@ -78,7 +95,7 @@ Version 2 renames and removes fields, so it is a new version. Changes from versi
 | `unmatched` | object | Things that look like third-party code but are not in the registry; see below |
 | `unreadable` | list of strings | Parts of the app that could not be read, each with the reason |
 | `notes` | list of strings | Other things that affect the result (renamed code, Flutter or React Native apps and what their analyzers could not see, no arm64 slice, how static iOS SDKs are found) |
-| `stats` | object | Counts. Android: `dex_files`, `classes`, `packages`, `renamed_classes`, `manifest_components`, `native_libraries`, `version_files` (including SDK Index files). iOS: `binaries`, `encrypted_binaries`, `frameworks`, `resource_bundles`, `privacy_manifests`, `objc_classes`, `objc_classes_imported`, `linked_libraries`, `usage_descriptions` |
+| `stats` | object | Counts. Android: `dex_files`, `classes`, `packages`, `renamed_classes`, `manifest_components`, `native_libraries`, `version_files` (including SDK Index files). iOS: `binaries`, `encrypted_binaries`, `frameworks`, `resource_bundles`, `privacy_manifests`, `objc_classes`, `objc_classes_imported`, `linked_libraries`, `usage_descriptions`, and (added in version 4) `info_plist_keys`, `url_schemes`, `query_schemes`, `skadnetwork_ids` (Info.plist clues read) |
 | `limits` | string | The limits of the scan, in plain words. Every output carries it |
 | `display` | object | `min_confidence` (the `--min-confidence` level), `hidden_findings` (how many SDKs found were left out of `findings` and the reports because their confidence is lower) and `hidden_sdk_ids` |
 | `reports` | object | One object per report chosen with `--reports`: `origin` and `kids`, described below. Empty when no report is chosen |
@@ -95,6 +112,8 @@ Added in version 2. The same counts as the Markdown "Summary".
 |---|---|---|
 | `sdks` | integer | SDKs in `findings` |
 | `found`, `possible` | integer | Of those, with strong evidence (`detection` `found`) and with weak evidence only (`possible`) |
+| `set_up_only` | integer | Of the `possible` SDKs, those known only from Info.plist clues (`findings[].set_up_only`). Added in version 4 |
+| `ad_networks` | integer | Items in `ad_networks`. Added in version 4 |
 | `by_category` | object | SDK count per registry category |
 | `by_confidence` | object | SDK count per detection confidence level |
 | `owner_status` | object or null | `reports.origin.summary`, or `null` when the origin report was not chosen |
@@ -127,6 +146,7 @@ Added in version 2. The same counts as the Markdown "Summary".
 | `version_source` | string or null | The file the version was read from |
 | `confidence` | string | Detection confidence: `high`, `medium` or `low` (see "Confidence" below) |
 | `detection` | string | `found` (high or medium: strong evidence) or `possible` (low: weak evidence only, such as a string or a `<queries>` entry). Reports never call a `possible` SDK found. Added in version 2 |
+| `set_up_only` | boolean | `true` when the only evidence is Info.plist clues: the app is set up for the SDK, but its code was not seen. Always `low`/`possible`. Reports say "the app is set up for <SDK>", never that its code is in the app. Added in version 4 |
 | `independent_sources` | list of strings | The independent sources of strong evidence, sorted: `android_library` (everything one Android library brings into a build), `ios:<name>` (one iOS framework, dylib or resource bundle; all the bundles the registry gives one SDK count as one, named `ios:<name>+<name>...`; or `ios:binary:<path>` for code in another binary), `source` (the project's dependency files), `framework` (a cross-platform framework's package record). Two or more give `high` |
 | `signal_counts` | object | How many evidence items of each kind (`{"class_prefix": 1, "meta_data": 2}`): the raw vector behind the level, for calibration |
 | `owner_known` | boolean | `false` while the registry has no owner facts for this SDK |
@@ -142,6 +162,30 @@ from one source (a binary scan of a native Android app is `medium` at most), `lo
 only (`possible`). **Fact confidence** (`facts[].confidence`) rates an ownership fact's source:
 `high` = a regulator filing or a current LEI record, `medium` = the company's own site, a
 lapsed LEI record or a negative LEI search, `low` = news or other secondary sources.
+
+### Info.plist clues
+
+Added in version 4. An iOS app's own Info.plist can name SDKs it is set up for: a setup key
+(`plist_key`, such as `GADApplicationIdentifier`; the key's value is never kept), a URL scheme
+(`url_scheme`, such as `fb1234567890`), an `LSApplicationQueriesSchemes` entry
+(`query_scheme`, such as `fbapi`) or an SKAdNetwork identifier (`skadnetwork_id`). App Store
+builds encrypt the code but not the Info.plist, so these clues are often all that is left. The
+app maker writes them, not the SDK, so:
+
+- they never count as an independent source and never raise a finding: an SDK found by its
+  code keeps the level its code gives;
+- an SDK known only from them is `low` (`possible`) with `set_up_only` `true`;
+- SKAdNetwork identifiers never make a finding. Apps list them for every ad network a
+  mediation partner may buy from, so they go in `ad_networks` instead.
+
+Each `ad_networks[]` item:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `sdk_id`, `name`, `category` | string | The registry SDK whose own SKAdNetwork ID it is |
+| `sdk_found` | boolean | `true` when the SDK is also in `findings` by evidence other than Info.plist clues |
+| `text` | string | The plain sentence reports show ("The app lists X's SKAdNetwork ID (often added for ad mediation partners)...") |
+| `evidence` | list | Evidence items of kind `skadnetwork_id` (`value` as written in the app) |
 
 ### `findings[].ownership`
 
@@ -205,7 +249,7 @@ Used in `findings[].evidence` and `queries`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `kind` | string | Android: `class_prefix`, `manifest_component`, `meta_data`, `native_lib`, `version_file`, `maven_artifact` (a Google Play SDK Index file, `META-INF/<group path>/<artifact>/verification.properties`; `value` is `group:artifact`, no version), `manifest_query`. iOS: `framework_bundle`, `objc_class`, `swift_module`, `linked_library`, `entitlement`. Frameworks: `npm_package`, `pub_package`, `string` (see below). Source (`--source`): `lockfile` (a lock file entry or a resolved Gradle tree line; `location` is `file:line`, `detail` the configuration and version), `declared_dependency` (a build file, version catalog, pubspec.yaml, package.json or config.xml entry) |
+| `kind` | string | Android: `class_prefix`, `manifest_component`, `meta_data`, `native_lib`, `version_file`, `maven_artifact` (a Google Play SDK Index file, `META-INF/<group path>/<artifact>/verification.properties`; `value` is `group:artifact`, no version), `manifest_query`. iOS: `framework_bundle`, `objc_class`, `swift_module`, `linked_library`, `entitlement`, and the Info.plist clues `plist_key`, `url_scheme`, `query_scheme`, `skadnetwork_id` (added in version 4; see "Info.plist clues"). Frameworks: `npm_package`, `pub_package`, `string` (see below). Source (`--source`): `lockfile` (a lock file entry or a resolved Gradle tree line; `location` is `file:line`, `detail` the configuration and version), `declared_dependency` (a build file, version catalog, pubspec.yaml, package.json or config.xml entry) |
 | `value` | string | What was seen: a registry package prefix, a component class, a `<meta-data>` name, a library or file name |
 | `location` | string | Where: `classes2.dex`, `AndroidManifest.xml <application>`, `lib/arm64-v8a/libfoo.so`. With several input files, the file name comes first: `split.apk!lib/...` |
 | `detail` | string or null | Extra facts: the version a version file names, a `<meta-data>` value, `"412 classes in 37 packages"` for a package match, the ABIs of a native library |
@@ -423,6 +467,7 @@ Each `sdks[]` item:
 | Field | Type | Meaning |
 |---|---|---|
 | `sdk_id`, `name`, `category`, `confidence`, `detection` | string | As in `findings` |
+| `set_up_only` | boolean | As in `findings`. The ownership facts are about the SDK's vendor; the app is only set up for it. Added in version 4 |
 | `status` | string | Under the default rules, from counting facts only: `listed` when a rule picks a country on a chosen list; `owner_unknown` when there is no owner or no owner country; `parent_unknown` when the owner's countries are on no list but no parent, or no parent country, is recorded (a parent may exist); `not_listed` otherwise |
 | `status_text`, `status_short` | string | The status in plain words |
 | `rule_set` | list of strings | The rules behind `status` |
@@ -493,8 +538,8 @@ of "none found".
 |---|---|---|
 | `scope_note`, `limits` | string | What the report does and does not do |
 | `min_confidence`, `hidden_below_min_confidence` | string, integer | As in `display` |
-| `summary` | object | `sdks` (how many are listed), `sdks_possible`, `sdks_without_documented_settings` (SDKs for which the registry lists no settings: unknown, not zero), `settings` (settings listed), `checked` (read in the build: at or differing from the documented value), `not_visible` (`set_in_code`, `server_side`, `unresolved`, `not_checked`), and a count per setting `status` |
-| `sdks` | list | SDKs whose registry category is `ads`, `analytics` or `attribution`, or whose own privacy manifest says `NSPrivacyTracking` is true: `sdk_id`, `name`, `category`, `confidence`, `detection`, `reasons`, `documented_settings` (`false` when the registry lists none), `settings`, `privacy_manifests` (`location`, `tracking`, `tracking_domains`, `error`) |
+| `summary` | object | `sdks` (how many are listed), `sdks_possible`, `sdks_set_up_only` (added in version 4), `sdks_without_documented_settings` (SDKs for which the registry lists no settings: unknown, not zero), `settings` (settings listed), `checked` (read in the build: at or differing from the documented value), `not_visible` (`set_in_code`, `server_side`, `unresolved`, `not_checked`), and a count per setting `status` |
+| `sdks` | list | SDKs whose registry category is `ads`, `analytics` or `attribution`, or whose own privacy manifest says `NSPrivacyTracking` is true: `sdk_id`, `name`, `category`, `confidence`, `detection`, `set_up_only` (added in version 4), `reasons`, `documented_settings` (`false` when the registry lists none), `settings`, `privacy_manifests` (`location`, `tracking`, `tracking_domains`, `error`) |
 | `age_signals` | list | `sdk_id`, `name`, `found`, `kind`, `below_min_confidence`, as in the top-level `age_signals` |
 | `data_reach` | list | Data-reach categories that matter for children (location, contacts, camera, microphone, advertising ID): `category`, `label`, `attributed_to`, `basis` |
 | `rules` | list | The rule text cited: `id`, `text`, `citation`, `source_url`, `retrieved` (from `src/sdklens/reports/kids/data/coppa.toml`): who COPPA binds (16 CFR 312.3), separate consent for disclosure to third parties (312.5(a)(2); compliance by 2026-04-22) and the internal-operations exception (312.5(c)(7)). The Markdown shows them only when the report lists an SDK |
@@ -593,12 +638,13 @@ result. Levels are `note` or `warning`, never `error`.
 | `sdklens/origin/sources-disagree` | `OwnershipSourcesDisagree` | note | SDK whose ownership sources disagree |
 | `sdklens/origin/owner-not-recorded` | `OwnerNotRecorded` | note | SDK with no owner, or no owner country, recorded |
 | `sdklens/origin/us-government-list` | `CompanyInOwnershipRecordOnUsGovernmentList` | note | SDK with a company in its records linked to an entry on a chosen US government list (properties add `us_lists` and `entries`). Added in version 3 |
-| `sdklens/kids/setting-differs` | `KidsSettingNotAtDocumentedValue` | warning | setting found with a value other than the more protective one the vendor documents (the message gives its `purpose`) |
+| `sdklens/kids/setting-differs` | `KidsSettingNotAtDocumentedValue` | warning (note for a `set_up_only` SDK, since version 4) | setting found with a value other than the more protective one the vendor documents (the message gives its `purpose`) |
 | `sdklens/kids/setting-not-found` | `KidsSettingNotFound` | note | setting not found in the build |
 
 Each rule has `shortDescription`, `fullDescription`, `help` and `helpUri`. Each result has
 `partialFingerprints` (`sdklens/v1`: a SHA-256 of the rule id, SDK id and setting key, stable
-across runs) and `properties`: `report`, `sdk_id`, `confidence` (and `setting` and `status` for
+across runs) and `properties`: `report`, `sdk_id`, `confidence`, `set_up_only` (added in version 4; the message
+then says the app is set up for the SDK) (and `setting` and `status` for
 settings, `lists` for a list match). `runs[0].tool.driver` has `version`, `semanticVersion` and
 `informationUri`; `runs[0].properties` has `app_id`, `limits` and `run` (the run manifest).
 

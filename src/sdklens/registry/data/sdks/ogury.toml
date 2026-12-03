@@ -15,6 +15,12 @@ lockfile_names = [
     "pod:OgurySdk",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Partner table row 'Ogury' in
+# https://support.ogury.com/help-center-for-publishers/set-up-ogury-global-demand/activate-skadnetwork.
+skadnetwork_ids = ["w7jznl3r6g.skadnetwork"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

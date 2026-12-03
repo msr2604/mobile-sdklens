@@ -22,6 +22,15 @@ lockfile_names = [
     "npm:react-native-google-mobile-ads",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Google's own ID, labelled 'Google' in the Info.plist example of
+# https://developers.google.com/admob/ios/privacy/strategies; the other IDs there are additional
+# buyers.
+# Setup key from 'Update your Info.plist' in https://developers.google.com/admob/ios/quick-start.
+skadnetwork_ids = ["cstr6suwn9.skadnetwork"]
+ios_plist_keys = ["GADApplicationIdentifier"]
+
 [[settings]]
 name = "Child age treatment for ad requests"
 platform = "android"

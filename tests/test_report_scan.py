@@ -166,7 +166,7 @@ def test_weak_only_findings_are_possible_everywhere() -> None:
 def test_json_summary_and_ownership_view() -> None:
     result = scan_result(("sentry", "jpush"))
     doc = json.loads(render_json(result, "test", _reports(result)))  # type: ignore[arg-type]
-    assert doc["schema_version"] == 3
+    assert doc["schema_version"] == 4
     summary = doc["summary"]
     assert summary["sdks"] == 2 and summary["by_category"] == {"crash": 1, "push": 1}
     assert summary["owner_status"]["listed"] == 1

@@ -9,6 +9,14 @@ android_packages = ["com.yandex.authsdk"]
 android_manifest = ["com.yandex.authsdk.internal.AuthSdkActivity", "com.yandex.auth.CLIENT_ID"]
 lockfile_names = ["maven:com.yandex.android:authsdk", "pod:YandexLoginSDK"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# From 'Step 2. Configure Info.plist' in
+# https://yandex.com/dev/id/doc/en/mobileauthsdk/ios/archive/3.0.0/sdk-ios-install (LoginSDK
+# 3.0.0, linked from the LoginSDK for iOS page).
+ios_url_schemes = ["yx{alnum}"]
+ios_query_schemes = ["yandexauth", "yandexauth2", "yandexauth4"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 # Group facts for YANDEX LLC copied from yandex_maps_mapkit.

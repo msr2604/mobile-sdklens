@@ -22,6 +22,11 @@ lockfile_names = [
     "npm:clevertap-react-native",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# From 'Add CleverTap Credentials' in https://developer.clevertap.com/docs/ios-quickstart-guide.
+ios_plist_keys = ["CleverTapAccountID", "CleverTapToken"]
+
 [[settings]]
 name = "Use Google Advertising ID for user identity"
 platform = "android"

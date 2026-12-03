@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
@@ -128,6 +129,19 @@ SIGNAL_FIELDS: tuple[str, ...] = (
     "ios_objc_prefixes",
     "ios_bundle_ids",
     "lockfile_names",
+    "skadnetwork_ids",
+    "ios_plist_keys",
+    "ios_url_schemes",
+    "ios_query_schemes",
+)
+
+# Signal fields that show only how the app is set up (its Info.plist), not that the SDK's
+# code is in it. sdklens.core.confidence treats them as configuration clues.
+CONFIG_SIGNAL_FIELDS: tuple[str, ...] = (
+    "skadnetwork_ids",
+    "ios_plist_keys",
+    "ios_url_schemes",
+    "ios_query_schemes",
 )
 
 
@@ -146,6 +160,58 @@ class Signals:
     # lists them, a framework name match should also need a matching bundle id.
     ios_bundle_ids: tuple[str, ...] = ()
     lockfile_names: tuple[str, ...] = ()
+    # Configuration clues from the app's Info.plist (see registry/README.md, "Info.plist
+    # clues"). They show the app is set up for the SDK, not that its code is there.
+    skadnetwork_ids: tuple[str, ...] = ()  # the network's own SKAdNetworkIdentifier values
+    ios_plist_keys: tuple[str, ...] = ()  # top-level keys the vendor's setup guide adds
+    ios_url_schemes: tuple[str, ...] = ()  # CFBundleURLSchemes patterns (scheme_problem)
+    ios_query_schemes: tuple[str, ...] = ()  # LSApplicationQueriesSchemes patterns
+
+
+# --- URL scheme patterns ---------------------------------------------------------------------
+#
+# A pattern is lower-case literal text, optionally ending in one placeholder. Nothing else is
+# accepted, so a pattern compiles to an anchored regular expression with one literal and at
+# most one character-class repetition: it cannot backtrack badly on any input.
+
+SCHEME_PLACEHOLDERS: dict[str, str] = {
+    "{digits}": "[0-9]+",
+    "{hex}": "[0-9a-f]+",
+    "{alnum}": "[0-9a-z]+",
+    "{any}": "[0-9a-z.+-]+",
+}
+_SCHEME_LITERAL = re.compile(r"^[a-z][a-z0-9.+-]*$")
+MIN_SCHEME_PREFIX = 2  # literal characters before a placeholder
+
+
+def scheme_problem(pattern: str) -> str | None:
+    """Why `pattern` is not a valid URL scheme pattern, or None when it is."""
+    literal, placeholder = pattern, ""
+    for name in SCHEME_PLACEHOLDERS:
+        if pattern.endswith(name):
+            literal, placeholder = pattern[: -len(name)], name
+            break
+    if not _SCHEME_LITERAL.match(literal):
+        return (
+            "must be lower-case literal text (a-z, 0-9, '.', '+', '-', starting with a letter), "
+            f"optionally ending in one of {', '.join(SCHEME_PLACEHOLDERS)}; regular "
+            "expressions are not accepted"
+        )
+    if placeholder and len(literal) < MIN_SCHEME_PREFIX:
+        return f"needs at least {MIN_SCHEME_PREFIX} literal characters before {placeholder}"
+    return None
+
+
+def scheme_regex(pattern: str) -> re.Pattern[str]:
+    """The anchored expression a valid pattern stands for (compare with the case-folded
+    scheme). Raises ValueError for an invalid pattern."""
+    problem = scheme_problem(pattern)
+    if problem is not None:
+        raise ValueError(f"URL scheme pattern {pattern!r} {problem}")
+    for name, cls in SCHEME_PLACEHOLDERS.items():
+        if pattern.endswith(name):
+            return re.compile(re.escape(pattern[: -len(name)]) + cls + r"\Z")
+    return re.compile(re.escape(pattern) + r"\Z")
 
 
 @dataclass(frozen=True, slots=True)

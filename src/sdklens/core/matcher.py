@@ -11,12 +11,13 @@ result types in sdklens.core.result.
 from __future__ import annotations
 
 import dataclasses
+from collections import defaultdict
 from collections.abc import Iterable, Sequence
 
 from sdklens.core.age import age_checks
 from sdklens.core.android import is_platform_version_file, package_evidence, unmatched_roots
 from sdklens.core.app import AppSignals
-from sdklens.core.confidence import STRONG_KINDS, make_finding
+from sdklens.core.confidence import STRONG_KINDS, make_finding, set_up_only
 from sdklens.core.data_reach import APP_LEVEL_NOTE, IOS_NOTE, data_reach, declared_reach
 from sdklens.core.evidence import Confidence, Signal, SignalKind
 from sdklens.core.framework import FrameworkSignals, framework_evidence, framework_results
@@ -31,7 +32,7 @@ from sdklens.core.ios import (
 )
 from sdklens.core.packages import MAVEN
 from sdklens.core.privacy import attribute
-from sdklens.core.result import DeclaredPrivacy, ScanResult, SdkFinding
+from sdklens.core.result import AdNetworkClue, DeclaredPrivacy, ScanResult, SdkFinding
 from sdklens.core.settings import settings
 from sdklens.registry.schema import Platform, Registry, Sdk
 
@@ -45,6 +46,12 @@ def signal_owner(index: SignalIndex, signal: Signal) -> str | None:
         return index.ios_frameworks.get(value)
     if kind is SignalKind.ENTITLEMENT:
         return None
+    if kind is SignalKind.PLIST_KEY:
+        return index.plist_keys.get(value)
+    if kind in (SignalKind.URL_SCHEME, SignalKind.QUERY_SCHEME):
+        return index.scheme_owner(value, kind is SignalKind.QUERY_SCHEME)
+    if kind is SignalKind.SKADNETWORK_ID:
+        return index.skadnetwork_ids.get(value.strip().casefold())
     if kind is SignalKind.NATIVE_LIB:
         return index.native_libs.get(value)
     if kind is SignalKind.VERSION_FILE:
@@ -113,12 +120,20 @@ def match(
     # A framework whose bundle id is not the vendor's is someone else's module of that name.
     foreign = foreign_frameworks(owners, registry)
     used: set[Signal] = set()
+    skadnetwork: dict[str, list[Signal]] = defaultdict(list)
     for signal, sdk_id in owners.items():
         if signal.kind in _NAMED_KINDS and signal.value in foreign:
             continue
+        if signal.kind is SignalKind.SKADNETWORK_ID:
+            # Often listed for a mediation partner's networks: never a finding on its own.
+            skadnetwork[sdk_id].append(signal)
+            continue
         evidence[sdk_id].append(signal)
         used.add(signal)
-    native_ids = {sdk_id for sdk_id, signals in evidence.items() if signals}
+    # Info.plist clues alone do not show the native SDK is there.
+    native_ids = {
+        sdk_id for sdk_id, signals in evidence.items() if signals and not set_up_only(signals)
+    }
     for fw_owner, fw_signals in framework_evidence(frameworks, registry).items():
         evidence[fw_owner].extend(fw_signals)
 
@@ -141,6 +156,11 @@ def match(
         findings.append(SdkFinding(finding, sdk, source))
 
     found_ids = {f.sdk_id for f in findings}
+    by_code = {f.sdk_id for f in findings if not f.set_up_only}
+    ad_networks = tuple(
+        AdNetworkClue(registry.sdk(sdk_id), tuple(skadnetwork[sdk_id]), sdk_id in by_code)
+        for sdk_id in sorted(skadnetwork)
+    )
     declared = tuple(DeclaredPrivacy(m, attribute(index, m)) for m in app.privacy_manifests)
     reach = data_reach(app.permissions, platform) + tuple(
         r for d in declared for r in declared_reach(d.manifest, d.attributed_to)
@@ -175,4 +195,5 @@ def match(
         entitlements=tuple(s for s in app.signals if s.kind is SignalKind.ENTITLEMENT),
         unmatched_bundles=unmatched_bundles(app, used),
         frameworks=framework_results(frameworks, registry, native_ids),
+        ad_networks=ad_networks,
     )

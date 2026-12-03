@@ -147,6 +147,7 @@
             "report": "origin",
             "sdk_id": "jpush",
             "confidence": "medium",
+            "set_up_only": false,
             "lists": [
               "doj_28cfr202_601",
               "padfa"
@@ -164,8 +165,8 @@
           "platform": "Darwin arm64",
           "readytoship_version": "0.5.2",
           "registry_path": "(built in)",
-          "registry_version": "2026.12.3",
-          "registry_content_hash": "sha256:6dd9c7e971495715d540474e41baaa2077aee03e01723d0191485fb2721374a5",
+          "registry_version": "2026.12.4",
+          "registry_content_hash": "sha256:c979955137402ec7972c7012166095efdfa62c2a2d64e8f0296ef4ba4ef7c1e2",
           "registry_sdks": 234,
           "config_path": null,
           "config_sha256": null,
@@ -174,12 +175,12 @@
               "name": "example-weather.apk",
               "kind": "file",
               "size": 1227,
-              "sha256": "c977778370e6aa3e1b7115421b287bb2e0310a4ec4eb3e318ce38938d91b63ba"
+              "sha256": "7fd3f65f5122672e7bc941b17c41c64f7b2b8ae918d68b9d2887ad43d45ca374"
             }
           ],
-          "started_at": "2026-12-03T02:17:30Z",
-          "duration_seconds": 0.181,
-          "peak_rss_bytes": 42926080,
+          "started_at": "2026-12-03T02:42:44Z",
+          "duration_seconds": 0.171,
+          "peak_rss_bytes": 43139072,
           "status": "complete",
           "findings": 3,
           "unreadable": 0

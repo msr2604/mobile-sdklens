@@ -7,13 +7,14 @@ id in alphabetical order wins, every run.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 
 from sdklens.core.android import maven_version_files
 from sdklens.core.namespaces import prefixes
 from sdklens.core.packages import PackageIndex, package_index
-from sdklens.registry.schema import Platform, Registry
+from sdklens.registry.schema import Platform, Registry, scheme_problem, scheme_regex
 
 
 @dataclass
@@ -31,6 +32,20 @@ class SignalIndex:
     # ObjC class prefix -> id, grouped by prefix length (longest first), so a class name is
     # looked up once per length instead of compared with every prefix.
     objc_by_length: dict[int, dict[str, str]] = field(default_factory=dict)
+    # Info.plist configuration clues (sdklens.core.confidence, CONFIG_KINDS)
+    skadnetwork_ids: dict[str, str] = field(default_factory=dict)  # lower-case id -> sdk id
+    plist_keys: dict[str, str] = field(default_factory=dict)  # Info.plist key -> sdk id
+    url_schemes: list[tuple[re.Pattern[str], str]] = field(default_factory=list)
+    query_schemes: list[tuple[re.Pattern[str], str]] = field(default_factory=list)
+
+    def scheme_owner(self, scheme: str, query: bool) -> str | None:
+        """The SDK whose URL scheme (or, with `query`, LSApplicationQueriesSchemes) pattern
+        matches `scheme`, compared case-folded; the first SDK id in order wins."""
+        folded = scheme.strip().casefold()
+        for regex, sdk_id in self.query_schemes if query else self.url_schemes:
+            if regex.match(folded):
+                return sdk_id
+        return None
 
     def by_prefix(self, name: str) -> tuple[str, str] | None:
         """The most specific registry package prefix that `name` is under, and its SDK id."""
@@ -39,6 +54,10 @@ class SignalIndex:
             if sdk_id is not None:
                 return candidate, sdk_id
         return None
+
+
+def valid(pattern: str) -> bool:
+    return scheme_problem(pattern) is None
 
 
 def build_index(registry: Registry, platform: str) -> SignalIndex:
@@ -53,6 +72,17 @@ def build_index(registry: Registry, platform: str) -> SignalIndex:
                 index.ios_bundles.setdefault(name, sdk.id)
             for prefix in sdk.signals.ios_objc_prefixes:
                 objc[len(prefix)].setdefault(prefix, sdk.id)
+            for value in sdk.signals.skadnetwork_ids:
+                index.skadnetwork_ids.setdefault(value.casefold(), sdk.id)
+            for key in sdk.signals.ios_plist_keys:
+                index.plist_keys.setdefault(key, sdk.id)
+            # a pattern the validator would reject is left out, never compiled as given
+            index.url_schemes += [
+                (scheme_regex(p), sdk.id) for p in sdk.signals.ios_url_schemes if valid(p)
+            ]
+            index.query_schemes += [
+                (scheme_regex(p), sdk.id) for p in sdk.signals.ios_query_schemes if valid(p)
+            ]
         index.objc_by_length = {n: objc[n] for n in sorted(objc, reverse=True)}
         return index
     if platform != Platform.ANDROID:

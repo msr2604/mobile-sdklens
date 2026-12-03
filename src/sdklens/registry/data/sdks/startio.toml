@@ -10,6 +10,11 @@ android_manifest = ["com.startapp.sdk.adsbase.StartAppInitProvider"]
 ios_frameworks = ["StartApp"]
 lockfile_names = ["maven:com.startapp:inapp-sdk", "pod:StartAppSDK"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'Start.io' in the vendor's own list https://www.start.io/skadnetworkids.json.
+skadnetwork_ids = ["5l3tpt7t6e.skadnetwork"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 

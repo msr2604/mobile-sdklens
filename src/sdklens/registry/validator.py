@@ -31,6 +31,8 @@ from sdklens.registry.schema import (
     ListAuthority,
     Platform,
     SourceType,
+    scheme_problem,
+    scheme_regex,
 )
 
 STALE_AFTER_DAYS = 365
@@ -67,6 +69,10 @@ _PUB_NAME = re.compile(r"^[a-z0-9_]+$")
 _NPM_NAME = re.compile(r"^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$")
 _POD_NAME = re.compile(r"^[A-Za-z0-9_.+-]+(/[A-Za-z0-9_.+-]+)*$")
 _SPM_NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
+# Apple's SKAdNetwork identifier: lower-case letters and digits, then ".skadnetwork"
+_SKADNETWORK_ID = re.compile(r"^[a-z0-9]{6,20}\.skadnetwork$")
+_PLIST_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{2,79}$")
+_SCHEME_FIELDS = ("ios_url_schemes", "ios_query_schemes")
 
 _SDK_KEYS = {
     "id",
@@ -533,6 +539,25 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
                     f"signals.ios_bundle_ids entry {bundle_id!r} must be a reverse-DNS bundle id "
                     "or prefix (io.vendor.Sdk, or io.vendor. for every id under it)",
                 )
+        for skan_id in _strings(signals.get("skadnetwork_ids")):
+            if not _SKADNETWORK_ID.match(skan_id):
+                out.error(
+                    file,
+                    f"signals.skadnetwork_ids entry {skan_id!r} must be an SKAdNetwork identifier "
+                    "in lower case (abcd123456.skadnetwork)",
+                )
+        for key in _strings(signals.get("ios_plist_keys")):
+            if not _PLIST_KEY.match(key):
+                out.error(
+                    file,
+                    f"signals.ios_plist_keys entry {key!r} must be an Info.plist key "
+                    "(letters, digits, _ . -; 3 to 80 characters)",
+                )
+        for scheme_field in _SCHEME_FIELDS:
+            for pattern in _strings(signals.get(scheme_field)):
+                problem = scheme_problem(pattern)
+                if problem is not None:
+                    out.error(file, f"signals.{scheme_field} entry {pattern!r} {problem}")
 
     for index, setting in enumerate(_tables(file, "settings", data.get("settings"), out)):
         where = f"settings[{index}]"
@@ -674,6 +699,7 @@ def _cross_sdk(
                     "signals.ios_bundle_ids so a match can require them; until then a match on the "
                     "name alone is reported as possible (low)",
                 )
+    _scheme_overlaps(sdks, claims)
     used: set[tuple[str, str]] = set()
     for key, owners in sorted(claims.items()):
         ids = {sdk_id for sdk_id, _ in owners}
@@ -700,6 +726,37 @@ def _cross_sdk(
         listed = _strings(signals.get("ios_objc_prefixes")) if isinstance(signals, dict) else []
         if prefix not in listed:
             out.warning(INFO_FILE, f"short_objc_prefix_ok {sdk_id} {prefix!r} is not in use")
+
+
+def _scheme_overlaps(
+    sdks: dict[str, tuple[str, dict[str, Any]]],
+    claims: dict[tuple[str, str], list[tuple[str, str]]],
+) -> None:
+    """Adds a claim when one SDK's URL scheme pattern matches a scheme another SDK's pattern
+    stands for (`fb{digits}` and `fb123`), so the shared-value check reports it like any
+    other value two SDKs claim. A pattern's sample is its literal text plus `1`, which every
+    placeholder accepts."""
+    for field in _SCHEME_FIELDS:
+        patterns: list[tuple[str, str, str]] = []  # (sdk id, file, pattern)
+        for sdk_id, (file, data) in sdks.items():
+            signals = data.get("signals")
+            if isinstance(signals, dict):
+                patterns += [
+                    (sdk_id, file, p)
+                    for p in _strings(signals.get(field))
+                    if scheme_problem(p) is None
+                ]
+        for sdk_a, _, pattern in patterns:
+            regex = scheme_regex(pattern)
+            for sdk_b, file_b, other in patterns:
+                if sdk_a == sdk_b or other == pattern:
+                    continue
+                sample = other[: other.index("{")] + "1" if "{" in other else other
+                if regex.match(sample):
+                    key = (field, _normalized(field, pattern))
+                    owners = claims.setdefault(key, [])
+                    if (sdk_b, file_b) not in owners:
+                        owners.append((sdk_b, file_b))
 
 
 def _entity_ids(sdks: dict[str, tuple[str, dict[str, Any]]]) -> set[str]:
