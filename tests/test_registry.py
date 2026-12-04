@@ -387,7 +387,7 @@ def test_repo_registry_records_disagreement_control_and_history() -> None:
     huawei = registry.sdk("huawei_hms_core").facts
     assert any(f.id == "gleif_no_parent" and f.conflicts_with for f in huawei)
     nebius = [f for f in registry.sdk("yandex_mobile_ads").facts if "Nebius" in f.value]
-    assert nebius and all(f.historical and f.valid_to == date(2024, 7, 15) for f in nebius)
+    assert nebius and all(f.historical and f.valid_to == date(2024, 5, 17) for f in nebius)
     lapsed = [f for f in registry.sdk("facebook_sdk").facts if f.lei_status is LeiStatus.LAPSED]
     assert [f.value for f in lapsed] == ["635400IRYI5QC7GUYI75"]
 
