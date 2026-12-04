@@ -22,3 +22,16 @@ source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2025-09-08
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "LaunchDarkly's Terms of Service for Developer Tier and Foundation self-service customers (effective September 8, 2025) say the service is offered by 'Catamorphic, Co., a Delaware corporation', doing business as LaunchDarkly."
+scope = "Catamorphic Co. (Delaware)"
+entity_id = "catamorphic-co"
+note = "The company's own statement in its terms; the Delaware company register was not checked."
+source_url = "https://launchdarkly.com/policies/subscription-terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2025-09-08
+confidence = "medium"

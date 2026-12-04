@@ -42,10 +42,50 @@ field = "owner"
 value = "Microsoft Ireland Operations Limited"
 statement = "The Clarity FAQ states that Clarity customers in the EU contract with Microsoft Ireland Operations Limited (MIOL), which has standard contractual clauses with Microsoft Corporation (US)."
 scope = "EU customers"
+entity_id = "549300WCLFVEBTBNRF76"
 source_url = "https://learn.microsoft.com/en-us/clarity/faq"
 source_type = "vendor_site"
 retrieved = 2026-12-01
 confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300WCLFVEBTBNRF76"
+statement = "GLEIF lists LEI 549300WCLFVEBTBNRF76 for MICROSOFT IRELAND OPERATIONS LIMITED, jurisdiction IE, registration number 256796, headquarters Dublin, IE, registration status ISSUED."
+scope = "Microsoft Ireland Operations Limited"
+entity_id = "549300WCLFVEBTBNRF76"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WCLFVEBTBNRF76"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2026-11-02
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "MICROSOFT IRELAND OPERATIONS LIMITED is registered in jurisdiction IE per its GLEIF record."
+scope = "Microsoft Ireland Operations Limited"
+entity_id = "549300WCLFVEBTBNRF76"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WCLFVEBTBNRF76"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2026-11-02
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IE"
+statement = "GLEIF lists MICROSOFT IRELAND OPERATIONS LIMITED's headquarters address at 70 Sir John Rogerson's Quay, Dublin, IE."
+scope = "Microsoft Ireland Operations Limited"
+entity_id = "549300WCLFVEBTBNRF76"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WCLFVEBTBNRF76"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2026-11-02
+confidence = "high"
 
 [[facts]]
 field = "lei"
