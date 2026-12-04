@@ -53,7 +53,7 @@ cd mobile-sdklens
 pip install .             # or: pipx install .   or: uv tool install .
 ```
 
-After the first release:
+After the first release on PyPI (not published yet):
 
 ```sh
 pipx install sdklens      # or: pip install sdklens   or: uv tool install sdklens
@@ -129,10 +129,12 @@ With an app and its source together, sdklens reports what is in one but not the 
 Two reports follow the scan summary. Pick them with `--reports origin,kids` (default: both).
 
 - **origin**: the owner, parent chain and countries of each SDK, as the sources state them, and
-  whether the DOJ list (28 CFR 202.601) or the PADFA list names those countries. It explains the
+  whether the DOJ list (28 CFR 202.601) or the PADFA list names those countries. When the
+  sources disagree, or a listed country is recorded but the owner is not confirmed, the status
+  is *review* rather than a yes or no. It explains the
   DOJ data thresholds in plain words but never says whether one is met. In a separate section,
   it shows which companies in an SDK's records appear on the Commerce Entity List, the FCC
-  Covered List or OFAC's sanctions lists, only through hand-reviewed links with sources, never
+  Covered List or OFAC's sanctions lists, only through hand-written links with sources, never
   by matching names (`--us-lists`; see [the FAQ](docs/faq.md#us-government-lists)).
 - **kids**: ad, analytics, attribution and tracking SDKs; their known settings (at the more
   protective value the vendor documents, a different value, not found, set in code), with

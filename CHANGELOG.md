@@ -51,7 +51,7 @@ Three things are versioned separately:
 - **US government lists in the origin report.** A separate section shows when a company in an
   SDK's records (owner, parent, ultimate parent, data controller or publisher) appears on the
   Commerce Entity List, the FCC Covered List, the OFAC SDN List or OFAC's non-SDN lists. Links
-  are hand-reviewed, each with sources and a written reason, in the new registry file
+  are hand-written, each with sources and a written reason, in the new registry file
   `us_lists.toml`; names are never matched automatically. Each line gives the role's scope
   when it has one (for example "for Chinese-mainland accounts") and the source the role rests
   on. First links: Huawei Technologies, Huawei Software Technologies and iFLYTEK (Entity
@@ -60,6 +60,46 @@ Three things are versioned separately:
   `--us-lists` or `us_lists` in `sdklens.toml` (default: all). The validator checks the new
   file. JSON schema version 3 (new fields only) and a new SARIF rule,
   `sdklens/origin/us-government-list`.
+
+### Changed
+
+- **Origin report: new status `review` (JSON schema version 5).** A disputed fact, or a
+  listed country recorded for a company whose ownership is not confirmed, no longer gives a
+  plain yes or no: the SDK is marked *review* with the reason (`sources_disagree`,
+  `owner_not_confirmed`, `outside_owner_chain`, `unnamed_region`). Hong Kong and Macau under
+  the PADFA list alone are *review*, because that list does not name them separately. `listed`
+  now needs a confirmed owner and an undisputed fact. News and low-confidence facts still never
+  set a status. The column is now called "Owner-chain country status". New SARIF rule
+  `sdklens/origin/country-list-review`.
+- A GLEIF reporting exception (for example NON_CONSOLIDATING) is no longer treated as a parent
+  company.
+- **Registry validator:** `high` confidence only for official filings, LEI records and
+  government sources; news and other sources only `low`; LEI facts must cite the GLEIF API and
+  pass the ISO 17442 check digits; a company named in several SDK files must have the same
+  country facts in each.
+- **Detection:** fewer findings from weak or borrowed evidence. On iOS, an app and its
+  extensions are one source; a short Objective-C prefix needs five or more classes; a
+  common-word framework name needs the vendor's bundle id; `<queries>` match exactly; a
+  settings key alone is not a finding. Code-settings search skips strings, comments and
+  imports. Android settings are read as Android reads them (application-level meta-data, the
+  last one wins).
+- **Coverage notes:** the scan says when it may have missed code (unreadable class names,
+  non-standard DEX or JAR files, packers, missing splits, size caps), in the text report and
+  as the SARIF result `sdklens/scan/coverage`.
+- **Kids report:** lists every registry SDK found (not only ad and tracking SDKs) and says
+  which child-directed settings were checked.
+- **GitHub Action:** the coverage note is shown as a notice and never counts towards
+  `fail-on`; new input `fail-on-incomplete` (default off). The Action no longer reads a
+  `sdklens.toml` from the workspace on its own: pass `config: sdklens.toml`.
+- Registry: owner and country facts corrected and added for many SDKs; facts from lapsed LEI
+  records are `medium`; four signals that caused wrong findings removed or narrowed
+  (Firebase Remote Config, Firebase Performance, Google Maps for React Native, CleverTap's
+  ad ID setting).
+
+### Fixed
+
+- Hermes bytecode reading is capped at 64 MiB; package-prefix and DEX name handling is
+  capped, so a crafted app cannot make a scan very slow.
 
 ## [0.1.0] - Unreleased
 

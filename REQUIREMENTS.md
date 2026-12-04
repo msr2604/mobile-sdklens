@@ -129,7 +129,7 @@ files are one source; a cross-platform framework's own package record is one sou
 **Fact confidence** (how strong the source of an ownership fact is): high = a regulator filing,
 or a registry such as GLEIF whose record is current; medium = the company's own site, a lapsed
 LEI record, or a negative LEI search; low = news or other secondary sources. Low-confidence and
-news facts are shown as reported, not confirmed, and never set an owner-country status
+news facts are shown as reported, not confirmed, and never set an owner-chain country status
 (`src/sdklens/core/ownership.py`). Both scales are explained in plain words in every Markdown
 report, and are checked against apps where the true answer is known (section 11).
 

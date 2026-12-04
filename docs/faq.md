@@ -32,7 +32,7 @@ There are two separate levels.
 |---|---|
 | high | Strong evidence from two independent sources, for example the app's code and the project's lock file |
 | medium | Strong evidence from one source, however many kinds of it, for example the SDK's classes and its manifest component |
-| low (shown as *possible*) | Only weak evidence, such as a string match, a `<queries>` entry, an iOS framework with a common-word name (Segment, Heap) that the registry cannot confirm by its vendor's bundle id, or only iOS Info.plist clues (shown as *possible, set up only*; see the App Store question) |
+| low (shown as *possible*) | Only weak evidence, such as a string match, a `<queries>` entry, an iOS framework with a common-word name (Segment, Heap) that the registry cannot confirm by its vendor's bundle id, fewer than five Objective-C classes under a short prefix other code also uses, or only iOS Info.plist clues (shown as *possible, set up only*; see the App Store question) |
 
 sdklens counts sources, not kinds of signal. Everything one Android library brings into a build
 (classes, manifest entries, native libraries, version files) is one source, so a scan of an
@@ -137,7 +137,7 @@ OFAC's lists can be searched at [sanctionssearch.ofac.treas.gov](https://sanctio
 ### How does sdklens decide that a company is on a list?
 
 It never matches names. A company in the registry is tied to a list entry only by a written,
-hand-reviewed link (in `us_lists.toml`), with its own sources and a statement of why the
+hand-written link (in `us_lists.toml`), with its own sources and a statement of why the
 listed party and the company are the same: for example the OFAC entry gives the company's
 registration number or LEI, or the Entity List entry gives the company's registered street
 address. When that is not clear, there is no link, even if the names look alike. For example,
@@ -153,7 +153,7 @@ A company is checked when current facts name it as the SDK's owner, parent, ulti
 data controller or publisher. When that role is given only for a region or for one company
 (for example a contracting entity for Chinese-mainland accounts only), the sentence says so,
 and it names the source and date the role rests on. The result is shown in its own section and
-never changes the owner-country status.
+never changes the owner-chain country status.
 
 ### What does it mean if a company appears on a list?
 
