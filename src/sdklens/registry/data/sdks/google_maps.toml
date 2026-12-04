@@ -4,6 +4,9 @@ category = "other"
 platforms = ["android", "ios"]
 
 # Signals checked 2026-12-02 against: com.google.android.gms:play-services-maps 20.1.0 (Google Maven); pod GoogleMaps 10.15.0
+# npm:react-native-maps is not listed: on iOS that package uses Apple Maps unless the app
+# turns the Google provider on (its installation guide, read 2026-12-03), so the package
+# name alone does not show the Google Maps SDK.
 [signals]
 android_packages = ["com.google.android.gms.maps"]
 ios_frameworks = ["GoogleMaps"]
@@ -11,7 +14,6 @@ lockfile_names = [
     "maven:com.google.android.gms:play-services-maps",
     "pod:GoogleMaps",
     "pub:google_maps_flutter",
-    "npm:react-native-maps",
 ]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.
@@ -24,10 +26,10 @@ value = "Google LLC"
 statement = "The Google Maps Platform Terms of Service are entered into by 'Google' as defined on Google's contracting-entity page, which names Google LLC for the United States and any location not listed there."
 scope = "Customers in the United States and locations not listed on Google's entity page"
 entity_id = "7ZW8QJWVPR4P1J1KQY45"
-note = "Other regions contract with other Google companies (for example Google Cloud EMEA Limited for most of EMEA, Google Asia Pacific Pte. Ltd. for South Korea). Maps terms: https://cloud.google.com/maps-platform/terms."
+note = "Other regions contract with other Google companies (for Google Maps Core Services, for example, Google Cloud EMEA Limited for EMEA except France, Italy and Poland, Google Asia Pacific Pte. Ltd. for most of Asia Pacific, and Google Cloud Korea LLC for South Korea). Maps terms: https://cloud.google.com/maps-platform/terms."
 source_url = "https://cloud.google.com/terms/google-entity"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 confidence = "medium"
 
 [[facts]]
@@ -119,6 +121,18 @@ field = "country_incorporation"
 value = "US"
 statement = "Alphabet Inc. is registered in Delaware (US-DE) with headquarters in Mountain View, US, per its GLEIF record and SEC EDGAR profile."
 scope = "Alphabet Inc., ultimate parent (Delaware)"
+entity_id = "5493006MHB84DD0ZWV18"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-09-17
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Alphabet Inc.'s headquarters in Mountain View, US."
+scope = "Alphabet Inc."
 entity_id = "5493006MHB84DD0ZWV18"
 source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
 source_type = "lei_registry"

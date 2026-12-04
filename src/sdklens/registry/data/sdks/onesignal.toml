@@ -61,11 +61,12 @@ lei_status = "lapsed"
 statement = "GLEIF lists LEI 984500C0487DC79DA566 for ONESIGNAL, INC., jurisdiction US-DE, registered as 4977858, headquarters San Mateo, CA; registration status LAPSED."
 scope = "OneSignal, Inc."
 entity_id = "984500C0487DC79DA566"
+note = "Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2026-03-11 and it was last updated on 2025-03-11."
 source_url = "https://api.gleif.org/api/v1/lei-records/984500C0487DC79DA566"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-03-11
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"

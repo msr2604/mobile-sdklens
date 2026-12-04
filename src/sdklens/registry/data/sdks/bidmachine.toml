@@ -32,3 +32,16 @@ source_url = "https://bidmachine.io/privacy-policy/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "BidMachine's Terms of Service (last update January 17, 2024) call Bidmachine, Inc. 'a Delaware corporation'."
+scope = "BidMachine, Inc. (Delaware)"
+entity_id = "bidmachine-inc"
+note = "The company's own statement in its terms; the Delaware company register was not checked. bidmachine.io/terms-of-service/ redirects to this page."
+source_url = "https://www.bidmachine.com/terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2024-01-17
+confidence = "medium"

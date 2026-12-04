@@ -63,3 +63,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-03-18
 confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists PAYPAL HOLDINGS, INC.'s headquarters address in WILMINGTON, US."
+scope = "PAYPAL HOLDINGS, INC."
+entity_id = "5493005X2GO78EFZ3E94"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493005X2GO78EFZ3E94"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-18
+confidence = "high"

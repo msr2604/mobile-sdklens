@@ -30,12 +30,12 @@ statement = "GLEIF lists LEI 549300IN2P1JZ20G7N40 for LIVEPERSON, INC., jurisdic
 scope = "LivePerson, Inc."
 entity_id = "549300IN2P1JZ20G7N40"
 lei_status = "lapsed"
-note = "GLEIF reports parent reporting exception NO_KNOWN_PERSON (direct parent)."
+note = "GLEIF reports parent reporting exception NO_KNOWN_PERSON (direct parent). Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2022-01-04 and it was last updated on 2026-08-12."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300IN2P1JZ20G7N40"
 source_type = "lei_registry"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-08-12
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
@@ -44,11 +44,12 @@ statement = "LivePerson, Inc. is registered in jurisdiction US-DE per its GLEIF 
 scope = "LivePerson, Inc."
 entity_id = "549300IN2P1JZ20G7N40"
 lei_status = "lapsed"
+note = "Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2022-01-04 and it was last updated on 2026-08-12."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300IN2P1JZ20G7N40"
 source_type = "lei_registry"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-08-12
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_hq"
@@ -57,8 +58,9 @@ statement = "GLEIF lists LivePerson, Inc.'s headquarters address in New York, US
 scope = "LivePerson, Inc."
 entity_id = "549300IN2P1JZ20G7N40"
 lei_status = "lapsed"
+note = "Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2022-01-04 and it was last updated on 2026-08-12."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300IN2P1JZ20G7N40"
 source_type = "lei_registry"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-08-12
-confidence = "high"
+confidence = "medium"
