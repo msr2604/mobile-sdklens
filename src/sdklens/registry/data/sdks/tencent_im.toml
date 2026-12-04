@@ -63,3 +63,72 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-03-11
 confidence = "high"
+
+# Group: Tencent's annual report lists the company as a controlled structured entity.
+
+[[facts]]
+field = "ultimate_parent"
+value = "Tencent Holdings Limited"
+statement = "Tencent's 2025 Annual Report (Note 48) lists Tencent Cloud Computing (Beijing) Company Limited, established in the PRC, among the material companies marked Note (a): the Company has no legal ownership in their equity and controls them through contractual agreements, so they are accounted for as controlled structured entities."
+scope = "Tencent Cloud Computing (Beijing) Company Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+control_type = "contractual_vie"
+note = "The report gives the company's English name only; it is taken to be 腾讯云计算（北京）有限责任公司, the SDK operator."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Tencent's 2025 Annual Report (Note 1) says the Company was incorporated in the Cayman Islands with limited liability, with its registered office in Grand Cayman."
+scope = "Tencent Holdings Limited (holding company)"
+entity_id = "254900N4SLUMW4XUYY11"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+id = "hq_head_office"
+field = "country_hq"
+value = "CN"
+statement = "Tencent's 2025 Annual Report gives the 'Tencent Group Head Office' as Tencent Binhai Towers, No. 33 Haitian 2nd Road, Nanshan District, Shenzhen, the PRC."
+scope = "Tencent Holdings Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+note = "The same report also gives a principal place of business in Hong Kong (Three Pacific Place, Wanchai); the two addresses serve different roles. The company states more than one office; this is not a disagreement between sources."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+id = "hq_gleif"
+field = "country_hq"
+value = "HK"
+statement = "GLEIF lists 騰訊控股有限公司 (Tencent Holdings Limited) with headquarters address 29/F., Three Pacific Place, No. 1 Queen's Road East, Wanchai, Hong Kong."
+scope = "Tencent Holdings Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+note = "This is the address the annual report calls its principal place of business in Hong Kong. The company states more than one office; this is not a disagreement between sources."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900N4SLUMW4XUYY11"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-01-09
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "254900N4SLUMW4XUYY11"
+statement = "GLEIF lists LEI 254900N4SLUMW4XUYY11 for 騰訊控股有限公司 (Tencent Holdings Limited), jurisdiction KY, registration status issued."
+scope = "Tencent Holdings Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900N4SLUMW4XUYY11"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-01-09
+confidence = "high"

@@ -124,9 +124,9 @@ entity_id = "2549001ACVFAZRNMKL32"
 lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/2549001ACVFAZRNMKL32"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-05-18
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "lei"

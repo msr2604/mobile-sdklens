@@ -305,9 +305,10 @@ statement = "GLEIF lists LEI 54930057HU24VGK3CO92 (issued) for BYTEDANCE LTD., j
 scope = "ByteDance Ltd."
 entity_id = "54930057HU24VGK3CO92"
 lei_status = "issued"
+note = "GLEIF names no parent for BYTEDANCE LTD.: it reports the exception NON_CONSOLIDATING for both the direct and the ultimate parent. That is the company's own report to GLEIF, not proof that no one controls it."
 source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2026-09-21
 confidence = "high"
 
@@ -354,18 +355,6 @@ as_of = 2024-12-06
 confidence = "medium"
 id = "bytedance_hq_court"
 conflicts_with = ["bytedance_hq_gleif"]
-
-[[facts]]
-field = "parent"
-value = "No consolidating parent (GLEIF: NON_CONSOLIDATING)"
-statement = "GLEIF reports reporting exception NON_CONSOLIDATING for both the direct and ultimate accounting-consolidation parent of BYTEDANCE LTD."
-scope = "ByteDance Ltd."
-control_type = "unknown"
-source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92/ultimate-parent-reporting-exception"
-source_type = "lei_registry"
-retrieved = 2026-12-01
-as_of = 2026-09-21
-confidence = "high"
 
 [[facts]]
 field = "lei"
