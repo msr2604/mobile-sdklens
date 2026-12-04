@@ -25,6 +25,10 @@ Origins (`origins_of`):
   link to it (LC_LOAD_DYLIB), and the Swift modules and Objective-C classes inside its binary.
   A resource bundle (`X.bundle`) is its own origin, as is code in another binary (classes of a
   statically linked SDK in the app's executable, or the app's imports of an SDK's classes).
+- `ios:binary:<path>`: code in the app's executable and in its extensions' executables
+  (`PlugIns/Widget.appex/Widget`). They are built together from one project and often compile
+  the same code in, so together they are one origin, named after the binary nearest the top
+  of the app (its main executable when the code is there).
 - `ios:<name>+<name>...`: when the SDK is known (`make_finding` with `bundle_of`), every iOS
   framework, dylib and resource bundle that the registry names as that SDK's own is one origin,
   named after all of them (`ios:FBAEMKit+FBSDKCoreKit`).
@@ -52,7 +56,10 @@ Levels (REQUIREMENTS.md section 7):
   configuration clues (below).
 - UNKNOWN: no evidence.
 
-A weak signal never raises the level.
+A weak signal never raises the level. The matcher also lowers to LOW a finding whose only
+strong evidence is a name the app's own code could carry: a common-word framework name that
+no vendor bundle identifier confirms, or class names under a short or word-like Objective-C
+prefix (sdklens.core.ios).
 
 Configuration clues (`CONFIG_KINDS`): an iOS app's own Info.plist names SDKs it is *set up*
 for: setup keys (`GADApplicationIdentifier`, `FacebookAppID`), URL schemes (`fb<app id>`),
@@ -154,7 +161,7 @@ def _ios_binary(path: str) -> str:
 def origins_of(signal: Signal) -> frozenset[str]:
     """The artifacts a strong signal comes from (see the module docstring); empty for a weak
     signal. A signal that sums up several binaries (classes seen in two of them) has one
-    origin per binary."""
+    origin per binary; sources_of counts the app's and its extensions' binaries once."""
     kind = signal.kind
     if kind not in STRONG_KINDS:
         return frozenset()
@@ -186,8 +193,13 @@ def sources_of(
 ) -> tuple[str, ...]:
     """The independent origins of the strong signals, sorted. `bundle_of(name)` says whether
     an iOS framework, dylib (without `lib`) or resource bundle name is one of the SDK's own;
-    those are one origin, named after all of them."""
+    those are one origin, named after all of them. The app's executable and its extensions'
+    are one origin too."""
     origins = {_normal(o) for s in evidence for o in origins_of(s)}
+    binaries = sorted(
+        (o for o in origins if o.startswith(IOS + "binary:")), key=lambda o: (o.count("/"), o)
+    )
+    origins -= set(binaries[1:])
     if bundle_of is not None:
         own = {
             o
