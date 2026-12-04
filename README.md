@@ -17,18 +17,26 @@ Some US rules depend on who owns the companies that can receive data from an app
 what an app discloses to third parties:
 
 - **DOJ Data Security Program** ([28 CFR Part 202](https://www.ecfr.gov/current/title-28/chapter-I/part-202),
-  in effect since April 8, 2025). It limits some transactions that give access to bulk US
-  sensitive personal data to "covered persons", which include foreign entities 50% or more
-  owned by a country of concern or by covered persons, and entities organized in or with their
-  principal place of business in a country of concern (28 CFR 202.211). Ownership, not server
-  location, is part of the test.
-- **PADFA** ([15 U.S.C. 9901](https://www.law.cornell.edu/uscode/text/15/9901)). It limits data
-  brokers making sensitive data of US individuals available to entities controlled by listed
-  foreign adversary countries.
+  in effect since April 8, 2025; its due-diligence, audit and reporting duties since October 6,
+  2025). It prohibits or restricts some transactions in which a US person knowingly gives a
+  country of concern or a "covered person" access to government-related data or bulk US
+  sensitive personal data. Covered persons include foreign entities 50% or more owned by a
+  country of concern or by covered persons, and entities organized in or with their principal
+  place of business in a country of concern (28 CFR 202.211). Ownership, not server location,
+  is part of the test. One of the rule's own examples is an app whose maker knowingly
+  installed SDKs that give such access for targeted advertising: the rule treats it as data
+  brokerage, which it prohibits
+  ([28 CFR 202.214(b)(7)](https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.214)).
+- **PADFA** ([15 U.S.C. 9901](https://www.law.cornell.edu/uscode/text/15/9901)). It bars data
+  brokers from making personally identifiable sensitive data of US individuals available to a
+  listed foreign adversary country or to any entity "controlled by a foreign adversary". That
+  term covers companies domiciled, headquartered or organized in such a country, and entities
+  they own 20% or more of. The FTC enforces it.
 - **COPPA Rule** ([16 CFR Part 312](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312)).
-  For operators it covers, the amended rule requires separate verifiable parental consent before
-  a child's personal information is disclosed to third parties, unless the disclosure is
-  integral to the service (16 CFR 312.5(a)(2)).
+  For operators it covers, the amended rule (effective June 23, 2025; compliance required by
+  April 22, 2026) requires separate verifiable parental consent to disclose a child's personal
+  information to third parties, unless the disclosure is integral to the service
+  (16 CFR 312.5(a)(2)).
 
 To answer questions under these rules you first need to know which SDKs are in a build and who
 owns them. sdklens gives you that evidence, with a source for every fact. It does not tell you
