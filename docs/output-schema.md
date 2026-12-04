@@ -33,7 +33,17 @@ Version 5 changes what the origin report's `status` means. Programs that read
   such as `No consolidating parent reported (GLEIF: NON_CONSOLIDATING)` is not a company: it
   no longer has a chain role, and `findings[].ownership.ultimate_parents` no longer lists it.
 - `reports.origin.summary` (and `summary.owner_status`): added `review`.
-- SARIF: new rule `sdklens/origin/country-list-review`.
+- `reports.kids`: added `other_sdks` and `other_sdks_note` (registry SDKs found that are not
+  ad, analytics or attribution SDKs, such as push or crash SDKs; version 4 left them out of
+  the report), `summary.other_sdks`, `summary.child_directed_settings` and
+  `summary.child_directed_checked`, and the rule `coppa_definitions`. The rules are now shown
+  whenever any registry SDK is found.
+- Setting texts: `not_found` no longer states that the SDK's default applies as a fact (the
+  app may set it in code); `found_in_source` says sdklens does not judge the value.
+- Detection: more cases give `low` (`possible`) instead of `medium`; see "Confidence".
+- SARIF: new rules `sdklens/origin/country-list-review` and `sdklens/scan/coverage`;
+  `sdklens/kids/setting-differs` is a warning only for a child-directed setting; each rule's
+  default level now matches its results.
 
 ## Changes in schema version 4
 
@@ -183,6 +193,14 @@ from one source (a binary scan of a native Android app is `medium` at most), `lo
 only (`possible`). **Fact confidence** (`facts[].confidence`) rates an ownership fact's source:
 `high` = a regulator filing or a current LEI record, `medium` = the company's own site, a
 lapsed LEI record or a negative LEI search, `low` = news or other secondary sources.
+
+Since version 5 a finding is also `low` when its only strong evidence is a name the app's own
+code could carry: an iOS framework, Swift module or resource bundle with a common-word name
+(Segment, Sentry) that no vendor bundle identifier confirms; or fewer than five Objective-C
+classes under a prefix that is short (under 4 characters) or made of plain words (Sentry,
+LevelPlay). Any other strong signal of the SDK restores the level. An iOS app's executable and
+its extensions' executables count as one source. A `<queries>` entry or a settings key alone
+never makes a finding unless the registry lists that exact name as a sign of the SDK.
 
 ### Info.plist clues
 
@@ -344,8 +362,9 @@ One item per known setting (from the registry) of each SDK found.
 
 - `at_documented_value`: found, at the documented value;
 - `differs_from_documented_value`: found, with another value;
-- `not_found`: not in the build, so the SDK's default applies (`status_text` names the
-  default when the registry records it, else says "default not recorded");
+- `not_found`: not in the build; unless the app sets it in code, the SDK's default applies
+  (`status_text` names the default when the registry records it, else says "default not
+  recorded");
 - `set_in_code`: made in code, which a built app does not show (see `doc_url`);
 - `found_in_source`: made in code, and the call was found in the project's source
   (`--source`): `location` is `file:line` (with "and N more" when there are several), `value`
@@ -554,20 +573,23 @@ owner, parent, ultimate parent, data controller or publisher, and a link in the 
 
 Ad, analytics, attribution and tracking SDKs and their settings that matter for children's
 data: child-directed or COPPA settings, and general data-collection switches (told apart by
-`purpose`). It does not decide whether an app is directed to children or whether a rule
-applies. With `--min-confidence`, a report that lists no SDK says how many were hidden instead
+`purpose`). Every other registry SDK found (push, crash, login and so on) is listed apart in
+`other_sdks`, because it is also another company's code in the app; sdklens does not see what
+any SDK collects. The report does not decide whether an app is directed to children, who is a
+"third party" under COPPA, or whether a rule applies. With `--min-confidence`, a report that lists no SDK says how many were hidden instead
 of "none found".
 
 | Field | Type | Meaning |
 |---|---|---|
 | `scope_note`, `limits` | string | What the report does and does not do |
 | `min_confidence`, `hidden_below_min_confidence` | string, integer | As in `display` |
-| `summary` | object | `sdks` (how many are listed), `sdks_possible`, `sdks_set_up_only` (added in version 4), `sdks_without_documented_settings` (SDKs for which the registry lists no settings: unknown, not zero), `settings` (settings listed), `checked` (read in the build: at or differing from the documented value), `not_visible` (`set_in_code`, `server_side`, `unresolved`, `not_checked`), and a count per setting `status` |
+| `summary` | object | `sdks` (how many are listed), `sdks_possible`, `sdks_set_up_only` (added in version 4), `sdks_without_documented_settings` (SDKs for which the registry lists no settings: unknown, not zero), `settings` (settings listed), `checked` (read in the build: at or differing from the documented value), `not_visible` (`set_in_code`, `server_side`, `unresolved`, `not_checked`), a count per setting `status`, and, since version 5, `other_sdks` (how many are in `other_sdks`), `child_directed_settings` (settings whose `purpose` is child-directed, in the registry for the SDKs listed) and `child_directed_checked` (how many of those were read in the build) |
 | `sdks` | list | SDKs whose registry category is `ads`, `analytics` or `attribution`, or whose own privacy manifest says `NSPrivacyTracking` is true: `sdk_id`, `name`, `category`, `confidence`, `detection`, `set_up_only` (added in version 4), `reasons`, `documented_settings` (`false` when the registry lists none), `settings`, `privacy_manifests` (`location`, `tracking`, `tracking_domains`, `error`) |
+| `other_sdks`, `other_sdks_note` | list, string | Every other registry SDK found, in the same layout as `sdks`, and the note shown with them: sdklens does not see what they collect; check each vendor's documentation. Added in version 5 |
 | `age_signals` | list | `sdk_id`, `name`, `found`, `kind`, `below_min_confidence`, as in the top-level `age_signals` |
 | `data_reach` | list | Data-reach categories that matter for children (location, contacts, camera, microphone, advertising ID): `category`, `label`, `attributed_to`, `basis` |
-| `rules` | list | The rule text cited: `id`, `text`, `citation`, `source_url`, `retrieved` (from `src/sdklens/reports/kids/data/coppa.toml`): who COPPA binds (16 CFR 312.3), separate consent for disclosure to third parties (312.5(a)(2); compliance by 2026-04-22) and the internal-operations exception (312.5(c)(7)). The Markdown shows them only when the report lists an SDK |
-| `rules_not_shown` | string or null | The one line shown instead of the rules when no SDK is listed |
+| `rules` | list | The rule text cited: `id`, `text`, `citation`, `source_url`, `retrieved` (from `src/sdklens/reports/kids/data/coppa.toml`): who COPPA binds (16 CFR 312.3), separate consent for disclosure to third parties (312.5(a)(2); compliance by 2026-04-22), the internal-operations exception (312.5(c)(7)) and, since version 5, the rule's definitions (`coppa_definitions`, 312.2). The Markdown shows them when `sdks` or `other_sdks` lists an SDK |
+| `rules_not_shown` | string or null | The one line shown instead of the rules when neither list has an SDK |
 
 Each setting has the fields of `settings[]` except `sdk_id`.
 
@@ -654,7 +676,9 @@ chosen; every result's location is the scanned file (its path relative to the cu
 or its name, as a relative URI with spaces, `#`, `%` and non-ASCII characters
 percent-encoded). Results are emitted only where there is something to review; an SDK whose
 recorded countries are on no chosen list, or that is merely listed by the kids report, gets no
-result. Levels are `note` or `warning`, never `error`.
+result. Levels are `note` or `warning`, never `error`. Few or no results do not show that an
+app has no third-party SDKs: when parts could not be read, SDKs were hidden by
+`--min-confidence`, or the scan made notes, one `sdklens/scan/coverage` result says so.
 
 | Rule id (stable) | Name | Level | One result per |
 |---|---|---|---|
@@ -663,8 +687,9 @@ result. Levels are `note` or `warning`, never `error`.
 | `sdklens/origin/sources-disagree` | `OwnershipSourcesDisagree` | note | SDK whose ownership sources disagree |
 | `sdklens/origin/owner-not-recorded` | `OwnerNotRecorded` | note | SDK with no owner, or no owner country, recorded |
 | `sdklens/origin/us-government-list` | `CompanyInOwnershipRecordOnUsGovernmentList` | note | SDK with a company in its records linked to an entry on a chosen US government list (properties add `us_lists` and `entries`). Added in version 3 |
-| `sdklens/kids/setting-differs` | `KidsSettingNotAtDocumentedValue` | warning (note for a `set_up_only` SDK, since version 4) | setting found with a value other than the more protective one the vendor documents (the message gives its `purpose`) |
+| `sdklens/kids/setting-differs` | `KidsSettingNotAtDocumentedValue` | warning for a child-directed setting; note for a general data-collection switch (since version 5) and for a `set_up_only` SDK (since version 4) | setting found with a value other than the more protective one the vendor documents (the message gives its `purpose`) |
 | `sdklens/kids/setting-not-found` | `KidsSettingNotFound` | note | setting not found in the build |
+| `sdklens/scan/coverage` | `ScanCoverage` | note | scan, at most one: what it could not read or did not show (properties: `incomplete`, `unreadable`, `hidden_below_min_confidence`, `notes`). Added in version 5 |
 
 Each rule has `shortDescription`, `fullDescription`, `help` and `helpUri`. Each result has
 `partialFingerprints` (`sdklens/v1`: a SHA-256 of the rule id, SDK id and setting key, stable
