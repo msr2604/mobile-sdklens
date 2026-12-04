@@ -285,3 +285,99 @@ def test_sarif_artifact_uris_are_percent_encoded() -> None:
     from sdklens.reports.scan.sarif import uri
 
     assert uri("sp dir/my app#1.apk") == "sp%20dir/my%20app%231.apk"
+
+
+# --- SARIF: an empty result list is not a clean bill -----------------------------------------
+
+
+def _sarif_run(result: object, reports: tuple[object, ...] = (), **kw: object) -> dict[str, object]:
+    from sdklens.reports.scan import to_sarif
+
+    doc = to_sarif(result, "test", reports, ["a.apk"], **kw)  # type: ignore[arg-type]
+    run: dict[str, object] = doc["runs"][0]
+    return run
+
+
+def _coverage(run: dict[str, object]) -> list[dict[str, object]]:
+    results: list[dict[str, object]] = run["results"]  # type: ignore[assignment]
+    return [r for r in results if r["ruleId"] == "sdklens/scan/coverage"]
+
+
+def test_sarif_has_no_coverage_result_when_the_scan_recorded_nothing() -> None:
+    run = _sarif_run(scan_result([]))
+    assert run["results"] == []
+    assert run["tool"]["driver"]["rules"] == []  # type: ignore[index]
+
+
+def test_sarif_says_when_parts_could_not_be_read() -> None:
+    result = dataclasses.replace(
+        scan_result([]), unreadable=("Payload/App.app/App: encrypted (FairPlay)",)
+    )
+    run = _sarif_run(result)
+    (note,) = _coverage(run)
+    assert note["level"] == "note"
+    text = note["message"]["text"]  # type: ignore[index]
+    assert text.startswith("This scan is incomplete. 1 part(s) could not be read")
+    assert "Payload/App.app/App: encrypted (FairPlay)" in text
+    assert "do not show that the app has no third-party SDKs" in text
+    assert note["properties"] == {
+        "report": "scan",
+        "incomplete": True,
+        "unreadable": 1,
+        "hidden_below_min_confidence": 0,
+        "notes": 0,
+    }
+    # shown by code scanning: a rule, a location and a fingerprint, like any other result
+    (rule,) = run["tool"]["driver"]["rules"]  # type: ignore[index]
+    assert rule["id"] == "sdklens/scan/coverage" and rule["helpUri"]
+    assert note["ruleIndex"] == 0 and note["locations"] and note["partialFingerprints"]
+
+
+def test_sarif_says_when_min_confidence_hid_sdks() -> None:
+    result = scan_result([])
+    # the count the chosen reports recorded...
+    hidden = context(min_confidence=Confidence.HIGH, hidden=["jpush", "huawei_hms_core"])
+    run = _sarif_run(result, (KidsReport().build(result, hidden),))
+    (note,) = _coverage(run)
+    assert (
+        "2 SDK(s) found below the chosen --min-confidence are hidden"
+        in (
+            note["message"]["text"]  # type: ignore[index]
+        )
+    )
+    assert note["properties"]["hidden_below_min_confidence"] == 2  # type: ignore[index]
+    # ...or the ids given, when no report was chosen
+    (note,) = _coverage(_sarif_run(result, hidden=["jpush"]))
+    assert note["message"]["text"].startswith("This scan may have missed SDKs.")  # type: ignore[index]
+    assert note["properties"]["incomplete"] is False  # type: ignore[index]
+
+
+def test_sarif_quotes_whatever_notes_the_scan_made() -> None:
+    notes = ("A new kind of note about this scan.", "x [click](https://evil.example) \x1b[31m")
+    run = _sarif_run(dataclasses.replace(scan_result(["jpush"]), notes=notes))
+    (note,) = _coverage(run)
+    text = note["message"]["text"]  # type: ignore[index]
+    assert "Notes from the scan (2): A new kind of note about this scan." in text
+    assert "[click](" not in text and "\\[click\\](https://evil.example)" in text
+    assert not CONTROL.search(text)
+    many = tuple(f"note {i}" for i in range(8))
+    (note,) = _coverage(_sarif_run(dataclasses.replace(scan_result([]), notes=many)))
+    assert "note 4 | and 3 more" in note["message"]["text"]  # type: ignore[index]
+    assert note["properties"]["notes"] == 8  # type: ignore[index]
+
+
+def test_sarif_rule_default_level_matches_its_results() -> None:
+    from sdklens.core import NOTE, WARNING, ReportOutput, SarifResult, SarifRule
+
+    rules = (SarifRule("x/warned", "Warned", "A rule."), SarifRule("x/noted", "Noted", "A rule."))
+    results = (
+        SarifResult("x/warned", NOTE, "one", {"sdk_id": "a"}),
+        SarifResult("x/warned", WARNING, "two", {"sdk_id": "b"}),
+        SarifResult("x/noted", NOTE, "three", {"sdk_id": "a"}),
+    )
+    run = _sarif_run(scan_result([]), (ReportOutput("x", {}, (), rules, results),))
+    levels = {
+        r["id"]: r["defaultConfiguration"]["level"]
+        for r in run["tool"]["driver"]["rules"]  # type: ignore[index]
+    }
+    assert levels == {"x/warned": "warning", "x/noted": "note"}
