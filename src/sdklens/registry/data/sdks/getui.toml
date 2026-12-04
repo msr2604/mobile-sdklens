@@ -21,7 +21,7 @@ field = "owner"
 value = "每日互动股份有限公司 (brand: Getui / 个推)"
 statement = "Getui's privacy policy (updated 2026-11-26) names 每日互动股份有限公司 as the operator, with its address at 浙江省杭州市西湖区荆大路100号每日金座, Hangzhou."
 entity_id = "getui-meiri-hudong"
-note = "No official English legal name was checked; the policy gives the Chinese name."
+note = "The policy gives the Chinese name. The company's 2025 annual report gives the English name 'Merit Interactive Co.,Ltd.'."
 source_url = "https://docs.getui.com/privacy/"
 source_type = "vendor_site"
 retrieved = 2026-12-01
@@ -52,14 +52,14 @@ confidence = "high"
 
 [[facts]]
 field = "ownership_percent"
-value = "12.32% of shares (方毅); 4.52% (杭州我了个推投资管理合伙企业, concert party)"
-statement = "The 2025 annual report summary's top-10 shareholder table lists 方毅 with 48,636,692 shares (12.32%) and 杭州我了个推投资管理合伙企业（有限合伙） with 17,836,577 shares (4.52%) at the end of 2025, and calls the latter 方毅's concert party."
+value = "10.94% of shares (方毅); 3.21% (杭州我了个推投资管理合伙企业, concert party)"
+statement = "Company announcement 2026-057 says that after 46,344,736 new A shares were issued, 方毅 holds 48,265,192 shares (10.94%) and his concert party 杭州我了个推投资管理合伙企业（有限合伙） holds 14,161,213 shares (3.21%), 14.15% together, and that the actual controller did not change."
 scope = "Shareholders of 每日互动股份有限公司"
-note = "Share of issued shares at period end. The report says the partnership finished a share reduction plan on 2026-01-23."
-source_url = "https://static.cninfo.com.cn/finalpage/2026-04-29/1225238382.PDF"
+note = "Share of the 441,094,493 issued shares once the new shares list on 2026-12-03. At the end of 2025 the annual report summary gave 12.32% and 4.52%."
+source_url = "https://static.cninfo.com.cn/finalpage/2026-11-30/1225697585.PDF"
 source_type = "official_filing"
-retrieved = 2026-12-01
-as_of = 2025-12-31
+retrieved = 2026-12-03
+as_of = 2026-12-03
 confidence = "high"
 
 [[facts]]
