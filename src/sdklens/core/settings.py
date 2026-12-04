@@ -7,7 +7,17 @@ COPPA is called child-directed in any output. Most settings in the registry are 
 data-collection switches (turn off analytics, do not collect the advertising ID); their value
 is "the more protective value per the vendor's docs", never a child-directed one. The
 registry can say so with `purpose`; without it, a setting is child-directed only when its
-name, key or doc URL names children, COPPA, an age restriction or under-age users."""
+name, key or doc URL names children, COPPA, an age restriction or under-age users.
+
+How a manifest setting is read follows Android. An SDK gets the app's settings from
+ApplicationInfo.metaData, which holds the <meta-data> entries directly under <application>
+(entries inside an activity or service belong to that component), so the platform module
+passes only those. Android stores them in one Bundle by name, so when a key is there twice
+the last entry counts. The Bundle keeps each value's type, and SDKs ask for a boolean: a
+boolean setting is at the documented value only when the manifest value is that boolean, not
+the text "TRUE" or the number 1. The platform module sees the types, so it hands over a
+boolean as "true" or "false" and text that only reads like one in another form
+(platforms/android/manifest.py, meta_data_text), which never equals a documented value."""
 
 from __future__ import annotations
 
@@ -39,9 +49,7 @@ def purpose_of(setting: Setting) -> str:
 def settings(
     found: Sequence[SdkFinding], meta_data: Sequence[MetaData], platform: str
 ) -> tuple[SettingResult, ...]:
-    by_name: dict[str, MetaData] = {}
-    for entry in meta_data:
-        by_name.setdefault(entry.name, entry)
+    by_name = {entry.name: entry for entry in meta_data}  # the last entry of a name counts
     results: list[SettingResult] = []
     for item in found:
         for setting in item.sdk.settings:
