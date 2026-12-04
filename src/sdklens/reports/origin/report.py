@@ -174,7 +174,7 @@ RULES = (
 
 US_LISTS_NOTE = (
     "These lists are separate from the country lists and never change the owner-chain country "
-    "status. sdklens ties a company to a list entry only through a hand-reviewed link in its "
+    "status. sdklens ties a company to a list entry only through a hand-written link in its "
     "registry, with sources and a written reason; it never matches names automatically, so a "
     "company not shown here may still be on a list. A company is checked when current facts "
     "name it as owner, parent, ultimate parent, data controller or publisher. Appearing on a "

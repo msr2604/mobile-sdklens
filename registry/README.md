@@ -357,12 +357,21 @@ Do not copy data from share-alike or non-commercial datasets.
 
 ## Review
 
-Each fact may record who checked it against its source (`reviewed_by`) and when (`reviewed`).
-**Two-person rule:** a fact that names CN, HK, MO or RU (or another country on a list in
-`countries.toml`), and every high-confidence fact, needs two reviewers, neither of them its
-author, before a release that will be cited publicly. Write their names in `reviewed_by` only
-after they have checked; never fill it in advance. Reviews older than 12 months count as
-missing. (Most facts have no reviewers yet; the field is being filled in.)
+**How the facts were gathered.** The maintainer collected the facts with the help of AI
+research tools. Each fact was read from the source it cites on the `retrieved` date and written
+as one checkable statement. The validator checks form (a source link, a date, the kind of
+source a confidence level needs, LEI check digits, the same countries for one company in
+every file); it cannot check that a source supports a statement.
+
+**Review status today: no fact has been checked by a second person.** Each fact may record
+who checked it against its source (`reviewed_by`) and when (`reviewed`); at present the field
+is empty on every fact. Treat a fact as a sourced lead: open its link before you rely on it,
+and tell us if it is wrong ([CORRECTIONS.md](../CORRECTIONS.md)).
+
+**Goal: a two-person rule.** A fact that names a country on a list in `countries.toml`, every
+high-confidence fact and every US-list link should be checked by two people, neither of them
+its author. Write names in `reviewed_by` only after the check; never fill it in advance.
+Reviews older than 12 months count as missing.
 
 ## countries.toml
 
@@ -398,7 +407,7 @@ The file holds three kinds of table:
   federalregister.gov or govinfo.gov `url`. An FCC entry needs a `fcc_public_notice` citation
   (`DA 26-870`). An OFAC entry needs `record_id` (OFAC's record number) and `programs` (its
   programme tags, `RUSSIA-EO14024`).
-- `[[link]]`: the hand-reviewed statement that registry companies are the listed party.
+- `[[link]]`: the hand-written statement that registry companies are the listed party.
   `entry`, `entity_ids` (every registry `entity_id` used for that company), `basis`,
   `statement`, `source_urls` and `retrieved`.
 

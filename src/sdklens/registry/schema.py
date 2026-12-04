@@ -399,7 +399,7 @@ class PartyListEntry:
 
 @dataclass(frozen=True, slots=True)
 class PartyListLink:
-    """A hand-reviewed statement that registry companies (by entity_id) are the party a list
+    """A hand-written statement that registry companies (by entity_id) are the party a list
     entry names. Never made by matching names."""
 
     entry: str  # a PartyListEntry id

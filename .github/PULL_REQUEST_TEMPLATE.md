@@ -25,7 +25,7 @@
 - [ ] Statements say what the source says; no labels, motives or allegations
 - [ ] Confidence follows the rules in CONTRIBUTING.md
 - [ ] Signals were checked against the vendor's published artifact (link below)
-- [ ] Facts naming a listed country, or high-confidence owner/parent/country changes, have a second reviewer
+- [ ] For facts naming a listed country, and high-confidence owner/parent/country changes: I opened each source and it says what the fact says (a second reviewer is the goal; say below if there was one)
 
 Sources:
 
