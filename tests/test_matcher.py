@@ -566,9 +566,9 @@ def _prefixes(*prefixes: str) -> Registry:
 
 
 def test_loose_objc_prefixes() -> None:
-    for prefix in ("GAD", "UADS", "Sentry", "Amplitude", "LevelPlay"):
+    for prefix in ("GAD", "ADJ", "Sentry", "Amplitude", "LevelPlay"):
         assert loose_prefix(prefix), prefix
-    for prefix in ("FBSDK", "JPUSHService", "SEGAnalytics", "MiPushSDK", "UMConfigure"):
+    for prefix in ("UADS", "FBSDK", "JPUSHService", "SEGAnalytics", "MiPushSDK", "UMConfigure"):
         assert not loose_prefix(prefix), prefix
 
 
