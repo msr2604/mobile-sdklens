@@ -32,16 +32,15 @@ retrieved = 2026-12-02
 confidence = "medium"
 
 [[facts]]
-field = "parent"
+field = "owner"
 value = "گروه پگاه داده کاوان شریف (Pegah Dadeh Kavan Sharif Group)"
 statement = "Cafe Bazaar's about page says 'این برنامه متعلق به «گروه پگاه داده کاوان شریف» است و توسط «شرکت آوای همراه هوشمند هزاردستان» ساخته شده است' (this app belongs to Pegah Dadeh Kavan Sharif Group and was built by Avaye Hamrah Hooshmand Hezardastan)."
-scope = "Bazaar (app store brand)"
+scope = "The Bazaar app (app store)"
 entity_id = "pegah-dadeh-kavan-sharif"
-control_type = "unknown"
-note = "The page says the brand belongs to the group; it does not say how the group holds Hezardastan or give a share."
+note = "The page says the app belongs to the group and was built by Hezardastan. It does not say how the two companies are related, and it gives no address or registration number for the group, so no country is recorded for it. Poolakey is the in-app billing client for Bazaar; the page does not name it. The English name is a transliteration."
 source_url = "https://cafebazaar.ir/about"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-04
 confidence = "medium"
 
 [[facts]]

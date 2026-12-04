@@ -42,3 +42,14 @@ source_url = "https://adtrace.io/privacy-policy"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "شرکت هوش ماندگار شایا (Hoosh Mandegar Shaya)"
+statement = "AdTrace's terms of use ('ضوابط و شرایط استفاده از سامانه ادتریس', last updated 1402/12/01) say 'این سامانه متعلق به شرکت هوش ماندگار شایا (ادتریس) است' (this system belongs to the company Hoosh Mandegar Shaya (AdTrace)), which provides the service."
+entity_id = "hoosh-mandegar-shaya"
+note = "The terms cover the AdTrace platform at adtrace.io and do not name the SDK separately. They show no registration number. The same page gives the Tehran address in the country fact. The English name is a transliteration."
+source_url = "https://adtrace.io/terms"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
