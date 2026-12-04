@@ -185,7 +185,7 @@ confidence = "medium"
 [[facts]]
 field = "owner"
 value = "Shenzhen Huawei Siray Technologies Co., Ltd."
-statement = "The HUAWEI Developers Service Agreement (last updated 2026-10-27), clause 14.5, says that when the Business Area is the country in Part IV of Exhibit A (Russia), 'you are entering into and concluding this Agreement with Shenzhen Huawei Siray Technologies Co., Ltd. which is legally established and incorporated in the People's Republic of China'."
+statement = "The HUAWEI Developers Service Agreement (last updated 2026-10-27), clause 14.5, says a developer whose Business Area is the country in Part IV of Exhibit A (Russia) concludes the agreement with Shenzhen Huawei Siray Technologies Co., Ltd., 'legally established and incorporated in the People's Republic of China'."
 scope = "Business Area in Exhibit A Part IV (Russia)"
 entity_id = "shenzhen-huawei-siray-technologies-co-ltd"
 note = "The agreement is the contract with developers. Huawei's developer privacy statement names a different company for Part IV (the next fact). The company was not checked in a company registry."
