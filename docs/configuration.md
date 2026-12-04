@@ -37,10 +37,10 @@ each path it sets), and the JSON and SARIF record its path and SHA-256 (`run.con
 # sdklens.toml
 reports = ["origin", "kids"]      # or ["origin"], ["kids"], []
 formats = ["markdown"]            # json, markdown, sarif
-min_confidence = "medium"         # low, medium, high
+min_confidence = "low"            # low (default: shows everything), medium, high
 registry = "../sdklens-registry"  # relative to this file's folder
 country_lists = ["doj", "padfa"]  # doj, padfa, or list ids from registry/countries.toml
-us_lists = ["entity_list", "sdn"] # entity_list, fcc, sdn, non_sdn; [] for none; default all
+us_lists = ["entity_list", "fcc", "sdn", "non_sdn"]  # the default: all; [] for none
 source = "../my-app"              # the project folder; relative to this file's folder
 gradle_deps = "deps.txt"          # a saved `gradlew :app:dependencies` report
 ```

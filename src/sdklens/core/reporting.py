@@ -138,6 +138,10 @@ def visible(result: ScanResult, minimum: Confidence) -> tuple[ScanResult, tuple[
                         hints=(*item.hints, BELOW_MINIMUM_HINT.format(level=minimum.value)),
                     )
                 )
+            elif item.presence is Presence.ONLY_IN_SOURCE:
+                # The source declares it and the build only hints at it (set up only): the
+                # declaration stays in the comparison when the hint is hidden.
+                compared.append(item)
         comparison = Comparison(tuple(compared))
     frameworks = tuple(
         dataclasses.replace(

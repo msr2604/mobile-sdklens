@@ -594,7 +594,11 @@ def _summary_md(
             "lower-confidence SDK(s) hidden (see below)."
         )
     else:
-        out.append("- **SDKs:** no SDK from the registry was found.")
+        out.append(
+            f"- **SDKs:** none of the {result.registry_size} SDKs in the registry was found. SDKs "
+            "that are not in the registry, or that a shrinker renamed, are not reported: this is "
+            "not a finding that the app has no third-party code."
+        )
     if hidden:
         out.append(
             f"- **Hidden:** {len(hidden)} SDK(s) found with confidence below "
@@ -614,8 +618,9 @@ def _summary_md(
             f"- **Owner-chain countries** (rule set: owner, parent and ultimate parent; "
             f"incorporation and headquarters; lists: {lists}): {s['listed']} with a country on "
             f"a chosen list, {s['review']} with a listed country elsewhere in the records (to "
-            f"review), {s['not_listed']} not on a chosen list, {s['parent_unknown']} parent "
-            f"not recorded, {s['owner_unknown']} owner not recorded"
+            f"review), {s['not_listed']} with no listed country recorded, "
+            f"{s['parent_unknown']} parent not recorded, {s['owner_unknown']} owner not "
+            "recorded (the last two are not fully assessed)"
         )
         if s["sources_disagree"]:
             line += f"; sources disagree for {s['sources_disagree']}"
@@ -646,9 +651,9 @@ def _summary_md(
                     f"; {k['sdks_without_documented_settings']} SDK(s) with no documented "
                     "settings in the registry (unknown, not zero)"
                 )
-            out.append(line + ".")
+            out.append(line + _kids_other(k) + ".")
         else:
-            out.append(f"- **Kids:** {_kids_none_found(kids)}.")
+            out.append(f"- **Kids:** {_kids_none_found(kids)}{_kids_other(k)}.")
     coverage = coverage_note(result)
     if result.unreadable:
         line = (
@@ -664,6 +669,14 @@ def _summary_md(
         out += [f"{i}. {md(step)}" for i, step in enumerate(summary["next_steps"], 1)]
         out.append("")
     return out
+
+
+def _kids_other(summary: dict[str, Any]) -> str:
+    """The other registry SDKs the kids report lists (push, crash, login and so on)."""
+    other = summary.get("other_sdks") or 0
+    if not other:
+        return ""
+    return f"; {other} other SDK(s) from the registry: check what they collect"
 
 
 def _kids_none_found(kids: dict[str, Any]) -> str:
@@ -824,7 +837,12 @@ def _app_level_md(result: ScanResult) -> list[str]:
             if a.below_min_confidence:
                 state = "below --min-confidence"
             parts.append(f"{md(a.name)}: {state}")
-        out += [f"- Age-signal APIs: {'; '.join(parts)}.", ""]
+        out += [
+            f"- Age-signal APIs: {'; '.join(parts)}. Found means the library or entitlement is "
+            "present, not that the app uses the signal or meets any law; not found is not a "
+            "violation.",
+            "",
+        ]
     if result.entitlements:
         out.append(
             "- Entitlements: "

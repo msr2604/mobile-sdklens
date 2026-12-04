@@ -218,7 +218,7 @@ def _render(
     paths: list[Path],
 ) -> str:
     if fmt == "sarif":
-        return render_sarif(result, __version__, outputs, [_artifact(p) for p in paths])
+        return render_sarif(result, __version__, outputs, [_artifact(p) for p in paths], hidden)
     render = render_json if fmt == "json" else render_markdown
     return render(result, __version__, outputs, options.min_confidence, hidden)
 

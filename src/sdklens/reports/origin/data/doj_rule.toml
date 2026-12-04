@@ -62,7 +62,7 @@ intro = "The DOJ rule (28 CFR part 202) prohibits or restricts certain covered d
 counting = "\"Bulk\" is the rule's own definition: data meeting the amounts below at any point in the preceding 12 months, whether through a single covered data transaction or aggregated across covered data transactions involving the same U.S. person and the same foreign person or covered person (202.205)."
 cannot_know = "sdklens cannot see transactions, counterparties or volumes, so this does not say that the rule applies to your app or that a threshold is met. Consult counsel."
 # Printed in place of the whole section when no SDK found has a country on the DOJ list.
-not_shown = "The DOJ data rule section is not shown: no SDK found has a country on the DOJ list in its owner chain (under the rules used). See the JSON for the thresholds."
+not_shown = "The DOJ data rule section is not shown: no SDK found has a country on the DOJ list in its records (under the rules used). An SDK whose owner or parent is not recorded is not assessed, so this says nothing about it. See the JSON for the thresholds."
 
 [[threshold]]
 id = "precise_geolocation"

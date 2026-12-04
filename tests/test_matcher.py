@@ -593,6 +593,12 @@ def test_a_short_or_word_like_objc_prefix_alone_is_only_possible() -> None:
     # A prefix with an acronym in it is specific enough on its own.
     (finding,) = match(_classes_app("FBSDKSettings"), _prefixes("FBSDK")).findings
     assert finding.confidence is Confidence.MEDIUM
+    # Many distinct classes under a word-like prefix are a statically linked SDK, not chance.
+    many = [f"Sentry{part}" for part in ("Client", "Hub", "Scope", "Event", "Options")]
+    (finding,) = match(_classes_app(*many), _prefixes("Sentry")).findings
+    assert finding.confidence is Confidence.MEDIUM
+    (finding,) = match(_classes_app(*many[:4]), _prefixes("Sentry")).findings
+    assert finding.confidence is Confidence.LOW
 
 
 def test_the_app_and_its_extensions_are_one_source() -> None:

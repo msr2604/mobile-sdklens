@@ -115,10 +115,19 @@ def loose_prefix(prefix: str) -> bool:
     return len(prefix) < MIN_OBJC_PREFIX or _PLAIN_WORDS.fullmatch(prefix) is not None
 
 
+MIN_LOOSE_CLASSES = 5  # distinct classes defined under a loose prefix that settle it
+_DEFINED = re.compile(r"(\d+) classes defined")
+
+
 def loose_class_match(signal: Signal) -> bool:
-    """An OBJC_CLASS signal that rests on a loose prefix (see loose_prefix). A finding with no
+    """An OBJC_CLASS signal that rests on a loose prefix (see loose_prefix) and on fewer than
+    MIN_LOOSE_CLASSES classes defined in the app. One or two class names can be the app's own
+    (SentryModeView); a statically linked SDK defines many under its prefix. A finding with no
     other strong evidence than such matches is `possible` (LOW)."""
-    return signal.kind is SignalKind.OBJC_CLASS and loose_prefix(signal.value)
+    if signal.kind is not SignalKind.OBJC_CLASS or not loose_prefix(signal.value):
+        return False
+    defined = _DEFINED.search(signal.detail or "")
+    return defined is None or int(defined.group(1)) < MIN_LOOSE_CLASSES
 
 
 def bundle_id_of(signal: Signal) -> str | None:
