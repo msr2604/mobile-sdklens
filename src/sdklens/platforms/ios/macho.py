@@ -134,6 +134,9 @@ class Slice:
     min_os: str | None
     classnames: Section | None  # __TEXT,__objc_classname
     signature: Section | None  # LC_CODE_SIGNATURE
+    # Whether the slice has a class list (__objc_classlist): it defines Objective-C or Swift
+    # classes, so their names should be in the class-name section.
+    has_classes: bool = False
 
     @property
     def encrypted(self) -> bool:
@@ -252,6 +255,7 @@ def _slice(src: ByteSource, base: int, size: int) -> Slice:
     min_os: str | None = None
     classnames: Section | None = None
     signature: Section | None = None
+    has_classes = False
     sections = 0
     at = 0
     for _ in range(ncmds):
@@ -279,11 +283,12 @@ def _slice(src: ByteSource, base: int, size: int) -> Slice:
             if dataoff + datasize <= size:
                 signature = Section(dataoff, datasize)
         elif cmd in (LC_SEGMENT, LC_SEGMENT_64):
-            found, n = _classname_section(body, cmd == LC_SEGMENT_64, size)
+            found, n, classlist = _classname_section(body, cmd == LC_SEGMENT_64, size)
             sections += n
             if sections > MAX_SECTIONS:
                 raise MachOError("too many sections")
             classnames = classnames or found
+            has_classes = has_classes or classlist
         at += cmdsize
     return Slice(
         offset=base,
@@ -296,11 +301,15 @@ def _slice(src: ByteSource, base: int, size: int) -> Slice:
         min_os=min_os,
         classnames=classnames,
         signature=signature,
+        has_classes=has_classes,
     )
 
 
-def _classname_section(body: bytes, is_64: bool, slice_size: int) -> tuple[Section | None, int]:
-    """(the __objc_classname section if this segment holds it, the segment's section count)."""
+def _classname_section(
+    body: bytes, is_64: bool, slice_size: int
+) -> tuple[Section | None, int, bool]:
+    """(the __objc_classname section if this segment holds it, the segment's section count,
+    whether the segment holds a class list that is not empty)."""
     if is_64:
         nsects = struct.unpack_from("<I", body, 64)[0]
         first, sect_size, layout = 72, 80, "<16s16sQQI"
@@ -310,17 +319,20 @@ def _classname_section(body: bytes, is_64: bool, slice_size: int) -> tuple[Secti
     if first + nsects * sect_size > len(body):
         raise MachOError("sections out of range")
     found = None
+    classlist = False
     for i in range(nsects):
         sectname, segname, _addr, size, offset = struct.unpack_from(
             layout, body, first + i * sect_size
         )
+        if sectname.rstrip(b"\0") == b"__objc_classlist" and size:
+            classlist = True
         is_classnames = (sectname.rstrip(b"\0"), segname.rstrip(b"\0")) == (
             b"__objc_classname",
             b"__TEXT",
         )
         if is_classnames and offset and size and offset + size <= slice_size:
             found = Section(offset, size)
-    return found, nsects
+    return found, nsects, classlist
 
 
 @_guarded

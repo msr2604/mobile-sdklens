@@ -405,6 +405,36 @@ def test_broken_parts_are_listed_not_fatal(tmp_path: Path) -> None:
     assert bad.detail == "no readable Info.plist, with a privacy manifest"
 
 
+def test_class_names_that_cannot_be_read_are_listed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A binary that has a class list but no class-name section under the usual name: the
+    # statically linked SDKs in it cannot be seen, and the scan says so.
+    binary = macho(classnames=["AppDelegate", "JPUSHService"])
+    renamed = binary.replace(b"__objc_classname", b"__objc_classlist")
+    assert renamed != binary
+    files = {"Info.plist": plist(info()), "Example": renamed}
+    app = extract(write_app(tmp_path / "Renamed.app", files))
+    assert app.objc_classes == ()
+    assert any("Example: defines classes, but has no readable" in u for u in app.unreadable)
+    plain = extract(write_app(tmp_path / "Plain.app", {**files, "Example": binary}))
+    assert plain.unreadable == ()
+
+    # Class names past a limit are not read silently either.
+    monkeypatch.setattr("sdklens.platforms.ios.extract.MAX_CLASS_NAMES_TOTAL", 2)
+    files = {
+        "Info.plist": plist(info()),
+        "Example": macho(classnames=["AppDelegate", "SceneDelegate", "JPUSHService"]),
+    }
+    app = extract(write_app(tmp_path / "Many.app", files))
+    assert len(app.objc_classes) == 2
+    assert any("Objective-C class names; the rest were not kept" in u for u in app.unreadable)
+    monkeypatch.setattr("sdklens.platforms.ios.macho.MAX_CLASS_NAMES", 2)
+    monkeypatch.setattr("sdklens.platforms.ios.extract.MAX_CLASS_NAMES", 2)
+    app = extract(write_app(tmp_path / "Many.app", files))
+    assert any("Example: more than 2 class names" in u for u in app.unreadable)
+
+
 def test_simulator_build_without_arm64(tmp_path: Path) -> None:
     files = {
         "Info.plist": plist(info()),
