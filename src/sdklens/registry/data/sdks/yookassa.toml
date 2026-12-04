@@ -36,29 +36,36 @@ confidence = "medium"
 [[facts]]
 field = "parent"
 value = "ПАО Сбербанк (Sberbank of Russia PJSC)"
-statement = "Yandex N.V.'s 6-K of June 23, 2020 says that in July 2013 Yandex sold a 75% (less one ruble) interest in the charter capital of Yandex.Money to Sberbank."
-scope = "Yandex.Money (now ЮMoney, ООО НКО «ЮМани»)"
+statement = "Yandex N.V.'s 6-K of June 23, 2020 says that in July 2013 Yandex sold a 75% (less one ruble) interest in the charter capital of Yandex.Money to Sberbank, that Yandex agreed to sell its remaining 25% plus RUB 1 to a Sberbank subsidiary, and that after closing 'Sberbank will directly and indirectly own a 100% interest in Yandex.Money'."
+scope = "Yandex.Money, as the 2020 filings name the business"
 entity_id = "sberbank-of-russia-pjsc"
 control_type = "equity"
 valid_from = 2013-07-01
-note = "Seller's filing, historic. The same 6-K says Yandex agreed to sell its remaining 25% plus RUB 1 to 'Digital Assets Limited (“Digital Assets”), a Sberbank subsidiary'; Yandex's 6-K of 2020-07-28 (https://www.sec.gov/Archives/edgar/data/1513845/000151384520000015/yndx-20200728ex99127af46.htm) says 'The transactions closed on July 23.' The rename Yandex.Money -> ЮMoney/ЮМани is only sourced by news, hence medium; valid_from is month-level (July 2013). No current Sberbank filing fetched (sberbank.com unreachable)."
+valid_to = 2020-07-28
+valid_to_approx = true
+note = "History, last seen in 2020: valid_to is the date of the last filing read, not a dated change. Yandex's 6-K of 2020-07-28 (https://www.sec.gov/Archives/edgar/data/1513845/000151384520000015/yndx-20200728ex99127af46.htm) says 'The transactions closed on July 23.' These are the seller's filings and name 'Yandex.Money', not ООО НКО «ЮМани». No current primary source was found for who owns ООО НКО «ЮМани» today: the Bank of Russia's public record for it (read 2026-12-03) names no owners, and sberbank.com could not be reached. valid_from is month-level (July 2013)."
 source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000110465920076046/a20-23100_16k.htm"
 source_type = "official_filing"
-retrieved = 2026-12-02
-as_of = 2020-03-31
+retrieved = 2026-12-03
+as_of = 2020-06-23
 confidence = "medium"
+
 
 [[facts]]
 field = "ownership_percent"
 value = "25% plus RUB 1"
-statement = "Yandex's June 2020 6-K says Yandex agreed to sell a 25% plus RUB 1 interest in Yandex.Money to Digital Assets Limited, a Sberbank subsidiary; its July 2020 6-K says the transactions closed on July 23, 2020."
+statement = "Yandex N.V.'s 6-K of June 23, 2020 says Yandex agreed to sell its remaining 25% plus RUB 1 interest in Yandex.Money to 'Digital Assets Limited (“Digital Assets”), a Sberbank subsidiary'."
 scope = "Digital Assets Limited (Sberbank subsidiary), in Yandex.Money"
 valid_from = 2020-07-23
+valid_to = 2020-07-28
+valid_to_approx = true
+note = "History, last seen in 2020. Yandex's 6-K of 2020-07-28 (https://www.sec.gov/Archives/edgar/data/1513845/000151384520000015/yndx-20200728ex99127af46.htm) says 'The transactions closed on July 23.', which is where valid_from comes from. Nothing later was found."
 source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000110465920076046/a20-23100_16k.htm"
 source_type = "official_filing"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2020-06-23
 confidence = "medium"
+
 
 [[facts]]
 field = "country_hq"
@@ -71,3 +78,15 @@ source_url = "https://yoomoney.ru/page?id=527067"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "The Bank of Russia's register of financial market participants lists ООО НКО «ЮМани» (OGRN 1127711000031, registration number 3510) as registered by the Bank of Russia on 02.08.2012, at 115035 Moscow, Садовническая улица, дом 82, строение 2."
+scope = "ООО НКО «ЮМани» (NBCO YooMoney LLC)"
+entity_id = "nbco-yoomoney-llc"
+note = "The record names no owners or shareholders."
+source_url = "https://cbr.ru/finorg/foinfo/?ogrn=1127711000031"
+source_type = "government"
+retrieved = 2026-12-03
+confidence = "high"
