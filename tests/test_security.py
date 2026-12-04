@@ -16,9 +16,10 @@ from pathlib import Path
 
 import pytest
 
-from helpers import apk, dex, manifest_tree
+from helpers import apk, axml, dex, manifest_tree
 from ios_helpers import info, kids_game, write_ipa
 from sdklens.cli import main
+from sdklens.core import namespaces
 from sdklens.frameworks.hybrid import analyze as hybrid
 from sdklens.inputs.binary import detect
 from sdklens.inputs.source import dart, gradle, js, read, tree, yamlish
@@ -333,6 +334,27 @@ def test_apk_dex_bomb_entries_are_not_inflated(
         assert main(["scan", str(path), "--reports", ""]) == 0
     doc = json.loads(capsys.readouterr().out)
     assert sum("zip bomb" in u for u in doc["unreadable"]) == 4
+
+
+def test_deep_package_names_are_matched_in_linear_time(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Package names ~2,000 segments deep: listing every prefix of each name took time that
+    # grew with the square of the depth (about 20 ms a package, 20 s for this file).
+    deep = ".".join(["a"] * 2000)
+    with budget():
+        assert namespaces.prefixes(deep)[0] == ".".join(["a"] * namespaces.MAX_PREFIX_SEGMENTS)
+        assert not namespaces.is_platform(deep)
+        assert namespaces.is_platform("android." + deep)
+    classes = [f"{deep}.p{i}.C" for i in range(300)]
+    path = tmp_path / "deep.apk"
+    with zipfile.ZipFile(path, "w") as zf:  # stored: a deflated one is refused as a zip bomb
+        zf.writestr("AndroidManifest.xml", axml(manifest_tree()))
+        zf.writestr("classes.dex", dex([*classes, "com.example.app.Main"]))
+    with budget(3.0):
+        assert main(["scan", str(path), "--reports", ""]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    assert doc["unreadable"] == []
 
 
 # --- lone UTF-16 surrogates (final engineering review F-01) -----------------------------------
