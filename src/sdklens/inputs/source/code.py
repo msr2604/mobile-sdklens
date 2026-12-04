@@ -6,8 +6,10 @@ files. A hit counts only when the same file also names the SDK (an import of its
 framework or npm/pub package), so a common word in unrelated code is not taken for the
 setting. The value is reported when it is a literal: `true`, a number, a string, a constant
 such as `RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE`, or `called` for a call
-with no argument. Lines that start as comments are skipped; code that is never run, values
-computed at run time and calls made through wrappers are not understood.
+with no argument. Comments and the text of string literals are not code, so a key inside them
+is not a hit (the SDK's name can still be in a string: `import 'package:x/x.dart'`). An
+`import` line names the key but sets nothing, so it is not a hit either. Code that is never
+run, values computed at run time and calls made through wrappers are not understood.
 """
 
 from __future__ import annotations
@@ -31,7 +33,29 @@ _LITERAL = re.compile(
     )$""",
     re.X,
 )
-_COMMENT_START = ("//", "/*", "*", "#")
+_SKIPPED_START = ("//", "/*", "*", "#", "import ", "@import ")  # comment and import lines
+# Comments and string literals of the languages searched, leftmost first: `//` and `/* */`
+# comments, multi-line strings (three double quotes in Kotlin, Swift and Dart, three single
+# quotes in Dart, a backtick in JavaScript), and one-line strings and character literals, which
+# end at the line's end when they are not closed (an apostrophe in JSX text).
+_NOT_CODE = re.compile(
+    r"""
+      //[^\n]*
+    | /\*.*?(?:\*/|\Z)
+    | \"\"\".*?(?:\"\"\"|\Z)
+    | '''.*?(?:'''|\Z)
+    | `(?:\\.|[^`\\])*(?:`|\Z)
+    | "(?:\\[^\n]|[^"\\\n])*(?:"|\\?$)
+    | '(?:\\[^\n]|[^'\\\n])*(?:'|\\?$)
+    """,
+    re.S | re.X | re.M,
+)
+_NOT_NEWLINE = re.compile(r"[^\n]")
+
+
+def code_only(text: str) -> str:
+    """`text` with comments and string literals blanked out: same length, same lines."""
+    return _NOT_CODE.sub(lambda m: _NOT_NEWLINE.sub(" ", m.group()), text)
 
 
 def _first_argument(text: str, start: int) -> str:
@@ -73,14 +97,17 @@ def _value(text: str, end: int) -> str | None:
 def search(text: str, path: str, queries: Sequence[CodeQuery]) -> list[CodeHit]:
     """Hits of `queries` in one file."""
     hits: list[CodeHit] = []
+    code: str | None = None
     for query in queries:
         if query.key not in text or not any(anchor in text for anchor in query.anchors):
             continue
+        if code is None:
+            code = code_only(text)
         pattern = re.compile(rf"(?<![\w$]){re.escape(query.key)}(?![\w$])")
         count = 0
-        for match in pattern.finditer(text):
+        for match in pattern.finditer(code):
             line_start = text.rfind("\n", 0, match.start()) + 1
-            if text[line_start : match.start()].lstrip().startswith(_COMMENT_START):
+            if text[line_start : match.start()].lstrip().startswith(_SKIPPED_START):
                 continue
             line = text.count("\n", 0, match.start()) + 1
             hits.append(

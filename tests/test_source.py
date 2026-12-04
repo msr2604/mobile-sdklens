@@ -739,6 +739,38 @@ def test_code_needs_an_anchor_and_skips_comments() -> None:
     assert code.search(text, "A.kt", [ADS_QUERY]) == []
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        'val doc = "call setTagForChildDirectedTreatment(true) for kids"',
+        "val c = 'x' // then setTagForChildDirectedTreatment(true)",
+        "/* was: setTagForChildDirectedTreatment(true) */ val c = 1",
+        "/* a block\n   setTagForChildDirectedTreatment(true)\n*/",
+        'val doc = """\n  setTagForChildDirectedTreatment(true)\n"""',
+        "const doc = `use setTagForChildDirectedTreatment(true)`;",
+        'log("it\\"s setTagForChildDirectedTreatment(true)")',
+        "import com.vendor.setTagForChildDirectedTreatment",
+    ],
+)
+def test_code_in_strings_comments_and_imports_is_not_a_call(line: str) -> None:
+    text = f"import com.google.android.gms.ads.X\n{line}\n"
+    assert code.search(text, "A.kt", [ADS_QUERY]) == []
+
+
+def test_code_after_a_string_or_comment_is_still_found_on_its_line() -> None:
+    text = (
+        "import 'package:google_mobile_ads/google_mobile_ads.dart'; // the SDK's name in a string\n"
+        "/* two\n   lines */\n"
+        'final url = "https://example.com/a"; x.setTagForChildDirectedTreatment("yes");\n'
+        "<Text>Don't</Text>\n"
+        "x.setTagForChildDirectedTreatment(1) // set\n"
+    )
+    query = CodeQuery("ads", "setTagForChildDirectedTreatment", ("package:google_mobile_ads/",))
+    hits = code.search(text, "a.dart", [query])
+    assert [(h.location, h.value) for h in hits] == [("a.dart:4", '"yes"'), ("a.dart:6", "1")]
+    assert len(code.code_only(text)) == len(text)
+
+
 # --- the whole project ---------------------------------------------------------------------
 
 

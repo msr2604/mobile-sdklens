@@ -59,7 +59,8 @@ def age_checks(
     platform: str, registry: Registry, found_ids: Collection[str], signals: Iterable[Signal] = ()
 ) -> tuple[AgeSignalCheck, ...]:
     """The age-signal APIs of `platform` and whether the app uses each: registry SDKs by the
-    findings (`found_ids`), operating-system APIs by the app's linked libraries and
+    findings (`found_ids`: the SDKs found with MEDIUM or HIGH confidence; a `possible` finding
+    is a hint, not use of the API), operating-system APIs by the app's linked libraries and
     entitlements (`signals`; a source-only scan has none, so they are not found). For an
     unknown platform, the registry SDKs of every platform are listed and no system API."""
     data = age_data()
