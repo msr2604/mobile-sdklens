@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from helpers import apk, dex, manifest_tree
+from helpers import El, apk, dex, manifest_tree
 from sdklens import __version__
 from sdklens.cli import main
 from sdklens.cli.main import output_path
@@ -346,3 +346,109 @@ def test_min_confidence_high_says_what_it_hid(
     assert "no ad, analytics, attribution or tracking SDK from the registry found" not in out
     assert "hidden below the chosen confidence" in out
     assert "SDK(s) below it are hidden" in out  # the COPPA context line
+
+
+def test_manifest_settings_are_read_the_way_android_reads_them(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tree = manifest_tree()
+    app_el = tree.children[-1]
+    app_el.children += [
+        # the same key twice: Android keeps the last one
+        El("meta-data", {"name": "firebase_analytics_collection_enabled", "value": True}),
+        El("meta-data", {"name": "firebase_analytics_collection_enabled", "value": False}),
+        # text, not a boolean: an SDK that asks for a boolean gets its default instead
+        El("meta-data", {"name": "google_analytics_adid_collection_enabled", "value": "FALSE"}),
+        # inside a component: not among the application's settings
+        El(
+            "activity",
+            {"name": ".Other"},
+            [El("meta-data", {"name": "firebase_analytics_collection_deactivated", "value": True})],
+        ),
+    ]
+    files = {
+        "classes.dex": dex(["com.example.app.Main"]),
+        "firebase-analytics.properties": b"version=22.1.2\n",
+    }
+    assert main(["scan", str(apk(tmp_path / "app.apk", tree, files))]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    settings = {s["key"]: (s["status"], s["value"]) for s in doc["settings"]}
+    assert settings["firebase_analytics_collection_enabled"] == ("at_documented_value", "false")
+    assert settings["google_analytics_adid_collection_enabled"] == (
+        "differs_from_documented_value",
+        '"FALSE" (text, not a boolean)',
+    )
+    assert settings["firebase_analytics_collection_deactivated"] == ("not_found", None)
+
+
+# --- the GitHub Action (action.yml) ---------------------------------------------------------
+
+ACTION = Path(__file__).resolve().parents[1] / "action.yml"
+
+
+def test_empty_config_file_switches_off_the_one_in_the_current_folder(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # What the action does by default: a sdklens.toml in the workspace (which a pull request
+    # controls) must not change the scan.
+    app = _app(tmp_path)
+    work = tmp_path / "workspace"
+    work.mkdir()
+    (work / "sdklens.toml").write_text('min_confidence = "high"\nreports = []\n')
+    empty = tmp_path / "sdklens-no-config.toml"
+    empty.write_bytes(b"")
+    monkeypatch.chdir(work)
+    assert main(["scan", str(app)]) == 0
+    hidden = json.loads(capsys.readouterr().out)
+    assert hidden["findings"] == [] and hidden["display"]["hidden_findings"]
+    assert main(["scan", str(app), "--config", str(empty)]) == 0
+    captured = capsys.readouterr()
+    doc = json.loads(captured.out)
+    assert doc["findings"] and not doc["display"]["hidden_findings"]
+    assert "origin" in doc["reports"]
+    assert "given with --config" in captured.err
+
+
+def test_action_never_scans_without_an_explicit_config() -> None:
+    text = ACTION.read_text(encoding="utf-8")
+    scan = text.split("- name: Scan", 1)[1].split("- name:", 1)[0]
+    assert "SDKLENS_CONFIG: ${{ inputs.config }}" in scan
+    assert 'config="$RUNNER_TEMP/sdklens-no-config.toml"' in scan
+    assert '--config "$config"' in scan
+
+
+def test_action_check_step_escapes_workflow_commands(tmp_path: Path) -> None:
+    text = ACTION.read_text(encoding="utf-8")
+    lines = text.split("<<'PY'\n", 1)[1].split("\n        PY\n", 1)[0].splitlines()
+    script = "\n".join(line.removeprefix("        ") for line in lines)
+    hostile = "50%0A::set-output name=x::1\r\n::error file=a.py::injected ::stop-commands::t"
+    sarif = {
+        "runs": [
+            {
+                "results": [
+                    {"ruleId": "sdklens/a\n::warning::b", "level": "note", "message": {}},
+                    {"ruleId": "sdklens/sdk", "level": "warning", "message": {"text": hostile}},
+                ]
+            }
+        ]
+    }
+    (tmp_path / "out.sarif").write_text(json.dumps(sarif), encoding="utf-8")
+    env = {
+        "SDKLENS_SARIF": str(tmp_path / "out.sarif"),
+        "SDKLENS_FAIL_ON": "note",
+        "GITHUB_OUTPUT": str(tmp_path / "github_output"),
+    }
+    done = subprocess.run(
+        [sys.executable, "-I", "-c", script], capture_output=True, text=True, check=False, env=env
+    )
+    assert done.returncode == 1, done.stderr
+    assert (tmp_path / "github_output").read_text() == "results=2\n"
+    out = done.stdout.splitlines()
+    assert out == [
+        "sdklens: 2 result(s)",
+        "::warning::sdklens/a : :warning: :b:",
+        "::error::sdklens/sdk: 50%250A: :set-output name=x: :1 : :error file=a.py: :injected "
+        ": :stop-commands: :t",
+    ]
+    # Each line is one command: nothing after the first `::name::` can start another.
+    assert all("::" not in line[len("::warning::") :] for line in out[1:])

@@ -51,3 +51,16 @@ issue), and wrong registry facts (see [CORRECTIONS.md](CORRECTIONS.md)).
 - Scan untrusted apps in a disposable environment with limited privileges, like any other
   untrusted file.
 - Do not upload other people's apps to issues, pull requests or advisories.
+
+## Config files in CI
+
+A `sdklens.toml` config file can replace the registry and point sdklens at other files
+([docs/configuration.md](docs/configuration.md)), so whoever can change it can change the
+results. sdklens never reads a config file next to the scanned app, but it does read
+`sdklens.toml` in the folder it is run from.
+
+- The GitHub Action reads no config file from the workspace unless the workflow names one with
+  the `config` input ([docs/github-action.md](docs/github-action.md)). On a pull request the
+  workspace holds the pull request's files.
+- If you run `sdklens scan` yourself in a checkout you do not trust, pass `--config` with a file
+  you control. An empty file means no settings.
