@@ -45,7 +45,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "ownership_percent"
@@ -58,7 +58,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "parent"
@@ -71,7 +71,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "ultimate_parent"
@@ -83,7 +83,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
@@ -96,7 +96,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
