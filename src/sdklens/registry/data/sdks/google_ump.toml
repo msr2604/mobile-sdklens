@@ -96,6 +96,29 @@ confidence = "high"
 [[facts]]
 field = "country_hq"
 value = "US"
+statement = "Google's Terms of Service give Google LLC's address as 1600 Amphitheatre Parkway, Mountain View, California 94043, USA."
+scope = "Google LLC"
+entity_id = "7ZW8QJWVPR4P1J1KQY45"
+source_url = "https://policies.google.com/terms?hl=en&gl=us"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Alphabet Inc. is registered in Delaware (US-DE) with headquarters in Mountain View, US, per its GLEIF record and SEC EDGAR profile."
+scope = "Alphabet Inc., ultimate parent (Delaware)"
+entity_id = "5493006MHB84DD0ZWV18"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-09-17
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
 statement = "GLEIF lists Alphabet Inc.'s headquarters in Mountain View, US."
 scope = "Alphabet Inc."
 entity_id = "5493006MHB84DD0ZWV18"

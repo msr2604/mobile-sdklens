@@ -55,3 +55,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-04-07
 confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF gives Microsoft Corporation's headquarters address in Redmond, US."
+scope = "Microsoft Corporation"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+source_url = "https://api.gleif.org/api/v1/lei-records/INR2EJN1ERAN0W5ZP974"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-04-07
+confidence = "high"
