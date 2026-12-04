@@ -32,24 +32,13 @@ retrieved = 2026-12-02
 confidence = "medium"
 
 [[facts]]
-field = "ownership_percent"
-value = "No more than 10% of ordinary shares per holder without consent"
-statement = "МКПАО «ЯНДЕКС»'s 2025 IFRS statements say its charter limits holdings of ordinary shares to no more than 10% without the consent of the holder of the type-A preferred share."
-scope = "Holders of МКПАО «ЯНДЕКС» ordinary shares"
-note = "The statements name no controlling party."
-source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
-source_type = "official_filing"
-retrieved = 2026-12-02
-as_of = 2025-12-31
-confidence = "medium"
-
-[[facts]]
 field = "lei"
 value = "253400QS6NB20B1EVG74"
 statement = "GLEIF lists LEI 253400QS6NB20B1EVG74 for ООО «ЯНДЕКС» (YANDEX LLC), jurisdiction RU, registration 1027700229193, ul. Lva Tolstogo 16, Moscow."
 scope = "YANDEX LLC"
 entity_id = "253400QS6NB20B1EVG74"
 lei_status = "issued"
+note = "GLEIF reports the reporting exception NO_LEI for both the direct and the ultimate parent of YANDEX LLC: the parent has no LEI, so GLEIF does not name it (read 2026-12-03)."
 source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
 source_type = "lei_registry"
 retrieved = 2026-12-01
@@ -86,7 +75,7 @@ field = "ultimate_parent"
 value = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
 statement = "MKPAO Yandex's 2025 IFRS statements say it was formed in December 2023 under Russian law, is registered in Kaliningrad, and has had shares trading on the Moscow Exchange (YDEX) since July 2024."
 entity_id = "yandex-mkpao"
-note = "Top of the consolidated group. The report names no controlling party."
+note = "Top of the consolidated group. The report names no controlling party. It says the charter limits any holder (alone or with related persons) to no more than 10% of the ordinary shares without the consent of the holder of the type-A preferred share."
 source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
@@ -96,8 +85,8 @@ confidence = "medium"
 [[facts]]
 field = "country_incorporation"
 value = "RU"
-statement = "YANDEX LLC (GLEIF jurisdiction RU) and MKPAO Yandex (registered at Kaliningrad per its 2025 IFRS report) are both Russian companies."
-scope = "YANDEX LLC and МКПАО «ЯНДЕКС»"
+statement = "GLEIF lists YANDEX LLC with legal jurisdiction RU (registration 1027700229193)."
+scope = "YANDEX LLC"
 entity_id = "253400QS6NB20B1EVG74"
 source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
 source_type = "lei_registry"
@@ -118,29 +107,17 @@ as_of = 2026-10-02
 confidence = "high"
 
 [[facts]]
-field = "parent"
-value = "A parent with no LEI (GLEIF: NO_LEI)"
-statement = "GLEIF reports reporting exception NO_LEI for both the direct and ultimate parent of YANDEX LLC."
-scope = "YANDEX LLC"
-entity_id = "a-parent-with-no-lei"
-source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74/direct-parent-reporting-exception"
-source_type = "lei_registry"
-retrieved = 2026-12-01
-as_of = 2026-10-02
-confidence = "high"
-
-[[facts]]
 field = "ultimate_parent"
 value = "Yandex N.V. (now Nebius Group N.V.)"
-statement = "Yandex N.V.'s 6-K of 2024-07-15 announces the final closing of the sale of its Russia-based businesses, disposing of its remaining ~28% stake; 'All connections with Russia have now been severed.'"
+statement = "Yandex N.V.'s press release of 2024-05-17, filed on Form 6-K, says that at the first closing of the sale of its Russia-based businesses it 'has sold approximately 68% of the Target' and 'now holds a remaining minority interest of approximately 28%'."
 scope = "YANDEX LLC"
 entity_id = "549300GGZHJ5Q1B18P93"
-valid_to = 2024-07-15
-note = "Former ultimate parent. It has had no interest since 2024-07-15. The buyer was 'Consortium.First', a closed-end fund managed by Solid Management; Yandex N.V.'s 6-K of 2024-02-05 said none of the consortium's members would have a controlling stake."
-source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000151384524000018/yndx-20240715xex99d1.htm"
+valid_to = 2024-05-17
+note = "Former ultimate parent: it gave up its majority at the first closing on 2024-05-17 and sold the remaining stake of about 28% at the second closing on 2024-07-15 (press release of that date, https://www.sec.gov/Archives/edgar/data/1513845/000151384524000018/yndx-20240715xex99d1.htm: 'All connections with Russia have now been severed'). The 2024-05-17 release names the buyer only as a purchaser consortium; Yandex N.V.'s release of 2024-02-05 (https://www.sec.gov/Archives/edgar/data/1513845/000151384524000002/yndx-20240205xex99d1.htm) names it as 'Consortium.First', a closed-end fund managed by 'Solid Management', says the company sold was IJSC 'Yandex', incorporated in Russia, and says no member of the consortium would have a controlling stake."
+source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000151384524000014/yndx-20240517xex99d1.htm"
 source_type = "official_filing"
-retrieved = 2026-12-01
-as_of = 2024-07-15
+retrieved = 2026-12-03
+as_of = 2024-05-17
 confidence = "high"
 
 [[facts]]
@@ -149,9 +126,139 @@ value = "549300GGZHJ5Q1B18P93"
 statement = "GLEIF lists LEI 549300GGZHJ5Q1B18P93 for Nebius Group N.V. (other name Yandex N.V.), jurisdiction NL, Amsterdam."
 scope = "Nebius Group N.V. (formerly Yandex N.V.), former ultimate parent"
 entity_id = "549300GGZHJ5Q1B18P93"
-valid_to = 2024-07-15
+valid_to = 2024-05-17
 source_url = "https://api.gleif.org/api/v1/lei-records/549300GGZHJ5Q1B18P93"
 source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-09-16
 confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "MKPAO Yandex's 2025 IFRS statements (Note 1) say the company was established in December 2023 under the law of the Russian Federation and is registered at Solnechny bulvar 3, Kaliningrad."
+scope = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+entity_id = "yandex-mkpao"
+note = "Kaliningrad is the registered address. The same note says the group works mainly in the Russian Federation."
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "ООО «Айди Тех» (ID Tech LLC)"
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with ООО «Айди Тех» (OGRN 1247700819233, Russia, 119021 Moscow, ул. Льва Толстого, д. 16) when the account's phone number is from an operator in Russia or Belarus, or when no phone number is linked."
+scope = "Yandex ID accounts with a Russian or Belarusian phone number, or with none"
+entity_id = "id-tech-llc"
+note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/. The English name is a transliteration."
+source_url = "https://yandex.ru/legal/authid_api/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "ТОО «Y. Izdeu men Jarnama»"
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with ТОО «Y. Izdeu men Jarnama», created under the law of Kazakhstan (registration number 170240015454, Almaty), when the account's phone number is from an operator in Kazakhstan."
+scope = "Yandex ID accounts with a Kazakh phone number"
+entity_id = "y-izdeu-men-jarnama"
+note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/."
+source_url = "https://yandex.ru/legal/authid_api/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Büyük Reklam Çözümleri Limited Şirketi"
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with Büyük Reklam Çözümleri Limited Şirketi, created under the law of Turkey (registration number 477257-5, Şişli / İstanbul), when the account's phone number is from an operator in Turkey."
+scope = "Yandex ID accounts with a Turkish phone number"
+entity_id = "buyuk-reklam-cozumleri"
+note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/."
+source_url = "https://yandex.ru/legal/authid_api/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "ИП ООО TashGisTechnologies"
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with ИП ООО TashGisTechnologies, created under the law of Uzbekistan (registration number 998615, Tashkent), when the account's phone number is from an operator in Uzbekistan."
+scope = "Yandex ID accounts with an Uzbek phone number"
+entity_id = "tashgistechnologies"
+note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/."
+source_url = "https://yandex.ru/legal/authid_api/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "ADVT Invest Holding doo Beograd"
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with ADVT Invest Holding doo Beograd, created under the law of Serbia (registration number 21964638, Bulevar Vojvode Bojovica 12, Belgrade), when the account's phone number is from an operator in any other country."
+scope = "Yandex ID accounts with a phone number from any other country"
+entity_id = "advt-invest-holding-doo-beograd"
+note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/."
+source_url = "https://yandex.ru/legal/authid_api/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "The Yandex ID terms of use (published 29.10.2026) call ООО «Айди Тех» a legal entity created and operating under the law of the Russian Federation (OGRN 1247700819233)."
+scope = "ООО «Айди Тех» (ID Tech LLC)"
+entity_id = "id-tech-llc"
+note = "The company's own terms; not checked in the Russian state register."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "The Yandex ID terms of use (published 29.10.2026) give ООО «Айди Тех»'s address as Russia, 119021 Moscow, ул. Льва Толстого, д. 16."
+scope = "ООО «Айди Тех» (ID Tech LLC)"
+entity_id = "id-tech-llc"
+note = "An address in the terms, not a stated headquarters."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "TR"
+statement = "The Yandex ID terms of use (published 29.10.2026) call Büyük Reklam Çözümleri Limited Şirketi a legal entity created and operating under the law of the Republic of Turkey (registration number 477257-5)."
+scope = "Büyük Reklam Çözümleri Limited Şirketi"
+entity_id = "buyuk-reklam-cozumleri"
+note = "The company's own group terms; not checked in the Turkish trade register."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "TR"
+statement = "The Terms of Use of Yandex Metrica and AppMetrica (dated 2026-08-07) give Büyük Reklam Çözümleri Limited Şirketi's address as Esentepe Mah. Ali Kaya Sk. Focus Levent No: 3, Şişli / İstanbul."
+scope = "Büyük Reklam Çözümleri Limited Şirketi"
+entity_id = "buyuk-reklam-cozumleri"
+note = "An address in the terms, not a stated headquarters."
+source_url = "https://yandex.com/legal/metrica_termsofuse/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-08-07
+confidence = "medium"

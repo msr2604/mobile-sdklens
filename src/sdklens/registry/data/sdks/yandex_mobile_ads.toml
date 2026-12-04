@@ -43,23 +43,11 @@ confidence = "medium"
 field = "owner"
 value = "YANDEX LLC (ООО «ЯНДЕКС»)"
 statement = "The Yandex Advertising Network Terms of Offer (effective 2026-07-15), whose Ad Code definition includes an SDK, are an offer by YANDEX LLC, reg. no. 1027700229193, 16 Lva Tolstogo st., Moscow, Russia."
-scope = "Yandex Advertising Network offer"
+scope = "Yandex Advertising Network offer published on yandex.ru (Moscow, Russia)"
 entity_id = "253400QS6NB20B1EVG74"
 source_url = "https://yandex.ru/legal/yan_service_offer/en/?lang=en"
 source_type = "vendor_site"
 retrieved = 2026-12-01
-confidence = "medium"
-
-[[facts]]
-field = "ownership_percent"
-value = "No more than 10% of ordinary shares per holder without consent"
-statement = "МКПАО «ЯНДЕКС»'s 2025 IFRS statements say its charter limits holdings of ordinary shares to no more than 10% without the consent of the holder of the type-A preferred share."
-scope = "Holders of МКПАО «ЯНДЕКС» ordinary shares"
-note = "The statements name no controlling party."
-source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
-source_type = "official_filing"
-retrieved = 2026-12-02
-as_of = 2025-12-31
 confidence = "medium"
 
 [[facts]]
@@ -68,6 +56,7 @@ value = "253400QS6NB20B1EVG74"
 statement = "GLEIF lists LEI 253400QS6NB20B1EVG74 for ООО «ЯНДЕКС» (YANDEX LLC), jurisdiction RU, registration 1027700229193, ul. Lva Tolstogo 16, Moscow."
 scope = "YANDEX LLC"
 entity_id = "253400QS6NB20B1EVG74"
+note = "GLEIF reports the reporting exception NO_LEI for both the direct and the ultimate parent of YANDEX LLC: the parent has no LEI, so GLEIF does not name it (read 2026-12-03)."
 source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
 source_type = "lei_registry"
 retrieved = 2026-12-01
@@ -104,7 +93,7 @@ field = "ultimate_parent"
 value = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
 statement = "MKPAO Yandex's 2025 IFRS statements say it was formed in December 2023 under Russian law, is registered in Kaliningrad, and has had shares trading on the Moscow Exchange (YDEX) since July 2024."
 entity_id = "yandex-mkpao"
-note = "Top of the consolidated group. The report names no controlling party."
+note = "Top of the consolidated group. The report names no controlling party. It says the charter limits any holder (alone or with related persons) to no more than 10% of the ordinary shares without the consent of the holder of the type-A preferred share."
 source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
@@ -114,8 +103,8 @@ confidence = "medium"
 [[facts]]
 field = "country_incorporation"
 value = "RU"
-statement = "YANDEX LLC (GLEIF jurisdiction RU) and MKPAO Yandex (registered at Kaliningrad per its 2025 IFRS report) are both Russian companies."
-scope = "YANDEX LLC and МКПАО «ЯНДЕКС»"
+statement = "GLEIF lists YANDEX LLC with legal jurisdiction RU (registration 1027700229193)."
+scope = "YANDEX LLC"
 entity_id = "253400QS6NB20B1EVG74"
 source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
 source_type = "lei_registry"
@@ -136,27 +125,16 @@ as_of = 2026-10-02
 confidence = "high"
 
 [[facts]]
-field = "parent"
-value = "A parent with no LEI (GLEIF: NO_LEI)"
-statement = "GLEIF reports reporting exception NO_LEI for both the direct and ultimate parent of YANDEX LLC."
-scope = "YANDEX LLC"
-source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74/direct-parent-reporting-exception"
-source_type = "lei_registry"
-retrieved = 2026-12-01
-as_of = 2026-10-02
-confidence = "high"
-
-[[facts]]
 field = "ultimate_parent"
 value = "Yandex N.V. (now Nebius Group N.V.)"
-statement = "Yandex N.V.'s 6-K of 2024-07-15 announces the final closing of the sale of its Russia-based businesses, disposing of its remaining ~28% stake; 'All connections with Russia have now been severed.'"
+statement = "Yandex N.V.'s press release of 2024-05-17, filed on Form 6-K, says that at the first closing of the sale of its Russia-based businesses it 'has sold approximately 68% of the Target' and 'now holds a remaining minority interest of approximately 28%'."
 entity_id = "549300GGZHJ5Q1B18P93"
-valid_to = 2024-07-15
-note = "Former ultimate parent. It has had no interest since 2024-07-15. The buyer was 'Consortium.First', a closed-end fund managed by Solid Management; Yandex N.V.'s 6-K of 2024-02-05 said none of the consortium's members would have a controlling stake."
-source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000151384524000018/yndx-20240715xex99d1.htm"
+valid_to = 2024-05-17
+note = "Former ultimate parent: it gave up its majority at the first closing on 2024-05-17 and sold the remaining stake of about 28% at the second closing on 2024-07-15 (press release of that date, https://www.sec.gov/Archives/edgar/data/1513845/000151384524000018/yndx-20240715xex99d1.htm: 'All connections with Russia have now been severed'). The 2024-05-17 release names the buyer only as a purchaser consortium; Yandex N.V.'s release of 2024-02-05 (https://www.sec.gov/Archives/edgar/data/1513845/000151384524000002/yndx-20240205xex99d1.htm) names it as 'Consortium.First', a closed-end fund managed by 'Solid Management', says the company sold was IJSC 'Yandex', incorporated in Russia, and says no member of the consortium would have a controlling stake."
+source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000151384524000014/yndx-20240517xex99d1.htm"
 source_type = "official_filing"
-retrieved = 2026-12-01
-as_of = 2024-07-15
+retrieved = 2026-12-03
+as_of = 2024-05-17
 confidence = "high"
 
 [[facts]]
@@ -165,9 +143,49 @@ value = "549300GGZHJ5Q1B18P93"
 statement = "GLEIF lists LEI 549300GGZHJ5Q1B18P93 for Nebius Group N.V. (other name Yandex N.V.), jurisdiction NL, Amsterdam."
 scope = "Nebius Group N.V. (formerly Yandex N.V.), former ultimate parent"
 entity_id = "549300GGZHJ5Q1B18P93"
-valid_to = 2024-07-15
+valid_to = 2024-05-17
 source_url = "https://api.gleif.org/api/v1/lei-records/549300GGZHJ5Q1B18P93"
 source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-09-16
 confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "MKPAO Yandex's 2025 IFRS statements (Note 1) say the company was established in December 2023 under the law of the Russian Federation and is registered at Solnechny bulvar 3, Kaliningrad."
+scope = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+entity_id = "yandex-mkpao"
+note = "Kaliningrad is the registered address. The same note says the group works mainly in the Russian Federation."
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Air Smart Advertising Solutions FZ-LLC"
+statement = "The Yandex Advertising Network Terms of Offer published on yandex.com (published and effective 2024-11-28), whose Ad Code definition includes an SDK, give 'Yandex details' as Air Smart Advertising Solutions FZ-LLC, 4 Internet City Road, Al Sufouh 2, Dubai, United Arab Emirates."
+scope = "Yandex Advertising Network offer published on yandex.com (English law, arbitration in Dubai)"
+entity_id = "984500AFHF1P8NB0E045"
+note = "Neither offer says which partners must use which. No source found that names this company's parent."
+source_url = "https://yandex.com/legal/yan_service_offer_ae/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2024-11-28
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "AE"
+statement = "GLEIF lists Air Smart Advertising Solutions FZ-LLC (LEI 984500AFHF1P8NB0E045, status LAPSED) with jurisdiction AE, Dubai."
+scope = "Air Smart Advertising Solutions FZ-LLC"
+entity_id = "984500AFHF1P8NB0E045"
+lei_status = "lapsed"
+note = "The record was last updated 2023-11-02, so this is medium, not high."
+source_url = "https://api.gleif.org/api/v1/lei-records/984500AFHF1P8NB0E045"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2023-11-02
+confidence = "medium"
