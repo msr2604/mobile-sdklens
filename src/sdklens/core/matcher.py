@@ -15,7 +15,12 @@ from collections import defaultdict
 from collections.abc import Iterable, Sequence
 
 from sdklens.core.age import age_checks
-from sdklens.core.android import is_platform_version_file, package_evidence, unmatched_roots
+from sdklens.core.android import (
+    is_platform_version_file,
+    maven_version_files,
+    package_evidence,
+    unmatched_roots,
+)
 from sdklens.core.app import AppSignals
 from sdklens.core.confidence import STRONG_KINDS, make_finding, set_up_only
 from sdklens.core.data_reach import APP_LEVEL_NOTE, IOS_NOTE, data_reach, declared_reach
@@ -26,6 +31,7 @@ from sdklens.core.ios import (
     bundle_owner,
     foreign_frameworks,
     generic_names,
+    loose_class_match,
     objc_evidence,
     own_bundles,
     unmatched_bundles,
@@ -58,7 +64,11 @@ def signal_owner(index: SignalIndex, signal: Signal) -> str | None:
         return index.version_files.get(value)
     if kind is SignalKind.MAVEN_ARTIFACT:
         return index.packages.owner(MAVEN, value)
-    if kind in (SignalKind.MANIFEST_COMPONENT, SignalKind.META_DATA, SignalKind.MANIFEST_QUERY):
+    if kind is SignalKind.MANIFEST_QUERY:
+        # <queries> names another app (its package id) or a provider the app wants to see, not
+        # code in this app: only a name the registry lists as such, never a Java package prefix.
+        return index.manifest.get(value)
+    if kind in (SignalKind.MANIFEST_COMPONENT, SignalKind.META_DATA):
         if value in index.manifest:
             return index.manifest[value]
         if kind is SignalKind.META_DATA and value in index.setting_keys:
@@ -76,28 +86,40 @@ def _version(
     index: SignalIndex, evidence: Iterable[Signal], sdk: Sdk
 ) -> tuple[str | None, str | None]:
     """The version from the SDK's version files: files the registry names first, then files
-    named after its Maven artifacts. On iOS, from the Info.plist of the SDK's framework that
-    the registry lists first (its core framework)."""
+    named after its Maven artifacts, each in the registry's order. An SDK can span several
+    artifacts with their own version numbers; the one listed first is its core artifact, so
+    the version does not depend on the order the files were read in. On iOS, from the
+    Info.plist of the SDK's own framework that the registry lists first (its core framework)."""
     signals = list(evidence)
     files = [s for s in signals if s.kind is SignalKind.VERSION_FILE and s.detail]
-    files.sort(key=lambda s: s.value not in index.explicit_version_files)
     if files:
+        listed = (
+            *sdk.signals.android_version_files,
+            *maven_version_files(index.packages.names(sdk.id)),
+        )
+        rank = {name: i for i, name in reversed(list(enumerate(listed)))}
+        files.sort(key=lambda s: rank.get(s.value, len(rank)))
         return files[0].detail, files[0].location
     order = {name: i for i, name in enumerate(sdk.signals.ios_frameworks)}
-    stated = [s for s in signals if s.version]
-    stated.sort(key=lambda s: order.get(s.value, len(order)))
+    stated = [
+        s
+        for s in signals
+        if s.version and s.kind is SignalKind.FRAMEWORK_BUNDLE and s.value in order
+    ]
+    stated.sort(key=lambda s: order[s.value])
     if stated:
         return stated[0].version, f"{stated[0].location}/Info.plist"
     return None, None
 
 
 def _is_setting_key_only(index: SignalIndex, signal: Signal) -> bool:
-    """True when a signal points to an SDK only because it is one of the SDK's settings keys."""
+    """True when a signal is one of an SDK's settings keys and the registry does not list it
+    as a sign of the SDK. A key spelled under the SDK's package prefix (`io.sentry.auto-init`)
+    is still only a setting the app wrote."""
     return (
         signal.kind is SignalKind.META_DATA
         and signal.value in index.setting_keys
         and signal.value not in index.manifest
-        and index.by_prefix(signal.value) is None
     )
 
 
@@ -153,9 +175,15 @@ def match(
         ):
             # Only a common-word framework name the registry cannot confirm by bundle id.
             finding = dataclasses.replace(finding, confidence=Confidence.LOW)
+        strong = [s for s in signals if s.kind in STRONG_KINDS]
+        if strong and all(loose_class_match(s) for s in strong):
+            # Only class names under a short or word-like prefix: the app's own classes can
+            # start the same way (GADGETController, SentryModeView), in however many binaries.
+            finding = dataclasses.replace(finding, confidence=Confidence.LOW)
         findings.append(SdkFinding(finding, sdk, source))
 
-    found_ids = {f.sdk_id for f in findings}
+    # An age-signal API counts as used only on strong evidence (MEDIUM or HIGH), not on a hint.
+    found_ids = {f.sdk_id for f in findings if f.confidence in (Confidence.MEDIUM, Confidence.HIGH)}
     by_code = {f.sdk_id for f in findings if not f.set_up_only}
     ad_networks = tuple(
         AdNetworkClue(registry.sdk(sdk_id), tuple(skadnetwork[sdk_id]), sdk_id in by_code)
