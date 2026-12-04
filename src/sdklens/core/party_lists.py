@@ -1,7 +1,7 @@
 """US government lists that name companies (the Commerce Entity List, the FCC Covered List and
 OFAC's lists), applied to an SDK's ownership records.
 
-There is no name matching here, ever. The registry holds hand-reviewed links
+There is no name matching here, ever. The registry holds hand-written links
 (`PartyListLink`), each with its own sources and a statement of why a registry company (by its
 `entity_id`) is the party a list entry names. This module only looks up those links for the
 companies in an SDK's records.

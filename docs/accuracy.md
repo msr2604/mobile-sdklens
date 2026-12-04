@@ -298,17 +298,16 @@ SDKs.
 
 The two declared-but-not-found entries:
 
-- **glean, in one native app**: a corpus truth error. The F-Droid recipe deletes the Glean
-  module from `settings.gradle.kts` (the corpus notes say so) but the dependency line was not
-  flagged as removed. The APK has no Glean code.
-- **amplitude, in one React Native app**: a probable real miss, still open. F-Droid removes
-  Amplitude's native Android code, but `@amplitude/analytics-react-native` is a JavaScript
-  dependency, and the React Native bundle contains the string `api2.amplitude.com` twice. The registry already
-  lists `npm:@amplitude/analytics-react-native` and `npm:@amplitude/react-native` (both
-  checked on npm, published from Amplitude's repositories), but sdklens names npm packages in a
-  bundle only from module paths and error strings, which release bundles mostly drop. It does
-  not use network endpoints: the registry has no field for weak string signals, so an endpoint
-  family (`api2.amplitude.com` as LOW evidence) is future work.
+- **One native app**: a corpus truth error. The store's build recipe removes the SDK's module,
+  but our truth file still listed the dependency. The APK has none of the SDK's code.
+- **One React Native app**: a probable real miss, still open. The SDK is a JavaScript-only
+  dependency in that build. sdklens names npm packages in a bundle only from module paths and
+  error strings, which release bundles mostly drop, and the registry has no field for weak
+  string signals such as a vendor's network endpoint. Reading endpoints as low evidence is
+  future work.
+
+We do not describe the apps further: findings about a specific app go to its maintainers
+privately, not into this document.
 
 ### Framework package recovery (same corpus)
 
