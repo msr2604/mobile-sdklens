@@ -96,9 +96,9 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "Amplitude, Inc."
-statement = "GLEIF reports no parent for Amplitude, Inc., with reporting exception NATURAL_PERSONS for direct and ultimate parent."
+statement = "GLEIF names no parent for Amplitude, Inc.: the company reports the exception NATURAL_PERSONS for its direct and ultimate parent."
 entity_id = "984500EZ87C703978858"
-note = "GLEIF reports no consolidating parent entity for Amplitude, Inc."
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
 source_url = "https://api.gleif.org/api/v1/lei-records/984500EZ87C703978858/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01

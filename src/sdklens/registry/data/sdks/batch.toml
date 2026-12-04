@@ -21,3 +21,15 @@ source_url = "https://batch.com/service-agreement"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "FR"
+statement = "Batch's Service Agreement (updated June 2026) names IMEDIAPP, Société Anonyme, registered in the Trade Register of Paris under number 525 279 600, at 43 rue Beaubourg, 75003 Paris, France."
+scope = "IMEDIAPP SA"
+entity_id = "imediapp-sa"
+note = "The company's own statement in its agreement; the French company register was not checked."
+source_url = "https://batch.com/service-agreement"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+confidence = "medium"

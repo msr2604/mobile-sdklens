@@ -39,7 +39,7 @@ statement = "GLEIF lists LEI 254900KZ4D0BVC9CPW92 for ONFIDO LTD, jurisdiction G
 scope = "ONFIDO LTD"
 entity_id = "254900KZ4D0BVC9CPW92"
 lei_status = "issued"
-note = "GLEIF reports reporting exception NATURAL_PERSONS for both the direct and ultimate accounting-consolidation parent."
+note = "GLEIF reports reporting exception NATURAL_PERSONS for both the direct and ultimate accounting-consolidation parent. That is the company's own report to GLEIF and does not mean it has no parent company: see the Companies House fact below."
 source_url = "https://api.gleif.org/api/v1/lei-records/254900KZ4D0BVC9CPW92"
 source_type = "lei_registry"
 retrieved = 2026-12-02
@@ -57,4 +57,29 @@ source_url = "https://api.gleif.org/api/v1/lei-records/254900KZ4D0BVC9CPW92"
 source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-10-27
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Data Card International Limited"
+statement = "Companies House lists Data Card International Limited (no. 00987011, incorporated in England) as the active person with significant control of ONFIDO LTD, holding 75% or more of the shares and voting rights, notified on 30 March 2026."
+scope = "ONFIDO LTD"
+entity_id = "data-card-international-limited"
+control_type = "equity"
+valid_from = 2026-03-30
+note = "Nature of control: 'Ownership of shares – 75% or more'. The previous person with significant control, Onfido Holdings Limited (no. 13693711), was notified on 5 November 2021 and ceased on 30 March 2026. Data Card International Limited's own register entry names an individual, not a company, as its person with significant control; the group above it was not read in a filing."
+source_url = "https://find-and-update.company-information.service.gov.uk/company/07479524/persons-with-significant-control"
+source_type = "government"
+retrieved = 2026-12-03
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "Companies House lists DATA CARD INTERNATIONAL LIMITED (company number 00987011) as a private limited company incorporated on 14 August 1970, with its registered office at 9 Devonshire Square, London."
+scope = "Data Card International Limited"
+entity_id = "data-card-international-limited"
+source_url = "https://find-and-update.company-information.service.gov.uk/company/00987011"
+source_type = "government"
+retrieved = 2026-12-03
 confidence = "high"

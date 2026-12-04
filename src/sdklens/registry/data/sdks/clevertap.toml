@@ -27,12 +27,17 @@ lockfile_names = [
 # From 'Add CleverTap Credentials' in https://developer.clevertap.com/docs/ios-quickstart-guide.
 ios_plist_keys = ["CleverTapAccountID", "CleverTapToken"]
 
+# The vendor guide documents only the value 1 (use the Google Advertising ID). The SDK's
+# ManifestInfo.kt reads the flag as on only when the value is exactly "1"
+# (github.com/CleverTap/clevertap-android-sdk, read 2026-12-03), so 0 and a missing key
+# both mean off.
 [[settings]]
 name = "Use Google Advertising ID for user identity"
 platform = "android"
 where = "manifest meta-data in <application>"
 key = "CLEVERTAP_USE_GOOGLE_AD_ID"
-safe_value = "absent (not 1)"
+safe_value = "0"
+default_value = "0"
 doc_url = "https://developer.clevertap.com/docs/android-quickstart-guide"
 
 # Owner facts: one checkable statement each, with its source and the day it was read.

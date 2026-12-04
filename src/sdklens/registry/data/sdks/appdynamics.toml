@@ -25,6 +25,18 @@ retrieved = 2026-12-02
 confidence = "medium"
 
 [[facts]]
+field = "owner"
+value = "Cisco Systems, Inc."
+statement = "Cisco Systems, Inc.'s Form 10-K for the fiscal year ended July 25, 2026 describes 'Our observability solution, Splunk combined with AppDynamics' as one of its own offerings."
+entity_id = "549300LKFJ962MZ46593"
+note = "The filing names the AppDynamics product, not its mobile agent. The agent's Maven POM links the Cisco End User License Agreement as its licence (see the publisher fact)."
+source_url = "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/csco-20260725.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2026-07-25
+confidence = "medium"
+
+[[facts]]
 field = "parent"
 value = "Cisco Systems, Inc."
 statement = "Cisco's Exhibit 21.1 (subsidiaries as of July 25, 2026, FY2026 10-K) lists AppDynamics LLC (Delaware) as a subsidiary of Cisco Systems, Inc."

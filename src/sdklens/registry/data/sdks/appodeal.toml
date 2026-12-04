@@ -32,3 +32,16 @@ source_url = "https://appodeal.com/privacy-policy/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Appodeal's Terms of Use (last update August 20, 2024) call Appodeal, Inc. 'a Delaware corporation'."
+scope = "Appodeal, Inc. (Delaware)"
+entity_id = "appodeal-inc"
+note = "The company's own statement in its terms; the Delaware company register was not checked."
+source_url = "https://appodeal.com/terms-of-service/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2024-08-20
+confidence = "medium"

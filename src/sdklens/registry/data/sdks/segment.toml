@@ -83,9 +83,9 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "Twilio Inc."
-statement = "GLEIF reports no parent for Twilio Inc., with reporting exception NON_CONSOLIDATING for direct and ultimate parent."
+statement = "GLEIF names no parent for Twilio Inc.: the company reports the exception NON_CONSOLIDATING for its direct and ultimate parent."
 entity_id = "5493004W8TRGD63APX93"
-note = "GLEIF reports no parent that consolidates Twilio Inc."
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
 source_url = "https://api.gleif.org/api/v1/lei-records/5493004W8TRGD63APX93/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
