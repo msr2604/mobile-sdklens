@@ -14,12 +14,39 @@ lockfile_names = ["maven:ru.rustore.sdk:billingclient"]
 [[facts]]
 field = "owner"
 value = "ООО «Много приложений» (Mnogo Prilozheniy LLC)"
-statement = "The RuStore developer agreement (Соглашение RuStore о распространении программных продуктов) governs relations between ООО «Много приложений» (OGRN 1237700094752, 1-я Тверская-Ямская 21, Moscow), rights holder of the RuStore service, and the developer."
+statement = "The RuStore developer agreement (Соглашение RuStore о распространении программных продуктов, revision of 11 November 2026) governs relations between ООО «Много приложений» (OGRN 1237700094752, Russian Federation, 125047 Moscow, ул. 1-я Тверская-Ямская, д. 21), rights holder of the RuStore service, and the developer."
 entity_id = "mnogo-prilozheniy-llc"
-note = "JS/anti-bot page (curl got HTTP 429); read in a rendering browser. No version date shown. The English name is a transliteration. The agreement still names ООО «ВК» only as provider of the VK ID tool."
+note = "The page is built by script; read in a browser. The English name is a transliteration. The agreement names ООО «ВК» only as provider of the VK ID tool. RuStore's user terms (https://www.rustore.ru/help/legal/terms-of-use, revision of 11 November 2026) name the same company. VK's 'VK Ecosystem Services' page (https://vk.ru/vk_ecosystem_services, read 2026-12-03) still lists RuStore under VK LLC."
 source_url = "https://www.rustore.ru/help/legal/devs/developers-agreement"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
+as_of = 2026-11-11
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "The RuStore developer agreement (revision of 11 November 2026) gives ООО «Много приложений» the Russian state registration number OGRN 1237700094752 and places it in the Russian Federation."
+scope = "ООО «Много приложений» (Mnogo Prilozheniy LLC)"
+entity_id = "mnogo-prilozheniy-llc"
+note = "An OGRN is the number of a legal entity in the Russian state register. Not checked in the register itself."
+source_url = "https://www.rustore.ru/help/legal/devs/developers-agreement"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-11-11
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "The RuStore developer agreement (revision of 11 November 2026) gives ООО «Много приложений»'s address as Russian Federation, 125047 Moscow, ул. 1-я Тверская-Ямская, д. 21."
+scope = "ООО «Много приложений» (Mnogo Prilozheniy LLC)"
+entity_id = "mnogo-prilozheniy-llc"
+note = "An address in a contract, not a stated headquarters; it says nothing about control."
+source_url = "https://www.rustore.ru/help/legal/devs/developers-agreement"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-11-11
 confidence = "medium"
 
 [[facts]]
@@ -48,4 +75,17 @@ source_url = "https://vk.company/ru/press/releases/12359/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2026-07-16
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "MKPAO VK's 2025 IFRS statements say it was registered on 26 September 2023 as an international public joint-stock company under Russian law, at Oktyabrskaya ul. 12, Kaliningrad."
+scope = "МКПАО «ВК»"
+entity_id = "vk-mkpao"
+note = "About the former parent (see the parent fact). Copied from mytarget (read there 2026-12-01); not re-read for this file."
+source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
 confidence = "medium"
