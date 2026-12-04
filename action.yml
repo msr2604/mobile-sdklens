@@ -20,6 +20,13 @@ inputs:
       alone is `medium` at most, so `high` hides every SDK it finds.
     required: false
     default: low
+  config:
+    description: >-
+      A sdklens.toml config file to use, relative to the workspace. Empty (the default) reads
+      no config file: a sdklens.toml in the workspace is ignored, because on a pull request
+      the workspace holds the pull request's files.
+    required: false
+    default: ""
   fail-on:
     description: >-
       Fail the step when the SARIF has a result at this level or above. none (default) never
@@ -78,8 +85,19 @@ runs:
         SDKLENS_REPORTS: ${{ inputs.reports }}
         SDKLENS_MIN_CONFIDENCE: ${{ inputs.min-confidence }}
         SDKLENS_SARIF: ${{ inputs.sarif-file }}
+        SDKLENS_CONFIG: ${{ inputs.config }}
       run: |
+        # The workspace can hold a pull request's files, and a config file can swap the
+        # registry and point sdklens at other files. So a sdklens.toml found there is not
+        # read: only the file the workflow names, else an empty one (no settings).
+        config="$SDKLENS_CONFIG"
+        if [ -z "$config" ]; then
+          config="$RUNNER_TEMP/sdklens-no-config.toml"
+          rm -f "$config"
+          : > "$config"
+        fi
         "$RUNNER_TEMP/sdklens-venv/bin/sdklens" scan "$SDKLENS_PATH" \
+          --config "$config" \
           --format sarif \
           --reports "$SDKLENS_REPORTS" \
           --min-confidence "$SDKLENS_MIN_CONFIDENCE" \
@@ -100,7 +118,14 @@ runs:
         SDKLENS_FAIL_ON: ${{ inputs.fail-on }}
       run: |
         "$RUNNER_TEMP/sdklens-venv/bin/python" - <<'PY'
-        import json, os, sys
+        import json, os, re, sys
+
+        def command_text(text):
+            """Text that is safe after `::error::`. GitHub reads stdout a line at a time and
+            runs lines that are workflow commands, and decodes %0A-style escapes in them."""
+            text = " ".join(str(text).split())  # no line breaks of any kind
+            text = "".join(c for c in text if c.isprintable())
+            return re.sub(":(?=:)", ": ", text.replace("%", "%25"))
 
         rank = {"none": 0, "note": 1, "warning": 2, "error": 3}
         fail_on = os.environ["SDKLENS_FAIL_ON"].strip().lower() or "none"
@@ -117,7 +142,8 @@ runs:
         hits = [r for r in results if rank.get(r.get("level", "warning"), 2) >= rank[fail_on]]
         if hits:
             for r in hits:
+                text = f"{r.get('ruleId')}: {r.get('message', {}).get('text', '')}"
                 print(f"::{'warning' if r.get('level') == 'note' else 'error'}::"
-                      f"{r.get('ruleId')}: {r.get('message', {}).get('text', '')}")
+                      f"{command_text(text)}")
             sys.exit(f"sdklens: {len(hits)} result(s) at level {fail_on} or above")
         PY

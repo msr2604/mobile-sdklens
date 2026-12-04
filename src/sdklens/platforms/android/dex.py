@@ -30,6 +30,11 @@ ENDIAN_CONSTANT = 0x12345678
 MAX_TYPES = 1 << 16  # type indexes are 16-bit in DEX instructions
 MAX_DESCRIPTOR = 4096  # bytes; real descriptors are well under 300
 MAX_CONTAINER_ENTRIES = 256
+# Characters of all distinct package names in one file. Type names may share bytes (one long
+# string can be read as a thousand different names), so the names can add up to far more than
+# the file holds. A real DEX stays well under 1 MiB: tens of thousands of types share a few
+# thousand short package names.
+MAX_PACKAGE_CHARS = 4 << 20
 
 _ID_ITEM = 4
 _CLASS_DEF = 32
@@ -143,7 +148,8 @@ class _Totals:
         self.types = 0
         self.methods = 0
         self.defined: Counter[str] = Counter()
-        self.referenced: set[str] = set()
+        self.referenced: set[str] = set()  # every package named, defined or only used
+        self.package_chars = 0  # of the names in `referenced`
 
 
 def _read_one(data: bytes, pos: int, total: _Totals) -> tuple[int, bytes]:
@@ -194,7 +200,14 @@ def _read_one(data: bytes, pos: int, total: _Totals) -> tuple[int, bytes]:
         slash = raw.rfind(b"/")
         key = raw[:slash] if slash > 0 else raw  # b"Lcom/example" for b"Lcom/example/Foo;"
         if key not in seen:
-            seen[key] = _package(raw)
+            name = seen[key] = _package(raw)
+            if name is not None and name not in total.referenced:
+                total.referenced.add(name)
+                total.package_chars += len(name)
+                if total.package_chars > MAX_PACKAGE_CHARS:
+                    raise DexError(
+                        f"package names add up to more than {MAX_PACKAGE_CHARS >> 20} MiB"
+                    )
         type_package.append(seen[key])
 
     for i in range(class_defs):
@@ -206,7 +219,6 @@ def _read_one(data: bytes, pos: int, total: _Totals) -> tuple[int, bytes]:
             raise DexError(f"class definition {i} is not a class type")
         total.defined[package] += 1
 
-    total.referenced.update(p for p in seen.values() if p is not None)
     total.strings += strings
     total.types += types
     total.methods += methods
