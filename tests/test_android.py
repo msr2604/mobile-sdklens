@@ -140,6 +140,26 @@ def test_oversized_dex_is_skipped(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert "larger than" in app.unreadable[0]
 
 
+def test_package_names_are_capped_across_dex_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from sdklens.platforms.android import extract
+
+    monkeypatch.setattr(extract, "MAX_PACKAGE_CHARS", 30)
+    files = {
+        "classes.dex": dex(["com.example.app.Main"]),  # 15 characters
+        "classes2.dex": dex(["com.vendor.sdk.Push"]),  # 14 more: 29
+        "classes3.dex": dex(["com.other.Thing"]),  # over the cap: not read
+    }
+    path = apk(tmp_path / "app.apk", manifest_tree(), files)
+    app = EXTRACT.extract([path], InputKind.APK)
+    assert [p.name for p in app.packages] == ["com.example.app", "com.vendor.sdk"]
+    assert app.unreadable == (
+        "classes3.dex: the app's package names add up to more than 0 MiB; not read",
+    )
+    assert dict(app.stats)["dex_files"] == 2
+
+
 def test_base_and_split_apks(tmp_path: Path) -> None:
     base = apk(
         tmp_path / "base.apk",

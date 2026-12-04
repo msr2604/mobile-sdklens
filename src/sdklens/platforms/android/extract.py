@@ -48,6 +48,9 @@ PLATFORM = "android"
 
 MAX_DEX = 64 * 1024 * 1024  # real DEX files stay well under this (65,536 methods each)
 MAX_DEX_FILES = 256
+# Characters of all package names in the app, summed over its DEX files; each file is capped
+# on its own (dex.MAX_PACKAGE_CHARS). Large real apps stay under a few MiB.
+MAX_PACKAGE_CHARS = 16 << 20
 MAX_MANIFEST = 16 * 1024 * 1024
 MAX_VERSION_FILE = 4096  # version and .properties files are a few dozen bytes
 MAX_VERSION_FILES = 4096
@@ -81,6 +84,7 @@ class _Scan:
     unreadable: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     dex_files: int = 0
+    package_chars: int = 0  # of the names in `packages`
     version_files: int = 0
     native_libs: dict[str, list[str]] = field(default_factory=dict)  # name -> paths
     flutter: bool = False
@@ -237,6 +241,14 @@ def _dex(zf: zipfile.ZipFile, info: zipfile.ZipInfo, where: str, scan: _Scan) ->
         return
     finally:
         del data
+    new = sum(len(name) for name in summary.packages if name not in scan.packages)
+    if scan.package_chars + new > MAX_PACKAGE_CHARS:
+        scan.unreadable.append(
+            f"{where}: the app's package names add up to more than "
+            f"{MAX_PACKAGE_CHARS >> 20} MiB; not read"
+        )
+        return
+    scan.package_chars += new
     scan.dex_files += 1
     for name, count in summary.packages.items():
         package = scan.packages.setdefault(name, _Package())
