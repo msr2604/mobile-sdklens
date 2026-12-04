@@ -17,6 +17,9 @@ history of BytecodeVersion.h on the main branch):
   table (8 bytes each: offset, length; used when a small entry's length is 255), then the
   string storage.
 - A UTF-16 string's length counts 16-bit units; other strings are one byte per character.
+- Table entries may share storage: Hermes packs a string inside a longer one. So the strings
+  can add up to more bytes than the storage holds, and a crafted file can point every entry
+  at the whole storage. The reader therefore also caps the bytes of all strings together.
 
 Bytecode versions 97 and 98 shrank the function header, and version 99 changed the header's
 fields and padding; those, and any version not listed here, are refused as unsupported rather
@@ -35,6 +38,7 @@ FUNCTION_HEADER_SIZE = 16
 SUPPORTED_VERSIONS = frozenset({59, 62, 71, 74, 76, 83, 84, 85, 86, 87, 88, 89, 90, 96})
 MAX_STRING_TABLE = 64 << 20  # bytes from the start of the file to the end of string storage
 MAX_STRINGS = 4_000_000
+MAX_DECODED = 64 << 20  # bytes of all strings together; no real bundle comes near this
 
 _COUNTS = struct.Struct("<8I")  # fileLength ... stringStorageSize, at offset 32
 _OVERFLOW_LENGTH = 255
@@ -111,9 +115,10 @@ def _layout(header: bytes, file_size: int) -> _Layout:
     return layout
 
 
-def read_strings(f: IO[bytes], file_size: int) -> HermesStrings:
+def read_strings(f: IO[bytes], file_size: int, max_decoded: int = MAX_DECODED) -> HermesStrings:
     """The string table of the Hermes file `f` (positioned at its start). Reads only up to the
-    end of string storage, which comes before the code. Raises HermesError."""
+    end of string storage, which comes before the code. Raises HermesError, also when the
+    strings together are longer than `max_decoded` bytes."""
     header = f.read(HEADER_SIZE)
     layout = _layout(header, file_size)
     if layout.end > MAX_STRING_TABLE:
@@ -121,12 +126,14 @@ def read_strings(f: IO[bytes], file_size: int) -> HermesStrings:
     data = header + f.read(layout.end - HEADER_SIZE)
     if len(data) < layout.end:
         raise HermesError("the file is shorter than its string table")
-    return HermesStrings(int.from_bytes(header[8:12], "little"), _strings(data, layout))
+    strings = _strings(data, layout, max_decoded)
+    return HermesStrings(int.from_bytes(header[8:12], "little"), strings)
 
 
-def _strings(data: bytes, layout: _Layout) -> tuple[str, ...]:
+def _strings(data: bytes, layout: _Layout, max_decoded: int) -> tuple[str, ...]:
     storage = memoryview(data)[layout.storage : layout.end]
     out: list[str] = []
+    decoded = 0  # bytes of the strings so far; checked before each string is copied
     for (entry,) in struct.iter_unpack("<I", data[layout.small : layout.overflow]):
         utf16 = entry & 1
         offset = (entry >> 1) & 0x7FFFFF
@@ -138,6 +145,12 @@ def _strings(data: bytes, layout: _Layout) -> tuple[str, ...]:
         size = length * 2 if utf16 else length
         if offset + size > layout.storage_size:
             raise HermesError("a string runs past the string storage")
+        decoded += size
+        if decoded > max_decoded:
+            raise HermesError(
+                f"the strings add up to more than {max_decoded >> 20} MiB, more than the "
+                "string table can hold; not read"
+            )
         raw = bytes(storage[offset : offset + size])
         out.append(raw.decode("utf-16-le", errors="replace") if utf16 else raw.decode("latin-1"))
     return tuple(out)
