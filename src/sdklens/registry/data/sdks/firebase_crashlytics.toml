@@ -261,3 +261,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-09-17
 confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Alphabet Inc.'s headquarters in Mountain View, US."
+scope = "Alphabet Inc."
+entity_id = "5493006MHB84DD0ZWV18"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-09-17
+confidence = "high"

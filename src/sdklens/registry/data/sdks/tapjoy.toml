@@ -66,6 +66,17 @@ confidence = "high"
 [[facts]]
 field = "country_incorporation"
 value = "US"
+statement = "Unity's Monetization Services Terms state Unity Technologies SF is organized under the laws of California, USA."
+scope = "Unity Technologies SF (California)"
+entity_id = "unity-technologies-sf"
+source_url = "https://unity.com/legal/monetization-services-terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
 statement = "Unity Software Inc. is registered in jurisdiction US-DE per its GLEIF record."
 scope = "Unity Software Inc."
 entity_id = "549300D1ESJMGNQNG432"
