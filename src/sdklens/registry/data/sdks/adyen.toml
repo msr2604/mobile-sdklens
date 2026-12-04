@@ -20,11 +20,13 @@ lockfile_names = [
 [[facts]]
 field = "owner"
 value = "Adyen N.V."
-statement = "Adyen's Terms and Conditions define Adyen as Adyen N.V., registered with the Dutch Chamber of Commerce under number 34259528, seated in Amsterdam."
+statement = "Adyen's Terms and Conditions for agreements entered into on or after 1 November 2023 define Adyen as Adyen N.V., registered with the Dutch Chamber of Commerce under number 34259528, with its seat in Amsterdam, 'and/or where relevant, one or more of its local affiliates'."
 entity_id = "724500973ODKK3IFQ447"
-source_url = "https://www.adyen.com/legal/terms-and-conditions"
+note = "The terms do not name the local affiliates. The earlier terms (agreements before 1 November 2023, https://www.adyen.com/legal/terms-and-conditions) name Adyen N.V. the same way."
+source_url = "https://www.adyen.com/legal/adyen-terms-and-conditions"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
+as_of = 2023-11-01
 confidence = "medium"
 
 [[facts]]

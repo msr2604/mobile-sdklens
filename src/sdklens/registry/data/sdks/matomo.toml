@@ -49,19 +49,8 @@ statement = "GLEIF lists LEI 213800XNVEM3HLMNDX92 for INNOCRAFT LIMITED, jurisdi
 scope = "InnoCraft Limited"
 entity_id = "213800XNVEM3HLMNDX92"
 lei_status = "issued"
+note = "GLEIF reports reporting exception NO_LEI for the direct and ultimate parent of INNOCRAFT LIMITED (read 2026-12-01): a parent exists but has no LEI, so GLEIF does not name it, and no parent fact is recorded. The NZ Companies Office register (company 6768014) could not be read on 2026-12-02 (site down for maintenance). matomo.org cites NZBN 6106769, GLEIF registration number 6768014: both identify InnoCraft Limited."
 source_url = "https://api.gleif.org/api/v1/lei-records/213800XNVEM3HLMNDX92"
-source_type = "lei_registry"
-retrieved = 2026-12-01
-as_of = 2026-02-24
-confidence = "high"
-
-[[facts]]
-field = "ultimate_parent"
-value = "A parent with no LEI (not named by GLEIF)"
-statement = "GLEIF reports reporting exception NO_LEI for the direct and ultimate parent of INNOCRAFT LIMITED: the reported parent has no LEI, so GLEIF does not name it."
-scope = "InnoCraft Limited"
-note = "NO_LEI means a parent exists without an LEI; it does not mean there is no parent. The NZ Companies Office register (company 6768014) could not be read on 2026-12-02 (site down for maintenance). matomo.org cites NZBN 6106769, GLEIF registration number 6768014: both identify InnoCraft Limited."
-source_url = "https://api.gleif.org/api/v1/lei-records/213800XNVEM3HLMNDX92/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-02-24

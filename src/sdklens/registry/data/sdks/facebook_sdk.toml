@@ -121,9 +121,9 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "Meta Platforms, Inc."
-statement = "GLEIF reports no parent for META PLATFORMS, INC., with reporting exception NO_KNOWN_PERSON for direct and ultimate parent."
+statement = "GLEIF names no parent for META PLATFORMS, INC.: the company reports the exception NO_KNOWN_PERSON for its direct and ultimate parent."
 entity_id = "BQ4BKCS1HXDV9HN80Z93"
-note = "GLEIF reports no parent above Meta Platforms, Inc."
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
 source_url = "https://api.gleif.org/api/v1/lei-records/BQ4BKCS1HXDV9HN80Z93/direct-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01

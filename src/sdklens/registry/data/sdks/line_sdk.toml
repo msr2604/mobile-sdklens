@@ -49,12 +49,12 @@ statement = "GLEIF lists LEI 52990078MD2OL792YM35 for ＬＩＮＥヤフー株�
 scope = "LY Corporation"
 entity_id = "52990078MD2OL792YM35"
 lei_status = "lapsed"
-note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent). Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2019-12-10 and it was last updated on 2026-06-06."
 source_url = "https://api.gleif.org/api/v1/lei-records/52990078MD2OL792YM35"
 source_type = "lei_registry"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-06-06
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
@@ -63,11 +63,12 @@ statement = "LY Corporation is registered in jurisdiction JP per its GLEIF recor
 scope = "LY Corporation"
 entity_id = "52990078MD2OL792YM35"
 lei_status = "lapsed"
+note = "Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2019-12-10 and it was last updated on 2026-06-06."
 source_url = "https://api.gleif.org/api/v1/lei-records/52990078MD2OL792YM35"
 source_type = "lei_registry"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-06-06
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_hq"
@@ -76,8 +77,9 @@ statement = "GLEIF lists LY Corporation's headquarters address in 東京都, JP.
 scope = "LY Corporation"
 entity_id = "52990078MD2OL792YM35"
 lei_status = "lapsed"
+note = "Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2019-12-10 and it was last updated on 2026-06-06."
 source_url = "https://api.gleif.org/api/v1/lei-records/52990078MD2OL792YM35"
 source_type = "lei_registry"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-06-06
-confidence = "high"
+confidence = "medium"

@@ -84,9 +84,9 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "AppLovin Corporation"
-statement = "GLEIF reports no parent for APPLOVIN CORPORATION, with reporting exception NON_CONSOLIDATING for direct and ultimate parent."
+statement = "GLEIF names no parent for APPLOVIN CORPORATION: the company reports the exception NON_CONSOLIDATING for its direct and ultimate parent."
 entity_id = "549300LLVXMUAOL3SQ07"
-note = "GLEIF reports no company that consolidates AppLovin Corporation."
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300LLVXMUAOL3SQ07/direct-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
