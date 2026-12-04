@@ -73,11 +73,10 @@ field = "ownership_percent"
 value = "86.2% of aggregate voting power"
 statement = "Agora's 2025 Form 20-F says that as of March 31, 2026 its chief executive officer (Mr. Zhao) beneficially owned all Class B shares, about 27.0% of share capital and 86.2% of aggregate voting power."
 scope = "Chief executive officer (Mr. Zhao), in Agora, Inc."
-note = "Figure is as of March 31, 2026 per the filing; as_of set to the report period end."
 source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-20251231.htm"
 source_type = "official_filing"
 retrieved = 2026-12-02
-as_of = 2025-12-31
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
