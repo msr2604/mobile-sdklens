@@ -4,6 +4,9 @@ category = "other"
 platforms = ["android", "ios"]
 
 # Signals checked 2026-12-02 against: com.google.android.gms:play-services-maps 20.1.0 (Google Maven); pod GoogleMaps 10.15.0
+# npm:react-native-maps is not listed: on iOS that package uses Apple Maps unless the app
+# turns the Google provider on (its installation guide, read 2026-12-03), so the package
+# name alone does not show the Google Maps SDK.
 [signals]
 android_packages = ["com.google.android.gms.maps"]
 ios_frameworks = ["GoogleMaps"]
@@ -11,7 +14,6 @@ lockfile_names = [
     "maven:com.google.android.gms:play-services-maps",
     "pod:GoogleMaps",
     "pub:google_maps_flutter",
-    "npm:react-native-maps",
 ]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.
