@@ -62,6 +62,23 @@ _ID = re.compile(r"^[a-z0-9][a-z0-9_]*$")
 _COUNTRY_CODE = re.compile(r"^[A-Z]{2}$")
 _LEI = re.compile(r"^[0-9A-Z]{18}[0-9]{2}$")
 _ENTITY_SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+GLEIF_HOST = "api.gleif.org"  # where every lei_registry fact must be read from
+# The source types a high-confidence fact may rest on: a regulator, registry or government
+# record. A vendor's own page is medium at most; news and "other" sources are low.
+HIGH_SOURCES = frozenset(
+    {SourceType.OFFICIAL_FILING.value, SourceType.LEI_REGISTRY.value, SourceType.GOVERNMENT.value}
+)
+LOW_ONLY_SOURCES = frozenset({SourceType.NEWS.value, SourceType.OTHER.value})
+CHAIN_FIELDS = frozenset(
+    {FactField.OWNER.value, FactField.PARENT.value, FactField.ULTIMATE_PARENT.value}
+)
+
+
+def lei_checksum_ok(lei: str) -> bool:
+    """ISO 17442: the 20 characters, letters read as 10 to 35, leave remainder 1 mod 97."""
+    return int("".join(str(int(c, 36)) for c in lei)) % 97 == 1
+
+
 _VERSION = re.compile(r"^\d{4}\.\d{1,2}\.\d+$")
 _BUNDLE_ID = re.compile(r"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+\.?$")
 _MAVEN_PART = re.compile(r"^[A-Za-z0-9_.-]+$")
@@ -420,6 +437,43 @@ def _provenance_keys(
         out.error(file, f"{where}: 'reviewed' and 'reviewed_by' go together")
 
 
+def _source_rules(
+    file: str,
+    where: str,
+    fact: dict[str, Any],
+    field: str | None,
+    value: str | None,
+    out: _Collector,
+) -> None:
+    """Rules that tie a fact's confidence to its kind of source, and LEI check digits. They
+    cannot show that a source supports a fact (a person must read it); they stop the cheap
+    mistakes: a blog cited as high confidence, an LEI record read from somewhere else, a
+    mistyped LEI."""
+    source, confidence = fact.get("source_type"), fact.get("confidence")
+    if confidence == FactConfidence.HIGH and source not in HIGH_SOURCES and source is not None:
+        out.error(
+            file,
+            f"{where}: confidence 'high' needs a source_type of {sorted(HIGH_SOURCES)}, not "
+            f"{source!r}",
+        )
+    if source in LOW_ONLY_SOURCES and confidence not in (None, FactConfidence.LOW):
+        out.error(file, f"{where}: a {source!r} source can only give confidence 'low'")
+    url = fact.get("source_url")
+    if (
+        source == SourceType.LEI_REGISTRY
+        and isinstance(url, str)
+        and urlparse(url).hostname != GLEIF_HOST
+    ):
+        out.error(
+            file,
+            f"{where}: a lei_registry fact must cite the GLEIF record (https://{GLEIF_HOST}/...)",
+        )
+    for key, text in (("value", value if field == FactField.LEI else None),
+                      ("entity_id", fact.get("entity_id"))):  # fmt: skip
+        if isinstance(text, str) and _LEI.match(text) and not lei_checksum_ok(text):
+            out.error(file, f"{where}: {key} {text!r} is not a valid LEI (check digits fail)")
+
+
 def _lockfile_name(name: str) -> str | None:
     """Why no lockfile index can match `name`, or None if it is well formed."""
     ecosystem, sep, rest = name.partition(":")
@@ -528,6 +582,13 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
             total += len(values)
         if total == 0:
             out.error(file, "[signals] is empty: an SDK needs at least one detection signal")
+        for package in _strings(signals.get("android_packages")):
+            if "." not in package.strip("."):
+                out.error(
+                    file,
+                    f"signals.android_packages entry {package!r} is a single segment and would "
+                    "match unrelated code; use the SDK's own package (com.vendor.sdk)",
+                )
         for name in _strings(signals.get("lockfile_names")):
             problem = _lockfile_name(name)
             if problem is not None:
@@ -595,6 +656,7 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
         out.choice(file, where, fact, "confidence", {c.value for c in FactConfidence})
         out.retrieved(file, where, fact)
         _optional_fact_keys(file, where, fact, field, fact_ids, out)
+        _source_rules(file, where, fact, field, value, out)
         if field in (FactField.OWNER, FactField.PUBLISHER):
             has_owner = True
         if (
@@ -757,6 +819,52 @@ def _scheme_overlaps(
                     owners = claims.setdefault(key, [])
                     if (sdk_b, file_b) not in owners:
                         owners.append((sdk_b, file_b))
+
+
+def _counting(fact: dict[str, Any]) -> bool:
+    """As sdklens.core.ownership.counts: current, not low confidence, not news."""
+    return (
+        "valid_to" not in fact
+        and fact.get("confidence") != FactConfidence.LOW
+        and fact.get("source_type") != SourceType.NEWS
+    )
+
+
+def _entity_countries(sdks: dict[str, tuple[str, dict[str, Any]]], out: _Collector) -> None:
+    """One company, one answer: a company (by entity_id) that is owner, parent or ultimate
+    parent in several SDK files must have the same counting country facts in each. Otherwise
+    two SDKs of one company get different statuses."""
+    country_fields = {f.value for f in COUNTRY_FIELDS}
+    seen: dict[str, dict[str, set[tuple[str, str]]]] = {}  # entity -> file -> {(field, code)}
+    for _, (file, data) in sdks.items():
+        facts = [f for f in data.get("facts") or [] if isinstance(f, dict)]
+        for fact in facts:
+            entity = fact.get("entity_id")
+            if isinstance(entity, str) and fact.get("field") in CHAIN_FIELDS and _counting(fact):
+                seen.setdefault(entity, {}).setdefault(file, set())
+        for fact in facts:
+            entity, field, value = fact.get("entity_id"), fact.get("field"), fact.get("value")
+            if (
+                isinstance(entity, str)
+                and file in seen.get(entity, {})
+                and field in country_fields
+                and isinstance(value, str)
+                and _counting(fact)
+            ):
+                seen[entity][file].add((str(field), value))
+    for entity, files in sorted(seen.items()):
+        if len({frozenset(v) for v in files.values()}) < 2:
+            continue
+        parts = []
+        for file, pairs in sorted(files.items()):
+            shown = ", ".join(f"{f.removeprefix('country_')} {c}" for f, c in sorted(pairs))
+            parts.append(f"{Path(file).stem}: {shown or 'none'}")
+        out.error(
+            ", ".join(sorted(files)),
+            f"company {entity!r} has different country facts in different SDK files "
+            f"({'; '.join(parts)}); give every file the same country_incorporation and "
+            "country_hq facts for it, each with entity_id",
+        )
 
 
 def _entity_ids(sdks: dict[str, tuple[str, dict[str, Any]]]) -> set[str]:
@@ -1038,5 +1146,6 @@ def validate(root: Path, today: date | None = None) -> ValidationResult:
             seen[sdk_id] = path.name
             parsed[sdk_id] = (f"{SDKS_DIR}/{path.name}", data)
     _cross_sdk(parsed, allow, out)
+    _entity_countries(parsed, out)
     _party_lists(root, _entity_ids(parsed), out)
     return ValidationResult(tuple(out.issues))
