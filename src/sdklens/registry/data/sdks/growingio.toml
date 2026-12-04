@@ -96,13 +96,14 @@ confidence = "low"
 [[facts]]
 field = "country_hq"
 value = "CN"
-statement = "The GrowingIO privacy policy gives a contact address in Yuhang District, Hangzhou, Zhejiang (浙江省杭州市余杭区良睦路1399号)."
-scope = "Privacy contact address of the GrowingIO policy (StartDT's Hangzhou office)"
-entity_id = "startdt-hangzhou"
-note = "The policy's contact e-mail is legal@startdt.com and the address matches 杭州比智科技有限公司 (StartDT); it is not 北京易数's registered address. A contact address, not a stated headquarters."
+statement = "The GrowingIO privacy policy (updated and effective 2024-11-14) is issued by 北京易数科技有限公司 and gives its mailing address in Yuhang District, Hangzhou, Zhejiang (浙江省杭州市余杭区良睦路1399号梦想小镇互联网村15幢)."
+scope = "北京易数科技有限公司"
+entity_id = "growingio-beijing"
+note = "A contact address, not a stated headquarters or registered office. The policy's contact e-mail is legal@startdt.com."
 source_url = "https://accounts.growingio.com/user-privacy"
 source_type = "vendor_site"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
+as_of = 2024-11-14
 confidence = "medium"
 
 [[facts]]

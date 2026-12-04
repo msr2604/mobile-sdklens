@@ -33,3 +33,16 @@ source_url = "https://doc.chuanglan.com/docs/HT606M7VPC0IXQVF"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The Shanyan SDK privacy policy (effective 2025-12-11) gives the contact address 上海市松江区广富林东路199号4号楼9-12楼 and says the company is located in Songjiang District, Shanghai."
+scope = "上海璟梦信息科技有限公司"
+entity_id = "shanghai-jingmeng-information-technology-co-ltd"
+note = "A contact address and a stated location, not a registered office."
+source_url = "https://doc.chuanglan.com/docs/G3B3HGNOJKODLXKU"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2025-12-11
+confidence = "medium"

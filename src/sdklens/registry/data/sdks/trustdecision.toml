@@ -1,5 +1,5 @@
 id = "trustdecision"
-name = "TrustDecision TrustDevice / mobrisk SDK (Tongdun international brand)"
+name = "TrustDecision TrustDevice / mobrisk SDK"
 category = "other"
 platforms = ["android"]
 
