@@ -8,7 +8,20 @@ platforms = ["android", "ios"]
 android_packages = ["com.tencent.android.tpush", "com.tencent.android.tpns", "com.tencent.tpns"]
 android_manifest = ["com.tencent.android.tpush.XGPushProvider"]
 android_native_libs = ["libxgVipSecurity.so"]
-lockfile_names = ["maven:com.tencent.tpns:tpns", "pod:TPNS-iOS"]
+# The Maven Central group com.tencent.tpns lists only TPNS and its add-ons (in-app messages and
+# one push-channel artifact per phone maker); each is named so its version file still matches.
+lockfile_names = [
+    "maven:com.tencent.tpns:tpns",
+    "maven:com.tencent.tpns:tpns-inmsg",
+    "maven:com.tencent.tpns:fcm",
+    "maven:com.tencent.tpns:honor",
+    "maven:com.tencent.tpns:huawei",
+    "maven:com.tencent.tpns:meizu",
+    "maven:com.tencent.tpns:oppo",
+    "maven:com.tencent.tpns:vivo",
+    "maven:com.tencent.tpns:xiaomi",
+    "pod:TPNS-iOS",
+]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
