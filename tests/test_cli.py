@@ -452,3 +452,36 @@ def test_action_check_step_escapes_workflow_commands(tmp_path: Path) -> None:
     ]
     # Each line is one command: nothing after the first `::name::` can start another.
     assert all("::" not in line[len("::warning::") :] for line in out[1:])
+
+
+def test_action_check_step_shows_the_coverage_note_but_never_counts_it(tmp_path: Path) -> None:
+    text = ACTION.read_text(encoding="utf-8")
+    lines = text.split("<<'PY'\n", 1)[1].split("\n        PY\n", 1)[0].splitlines()
+    script = "\n".join(line.removeprefix("        ") for line in lines)
+    coverage = {
+        "ruleId": "sdklens/scan/coverage",
+        "level": "note",
+        "message": {"text": "This scan is incomplete. 1 part could not be read."},
+        "properties": {"incomplete": True},
+    }
+    (tmp_path / "out.sarif").write_text(json.dumps({"runs": [{"results": [coverage]}]}))
+
+    def run(**extra: str) -> subprocess.CompletedProcess[str]:
+        env = {
+            "SDKLENS_SARIF": str(tmp_path / "out.sarif"),
+            "SDKLENS_FAIL_ON": "note",
+            "GITHUB_OUTPUT": str(tmp_path / "github_output"),
+            "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
+            **extra,
+        }
+        cmd = [sys.executable, "-I", "-c", script]
+        return subprocess.run(cmd, capture_output=True, text=True, check=False, env=env)
+
+    done = run()
+    assert done.returncode == 0, done.stderr  # `fail-on: note` does not trip on it
+    assert done.stdout.splitlines() == [
+        "sdklens: 0 result(s)",
+        "::notice::This scan is incomplete. 1 part could not be read.",
+    ]
+    assert "This scan is incomplete." in (tmp_path / "summary.md").read_text()
+    assert run(SDKLENS_FAIL_ON_INCOMPLETE="true").returncode == 1

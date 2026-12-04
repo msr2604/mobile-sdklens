@@ -30,9 +30,16 @@ inputs:
   fail-on:
     description: >-
       Fail the step when the SARIF has a result at this level or above. none (default) never
-      fails; warning fails on warnings; note fails on any result.
+      fails; warning fails on warnings; note fails on any result. The scan's coverage note
+      (what it could not read or did not show) never counts here.
     required: false
     default: none
+  fail-on-incomplete:
+    description: >-
+      Fail the step when the scan is incomplete: a part of the app could not be read (for
+      example a binary encrypted by the App Store, or a missing split).
+    required: false
+    default: "false"
   upload:
     description: Upload the SARIF to GitHub code scanning (needs `security-events write` permission).
     required: false
@@ -116,6 +123,7 @@ runs:
       env:
         SDKLENS_SARIF: ${{ inputs.sarif-file }}
         SDKLENS_FAIL_ON: ${{ inputs.fail-on }}
+        SDKLENS_FAIL_ON_INCOMPLETE: ${{ inputs.fail-on-incomplete }}
       run: |
         "$RUNNER_TEMP/sdklens-venv/bin/python" - <<'PY'
         import json, os, re, sys
@@ -133,10 +141,32 @@ runs:
             sys.exit(f"fail-on must be none, note or warning, not {fail_on!r}")
         with open(os.environ["SDKLENS_SARIF"], encoding="utf-8") as f:
             sarif = json.load(f)
-        results = [r for run in sarif.get("runs", []) for r in run.get("results", [])]
+        every = [r for run in sarif.get("runs", []) for r in run.get("results", [])]
+        # The coverage note says what the scan could not read or did not show. It is not a
+        # finding about an SDK, so it is shown but never counted or failed on by `fail-on`.
+        coverage = [r for r in every if r.get("ruleId") == "sdklens/scan/coverage"]
+        results = [r for r in every if r not in coverage]
+        incomplete = any(r.get("properties", {}).get("incomplete") for r in coverage)
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
             out.write(f"results={len(results)}\n")
         print(f"sdklens: {len(results)} result(s)")
+        summary = [f"### sdklens: {len(results)} result(s)", ""]
+        for r in coverage:
+            text = r.get("message", {}).get("text", "")
+            print(f"::notice::{command_text(text)}")
+            summary += [f"> {' '.join(str(text).split())}", ""]
+        if not coverage:
+            summary += [
+                "> Few or no results do not show that an app has no third-party SDKs: SDKs "
+                "that are not in the sdklens registry are not reported.",
+                "",
+            ]
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                out.write("\n".join(summary) + "\n")
+        wants = os.environ.get("SDKLENS_FAIL_ON_INCOMPLETE", "").strip().lower()
+        if incomplete and wants == "true":
+            sys.exit("sdklens: the scan is incomplete (fail-on-incomplete is true)")
         if fail_on == "none":
             sys.exit(0)
         hits = [r for r in results if rank.get(r.get("level", "warning"), 2) >= rank[fail_on]]
