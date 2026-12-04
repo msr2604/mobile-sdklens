@@ -61,25 +61,39 @@ confidence = "high"
 [[facts]]
 field = "country_incorporation"
 value = "KY"
-statement = "Alibaba's FY2026 Form 20-F states 'Alibaba Group Holding Limited is a Cayman Islands holding company' that, like other foreign-incorporated holding structures in China, uses VIEs for businesses where foreign investment is restricted."
+statement = "The cover page of Alibaba's FY2026 Form 20-F gives the Cayman Islands as the jurisdiction of incorporation, and the filing says 'Alibaba Group Holding Limited is a Cayman Islands holding company'."
 scope = "Alibaba Group Holding Limited"
 entity_id = "5493001NTNQJDH60PM02"
 source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
 field = "country_hq"
 value = "HK"
-statement = "GLEIF lists Alibaba Group Holding Limited's headquarters at Times Square, Causeway Bay, Hong Kong."
+statement = "The cover page of Alibaba's FY2026 Form 20-F gives the address of principal executive offices as 26/F Tower One, Times Square, 1 Matheson Street, Causeway Bay, Hong Kong."
 scope = "Alibaba Group Holding Limited"
 entity_id = "5493001NTNQJDH60PM02"
-source_url = "https://api.gleif.org/api/v1/lei-records/5493001NTNQJDH60PM02"
-source_type = "lei_registry"
-retrieved = 2026-12-01
-as_of = 2026-04-28
+note = "GLEIF's record (LEI 5493001NTNQJDH60PM02, updated 2026-04-28) gives the same headquarters address. The filing also names offices in Hangzhou (the next fact). The company states more than one office; this is not a disagreement between sources."
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2026-03-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Alibaba's FY2026 Form 20-F says 'The principal executive offices of major businesses within Alibaba Group are located at' 960-1 West Wen Yi Road, Yu Hang District, Hangzhou, People's Republic of China."
+scope = "Alibaba Group Holding Limited"
+entity_id = "5493001NTNQJDH60PM02"
+note = "The cover page of the same filing gives the registrant's principal executive offices in Hong Kong (the fact above). The company states more than one office; this is not a disagreement between sources."
+source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2026-03-31
 confidence = "high"
 
 [[facts]]
