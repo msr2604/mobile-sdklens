@@ -136,6 +136,27 @@ def test_a_vendors_own_bundles_are_one_source() -> None:
     assert confidence_of(evidence, {"OneSignalCore"}.__contains__) is Confidence.HIGH
 
 
+def test_the_app_and_its_extensions_are_one_source() -> None:
+    # The same code compiled into the app and its widget is one piece of evidence, not two.
+    both = [sig(K.OBJC_CLASS, "FBSDK", "MyApp, PlugIns/Widget.appex/Widget")]
+    assert sources_of(both) == ("ios:binary:MyApp",)
+    assert confidence_of(both) is Confidence.MEDIUM
+    apart = [
+        sig(K.OBJC_CLASS, "FBSDK", "PlugIns/Widget.appex/Widget"),
+        sig(K.SWIFT_MODULE, "FBSDKCoreKit", "PlugIns/Share.appex/Share"),
+    ]
+    assert sources_of(apart) == ("ios:binary:PlugIns/Share.appex/Share",)
+    # Two copies of one framework (the app's and an extension's) are one origin as well.
+    copies = [
+        sig(K.FRAMEWORK_BUNDLE, "Sentry", "Frameworks/Sentry.framework"),
+        sig(K.FRAMEWORK_BUNDLE, "Sentry", "PlugIns/Widget.appex/Frameworks/Sentry.framework"),
+        sig(K.OBJC_CLASS, "Sentry", "PlugIns/Widget.appex/Frameworks/Sentry.framework/Sentry"),
+    ]
+    assert sources_of(copies) == ("ios:Sentry",)
+    # A framework, a resource bundle or the source is still apart from the app's binaries.
+    assert confidence_of([*both, sig(K.LOCKFILE, "pod:FBSDKCoreKit")]) is Confidence.HIGH
+
+
 def test_weak_signals_have_no_source() -> None:
     assert sources_of([sig(K.STRING), sig(K.MANIFEST_QUERY), sig(K.ENTITLEMENT)]) == ()
     assert confidence_of([sig(K.CLASS_PREFIX), sig(K.MANIFEST_QUERY)]) is Confidence.MEDIUM
