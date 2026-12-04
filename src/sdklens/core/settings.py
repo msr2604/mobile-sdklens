@@ -12,8 +12,9 @@ name, key or doc URL names children, COPPA, an age restriction or under-age user
 How a manifest setting is read follows Android. An SDK gets the app's settings from
 ApplicationInfo.metaData, which holds the <meta-data> entries directly under <application>
 (entries inside an activity or service belong to that component), so the platform module
-passes only those. Android stores them in one Bundle by name, so when a key is there twice
-the last entry counts. The Bundle keeps each value's type, and SDKs ask for a boolean: a
+passes only those, in the order Android reads them (the base APK, then split APKs by split
+name). Android stores them in one Bundle by name, so when a key is there twice the last
+entry counts. The Bundle keeps each value's type, and SDKs ask for a boolean: a
 boolean setting is at the documented value only when the manifest value is that boolean, not
 the text "TRUE" or the number 1. The platform module sees the types, so it hands over a
 boolean as "true" or "false" and text that only reads like one in another form

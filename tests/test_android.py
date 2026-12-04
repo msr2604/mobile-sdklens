@@ -311,12 +311,18 @@ def test_application_meta_data_keeps_order_duplicates_and_types(tmp_path: Path) 
     assert {m.location for m in app.meta_data} == {"AndroidManifest.xml <application>"}
 
 
-def test_settings_come_from_the_base_apk(tmp_path: Path) -> None:
-    base = apk(tmp_path / "base.apk", manifest_tree(app_meta={"flag": False}))
-    split = apk(tmp_path / "split.apk", manifest_tree(split="config.en", app_meta={"flag": True}))
-    app = EXTRACT.extract([split, base], InputKind.APK_SET)
+def test_application_meta_data_is_in_the_order_android_reads_it(tmp_path: Path) -> None:
+    # The base APK first, then split APKs by split name, whatever order the files come in.
+    def one(name: str, split: str | None, value: bool) -> Path:
+        return apk(tmp_path / name, manifest_tree(split=split, app_meta={"flag": value}))
+
+    paths = [one("z.apk", "feature.b", True), one("base.apk", None, False)]
+    paths.append(one("a.apk", "feature.a", False))
+    app = EXTRACT.extract(paths, InputKind.APK_SET)
     assert [(m.value, m.location) for m in app.meta_data] == [
-        ("false", "base.apk!AndroidManifest.xml <application>")
+        ("false", "base.apk!AndroidManifest.xml <application>"),
+        ("false", "a.apk!AndroidManifest.xml <application>"),
+        ("true", "z.apk!AndroidManifest.xml <application>"),
     ]
 
 
@@ -383,6 +389,19 @@ def test_archives_inside_the_app_are_listed_as_not_read(tmp_path: Path) -> None:
         "assets/sdk.jar, res/raw/plugin.apk: archives inside the app (.jar, .apk) can hold "
         "code that the app loads at run time. They were not read.",
     )
+
+
+def test_app_bundle_code_outside_the_dex_folder(tmp_path: Path) -> None:
+    files = {
+        "base/dex/classes.dex": dex(["com.example.app.Main"]),
+        "base/dex/classes2.dex": dex(["com.vendor.sdk.Push"]),
+        "base/assets/plugin.dex": dex(["com.hidden.A"]),
+        "feature/root/lib.jar": b"PK",
+    }
+    app = EXTRACT.extract([aab(tmp_path / "app.aab", manifest_tree(), files)], InputKind.AAB)
+    assert [p.name for p in app.packages] == ["com.example.app", "com.hidden", "com.vendor.sdk"]
+    assert any("base/assets/plugin.dex. It was read like the rest" in n for n in app.notes)
+    assert len(app.unreadable) == 1 and app.unreadable[0].startswith("feature/root/lib.jar: ")
 
 
 def test_packer_file_is_listed_as_code_not_read(tmp_path: Path) -> None:

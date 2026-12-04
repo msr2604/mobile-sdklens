@@ -498,10 +498,11 @@ def _signals(paths: Sequence[Path], kind: InputKind, scan: _Scan) -> AppSignals:
 
     signals = list(scan.signals)
     # Settings are read from <application>-level <meta-data> only: Android gives SDKs those
-    # (ApplicationInfo.metaData), not the entries inside a component. They come from the base
-    # APK, in document order; when a key is there twice the last one counts, as on Android.
+    # (ApplicationInfo.metaData), not the entries inside a component. Android reads the base
+    # APK first, then the split APKs ordered by split name, each in document order, into one
+    # Bundle; so the list is in that order, and the last entry of a key is the one that counts.
     meta_data: list[MetaData] = []
-    for tree in bases or [t for _, t in scan.trees]:
+    for _, tree in sorted(scan.trees, key=lambda item: item[1].split or ""):
         meta_data += tree.app_meta_data
     for _, tree in scan.trees:
         location = tree.location
