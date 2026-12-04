@@ -19,8 +19,9 @@ LIMITS = (
     "sdklens reads the finished app without running it. It shows which SDKs are present and "
     "what the app can reach, not what runs or what data is sent. Code renamed by a shrinker "
     "(R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. "
-    "Owner facts come from the registry, each with its source and date. This is evidence for "
-    "review, not legal advice."
+    "SDKs that are not in the registry are not reported, so finding none is not a finding that "
+    "the app has no third-party code. Owner facts come from the registry, each with its source "
+    "and date. This is evidence for review, not legal advice."
 )
 
 # AppIdentity.platform of a source-only scan whose dependency files are not for Android or

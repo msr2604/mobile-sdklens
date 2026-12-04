@@ -71,7 +71,7 @@ STATUS_TEXT = {
 SHORT_STATUS = {
     LISTED: "on a chosen list",
     REVIEW: "listed country in records: review",
-    NOT_LISTED: "not on a chosen list",
+    NOT_LISTED: "no listed country recorded",
     PARENT_UNKNOWN: "parent not recorded",
     OWNER_UNKNOWN: "owner not recorded",
 }
