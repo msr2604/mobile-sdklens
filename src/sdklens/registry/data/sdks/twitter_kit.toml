@@ -80,12 +80,12 @@ field = "publisher"
 value = "X Corp."
 statement = "An office sublease effective 2025-07-14, filed with the SEC as Exhibit 10.9 to Motive Technologies, Inc.'s Form S-1, names the sublandlord as X Corp., a Nevada corporation, which leases the property 'as tenant and successor-in-interest to Twitter, Inc., a Delaware corporation'."
 entity_id = "x-corp"
-note = "The filing is about an office lease at 1355 Market Street, San Francisco, not about Twitter Kit. It is recorded because it shows which company succeeded Twitter, Inc.; no source read says who holds the Twitter Kit copyright today, and Twitter Kit has been discontinued since 2018. A GLEIF name search for 'X Corp.' on 2026-12-03 found no record for this company."
+note = "The filing is about an office lease at 1355 Market Street, San Francisco, not about Twitter Kit. It is recorded because it shows which company succeeded Twitter, Inc.; no source read says who holds the Twitter Kit copyright today, and Twitter Kit has been discontinued since 2018. A GLEIF name search for 'X Corp.' on 2026-12-03 found no record for this company. Low, because the source does not mention Twitter Kit."
 source_url = "https://www.sec.gov/Archives/edgar/data/1646681/000162828025058773/exhibit109-sx1.htm"
 source_type = "official_filing"
 retrieved = 2026-12-03
 as_of = 2025-07-14
-confidence = "medium"
+confidence = "low"
 
 [[facts]]
 field = "country_incorporation"

@@ -316,7 +316,8 @@ Fact confidence follows REQUIREMENTS.md section 7:
   whose record is current (issued, or updated within the last 12 months).
 - **medium**: the company's own site, including an audited annual report published only on the
   issuer's site (an unlisted company's report is `vendor_site`, not `official_filing`); a
-  lapsed GLEIF record last updated more than 12 months ago; a negative GLEIF search (`lei =
+  lapsed GLEIF record that was last updated, or was due for renewal, more than 12 months
+  ago; a negative GLEIF search (`lei =
   "not found"`), because a search depends on spelling and script.
 - **low**: news or other secondary sources.
 
