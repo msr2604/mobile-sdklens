@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from sdklens.core.app import AppSignals, ObjcClass
 from sdklens.core.evidence import Signal, SignalKind
 from sdklens.registry.schema import Registry, Sdk
-from sdklens.registry.validator import GENERIC_FRAMEWORK_WORDS
+from sdklens.registry.validator import GENERIC_FRAMEWORK_WORDS, MIN_OBJC_PREFIX
 
 if TYPE_CHECKING:
     from sdklens.core.index import SignalIndex
@@ -20,7 +20,6 @@ if TYPE_CHECKING:
 _BUNDLE_ID = re.compile(r"(?:^|, )bundle id ([^\s,]+)")
 _NOT_RFC1034 = re.compile(r"[^A-Za-z0-9.-]")
 _PLAIN_WORDS = re.compile(r"(?:[A-Z][a-z]+)+")
-SHORT_OBJC_PREFIX = 4
 
 
 def bundle_owner(index: SignalIndex, name: str) -> str | None:
@@ -109,10 +108,11 @@ def objc_evidence(index: SignalIndex, classes: Sequence[ObjcClass]) -> dict[str,
 
 
 def loose_prefix(prefix: str) -> bool:
-    """Whether an ObjC class prefix can easily start an app's own class names: four characters
-    or fewer (GAD also starts GADGETController), or plain capitalised words with no acronym or
-    digit (Sentry, LevelPlay: SentryModeView and LevelPlayScene read as ordinary names)."""
-    return len(prefix) <= SHORT_OBJC_PREFIX or _PLAIN_WORDS.fullmatch(prefix) is not None
+    """Whether an ObjC class prefix can easily start an app's own class names: shorter than
+    the registry's usual minimum (GAD also starts GADGETController), or plain capitalised
+    words with no acronym or digit (Sentry, LevelPlay: SentryModeView and LevelPlayScene read
+    as ordinary names)."""
+    return len(prefix) < MIN_OBJC_PREFIX or _PLAIN_WORDS.fullmatch(prefix) is not None
 
 
 def loose_class_match(signal: Signal) -> bool:
