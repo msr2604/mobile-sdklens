@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from helpers import apk, dex, manifest_tree
+from helpers import El, apk, dex, manifest_tree
 from sdklens import __version__
 from sdklens.cli import main
 from sdklens.cli.main import output_path
@@ -346,6 +346,39 @@ def test_min_confidence_high_says_what_it_hid(
     assert "no ad, analytics, attribution or tracking SDK from the registry found" not in out
     assert "hidden below the chosen confidence" in out
     assert "SDK(s) below it are hidden" in out  # the COPPA context line
+
+
+def test_manifest_settings_are_read_the_way_android_reads_them(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tree = manifest_tree()
+    app_el = tree.children[-1]
+    app_el.children += [
+        # the same key twice: Android keeps the last one
+        El("meta-data", {"name": "firebase_analytics_collection_enabled", "value": True}),
+        El("meta-data", {"name": "firebase_analytics_collection_enabled", "value": False}),
+        # text, not a boolean: an SDK that asks for a boolean gets its default instead
+        El("meta-data", {"name": "google_analytics_adid_collection_enabled", "value": "FALSE"}),
+        # inside a component: not among the application's settings
+        El(
+            "activity",
+            {"name": ".Other"},
+            [El("meta-data", {"name": "firebase_analytics_collection_deactivated", "value": True})],
+        ),
+    ]
+    files = {
+        "classes.dex": dex(["com.example.app.Main"]),
+        "firebase-analytics.properties": b"version=22.1.2\n",
+    }
+    assert main(["scan", str(apk(tmp_path / "app.apk", tree, files))]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    settings = {s["key"]: (s["status"], s["value"]) for s in doc["settings"]}
+    assert settings["firebase_analytics_collection_enabled"] == ("at_documented_value", "false")
+    assert settings["google_analytics_adid_collection_enabled"] == (
+        "differs_from_documented_value",
+        '"FALSE" (text, not a boolean)',
+    )
+    assert settings["firebase_analytics_collection_deactivated"] == ("not_found", None)
 
 
 # --- the GitHub Action (action.yml) ---------------------------------------------------------

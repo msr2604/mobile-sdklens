@@ -6,6 +6,12 @@ class, launcher activities, the rules for split APKs). This module adds what rea
 not read: DEX code, every manifest component, <meta-data>, <queries>, native library names,
 library version files and Google Play SDK Index files.
 
+A scan reads the file as it is; it cannot see code an app downloads, unpacks or decrypts when
+it runs. So the extractor also looks for cheap signs of that (DEX files and archives outside
+the standard places, files of known app packers, required split APKs that were not given, a
+cap that was hit) and says so in `unreadable` or `notes`, so that an empty result is not read
+as proof. It does not try to defeat hiding.
+
 Each zip entry is read on its own and dropped before the next, with a size cap, so memory
 stays at about one DEX file at a time.
 """
@@ -42,7 +48,12 @@ from sdklens.core import (
 from sdklens.core.namespaces import is_platform, looks_obfuscated, root_of
 from sdklens.platforms.android.dex import DexError, read_dex
 from sdklens.platforms.android.files import ApkFiles, open_files
-from sdklens.platforms.android.manifest import ManifestTree, read_tree
+from sdklens.platforms.android.manifest import (
+    SPLITS_REQUIRED_KEY,
+    ManifestTree,
+    read_tree,
+    shadowed_attributes,
+)
 
 PLATFORM = "android"
 
@@ -55,7 +66,32 @@ MAX_MANIFEST = 16 * 1024 * 1024
 MAX_VERSION_FILE = 4096  # version and .properties files are a few dozen bytes
 MAX_VERSION_FILES = 4096
 
-_DEX = re.compile(r"classes\d*\.dex")
+MAX_NAMED = 5  # file names spelled out in one note; the rest are counted
+
+# The DEX files Android loads by itself: classes.dex, then classes2.dex, classes3.dex, ...
+# (ART's DexFileLoader; there is no classes1.dex and no leading zero).
+_DEX = re.compile(r"classes(?:[2-9]|[1-9]\d+)?\.dex")
+# Archives that Android's class loaders can load code from at run time.
+_NESTED_ARCHIVES = (".jar", ".apk")
+
+# File names that app packers (protectors) put in an APK, with the name APKiD gives the
+# packer. A packed app ships its real code encrypted and unpacks it when it starts. Source:
+# the APKiD project's packer rules (github.com/rednaga/APKiD, apkid/rules/apk/packers.yara),
+# read 2026-12-03; only names that a rule matches on their own are used here. The list is
+# short on purpose: it is a hint that code is hidden, not a packer detector.
+PACKER_FILES = {
+    "libjiagu.so": "Jiagu",
+    "libjiagu_art.so": "Jiagu",
+    "libsecexe.so": "Bangcle",
+    "libsecmain.so": "Bangcle",
+    "libDexHelper.so": "SecNeo",
+    "libDexHelper-x86.so": "SecNeo",
+    "libbaiduprotect.so": "Baidu",
+    "libmobisec.so": "Alibaba",
+    "libnqshield.so": "NQ Shield",
+    "libAPKProtect.so": "APKProtect",
+    "libchaosvmp.so": "Naga",
+}
 _ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError, OSError)
 
 FLUTTER_NOTE = (
@@ -86,6 +122,11 @@ class _Scan:
     dex_files: int = 0
     package_chars: int = 0  # of the names in `packages`
     version_files: int = 0
+    version_files_skipped: int = 0  # past MAX_VERSION_FILES
+    stray_dex: list[str] = field(default_factory=list)  # DEX files Android does not load itself
+    nested_archives: list[str] = field(default_factory=list)  # .jar and .apk files, not read
+    packers: dict[str, str] = field(default_factory=dict)  # packer name -> its file
+    shadowed: list[str] = field(default_factory=list)  # notes on attributes given twice
     native_libs: dict[str, list[str]] = field(default_factory=dict)  # name -> paths
     flutter: bool = False
     react_native: bool = False
@@ -182,15 +223,21 @@ def _entry(
     file_name: str,
 ) -> None:
     module_path = inner.removeprefix("@") if is_bundle and inner.startswith("@") else None
+    packer = PACKER_FILES.get(inner.rpartition("/")[2])
+    if packer is not None:
+        scan.packers.setdefault(packer, where)
     if is_bundle:
         if module_path is None:  # a Java resource under <module>/root/
-            _java_resource(zf, info, inner, where, scan)
+            if not _code_elsewhere(zf, info, inner, where, scan):
+                _java_resource(zf, info, inner, where, scan)
             return
         top, _, rest = module_path.partition("/")
         if module_path == "manifest/AndroidManifest.xml":
             _manifest(zf, info, where, bundle.read_xml, scan, file_name)
         elif top == "dex" and _DEX.fullmatch(rest):
             _dex(zf, info, where, scan)
+        elif _code_elsewhere(zf, info, module_path, where, scan):
+            pass
         elif top == "lib":
             _native_lib(info.filename.split("/", 1)[1], where, scan)
         elif module_path == "assets/index.android.bundle":
@@ -200,6 +247,8 @@ def _entry(
         _manifest(zf, info, where, axml.parse, scan, file_name)
     elif _DEX.fullmatch(inner):
         _dex(zf, info, where, scan)
+    elif _code_elsewhere(zf, info, inner, where, scan):
+        pass
     elif inner.startswith("lib/"):
         _native_lib(inner, where, scan)
     elif inner == "assets/index.android.bundle":
@@ -224,6 +273,14 @@ def _manifest(
     except (axml.AxmlError, bundle.ProtoError) as e:
         raise UnreadableInputError(f"{where}: unreadable manifest ({e})") from e
     scan.trees.append((file_name, read_tree(root, where)))
+    twice = shadowed_attributes(data) if parse is axml.parse else []
+    if twice:
+        scan.shadowed.append(
+            f"{where}: some elements have an attribute twice, with and without the android: "
+            f"prefix ({', '.join(twice[:MAX_NAMED])}). Android reads only the android: one; this "
+            "scan may have read the other, so names, permissions and settings taken from this "
+            "manifest can be wrong."
+        )
 
 
 def _dex(zf: zipfile.ZipFile, info: zipfile.ZipInfo, where: str, scan: _Scan) -> None:
@@ -254,6 +311,23 @@ def _dex(zf: zipfile.ZipFile, info: zipfile.ZipInfo, where: str, scan: _Scan) ->
         package = scan.packages.setdefault(name, _Package())
         package.classes += count
         package.locations.add(where)
+
+
+def _code_elsewhere(
+    zf: zipfile.ZipFile, info: zipfile.ZipInfo, name: str, where: str, scan: _Scan
+) -> bool:
+    """Code in a place Android does not load by itself; True when `name` is such a file. A DEX
+    file under another name or in another folder (assets/plugin.dex, classes02.dex) is read
+    like the others, within the same caps, and remembered. A .jar or .apk is only remembered:
+    it can hold DEX code, and it is not opened."""
+    if name.endswith(".dex"):
+        scan.stray_dex.append(where)
+        _dex(zf, info, where, scan)
+        return True
+    if name.endswith(_NESTED_ARCHIVES):
+        scan.nested_archives.append(where)
+        return True
+    return False
 
 
 def _native_lib(inner: str, where: str, scan: _Scan) -> None:
@@ -309,6 +383,7 @@ def _java_resource(
     if name is None and artifact is None:
         return
     if scan.version_files >= MAX_VERSION_FILES:
+        scan.version_files_skipped += 1
         return
     scan.version_files += 1
     if artifact is not None:  # the file names the artifact, not its version: nothing to read
@@ -349,6 +424,65 @@ def _own_namespaces(manifest: Manifest | None, package: str) -> tuple[str, ...]:
     return tuple(sorted(roots))
 
 
+def _named(names: Sequence[str]) -> str:
+    """`a, b` or, past MAX_NAMED names, `a, b, c, d, e and 7 more`."""
+    shown = ", ".join(names[:MAX_NAMED])
+    more = len(names) - MAX_NAMED
+    return f"{shown} and {more} more" if more > 0 else shown
+
+
+def _missing_splits(manifest: Manifest, trees: Sequence[ManifestTree]) -> list[str]:
+    """Says when the base APK needs split APKs that were not given. A store splits an app
+    into a base APK and split APKs (native libraries, screen densities, languages, feature
+    modules); the base then says it cannot be installed alone (android:isSplitRequired, or
+    bundletool's <meta-data>) and which kinds of split it needs (android:requiredSplitTypes,
+    matched against each split's android:splitTypes, as Android's installer does)."""
+    base = next((t for t in trees if t.split is None), None)
+    splits = [t for t in trees if t.split is not None]
+    marked = base is not None and any(
+        m.name == SPLITS_REQUIRED_KEY and m.value == "true" for m in base.app_meta_data
+    )
+    required = set(manifest.required_split_types)
+    if not splits:
+        if not (manifest.is_split_required or marked or required):
+            return []
+        return [
+            "The base APK says it needs its split APKs, and none were given. Code, native "
+            "libraries and resources in the splits were not read. Pass the folder that holds "
+            "every APK of the app."
+        ]
+    missing = sorted(required - {kind for tree in trees for kind in tree.split_types})
+    if not missing:
+        return []
+    return [
+        f"The base APK needs split APKs of these kinds, and none was given: {_named(missing)}. "
+        "What they hold (native libraries, resources or code) was not read."
+    ]
+
+
+def _hidden_code(scan: _Scan) -> list[str]:
+    """Parts the scan could not read that may hold code: packed apps, archives inside the
+    app, and whatever lies past a cap."""
+    out = []
+    for packer, where in sorted(scan.packers.items()):
+        out.append(
+            f'{where}: a file name that APKiD\'s packer rules list for "{packer}". A packed '
+            "app keeps its real code encrypted and unpacks it when it starts, so that code was "
+            "not read and SDKs in it are not found."
+        )
+    if scan.nested_archives:
+        out.append(
+            f"{_named(scan.nested_archives)}: archives inside the app (.jar, .apk) can hold "
+            "code that the app loads at run time. They were not read."
+        )
+    if scan.version_files_skipped:
+        out.append(
+            f"More than {MAX_VERSION_FILES} library version files; the other "
+            f"{scan.version_files_skipped} were not read, so SDKs named only there are missed."
+        )
+    return out
+
+
 def _signals(paths: Sequence[Path], kind: InputKind, scan: _Scan) -> AppSignals:
     if not scan.trees:
         raise UnreadableInputError("no AndroidManifest.xml found; is this an Android app?")
@@ -363,12 +497,16 @@ def _signals(paths: Sequence[Path], kind: InputKind, scan: _Scan) -> AppSignals:
     main = bases[0] if bases else scan.trees[0][1]
 
     signals = list(scan.signals)
+    # Settings are read from <application>-level <meta-data> only: Android gives SDKs those
+    # (ApplicationInfo.metaData), not the entries inside a component. They come from the base
+    # APK, in document order; when a key is there twice the last one counts, as on Android.
     meta_data: list[MetaData] = []
+    for tree in bases or [t for _, t in scan.trees]:
+        meta_data += tree.app_meta_data
     for _, tree in scan.trees:
         location = tree.location
         for tag, name in tree.components:
             signals.append(Signal(SignalKind.MANIFEST_COMPONENT, name, location, f"<{tag}>"))
-        meta_data += tree.meta_data
         for entry in tree.meta_data:
             signals.append(Signal(SignalKind.META_DATA, entry.name, entry.location, entry.value))
         for name in tree.query_packages:
@@ -398,7 +536,7 @@ def _signals(paths: Sequence[Path], kind: InputKind, scan: _Scan) -> AppSignals:
         files=tuple(p.name for p in paths),
         partial=partial,
     )
-    unreadable = list(scan.unreadable)
+    unreadable = list(scan.unreadable) + scan.shadowed
     notes = list(scan.notes)
     if partial:
         splits = ", ".join(sorted({t.split or "?" for _, t in scan.trees}))
@@ -408,6 +546,16 @@ def _signals(paths: Sequence[Path], kind: InputKind, scan: _Scan) -> AppSignals:
         )
     elif scan.dex_files == 0 and not any("DEX" in u or ".dex" in u for u in unreadable):
         unreadable.append("No DEX code found, so no class names could be read.")
+    if manifest is not None and kind is not InputKind.AAB:
+        unreadable += _missing_splits(manifest, [t for _, t in scan.trees])
+    unreadable += _hidden_code(scan)
+    if scan.stray_dex:
+        notes.append(
+            f"DEX code outside the files Android loads by itself (classes.dex, classes2.dex, "
+            f"...): {_named(scan.stray_dex)}. It was read like the rest, but it runs only if "
+            "the app loads it at run time. An app that loads code this way can also download "
+            "or unpack more code, which a scan of the file cannot see."
+        )
     classes = sum(p.classes for p in packages)
     renamed = sum(p.classes for p in packages if looks_obfuscated(p.name))
     if classes and renamed:
@@ -434,7 +582,7 @@ def _signals(paths: Sequence[Path], kind: InputKind, scan: _Scan) -> AppSignals:
         signals=tuple(signals),
         packages=packages,
         permissions=permissions,
-        meta_data=tuple(dict.fromkeys(meta_data)),
+        meta_data=tuple(meta_data),
         own_namespaces=_own_namespaces(manifest, identity.app_id or ""),
         unreadable=tuple(unreadable),
         notes=tuple(notes),

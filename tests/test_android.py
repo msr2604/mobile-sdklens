@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import struct
 import zipfile
 from pathlib import Path
 
 import pytest
+from readytoship.android.formats import axml as axml_format
 
-from helpers import El, aab, apk, dex, manifest_tree
+from helpers import El, aab, apk, axml, dex, manifest_tree
 from sdklens.core import (
     REFERENCE,
+    AppSignals,
     InputKind,
     MetaData,
     Signal,
@@ -17,6 +20,7 @@ from sdklens.core import (
 )
 from sdklens.platforms.android import AndroidExtractor
 from sdklens.platforms.android.extract import FLUTTER_NOTE, REACT_NATIVE_NOTE, sdk_index_artifact
+from sdklens.platforms.android.manifest import shadowed_attributes
 
 EXTRACT = AndroidExtractor()
 
@@ -281,8 +285,216 @@ def test_meta_data_inside_components(tmp_path: Path) -> None:
         )
     )
     app = EXTRACT.extract([apk(tmp_path / "a.apk", tree)], InputKind.APK)
-    assert app.meta_data == (
-        MetaData("com.vendor.Registrar", "x", "AndroidManifest.xml <service com.vendor.Discovery>"),
+    # A component's <meta-data> is evidence of the SDK, but no SDK reads its settings there:
+    # Android puts only the <application>'s own entries in ApplicationInfo.metaData.
+    where = "AndroidManifest.xml <service com.vendor.Discovery>"
+    assert Signal(SignalKind.META_DATA, "com.vendor.Registrar", where, "x") in app.signals
+    assert app.meta_data == ()
+
+
+def test_application_meta_data_keeps_order_duplicates_and_types(tmp_path: Path) -> None:
+    tree = manifest_tree(app_meta={"flag": True})
+    app_el = tree.children[-1]
+    for value in (False, "TRUE ", "true", 1, "abc"):
+        app_el.children.append(El("meta-data", {"name": "flag", "value": value}))
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", tree)], InputKind.APK)
+    # In document order, so the last entry of a name is the one Android keeps. Text that
+    # reads like a boolean is not one: Android stores it as text, and SDKs ask for a boolean.
+    assert [m.value for m in app.meta_data] == [
+        "true",
+        "false",
+        '"TRUE " (text, not a boolean)',
+        '"true" (text, not a boolean)',
+        "1",
+        "abc",
+    ]
+    assert {m.location for m in app.meta_data} == {"AndroidManifest.xml <application>"}
+
+
+def test_settings_come_from_the_base_apk(tmp_path: Path) -> None:
+    base = apk(tmp_path / "base.apk", manifest_tree(app_meta={"flag": False}))
+    split = apk(tmp_path / "split.apk", manifest_tree(split="config.en", app_meta={"flag": True}))
+    app = EXTRACT.extract([split, base], InputKind.APK_SET)
+    assert [(m.value, m.location) for m in app.meta_data] == [
+        ("false", "base.apk!AndroidManifest.xml <application>")
+    ]
+
+
+# --- signs that the scan may be missing code ---------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "standard"),
+    [
+        ("classes.dex", True),
+        ("classes2.dex", True),
+        ("classes9.dex", True),
+        ("classes10.dex", True),
+        ("classes123.dex", True),
+        ("classes1.dex", False),  # Android goes from classes.dex to classes2.dex
+        ("classes0.dex", False),
+        ("classes02.dex", False),
+        ("classes_extra.dex", False),
+        ("extra/classes2.dex", False),
+        ("assets/plugin.dex", False),
+        ("lib/arm64-v8a/hidden.dex", False),
+    ],
+)
+def test_dex_outside_the_standard_files_is_read_and_noted(
+    tmp_path: Path, name: str, standard: bool
+) -> None:
+    files = {"classes.dex": dex(["com.example.app.Main"])}
+    files[name] = dex(["com.vendor.sdk.Push"])
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", manifest_tree(), files)], InputKind.APK)
+    assert "com.vendor.sdk" in [p.name for p in app.packages]  # read either way
+    noted = [n for n in app.notes if n.startswith("DEX code outside the files Android loads")]
+    assert len(noted) == (0 if standard else 1)
+    if not standard:
+        assert name in noted[0]
+    assert app.unreadable == ()
+
+
+def test_many_stray_dex_files_are_counted_not_listed(tmp_path: Path) -> None:
+    files = {f"assets/p{i}.dex": dex([f"com.vendor{i}.A"]) for i in range(8)}
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", manifest_tree(), files)], InputKind.APK)
+    (note,) = app.notes
+    assert (
+        "assets/p0.dex, assets/p1.dex, assets/p2.dex, assets/p3.dex, assets/p4.dex and 3 more"
+        in (note)
+    )
+    assert dict(app.stats)["dex_files"] == 8
+
+
+def test_stray_dex_that_is_not_dex_is_unreadable(tmp_path: Path) -> None:
+    files = {"classes.dex": dex(["com.example.app.Main"]), "assets/enc.dex": b"\x13\x37" * 80}
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", manifest_tree(), files)], InputKind.APK)
+    assert app.unreadable == ("assets/enc.dex: not a DEX file (bad magic)",)
+
+
+def test_archives_inside_the_app_are_listed_as_not_read(tmp_path: Path) -> None:
+    files = {
+        "classes.dex": dex(["com.example.app.Main"]),
+        "assets/sdk.jar": b"PK",
+        "res/raw/plugin.apk": b"PK",
+        "assets/data.zip": b"PK",  # too common as plain data to be worth a line
+    }
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", manifest_tree(), files)], InputKind.APK)
+    assert app.unreadable == (
+        "assets/sdk.jar, res/raw/plugin.apk: archives inside the app (.jar, .apk) can hold "
+        "code that the app loads at run time. They were not read.",
+    )
+
+
+def test_packer_file_is_listed_as_code_not_read(tmp_path: Path) -> None:
+    files = {
+        "classes.dex": dex(["com.example.app.Main"]),
+        "assets/libjiagu.so": b"\x7fELF",
+        "lib/arm64-v8a/libsecexe.so": b"\x7fELF",
+        "lib/arm64-v8a/libsecmain.so": b"\x7fELF",
+    }
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", manifest_tree(), files)], InputKind.APK)
+    assert len(app.unreadable) == 2  # one line per packer
+    assert app.unreadable[0].startswith(
+        'lib/arm64-v8a/libsecexe.so: a file name that APKiD\'s packer rules list for "Bangcle".'
+    )
+    assert app.unreadable[1].startswith("assets/libjiagu.so: a file name that APKiD's packer")
+    assert "that code was not read" in app.unreadable[1]
+
+
+def test_version_file_cap_is_said(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from sdklens.platforms.android import extract
+
+    monkeypatch.setattr(extract, "MAX_VERSION_FILES", 3)
+    files = {f"a{i}.properties": b"" for i in range(5)}
+    files["classes.dex"] = dex(["com.example.app.Main"])
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", manifest_tree(), files)], InputKind.APK)
+    assert len(kinds(app.signals, SignalKind.VERSION_FILE)) == 3
+    assert app.unreadable == (
+        "More than 3 library version files; the other 2 were not read, so SDKs named only "
+        "there are missed.",
+    )
+
+
+def _split_set(tmp_path: Path, base_attrs: dict[str, str | bool | int], *splits: str) -> AppSignals:
+    """A base APK whose <manifest> has `base_attrs`, plus one split APK per `splits` entry,
+    each with that android:splitTypes value."""
+    tree = manifest_tree()
+    tree.attrs.update(base_attrs)
+    paths = [apk(tmp_path / "base.apk", tree, {"classes.dex": dex(["com.example.app.Main"])})]
+    for i, types in enumerate(splits):
+        split = manifest_tree(split=f"config.s{i}")
+        split.attrs["splitTypes"] = types
+        paths.append(apk(tmp_path / f"split{i}.apk", split))
+    kind = InputKind.APK_SET if splits else InputKind.APK
+    return EXTRACT.extract(paths, kind)
+
+
+def test_base_apk_without_its_required_splits(tmp_path: Path) -> None:
+    alone = "The base APK says it needs its split APKs, and none were given."
+    app = _split_set(tmp_path, {"isSplitRequired": True})
+    assert len(app.unreadable) == 1 and app.unreadable[0].startswith(alone)
+    app = _split_set(tmp_path, {"requiredSplitTypes": "base__abi,base__density"})
+    assert len(app.unreadable) == 1 and app.unreadable[0].startswith(alone)
+    assert _split_set(tmp_path, {"isSplitRequired": False}).unreadable == ()
+    # Google Play's bundletool marks the base with a <meta-data> entry as well.
+    tree = manifest_tree(app_meta={"com.android.vending.splits.required": True})
+    path = apk(tmp_path / "play.apk", tree, {"classes.dex": dex(["com.example.app.Main"])})
+    app = EXTRACT.extract([path], InputKind.APK)
+    assert len(app.unreadable) == 1 and app.unreadable[0].startswith(alone)
+
+
+def test_split_set_missing_a_required_kind(tmp_path: Path) -> None:
+    need: dict[str, str | bool | int] = {
+        "isSplitRequired": True,
+        "requiredSplitTypes": "base__abi,base__density",
+    }
+    assert _split_set(tmp_path, need, "base__abi", "base__density").unreadable == ()
+    assert _split_set(tmp_path, need, "base__abi,base__density").unreadable == ()
+    app = _split_set(tmp_path, need, "base__density")
+    assert app.unreadable == (
+        "The base APK needs split APKs of these kinds, and none was given: base__abi. What "
+        "they hold (native libraries, resources or code) was not read.",
+    )
+
+
+def _add_plain_twin(data: bytes, twin: bytes, name: bytes) -> bytes:
+    """Renames the attribute `twin` to `name` (same length) and adds a resource map that ends
+    at the first `name`: elements then have `name` twice, once with a resource id (as
+    android:name has) and once without (a plain name="...")."""
+    assert len(twin) == len(name)
+    renamed = data.replace(
+        bytes([len(twin)] * 2) + twin + b"\0", bytes([len(name)] * 2) + name + b"\0"
+    )
+    assert renamed != data
+    first = axml_format.read_string_pool(renamed, 8).index(name.decode())
+    pool_end = 8 + struct.unpack_from("<I", renamed, 12)[0]
+    ids = [0x01010003] * (first + 1)
+    resource_map = struct.pack(f"<HHI{len(ids)}I", 0x0180, 8, 8 + 4 * len(ids), *ids)
+    out = bytearray(renamed[:pool_end] + resource_map + renamed[pool_end:])
+    struct.pack_into("<I", out, 4, len(out))
+    return bytes(out)
+
+
+def test_plain_attribute_next_to_the_android_one_is_flagged(tmp_path: Path) -> None:
+    tree = manifest_tree(components=[("service", "com.vendor.sdk.PushService")])
+    service = tree.children[-1].children[-1]
+    service.attrs["nbme"] = "com.example.app.SyncService"  # becomes a second `name`
+    plain = axml(tree)
+    assert shadowed_attributes(plain) == []
+    crafted = _add_plain_twin(plain, b"nbme", b"name")
+    assert shadowed_attributes(crafted) == ["name"]
+    # Never an error on damaged bytes: the manifest parser has the say on those.
+    for cut in range(0, len(crafted), 7):
+        shadowed_attributes(crafted[:cut])
+    path = tmp_path / "a.apk"
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("AndroidManifest.xml", crafted)
+        zf.writestr("classes.dex", dex(["com.example.app.Main"]))
+    app = EXTRACT.extract([path], InputKind.APK)
+    assert len(app.unreadable) == 1
+    assert app.unreadable[0].startswith(
+        "AndroidManifest.xml: some elements have an attribute twice, with and without the "
+        "android: prefix (name). Android reads only the android: one"
     )
 
 
