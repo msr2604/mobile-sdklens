@@ -38,9 +38,13 @@ SETTING_STATUSES: tuple[str, ...] = (
 SETTING_TEXT: dict[str, str] = {
     AT_DOCUMENTED: "setting found, at the more protective value per the vendor's docs",
     DIFFERS: "setting found; value differs from the more protective value per the vendor's docs",
-    NOT_FOUND: "not found in build (the SDK's default applies; default not recorded)",
+    # A static scan cannot see a value the app sets in code at run time, so it never says
+    # outright that the SDK's default applies.
+    NOT_FOUND: "not found in the build; unless the app sets it in code, the SDK's default "
+    "applies (default not recorded)",
     SET_IN_CODE: "set in code: not visible in a built app",
-    FOUND_IN_SOURCE: "set in code: the call was found in the source code",
+    FOUND_IN_SOURCE: "set in code: a call was found in the source code (sdklens does not judge "
+    "its value)",
     SERVER_SIDE: "a server-side setting: not visible in the app",
     UNRESOLVED: "set from a resource sdklens does not resolve",
     NOT_CHECKED: "not checked by sdklens",
@@ -62,7 +66,10 @@ def setting_text(item: SettingResult) -> str:
     it, the SDK's default value."""
     status = setting_status(item)
     if status == NOT_FOUND and item.setting.default_value is not None:
-        return f"not found in build (the SDK's default applies: {item.setting.default_value})"
+        return (
+            "not found in the build; unless the app sets it in code, the SDK's default "
+            f"applies ({item.setting.default_value})"
+        )
     if purpose_of(item.setting) == CHILD_DIRECTED and status in _CHILD_TEXT:
         return _CHILD_TEXT[status]
     return SETTING_TEXT[status]
