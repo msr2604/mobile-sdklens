@@ -54,6 +54,7 @@ def test_default_runs_both_reports(app: Path, capsys: pytest.CaptureFixture[str]
     origin = doc["reports"]["origin"]
     assert origin["summary"] == {
         "listed": 1,
+        "review": 0,
         "not_listed": 1,
         "parent_unknown": 1,  # Pushwoosh: no parent recorded (news facts never count)
         "owner_unknown": 0,

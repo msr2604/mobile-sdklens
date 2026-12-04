@@ -13,7 +13,6 @@ whether a rule applies, whether a threshold is met, or whether a company is a co
 
 from __future__ import annotations
 
-import re
 import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -48,18 +47,22 @@ from sdklens.core.ownership import (
     Ownership,
     RuleResult,
     counts,
+    gleif_exception,
 )
 from sdklens.core.text import link, md
 from sdklens.core.wording import SET_UP_SHORT, detection, detection_label, set_up_text
 
 LISTED = "listed"
+REVIEW = "review"
 NOT_LISTED = "not_listed"
 PARENT_UNKNOWN = "parent_unknown"
 OWNER_UNKNOWN = "owner_unknown"
-STATUSES = (LISTED, NOT_LISTED, PARENT_UNKNOWN, OWNER_UNKNOWN)
+STATUSES = (LISTED, REVIEW, NOT_LISTED, PARENT_UNKNOWN, OWNER_UNKNOWN)
 
 STATUS_TEXT = {
-    LISTED: "a country in the owner chain is on a chosen list",
+    LISTED: "a country of the owner or one of its parents is on a chosen list",
+    REVIEW: "a country on a chosen list appears in this SDK's records, but not as a confirmed, "
+    "undisputed country of the owner or its parents: review the facts below",
     NOT_LISTED: "no country recorded for the owner or its parents is on a chosen list",
     PARENT_UNKNOWN: "owner's country is not on a chosen list; parent company or its country "
     "not recorded",
@@ -67,6 +70,7 @@ STATUS_TEXT = {
 }
 SHORT_STATUS = {
     LISTED: "on a chosen list",
+    REVIEW: "listed country in records: review",
     NOT_LISTED: "not on a chosen list",
     PARENT_UNKNOWN: "parent not recorded",
     OWNER_UNKNOWN: "owner not recorded",
@@ -74,13 +78,23 @@ SHORT_STATUS = {
 
 # Per-rule status
 RULE_LISTED = "listed"
+RULE_REVIEW = "review"  # a listed country, but every fact giving it is disputed
 RULE_NOT_LISTED = "not_listed"
+
+# Why an SDK's status is "review": one entry per listed country fact that could not set "listed".
+REVIEW_REASON_TEXT = {
+    "sources_disagree": "sources disagree about this country",
+    "owner_not_confirmed": "recorded for a parent, but no confirmed fact names the owner",
+    "outside_owner_chain": "recorded for a company that no confirmed fact puts in the owner chain",
+}
 
 LIMITS = (
     "Not legal advice; evidence for review. Owner facts come from the sdklens registry, each "
     "with its source, the day it was read and, where known, the date its source describes; "
     "they can be out of date. The report shows which lists name a country; it does not say "
-    "that any rule applies to your app or that any company is a covered person."
+    'that any rule applies to your app or that any company is a covered person. "Not on a '
+    'chosen list" describes the recorded facts only: it is not a finding that an SDK or its '
+    "owner is outside any rule."
 )
 HOSTING_CAVEAT = (
     "This SDK can send data to a server the app maker runs; the owner's country may not say "
@@ -89,7 +103,9 @@ HOSTING_CAVEAT = (
 RULE_SET_TEXT = (
     "Default rule set: a country counts when it is the country of incorporation or "
     "headquarters of the owner, a parent or the ultimate parent, from current facts that are "
-    "not low confidence and not news."
+    "not low confidence, not news and not disputed by another source. A listed country in a "
+    "disputed fact, or recorded for a company that is not confirmed as part of the owner "
+    'chain, gives the status "review" instead.'
 )
 
 ROLE_LABEL = {
@@ -139,10 +155,25 @@ RULE_US_LIST = SarifRule(
     "registry. Evidence for review, not legal advice.",
     HELP_URI,
 )
-RULES = (RULE_COUNTRY_LIST, RULE_DISAGREE, RULE_OWNER_UNKNOWN, RULE_US_LIST)
+RULE_COUNTRY_REVIEW = SarifRule(
+    "sdklens/origin/country-list-review",
+    "ListedCountryInRecordsNeedsReview",
+    "A country on a chosen country list appears in this SDK's records, but not as a confirmed, "
+    "undisputed country of the owner or its parents (sources disagree, the owner is not "
+    "confirmed, or the company is outside the owner chain). Evidence for review, not legal "
+    "advice.",
+    HELP_URI,
+)
+RULES = (
+    RULE_COUNTRY_LIST,
+    RULE_COUNTRY_REVIEW,
+    RULE_DISAGREE,
+    RULE_OWNER_UNKNOWN,
+    RULE_US_LIST,
+)
 
 US_LISTS_NOTE = (
-    "These lists are separate from the country lists and never change the owner-country "
+    "These lists are separate from the country lists and never change the owner-chain country "
     "status. sdklens ties a company to a list entry only through a hand-reviewed link in its "
     "registry, with sources and a written reason; it never matches names automatically, so a "
     "company not shown here may still be on a list. A company is checked when current facts "
@@ -259,6 +290,8 @@ def _chain(owned: Ownership, today: date | None) -> list[dict[str, Any]]:
                     "scope": fact.scope,
                     "entity": _entity_name(owned, fact),
                     "entity_id": fact.entity_id,
+                    # Set when the value names no company: GLEIF's reason for naming no parent.
+                    "gleif_exception": gleif_exception(fact.value),
                     "control_type": control,
                     "note": fact.note,
                     "disputed": False,
@@ -272,13 +305,21 @@ def _chain(owned: Ownership, today: date | None) -> list[dict[str, Any]]:
 def _rule_entry(result: RuleResult, owned: Ownership, context: ReportContext) -> dict[str, Any]:
     chosen = context.country_lists
     countries = [
-        {"code": code, "name": context.country_name(code), "lists": _lists_for(code, chosen)}
+        {
+            "code": code,
+            "name": context.country_name(code),
+            "lists": _lists_for(code, chosen),
+            # Every fact giving this country at this level is disputed by another source.
+            "disputed": all(_disputed(f, owned) for f in result.facts if f.value == code),
+        }
         for code in result.countries
     ]
     if result.state != COUNTRIES:
         status = result.state
-    elif any(c["lists"] for c in countries):
+    elif any(c["lists"] and not c["disputed"] for c in countries):
         status = RULE_LISTED
+    elif any(c["lists"] for c in countries):
+        status = RULE_REVIEW
     else:
         status = RULE_NOT_LISTED
     names = [e.name for key in result.entities if (e := owned.entity(key))]
@@ -291,20 +332,71 @@ def _rule_entry(result: RuleResult, owned: Ownership, context: ReportContext) ->
     }
 
 
-def _status(sdk_known: bool, rules: list[dict[str, Any]], rule_set: Sequence[str]) -> str:
+def _status(
+    sdk_known: bool,
+    rules: list[dict[str, Any]],
+    rule_set: Sequence[str],
+    listed_in_records: bool = False,
+) -> str:
+    """The SDK's status, most serious first.
+
+    `listed`: a confirmed owner exists and a rule picks a listed country from a fact no other
+    source disputes. `review`: not that, but some current counting country fact in the SDK's
+    records (`listed_in_records`) names a listed country: a disputed fact, a parent's country
+    when the owner is not confirmed, or a company outside the owner chain. News and
+    low-confidence facts never set a status. Only then the "not recorded" and "not listed"
+    answers.
+    """
+    if not sdk_known:
+        return OWNER_UNKNOWN
     used = [r for r in rules if r["rule"] in rule_set]
     by_id = {r["rule"]: r for r in used}
     owner = [by_id[i] for i in ("owner_incorporation", "owner_hq") if i in by_id]
-    if not sdk_known or not owner or all(r["status"] == "no_entity" for r in owner):
-        return OWNER_UNKNOWN
-    if any(r["status"] == RULE_LISTED for r in used):
+    has_owner = bool(owner) and not all(r["status"] == "no_entity" for r in owner)
+    if has_owner and any(r["status"] == RULE_LISTED for r in used):
         return LISTED
-    if not any(r["countries"] for r in owner):
+    if listed_in_records:
+        return REVIEW
+    if not has_owner or not any(r["countries"] for r in owner):
         return OWNER_UNKNOWN
     parents = [r for r in used if not r["rule"].startswith("owner_")]
     if not any(r["countries"] for r in parents):
         return PARENT_UNKNOWN
     return NOT_LISTED
+
+
+def _review_reasons(owned: Ownership, context: ReportContext) -> list[dict[str, Any]]:
+    """Every counting country fact naming a listed country, with why it did not set "listed"."""
+    out: dict[tuple[str, str, str | None], dict[str, Any]] = {}
+    for fact in owned.facts:
+        if not counts(fact) or fact.field not in (
+            FactField.COUNTRY_INCORPORATION,
+            FactField.COUNTRY_HQ,
+        ):
+            continue
+        lists = _lists_for(fact.value, context.country_lists)
+        if not lists:
+            continue
+        entity = owned.entity_of(fact)
+        if entity is None or not entity.roles:
+            reason = "outside_owner_chain"
+        elif _disputed(fact, owned):
+            reason = "sources_disagree"
+        else:
+            reason = "owner_not_confirmed"
+        name = entity.name if entity else fact.scope
+        out.setdefault(
+            (reason, fact.value, name),
+            {
+                "reason": reason,
+                "text": REVIEW_REASON_TEXT[reason],
+                "country": fact.value,
+                "name": context.country_name(fact.value),
+                "entity": name,
+                "lists": lists,
+            },
+        )
+    return list(out.values())
 
 
 def _hosting(item: SdkFinding, owned: Ownership) -> dict[str, Any] | None:
@@ -325,16 +417,23 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
     owned = ownership(sdk)
     known = not sdk.owner_unknown
     rules = [_rule_entry(r, owned, context) for r in owned.rules] if known else []
-    status = _status(known, rules, DEFAULT_RULES)
-    listed_lists = list(
-        dict.fromkeys(
-            list_id
-            for r in rules
-            if r["rule"] in DEFAULT_RULES
-            for c in r["countries"]
-            for list_id in c["lists"]
+    review = _review_reasons(owned, context) if known else []
+    status = _status(known, rules, DEFAULT_RULES, bool(review))
+    if status == LISTED:
+        # The lists named by the undisputed countries that set the status.
+        review = []
+        listed_lists = list(
+            dict.fromkeys(
+                list_id
+                for r in rules
+                if r["rule"] in DEFAULT_RULES
+                for c in r["countries"]
+                if not c["disputed"]
+                for list_id in c["lists"]
+            )
         )
-    )
+    else:  # "review": the lists named by the facts to review; any other status: none
+        listed_lists = list(dict.fromkeys(i for r in review for i in r["lists"]))
     facts = owned.facts if known else ()
     countries = [
         _fact_entry(f, owned, context)
@@ -371,6 +470,7 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
         "status_short": SHORT_STATUS[status],
         "rule_set": list(DEFAULT_RULES),
         "lists": listed_lists,
+        "review": review,
         "owner_known": known,
         "sources_disagree": owned.sources_disagree,
         "vie": [{"parent": v.parent, "scope": v.scope} for v in owned.vie],
@@ -383,6 +483,8 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
                 "name": e.name,
                 "roles": list(e.roles),
                 "other_roles": list(e.other_roles),
+                # Set when this is not a company but GLEIF's reason for naming no parent.
+                "gleif_exception": gleif_exception(e.name),
             }
             for e in owned.entities
         ]
@@ -535,7 +637,7 @@ def _doj_context(
     result: ScanResult, context: ReportContext, sdks: Sequence[dict[str, Any]]
 ) -> dict[str, Any] | None:
     """The DOJ data rule's thresholds, only when the DOJ list is chosen and an SDK found has
-    a country on it in its owner chain."""
+    a country on it in its records (status "listed" or "review")."""
     data = rule_data()
     bulk = data["bulk"]
     if not any(c.id == bulk["list"] for c in context.country_lists):
@@ -646,9 +748,9 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
 
 
 def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
-    """Results only where there is something to review: a country on a chosen list, sources
-    that disagree, or no owner recorded. SDKs whose recorded countries are on no list get no
-    result. Every result is a note."""
+    """Results only where there is something to review: a country on a chosen list (in the
+    owner chain, or elsewhere in the records), sources that disagree, or no owner recorded.
+    SDKs whose recorded countries are on no list get no result. Every result is a note."""
     labels = {c["id"]: c["label"] for c in data["country_lists"]}
     out = []
     for sdk in data["sdks"]:
@@ -669,6 +771,23 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
                     f"{name}: a country named in its ownership records is on the "
                     f"{names}. Evidence for review, not legal advice.",
                     {**props, "lists": sdk["lists"], "status": sdk["status"]},
+                )
+            )
+        if sdk["status"] == REVIEW:
+            names = ", ".join(labels.get(i, i) for i in sdk["lists"])
+            out.append(
+                SarifResult(
+                    RULE_COUNTRY_REVIEW.id,
+                    NOTE,
+                    f"{name}: a country on the {names} appears in its records, but not as a "
+                    "confirmed, undisputed country of the owner or its parents. Evidence for "
+                    "review, not legal advice.",
+                    {
+                        **props,
+                        "lists": sdk["lists"],
+                        "status": sdk["status"],
+                        "reasons": list(dict.fromkeys(r["reason"] for r in sdk["review"])),
+                    },
                 )
             )
         if sdk["status"] == OWNER_UNKNOWN:
@@ -780,7 +899,6 @@ def _country_lines(
 _NOTE_SOURCES = {"government", "news"}  # a filing or article about something else: show why
 
 
-_GLEIF_EXCEPTION = re.compile(r"\(GLEIF: ([A-Z_]+)\)")
 _GLEIF_REASONS = {
     "NON_CONSOLIDATING": "the parent does not consolidate it in its accounts",
     "NO_LEI": "the parent has no LEI",
@@ -795,10 +913,9 @@ def _chain_md(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
     shown: set[int] = set()
     for e in sdk["owner_chain"]:
         role = FactField(e["role"])
-        exception = _GLEIF_EXCEPTION.search(e["value"])
-        if exception:
+        code_ = gleif_exception(e["value"])
+        if code_:
             # Not a company: GLEIF's reason for naming no parent.
-            code_ = exception.group(1)
             whose = f"{md(e['scope'])}'s" if e["scope"] else "the company's"
             out.append(
                 _stop(
@@ -832,7 +949,9 @@ def _rules_md(sdk: dict[str, Any]) -> str:
     parts = []
     for r in sdk["rules"]:
         name = r["rule"].replace("_", " ").replace(" hq", " HQ")
-        codes = ", ".join(md(c["code"]) for c in r["countries"])
+        codes = ", ".join(
+            md(c["code"]) + (" (disputed)" if c["disputed"] else "") for c in r["countries"]
+        )
         value = codes or {"no_entity": "none recorded", "no_country": "not recorded"}.get(
             r["status"], "-"
         )
@@ -869,15 +988,29 @@ def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
     )
     if not sdk["owner_known"]:
         return [*set_up, "- Owner: not recorded in the registry yet."]
-    out = [*set_up, f"- Owner-country status: **{STATUS_TEXT[sdk['status']]}**."]
+    out = [*set_up, f"- Owner-chain country status: **{STATUS_TEXT[sdk['status']]}**."]
+    if sdk["status"] == LISTED:
+        by = [
+            f"{r['text']}: "
+            + ", ".join(md(c["code"]) for c in r["countries"] if c["lists"] and not c["disputed"])
+            for r in sdk["rules"]
+            if r["status"] == RULE_LISTED
+        ]
+        out.append(f"  - Set by: {'; '.join(by)}.")
+    for r in sdk["review"]:
+        who = f"{md(r['entity'])}: " if r["entity"] else ""
+        out.append(
+            f"  - To review: {who}{_country_text(r['country'], r['name'], r['lists'], data)}; "
+            f"{r['text']}."
+        )
     out += _chain_md(sdk, data) or ["- Owner chain: no current owner fact that counts."]
     out.append(f"- Countries by rule: {_rules_md(sdk)}.")
     chain = {e["entity"] for e in sdk["owner_chain"]}
     outside = [c for c in sdk["countries"] if c["entity"] not in chain]
     if outside:
         out.append(
-            "- Countries recorded for other companies (outside the owner chain; they never "
-            "set the status): "
+            "- Countries recorded for other companies (outside the owner chain; a listed "
+            'country here gives "review", never "on a chosen list"): '
             + "; ".join(
                 f"{md(c['entity'] or c['scope'] or '-')}: "
                 f"{_country_text(c['value'], c['name'], c['lists'], data)}"
@@ -903,7 +1036,7 @@ def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
     if hosting and hosting["caveat"]:
         out.append(f"- Hosting: {hosting['caveat']} Source: {link(hosting['source_url'])}.")
     if sdk["us_lists"]:
-        out.append("- US government lists (separate from the owner-country status):")
+        out.append("- US government lists (separate from the owner-chain country status):")
         out += [_us_match_md(m) for m in sdk["us_lists"]]
     if sdk["reported"]:
         out.append("- Reported, not confirmed (news or low-confidence sources; never sets a "
@@ -959,7 +1092,7 @@ def us_lists_markdown(data: dict[str, Any]) -> list[str]:
 
 def _doj_md(doj: dict[str, Any]) -> list[str]:
     out = [
-        "### DOJ data rule: context for the SDKs on the DOJ list",
+        "### DOJ data rule: context for the SDKs with a DOJ-listed country in their records",
         "",
         f"{doj['intro']} {doj['counting']} **{doj['cannot_know']}** "
         f"({doj['citation']}, {link(doj['source_url'])}, read {doj['retrieved']})",
@@ -993,7 +1126,7 @@ def context_markdown(data: dict[str, Any]) -> list[str]:
     else:
         out.append("- No country list was chosen, so no country is checked against a list.")
     out += [f"- {data['rule_set']['text']}", ""]
-    if data["summary"][LISTED] and data["ownership_tests"]:
+    if (data["summary"][LISTED] or data["summary"][REVIEW]) and data["ownership_tests"]:
         out += [f"- {t['text']}" for t in data["ownership_tests"]]
         out += [f"- {data['determination_note']}", ""]
     if data["doj_context"]:

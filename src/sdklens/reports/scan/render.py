@@ -305,6 +305,13 @@ def next_steps(result: ScanResult, reports: Sequence[ReportOutput]) -> list[str]
                 "rule, which source) with counsel, and confirm the vendor's current corporate "
                 "structure in its contract."
             )
+        review = [s["name"] for s in origin["sdks"] if s["status"] == "review"]
+        if review:
+            steps.append(
+                f"Check the listed-country facts recorded for {_names(review)} against current "
+                "sources: they are disputed, unconfirmed or about a company outside the owner "
+                "chain, so sdklens does not treat them as settled."
+            )
         on_us_list = [s["name"] for s in origin["sdks"] if s.get("us_lists")]
         if on_us_list:
             steps.append(
@@ -604,10 +611,11 @@ def _summary_md(
         s = origin["summary"]
         lists = ", ".join(md(c["label"]) for c in origin["country_lists"]) or "none chosen"
         line = (
-            f"- **Owner countries** (rule set: owner, parent and ultimate parent; incorporation "
-            f"and headquarters; lists: {lists}): {s['listed']} with a country on a chosen list, "
-            f"{s['not_listed']} not on a chosen list, {s['parent_unknown']} parent not "
-            f"recorded, {s['owner_unknown']} owner not recorded"
+            f"- **Owner-chain countries** (rule set: owner, parent and ultimate parent; "
+            f"incorporation and headquarters; lists: {lists}): {s['listed']} with a country on "
+            f"a chosen list, {s['review']} with a listed country elsewhere in the records (to "
+            f"review), {s['not_listed']} not on a chosen list, {s['parent_unknown']} parent "
+            f"not recorded, {s['owner_unknown']} owner not recorded"
         )
         if s["sources_disagree"]:
             line += f"; sources disagree for {s['sources_disagree']}"
@@ -619,7 +627,7 @@ def _summary_md(
             "on a chosen list."
         )
     else:
-        out.append("- **Owner countries:** not checked (the origin report was not chosen).")
+        out.append("- **Owner-chain countries:** not checked (the origin report was not chosen).")
     kids = _report(reports, "kids")
     if kids is not None:
         k = kids["summary"]
@@ -678,7 +686,7 @@ def _sdk_table(
     by_id = {s["sdk_id"]: s for s in origin["sdks"]} if origin else {}
     header = ["SDK", "Category", "Detection", "Owner (owner's countries)"]
     if origin:
-        header.append("Owner-country status")
+        header.append("Owner-chain country status")
     header.append("Settings")
     rows = []
     for f in result.findings:
