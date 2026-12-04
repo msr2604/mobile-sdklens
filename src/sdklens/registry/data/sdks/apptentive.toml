@@ -24,6 +24,18 @@ retrieved = 2026-12-02
 confidence = "medium"
 
 [[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "The Apptentive Master Service Agreement names 'Apptentive, Inc., a Delaware corporation' with an address at 24 Roy St. #440, Seattle, Washington."
+scope = "Apptentive, Inc. (Delaware)"
+entity_id = "apptentive-inc"
+note = "The company's own statement in its agreement; the Delaware company register was not checked."
+source_url = "https://www.alchemer.com/apptentive-master-service-agreement/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+confidence = "medium"
+
+[[facts]]
 field = "publisher"
 value = "Alchemer LLC"
 statement = "The Alchemer Mobile (Apptentive) agreement page carries an Alchemer LLC copyright line."

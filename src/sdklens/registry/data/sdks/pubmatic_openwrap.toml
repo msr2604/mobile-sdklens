@@ -28,3 +28,16 @@ source_url = "https://www.pubmatic.com/legal/privacy-policy/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "PubMatic, Inc.'s Form 10-K for the fiscal year ended December 31, 2025 gives Delaware as its state of incorporation and calls OpenWrap 'our header bidding solution'."
+scope = "PubMatic, Inc. (Delaware)"
+entity_id = "pubmatic-inc"
+note = "The 10-K cover gives 'Not applicable' as the address of principal executive offices, so no country_hq fact is recorded."
+source_url = "https://www.sec.gov/Archives/edgar/data/1422930/000142293026000010/pubm-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"

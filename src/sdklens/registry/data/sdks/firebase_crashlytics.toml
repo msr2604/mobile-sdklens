@@ -107,6 +107,7 @@ confidence = "medium"
 field = "owner"
 value = "Twitter, Inc."
 statement = "Twitter's 10-Q for the quarter ended 2017-03-31 states that in January 2017 it divested certain assets related to its Fabric platform."
+entity_id = "549300I8RX485XMK6836"
 valid_to = 2017-01-18
 valid_to_approx = true
 note = "Former owner. The 10-Q does not name Crashlytics; Google's announcement (the fact above) says Fabric included it. The filing gives only the month; valid_to uses the date Google announced the agreement."

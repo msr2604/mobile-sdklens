@@ -21,3 +21,15 @@ source_url = "https://raygun.com/terms"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "NZ"
+statement = "Raygun's Terms of Service define Raygun as 'Raygun Limited (NZ Company number 1899673)' and are governed by the laws of New Zealand."
+scope = "Raygun Limited"
+entity_id = "raygun-limited"
+note = "The company's own statement in its terms; the New Zealand Companies Office register was not checked."
+source_url = "https://raygun.com/terms"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+confidence = "medium"

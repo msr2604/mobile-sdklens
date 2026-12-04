@@ -33,3 +33,16 @@ source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2025-02-25
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Tenjin's Software as a Service License Agreement (last updated October 22, 2025) names 'Tenjin, Inc., a Delaware corporation'."
+scope = "Tenjin, Inc. (Delaware)"
+entity_id = "tenjin-inc"
+note = "The company's own statement in its agreement; the Delaware company register was not checked."
+source_url = "https://tenjin.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2025-10-22
+confidence = "medium"
