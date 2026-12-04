@@ -244,12 +244,15 @@ def test_not_found_setting_states_the_default_when_recorded() -> None:
 
     setting = Setting("Auto log", Platform.ANDROID, "manifest meta-data", "k", "false", "https://x")
     plain = SettingResult("s", setting, SettingStatus.NOT_SET, None, None)
-    assert (
-        setting_text(plain)
-        == "not found in build (the SDK's default applies; default not recorded)"
+    # never "the default applies" as a fact: the app may set the value in code
+    assert setting_text(plain) == (
+        "not found in the build; unless the app sets it in code, the SDK's default applies "
+        "(default not recorded)"
     )
     known = dataclasses.replace(plain, setting=dataclasses.replace(setting, default_value="true"))
-    assert setting_text(known) == "not found in build (the SDK's default applies: true)"
+    assert setting_text(known) == (
+        "not found in the build; unless the app sets it in code, the SDK's default applies (true)"
+    )
 
 
 def test_owner_cell_puts_each_country_with_its_own_company() -> None:
