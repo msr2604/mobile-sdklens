@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import dataclasses
+
 from sdklens.core import (
     REFERENCE,
     AppIdentity,
@@ -524,11 +526,13 @@ def test_the_apps_own_binary_using_the_sdk_is_another_source() -> None:
 
 def test_a_pod_built_by_cocoapods_keeps_its_name() -> None:
     # CocoaPods gives a pod it builds as a framework the id org.cocoapods.<framework name>.
+    # It is not someone else's module, so it is kept, with its version; but for a common-word
+    # name it does not confirm the vendor either (the app's own pod would get the same id).
     reg = _segment(("com.segment.",))
     (finding,) = match(_ios_app("org.cocoapods.Segment"), reg).findings
     assert (finding.sdk_id, finding.confidence, finding.version) == (
         "segment",
-        Confidence.MEDIUM,
+        Confidence.LOW,
         "1.0",
     )
     assert match(_ios_app("org.cocoapods.Segment"), reg).unmatched_bundles == ()
@@ -594,6 +598,28 @@ def test_a_short_or_word_like_objc_prefix_alone_is_only_possible() -> None:
 def test_the_app_and_its_extensions_are_one_source() -> None:
     (finding,) = match(_classes_app("FBSDKSettings", "FBSDKAppEvents"), _prefixes("FBSDK")).findings
     assert finding.sources == ("ios:binary:Example",)
+    assert finding.confidence is Confidence.MEDIUM
+
+
+def test_a_common_word_name_needs_the_vendors_bundle_id() -> None:
+    # The registry gives the vendor's bundle ids, but nothing in the app states one: a Swift
+    # module of that name in the app's own executable, or a framework without a readable id.
+    reg = _segment(("com.segment.",))
+    static = AppSignals(
+        identity=AppIdentity("ios", "com.example.app", "1.0", "1", InputKind.IPA, ("a.ipa",)),
+        signals=(Signal(K.SWIFT_MODULE, "Segment", "Example", "4 Swift classes or protocols"),),
+    )
+    # ... or a resource bundle named after it, as the app's own Swift package would have.
+    bundle = dataclasses.replace(
+        static,
+        signals=(
+            Signal(K.FRAMEWORK_BUNDLE, "Segment_Segment.bundle", "Segment_Segment.bundle", "x"),
+        ),
+    )
+    for unconfirmed in (static, bundle, _ios_app(None)):
+        (finding,) = match(unconfirmed, reg).findings
+        assert finding.confidence is Confidence.LOW
+    (finding,) = match(_ios_app("com.segment.analytics"), reg).findings
     assert finding.confidence is Confidence.MEDIUM
 
 

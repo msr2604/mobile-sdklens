@@ -133,14 +133,36 @@ def vendor_ids(sdk: Sdk) -> tuple[str, ...]:
 
 
 def generic_names(sdk: Sdk) -> frozenset[str]:
-    """The SDK's framework names that are common words (Segment, Heap, Clarity), when the
-    registry gives no bundle-identifier prefix to confirm them. Such a name alone can be the
-    app maker's own module, so a finding resting only on it is `possible` (LOW)."""
-    if vendor_ids(sdk):
-        return frozenset()
+    """The SDK's framework names that are common words (Segment, Heap, Sentry). Such a name
+    alone can be the app maker's own module, so a finding resting only on it is `possible`
+    (LOW), unless a framework of that name states the vendor's bundle identifier
+    (vendor_confirmed)."""
     return frozenset(
         n for n in sdk.signals.ios_frameworks if n.casefold() in GENERIC_FRAMEWORK_WORDS
     )
+
+
+def generic_named(signal: Signal, sdk: Sdk) -> bool:
+    """Whether a framework, link, Swift module or resource bundle points to the SDK only
+    through one of its common-word framework names (generic_names): the name itself, or a
+    resource bundle named after it (`Segment_Segment.bundle`, `HeapResources.bundle`) that
+    the registry does not list by name."""
+    generic = generic_names(sdk)
+    value = signal.value
+    if not generic or not value.endswith(".bundle"):
+        return value in generic
+    if value in sdk.signals.ios_bundles:
+        return False
+    stem = value.removesuffix(".bundle")
+    return any(stem in (n, n + "Resources") or stem.startswith(n + "_") for n in generic)
+
+
+def vendor_confirmed(signal: Signal, sdk: Sdk) -> bool:
+    """Whether a signal is a framework bundle that states one of the bundle identifiers the
+    registry gives for the SDK. A Swift module in the app's own executable, a link, a
+    framework without a readable identifier or with the one CocoaPods assigns do not."""
+    stated = bundle_id_of(signal) if signal.kind is SignalKind.FRAMEWORK_BUNDLE else None
+    return stated is not None and any(stated.startswith(p) for p in vendor_ids(sdk))
 
 
 def cocoapods_id(framework: str) -> str:
