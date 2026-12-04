@@ -4,9 +4,15 @@ category = "analytics"
 platforms = ["android", "ios"]
 
 # Signals checked 2026-12-02 against: com.google.firebase:firebase-perf 23.0.1 (Google Maven); pod FirebasePerformance 12.19.0
+# The manifest entry is the component registrar that firebase-perf's own AndroidManifest.xml
+# declares (github.com/firebase/firebase-android-sdk, read 2026-12-03). The off-switch
+# firebase_performance_collection_enabled is a setting the app maker writes, so it is listed
+# under [[settings]] and is not a detection signal.
 [signals]
 android_packages = ["com.google.firebase.perf"]
-android_manifest = ["firebase_performance_collection_enabled"]
+android_manifest = [
+    "com.google.firebase.components:com.google.firebase.perf.FirebasePerfRegistrar",
+]
 ios_frameworks = ["FirebasePerformance"]
 lockfile_names = [
     "maven:com.google.firebase:firebase-perf",
@@ -14,6 +20,14 @@ lockfile_names = [
     "pub:firebase_performance",
     "npm:@react-native-firebase/perf",
 ]
+
+[[settings]]
+name = "Performance data collection"
+platform = "android"
+where = "manifest meta-data in <application>"
+key = "firebase_performance_collection_enabled"
+safe_value = "false"
+doc_url = "https://firebase.google.com/docs/perf-mon/disable-sdk?platform=android"
 
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).

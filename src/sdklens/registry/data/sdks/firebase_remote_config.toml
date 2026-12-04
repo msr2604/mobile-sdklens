@@ -4,8 +4,17 @@ category = "other"
 platforms = ["android", "ios"]
 
 # Signals checked 2026-12-02 against: com.google.firebase:firebase-config 24.0.1 (Google Maven); pod FirebaseRemoteConfig 12.19.0
+# The package prefix is the library's internal package, not com.google.firebase.remoteconfig:
+# com.google.firebase:firebase-config-interop (a dependency of Firebase Crashlytics) ships
+# com.google.firebase.remoteconfig.interop, so the shorter prefix also matched apps that do not
+# include Remote Config. The manifest entry is the component registrar the library's own
+# AndroidManifest.xml declares. Checked 2026-12-03 against the firebase-config and
+# firebase-config-interop source trees in github.com/firebase/firebase-android-sdk.
 [signals]
-android_packages = ["com.google.firebase.remoteconfig"]
+android_packages = ["com.google.firebase.remoteconfig.internal"]
+android_manifest = [
+    "com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar",
+]
 ios_frameworks = ["FirebaseRemoteConfig"]
 lockfile_names = [
     "maven:com.google.firebase:firebase-config",
