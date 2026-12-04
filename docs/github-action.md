@@ -49,6 +49,7 @@ SHA so a new release never changes your results without a pull request.
 | `min-confidence` | `low` | Leave out SDKs found with a lower confidence: `low`, `medium`, `high`. `high` needs two independent sources (an app plus its project folder); **a scan of an Android app alone is `medium` at most, so `high` gives an empty SARIF for every APK** |
 | `config` | empty | A `sdklens.toml` config file to use, relative to the workspace ([configuration.md](configuration.md)). Empty: no config file is read, and a `sdklens.toml` in the workspace is ignored (see the notes) |
 | `fail-on` | `none` | Fail the step when the SARIF has a result at this level or above: `none` never fails, `warning` fails on warnings, `note` fails on any result |
+| `fail-on-incomplete` | `false` | Fail the step when the scan is incomplete: a part of the app could not be read (a binary encrypted by the App Store, a missing split) |
 | `upload` | `true` | Upload the SARIF to code scanning. Set to `false` if code scanning is not available for the repository, and keep the file as an artifact instead |
 | `sarif-file` | `sdklens.sarif` | Where to write the SARIF file |
 | `python-version` | `3.13` | Python used to run sdklens (3.12 or newer) |
@@ -59,12 +60,20 @@ SHA so a new release never changes your results without a pull request.
 | Output | Meaning |
 |---|---|
 | `sarif-file` | Path of the SARIF file |
-| `results` | Number of results in it |
+| `results` | Number of results in it, not counting the coverage note |
 
 ### Notes
 
 - sdklens marks results as `note` or `warning`, never `error`: findings are evidence for review.
   With `fail-on: none` the step only fails if sdklens itself fails (exit code 2 or 3).
+- The only `warning` today is a child-directed setting read in the build with a value other
+  than the more protective one the vendor documents. Country-list and US-list results are
+  notes, so `fail-on: warning` does not fail on them; use `fail-on: note` for that.
+- Few or no results do not show that an app has no third-party SDKs. When a part of the app
+  could not be read, SDKs were hidden by `min-confidence`, or the scan made notes, the SARIF
+  has one coverage note (`sdklens/scan/coverage`). The step prints it as a notice and writes
+  it to the job summary. It never counts for `fail-on`; use `fail-on-incomplete` to fail on
+  an incomplete scan.
 - Code scanning on private repositories needs GitHub Advanced Security. Without it, use
   `upload: false` and save the SARIF with `actions/upload-artifact`.
 - SARIF locations point at the scanned file. If that file is a build output, it is not in the
