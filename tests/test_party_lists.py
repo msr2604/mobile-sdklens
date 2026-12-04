@@ -467,7 +467,7 @@ def test_report_chosen_lists_only() -> None:
 def test_report_markdown_has_its_own_section() -> None:
     out = OriginReport().build(scan_result(SDKS), context())
     text = "\n".join(out.markdown)
-    assert "- US government lists (separate from the owner-country status):" in text
+    assert "- US government lists (separate from the owner-chain country status):" in text
     assert "## US government lists" in text
     assert text.index("## Country lists and rules") < text.index("## US government lists")
     assert "**OFAC SDN List** (31 CFR Chapter V;" in text
