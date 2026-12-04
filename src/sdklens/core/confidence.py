@@ -56,7 +56,10 @@ Levels (REQUIREMENTS.md section 7):
   configuration clues (below).
 - UNKNOWN: no evidence.
 
-A weak signal never raises the level.
+A weak signal never raises the level. The matcher also lowers to LOW a finding whose only
+strong evidence is a name the app's own code could carry: a common-word framework name that
+no vendor bundle identifier confirms, or class names under a short or word-like Objective-C
+prefix (sdklens.core.ios).
 
 Configuration clues (`CONFIG_KINDS`): an iOS app's own Info.plist names SDKs it is *set up*
 for: setup keys (`GADApplicationIdentifier`, `FacebookAppID`), URL schemes (`fb<app id>`),
