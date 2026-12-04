@@ -73,3 +73,16 @@ source_type = "official_filing"
 retrieved = 2026-12-02
 as_of = 2025-12-31
 confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The Easemob service agreement (in force from 2024-09-01), made by 北京亿思摩博网络科技有限公司, says notices to the company must be sent to 北京市朝阳区广顺南大街16号院2号楼嘉美中心29层, Beijing."
+scope = "北京亿思摩博网络科技有限公司"
+entity_id = "beijing-yisimobo-network-technology-co-ltd"
+note = "An address for notices, not a stated headquarters or registered office."
+source_url = "https://www.easemob.com/agreement"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+as_of = 2024-09-01
+confidence = "medium"
