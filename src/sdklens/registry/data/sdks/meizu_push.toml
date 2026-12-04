@@ -23,3 +23,16 @@ source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2024-12-04
 confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The Meizu push service privacy policy (version 1.3, updated 2024-12-04) gives a postal address in Zhuhai, Guangdong (广东省珠海市唐家湾镇白沙路2号厂房第四层) for the company's personal information protection officer."
+scope = "珠海星纪魅族信息技术有限公司"
+entity_id = "zhuhai-xingji-meizu-information-technology-co-ltd"
+note = "A contact address, not a stated headquarters or registered office. JS-rendered; read in a rendering browser."
+source_url = "https://open.flyme.cn/docs?id=202"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2024-12-04
+confidence = "medium"
