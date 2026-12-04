@@ -95,9 +95,9 @@ entity_id = "300300FKO0ZSE9WAE939"
 lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/300300FKO0ZSE9WAE939"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2023-02-21
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "lei"
@@ -157,39 +157,84 @@ retrieved = 2026-12-01
 confidence = "medium"
 
 [[facts]]
-field = "country_hq"
+field = "country_incorporation"
 value = "CN"
-statement = "Huawei Investment & Holding's 2025 Annual Report says the Company's registered office is at Building 1, Zone B, Huawei Base, Bantian, Longgang District, Shenzhen, PRC."
+statement = "GLEIF gives the legal jurisdiction of 华为投资控股有限公司 (Huawei Investment & Holding Co., Ltd., LEI 300300FKO0ZSE9WAE939) as CN, with its legal address in Shenzhen."
 scope = "Huawei Investment & Holding Co., Ltd."
 entity_id = "300300FKO0ZSE9WAE939"
-note = "A registered office; the report does not call it a headquarters. Audited report on Huawei's own site, not a regulator filing."
-source_url = "https://www-file.huawei.com/dam/asset/view/dec782afd1544f558c32fc76e3141334.pdf"
+lei_status = "lapsed"
+note = "The LEI record lapsed and was last updated on 2023-02-21."
+source_url = "https://api.gleif.org/api/v1/lei-records/300300FKO0ZSE9WAE939"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2023-02-21
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "GLEIF gives the headquarters address of 华为投资控股有限公司 (Huawei Investment & Holding Co., Ltd., LEI 300300FKO0ZSE9WAE939) as 深圳市龙岗区坂田华为基地B区1号楼, Shenzhen, CN, the same as its legal address."
+scope = "Huawei Investment & Holding Co., Ltd."
+entity_id = "300300FKO0ZSE9WAE939"
+lei_status = "lapsed"
+note = "The LEI record lapsed and was last updated on 2023-02-21."
+source_url = "https://api.gleif.org/api/v1/lei-records/300300FKO0ZSE9WAE939"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2023-02-21
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Shenzhen Huawei Siray Technologies Co., Ltd."
+statement = "The HUAWEI Developers Service Agreement (last updated 2026-10-27), clause 14.5, says that when the Business Area is the country in Part IV of Exhibit A (Russia), 'you are entering into and concluding this Agreement with Shenzhen Huawei Siray Technologies Co., Ltd. which is legally established and incorporated in the People's Republic of China'."
+scope = "Business Area in Exhibit A Part IV (Russia)"
+entity_id = "shenzhen-huawei-siray-technologies-co-ltd"
+note = "The agreement is the contract with developers. Huawei's developer privacy statement names a different company for Part IV (the next fact). The company was not checked in a company registry."
+source_url = "https://developer.huawei.com/consumer/en/doc/start/agreement-0000001052728169"
 source_type = "vendor_site"
-retrieved = 2026-12-02
-as_of = 2025-12-31
+retrieved = 2026-12-03
+as_of = 2026-10-27
+confidence = "medium"
+id = "owner_part4_agreement"
+conflicts_with = ["owner_part4_statement"]
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The HUAWEI Developers Service Agreement (last updated 2026-10-27), clause 14.5, says Shenzhen Huawei Siray Technologies Co., Ltd. 'is legally established and incorporated in the People's Republic of China'."
+scope = "Shenzhen Huawei Siray Technologies Co., Ltd."
+entity_id = "shenzhen-huawei-siray-technologies-co-ltd"
+source_url = "https://developer.huawei.com/consumer/en/doc/start/agreement-0000001052728169"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-27
 confidence = "medium"
 
 [[facts]]
 field = "owner"
 value = "[Russia] Huawei Technologies Co., Ltd."
-statement = "The same Huawei statement (published 2026-11-13) names '[Russia] Huawei Technologies Co., Ltd., a Huawei subsidiary incorporated in the Russian Federation' as contracting entity and data controller for accounts registered in Part IV regions."
-scope = "Accounts in Exhibit A Part IV regions"
+statement = "Huawei's Statement About HUAWEI Developers and Privacy (published 2026-11-13) names '[Russia] Huawei Technologies Co., Ltd., a Huawei subsidiary incorporated in the Russian Federation' as contracting entity and data controller for accounts registered in Part IV of Exhibit A (Russia)."
+scope = "Accounts in Exhibit A Part IV (Russia)"
 entity_id = "russia-huawei-technologies-co-ltd"
-note = "Name as the statement gives it; the Russian legal name was not checked in a Russian registry."
+note = "Reported, not confirmed: the name in square brackets is how the statement prints it and is not a legal name, and the HUAWEI Developers Service Agreement names another company for the same region (the fact above). No Russian company registry was checked. Not the same company as Huawei Technologies Co., Ltd. of Shenzhen."
 source_url = "https://developer.huawei.com/consumer/en/devservice/term"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-11-13
-confidence = "medium"
+confidence = "low"
+id = "owner_part4_statement"
+conflicts_with = ["owner_part4_agreement"]
 
 [[facts]]
 field = "country_incorporation"
 value = "RU"
-statement = "Huawei's developer privacy statement says [Russia] Huawei Technologies Co., Ltd. is a Huawei subsidiary incorporated in the Russian Federation."
+statement = "Huawei's Statement About HUAWEI Developers and Privacy (published 2026-11-13) says '[Russia] Huawei Technologies Co., Ltd.' is 'a Huawei subsidiary incorporated in the Russian Federation'."
 scope = "[Russia] Huawei Technologies Co., Ltd."
 entity_id = "russia-huawei-technologies-co-ltd"
+note = "Reported, not confirmed: the statement gives no legal name for this company."
 source_url = "https://developer.huawei.com/consumer/en/devservice/term"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-11-13
-confidence = "medium"
+confidence = "low"
