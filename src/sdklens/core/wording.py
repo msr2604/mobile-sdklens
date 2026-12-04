@@ -165,7 +165,7 @@ CONFIDENCE_EXPLAINED: tuple[str, ...] = (
     "**Fact confidence** says how strong the source of an ownership fact is: high for a "
     "regulator filing or a current LEI record, medium for the company's own site, low for "
     "news and other secondary sources. Low-confidence and news facts are shown as reported, "
-    "not confirmed, and never set an owner-country status.",
+    "not confirmed, and never set an owner-chain country status.",
 )
 
 
