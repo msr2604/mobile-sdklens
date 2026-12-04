@@ -22,6 +22,7 @@ lockfile_names = ["maven:com.aliyun.ams:alicloud-android-push", "pod:AlicloudPus
 field = "owner"
 value = "杭州阿里云智能科技有限公司 (Hangzhou Alibaba Cloud Intelligence Technology Co., Ltd.)"
 statement = "The EMAS隐私权政策 (updated 2026-07-22, effective 2026-07-29) names 杭州阿里云智能科技有限公司 as '我们', says it applies to the SDK services EMAS provides, and lists 移动推送 (mobile push) among them."
+entity_id = "hangzhou-alibaba-cloud-intelligence-technology-co-ltd"
 note = "English name is our translation. The policy gives no registered address."
 source_url = "https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud202112071754_83380.html"
 source_type = "vendor_site"
