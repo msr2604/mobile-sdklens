@@ -80,11 +80,12 @@ statement = "GLEIF lists LEI 254900IADTL7913IZI83 for Vungle, Inc., jurisdiction
 scope = "Vungle, Inc. (former publisher of the Vungle SDK)"
 entity_id = "254900IADTL7913IZI83"
 lei_status = "lapsed"
+note = "Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2022-03-17 and it was last updated on 2022-03-18."
 source_url = "https://api.gleif.org/api/v1/lei-records/254900IADTL7913IZI83"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2022-03-18
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "lei"
@@ -93,11 +94,12 @@ statement = "GLEIF lists LEI 549300TP5NEG85CHPU59 for LMI, Inc., jurisdiction US
 scope = "LMI, Inc."
 entity_id = "549300TP5NEG85CHPU59"
 lei_status = "lapsed"
+note = "Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2023-06-07 and it was last updated on 2023-08-04."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300TP5NEG85CHPU59"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2023-08-04
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"

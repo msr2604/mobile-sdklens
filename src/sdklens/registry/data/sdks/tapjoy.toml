@@ -47,7 +47,7 @@ control_type = "equity"
 source_url = "https://www.sec.gov/Archives/edgar/data/1810806/000181080626000011/ex211-q42025subsidiaries.htm"
 source_type = "official_filing"
 retrieved = 2026-12-02
-as_of = 2026-02-11
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]

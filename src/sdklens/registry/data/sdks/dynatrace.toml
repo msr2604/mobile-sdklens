@@ -102,11 +102,12 @@ confidence = "high"
 [[facts]]
 field = "country_hq"
 value = "US"
-statement = "GLEIF lists Dynatrace, Inc.'s headquarters address in Waltham, US."
+statement = "Dynatrace, Inc.'s Form 10-K for the fiscal year ended March 31, 2026 gives its principal executive offices at 280 Congress Street, 11th Floor, Boston, Massachusetts."
 scope = "Dynatrace, Inc."
 entity_id = "6488T0Z33CE9L61EX904"
-source_url = "https://api.gleif.org/api/v1/lei-records/6488T0Z33CE9L61EX904"
-source_type = "lei_registry"
-retrieved = 2026-12-02
-as_of = 2026-01-03
+note = "The company's GLEIF record gives a headquarters address in Waltham, US; the filing cover is used instead. The country is the same."
+source_url = "https://www.sec.gov/Archives/edgar/data/1773383/000177338326000019/dt-20260331.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2026-03-31
 confidence = "high"
