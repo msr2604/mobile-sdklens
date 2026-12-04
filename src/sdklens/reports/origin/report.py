@@ -86,6 +86,7 @@ REVIEW_REASON_TEXT = {
     "sources_disagree": "sources disagree about this country",
     "owner_not_confirmed": "recorded for a parent, but no confirmed fact names the owner",
     "outside_owner_chain": "recorded for a company that no confirmed fact puts in the owner chain",
+    "unnamed_region": "a chosen list does not name this region separately",
 }
 
 LIMITS = (
@@ -375,10 +376,20 @@ def _review_reasons(owned: Ownership, context: ReportContext) -> list[dict[str, 
         ):
             continue
         lists = _lists_for(fact.value, context.country_lists)
-        if not lists:
-            continue
         entity = owned.entity_of(fact)
-        if entity is None or not entity.roles:
+        text = None
+        if not lists:
+            # A region a chosen list does not name separately (Hong Kong under PADFA): the
+            # list's text does not settle it, so it is never "not listed" without a word.
+            unnamed = [
+                (c.id, _list_info(c.id).get("unnamed_region_note"))
+                for c in context.country_lists
+                if fact.value in _list_info(c.id).get("unnamed_regions", [])
+            ]
+            if not unnamed:
+                continue
+            lists, reason, text = [i for i, _ in unnamed], "unnamed_region", unnamed[0][1]
+        elif entity is None or not entity.roles:
             reason = "outside_owner_chain"
         elif _disputed(fact, owned):
             reason = "sources_disagree"
@@ -389,7 +400,7 @@ def _review_reasons(owned: Ownership, context: ReportContext) -> list[dict[str, 
             (reason, fact.value, name),
             {
                 "reason": reason,
-                "text": REVIEW_REASON_TEXT[reason],
+                "text": text or REVIEW_REASON_TEXT[reason],
                 "country": fact.value,
                 "name": context.country_name(fact.value),
                 "entity": name,

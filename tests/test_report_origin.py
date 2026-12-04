@@ -325,6 +325,12 @@ def test_hong_kong_is_not_called_off_the_padfa_list() -> None:
     text = "\n".join(out.markdown)
     assert "on the DOJ 28 CFR 202.601 list" in text
     assert "does not name Hong Kong or Macau separately" in text
+    assert _sdks(out.data)["example"]["status"] == "listed"  # the DOJ list names Hong Kong
+    # With PADFA alone the list's text does not settle Hong Kong: "review", not "not listed".
+    item = _sdks(build_data(scan_result([sdk]), context(lists=("padfa",))))["example"]
+    assert item["status"] == "review" and item["lists"] == ["padfa"]
+    assert [(r["reason"], r["country"]) for r in item["review"]] == [("unnamed_region", "HK")]
+    assert "does not name Hong Kong or Macau separately" in item["review"][0]["text"]
 
 
 def test_ownership_tests_state_both_percentages_and_the_carve_outs() -> None:
