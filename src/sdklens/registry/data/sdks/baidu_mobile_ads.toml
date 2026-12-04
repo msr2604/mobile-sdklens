@@ -29,12 +29,13 @@ lockfile_names = [
 [[facts]]
 field = "owner"
 value = "北京百度网讯科技有限公司 (Beijing Baidu Netcom Science Technology Co., Ltd.)"
-statement = "The 百度联盟广告SDK隐私政策 on union.baidu.com says 百度联盟 is a platform provided by 北京百度网讯科技有限公司及其关联方 and that the policy covers the 百度联盟广告SDK; its contact address is 北京百度网讯科技有限公司 法务部, 上地十街10号, Haidian, Beijing."
+statement = "The 百度联盟广告SDK隐私政策 on union.baidu.com (updated and effective 2026-08-04) says 百度联盟 is a platform provided by 北京百度网讯科技有限公司及其关联方 and that the policy covers the 百度联盟广告SDK; its contact address is 北京百度网讯科技有限公司 法务部, 上地十街10号, Haidian, Beijing."
 entity_id = "3003005OYN018DVQBG77"
-note = "The policy says 'and its affiliates' (及其关联方). The page shows no update date. English name as used in Baidu's 20-F."
+note = "The policy says 'and its affiliates' (及其关联方), and its glossary calls 北京百度网讯科技有限公司 the operator of 百度联盟. JS-rendered; read in a rendering browser. English name as used in Baidu's 20-F."
 source_url = "https://union.baidu.com/aibqt/legal/policies"
 source_type = "vendor_site"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
+as_of = 2026-08-04
 confidence = "medium"
 
 [[facts]]

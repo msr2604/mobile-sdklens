@@ -14,13 +14,14 @@ android_packages = ["com.baidu.android.pushservice"]
 [[facts]]
 field = "owner"
 value = "北京百度网讯科技有限公司 (Beijing Baidu Netcom Science Technology Co., Ltd.)"
-statement = "The 百度云推送 SDK privacy policy (隐私协议) on push.baidu.com gives 北京百度网讯科技有限公司 法务部, 上地十街10号, Beijing, as the address to contact 'us'; elsewhere the policy refers to '百度公司'."
+statement = "The 百度云推送 SDK privacy policy (隐私协议, updated 2022-03-03, effective 2022-03-11) calls 北京百度网讯科技有限公司 the operator of the SDK ('百度云推送SDK的经营者'), is signed by that company, and gives its legal department at 上地十街10号, Beijing, as the contact address."
 entity_id = "3003005OYN018DVQBG77"
-note = "The policy names this company only as the contact for 'us' (我们); it does not say in so many words who provides the SDK, hence low confidence. The developer agreement (https://push.baidu.com/doc/guide/licence) names only '百度公司'/'百度开放云'. Site shows a 2019 doc date and '©2026 Baidu'."
+note = "The developer agreement (https://push.baidu.com/doc/guide/licence) names only '百度公司'/'百度开放云'."
 source_url = "https://push.baidu.com/doc/guide/baidu_legal"
 source_type = "vendor_site"
-retrieved = 2026-12-02
-confidence = "low"
+retrieved = 2026-12-03
+as_of = 2022-03-03
+confidence = "medium"
 
 [[facts]]
 field = "parent"
