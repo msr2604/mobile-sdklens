@@ -30,11 +30,12 @@ from sdklens.core.index import SignalIndex, build_index
 from sdklens.core.ios import (
     bundle_owner,
     foreign_frameworks,
-    generic_names,
+    generic_named,
     loose_class_match,
     objc_evidence,
     own_bundles,
     unmatched_bundles,
+    vendor_confirmed,
 )
 from sdklens.core.packages import MAVEN
 from sdklens.core.privacy import attribute
@@ -169,13 +170,11 @@ def match(
         sdk = registry.sdk(sdk_id)
         version, source = _version(index, signals, sdk)
         finding = make_finding(sdk_id, version, signals, own_bundles(sdk))
-        generic = generic_names(sdk)
-        if generic and all(
-            s.kind in _NAMED_KINDS and s.value in generic for s in signals if s.kind in STRONG_KINDS
-        ):
-            # Only a common-word framework name the registry cannot confirm by bundle id.
-            finding = dataclasses.replace(finding, confidence=Confidence.LOW)
         strong = [s for s in signals if s.kind in STRONG_KINDS]
+        named = all(s.kind in _NAMED_KINDS and generic_named(s, sdk) for s in strong)
+        if strong and named and not any(vendor_confirmed(s, sdk) for s in strong):
+            # Only a common-word framework name that no vendor bundle id confirms.
+            finding = dataclasses.replace(finding, confidence=Confidence.LOW)
         if strong and all(loose_class_match(s) for s in strong):
             # Only class names under a short or word-like prefix: the app's own classes can
             # start the same way (GADGETController, SentryModeView), in however many binaries.
