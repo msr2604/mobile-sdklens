@@ -56,7 +56,7 @@ from sdklens.core.wording import (
 from sdklens.reports.scan.privacy import manifest_dict, manifest_markdown, short, who
 from sdklens.reports.scan.source import comparison_dict, source_dict, source_markdown
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 MARKDOWN_ROOTS = 15  # Markdown lists this many unmatched roots; JSON lists them all
 MARKDOWN_EVIDENCE = 3  # evidence items shown per SDK in Markdown
 MARKDOWN_PACKAGES = 30  # Markdown lists this many packages per framework; JSON lists them all

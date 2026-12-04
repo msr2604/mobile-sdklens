@@ -1,4 +1,4 @@
-# sdklens scan output (JSON, schema version 4)
+# sdklens scan output (JSON, schema version 5)
 
 `sdklens scan APP --format json` prints one JSON object. Options are in
 [configuration.md](configuration.md). This page describes every field.
@@ -13,6 +13,27 @@ U+2066 to U+2069) and U+2028/U+2029 are written as `\uXXXX` escapes (C0 controls
 so the raw text is safe to print in a terminal. A lone UTF-16 surrogate in a JSON file the app or
 project holds (`"\ud800"`) is replaced by U+FFFD, so every output is valid UTF-8. The Markdown
 escapes the same characters and all Markdown structure in values taken from the app.
+
+## Changes in schema version 5
+
+Version 5 changes what the origin report's `status` means. Programs that read
+`reports.origin` must handle the new value.
+
+- `reports.origin.sdks[].status`: new value `review`. A country on a chosen list is in the
+  SDK's records, but not as a confirmed, undisputed country of the owner or its parents.
+  `listed` now needs a confirmed owner and a listed country from a fact no other source
+  disputes; in version 4 a disputed fact could set `listed`, and a listed parent country was
+  dropped when no confirmed fact named the owner.
+- `reports.origin.sdks[]`: added `review` (why the status is `review`). `lists` is now filled
+  only when `status` is `listed` or `review`; in version 4 it could be filled with
+  `owner_unknown`.
+- `reports.origin.sdks[].rules[]`: `status` can be `review`; each `countries[]` item gained
+  `disputed`.
+- `reports.origin.sdks[].entities[]` and `owner_chain[]`: added `gleif_exception`. A value
+  such as `No consolidating parent reported (GLEIF: NON_CONSOLIDATING)` is not a company: it
+  no longer has a chain role, and `findings[].ownership.ultimate_parents` no longer lists it.
+- `reports.origin.summary` (and `summary.owner_status`): added `review`.
+- SARIF: new rule `sdklens/origin/country-list-review`.
 
 ## Changes in schema version 4
 
@@ -79,7 +100,7 @@ Version 2 renames and removes fields, so it is a new version. Changes from versi
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema_version` | integer | `4` for this layout |
+| `schema_version` | integer | `5` for this layout |
 | `tool` | object | `name` (`"sdklens"`), `version`, and `registry_sdks` (how many SDKs the registry knew) |
 | `app` | object | Which app was scanned; see below |
 | `summary` | object | Counts and next steps for people and GRC tools; see below. Added in version 2 |
@@ -205,7 +226,9 @@ All lists are empty when `owner_known` is `false`. How facts are grouped and whi
 
 A fact **counts** (can set a status) when it is current (no `valid_to`), its confidence is not
 `low` and its source is not `news`. Only counting `owner`, `parent` and `ultimate_parent` facts
-put a company in the owner chain; `data_controller` and `publisher` facts never do.
+put a company in the owner chain; `data_controller` and `publisher` facts never do. A parent
+value that is a GLEIF reporting exception (`... (GLEIF: NON_CONSOLIDATING)`) names no company
+and puts nothing in the chain.
 
 Each `entities[]` item: `key` (the `entity_id`, or `name:<normalised name>` when the registry
 gives none), `entity_id` (or `null`), `name`, `roles` (chain roles from counting facts:
@@ -457,7 +480,7 @@ whether a company is a covered person.
 | `determination_note` | string | Percentages are not a covered-person determination; consult counsel |
 | `us_lists` | list | The US government lists applied (`--us-lists`): `id`, `name`, `short_name`, `authority` (`bis`, `fcc` or `ofac`), `legal_basis`, `about` (what the list is, in plain words), `source_url`, `retrieved`, `as_of`, `note`. Added in version 3 |
 | `us_lists_note` | string | What the list results mean and do not mean. Added in version 3 |
-| `summary` | object | How many SDKs have each `status` (`listed`, `not_listed`, `parent_unknown`, `owner_unknown`), how many have `sources_disagree`, how many are `possible`, and how many have a company linked to an entry on a chosen US list (`us_lists`, added in version 3) |
+| `summary` | object | How many SDKs have each `status` (`listed`, `review` (added in version 5), `not_listed`, `parent_unknown`, `owner_unknown`), how many have `sources_disagree`, how many are `possible`, and how many have a company linked to an entry on a chosen US list (`us_lists`, added in version 3) |
 | `sdks` | list | One item per SDK found; see below |
 | `doj_context` | object or null | The DOJ rule's definition of "bulk" and its thresholds, only when the DOJ list is applied and an SDK found has a country on it under the default rules; else `null`. See below |
 | `doj_not_shown` | string or null | The one line shown instead of `doj_context` when the DOJ list is applied but no SDK is on it |
@@ -468,17 +491,18 @@ Each `sdks[]` item:
 |---|---|---|
 | `sdk_id`, `name`, `category`, `confidence`, `detection` | string | As in `findings` |
 | `set_up_only` | boolean | As in `findings`. The ownership facts are about the SDK's vendor; the app is only set up for it. Added in version 4 |
-| `status` | string | Under the default rules, from counting facts only: `listed` when a rule picks a country on a chosen list; `owner_unknown` when there is no owner or no owner country; `parent_unknown` when the owner's countries are on no list but no parent, or no parent country, is recorded (a parent may exist); `not_listed` otherwise |
+| `status` | string | Under the default rules, from counting facts only, the first that applies: `listed` when a confirmed owner is recorded and a rule picks a country on a chosen list from a fact no other source disputes; `review` (added in version 5) when a counting country fact in the SDK's records names a listed country but could not set `listed` (see `review`); `owner_unknown` when there is no owner or no owner country; `parent_unknown` when the owner's countries are on no list but no parent, or no parent country, is recorded (a parent may exist); `not_listed` otherwise. `not_listed` describes the recorded facts only: it is not a finding that the SDK or its owner is outside any rule |
 | `status_text`, `status_short` | string | The status in plain words |
 | `rule_set` | list of strings | The rules behind `status` |
-| `lists` | list of strings | Ids of the chosen lists that name a country picked by the rules |
+| `lists` | list of strings | Ids of the chosen lists behind the status: for `listed`, the lists naming the undisputed countries the rules picked; for `review`, the lists naming the countries to review; empty for every other status |
+| `review` | list | Only with status `review`: one item per listed country fact that could not set `listed`: `reason`, `text` (the reason in plain words), `country`, `name`, `entity` (the company it is recorded for) and `lists`. `reason` is `sources_disagree` (another source disputes the fact), `owner_not_confirmed` (recorded for a parent, but no counting fact names the owner) or `outside_owner_chain` (recorded for a company that no counting fact makes owner or parent, such as a publisher or data controller). Added in version 5 |
 | `owner_known` | boolean | `false` when the registry marks the owner as unknown |
 | `sources_disagree` | boolean | Some facts are linked by `conflicts_with`; both sides are listed |
 | `vie` | list | Each `parent` that controls the owner company by contracts (VIE), with the `scope` the contracts cover; only from current counting parent facts whose scope is an owner company |
 | `hosting` | object or null | The registry's hosting entry (`modes`, `statement`, `source_url`, `retrieved`) and `caveat`, set when the SDK is self-hostable or on-device: "This SDK can send data to a server the app maker runs; the owner's country may not say where data goes." |
-| `rules` | list | One item per named rule: `rule`, `text`, `entities` (company names), `countries` (each `code`, `name`, `lists`) and `status`: `listed`, `not_listed`, `no_entity` or `no_country`. This is the sensitivity view: how the answer changes with the rule |
-| `entities` | list | As in `findings[].ownership.entities` |
-| `owner_chain` | list | Current counting `owner`, `parent`, `ultimate_parent` and `ownership_percent` facts, in that order, grouped when several sources state the same: `role`, `value`, `scope`, `entity`, `entity_id`, `control_type`, `note`, `disputed`, `sources` (each `url`, `source_type`, `retrieved`, `as_of`, `confidence`, `stale`) |
+| `rules` | list | One item per named rule: `rule`, `text`, `entities` (company names), `countries` (each `code`, `name`, `lists` and, since version 5, `disputed`: every fact giving this country at this level is disputed by another source) and `status`: `listed`, `review` (a listed country, but only from disputed facts; added in version 5), `not_listed`, `no_entity` or `no_country`. This is the sensitivity view: how the answer changes with the rule |
+| `entities` | list | As in `findings[].ownership.entities`, plus `gleif_exception` (added in version 5): the GLEIF code when the item is not a company but GLEIF's reason for naming no parent, else `null` |
+| `owner_chain` | list | Current counting `owner`, `parent`, `ultimate_parent` and `ownership_percent` facts, in that order, grouped when several sources state the same: `role`, `value`, `scope`, `entity`, `entity_id`, `gleif_exception` (as in `entities`; added in version 5), `control_type`, `note`, `disputed`, `sources` (each `url`, `source_type`, `retrieved`, `as_of`, `confidence`, `stale`) |
 | `countries` | list | Current counting country facts (fact layout below), each with `name` and `lists` |
 | `reported` | list | Current facts that do not count (news or low confidence): shown as reported, not confirmed |
 | `other_entities` | list | Current `data_controller` and `publisher` facts: shown apart, never ownership |
@@ -634,7 +658,8 @@ result. Levels are `note` or `warning`, never `error`.
 
 | Rule id (stable) | Name | Level | One result per |
 |---|---|---|---|
-| `sdklens/origin/country-list-match` | `CountryListMatchInOwnershipRecord` | note | SDK with a country on a chosen list in its owner chain |
+| `sdklens/origin/country-list-match` | `CountryListMatchInOwnershipRecord` | note | SDK with status `listed` |
+| `sdklens/origin/country-list-review` | `ListedCountryInRecordsNeedsReview` | note | SDK with status `review` (properties add `lists` and `reasons`). Added in version 5 |
 | `sdklens/origin/sources-disagree` | `OwnershipSourcesDisagree` | note | SDK whose ownership sources disagree |
 | `sdklens/origin/owner-not-recorded` | `OwnerNotRecorded` | note | SDK with no owner, or no owner country, recorded |
 | `sdklens/origin/us-government-list` | `CompanyInOwnershipRecordOnUsGovernmentList` | note | SDK with a company in its records linked to an entry on a chosen US government list (properties add `us_lists` and `entries`). Added in version 3 |
