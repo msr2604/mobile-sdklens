@@ -17,7 +17,14 @@ from sdklens.core import (
     match,
     visible,
 )
-from sdklens.core.compare import EXPLANATIONS, code_queries, combine, match_source, source_only
+from sdklens.core.compare import (
+    EXPLANATIONS,
+    SET_UP_ONLY_HINT,
+    code_queries,
+    combine,
+    match_source,
+    source_only,
+)
 from sdklens.core.source import (
     CodeHit,
     Dependency,
@@ -260,16 +267,108 @@ def test_weak_app_evidence_and_a_lock_file_stay_medium() -> None:
         identity=AppIdentity("android", "com.example", "1.0", "1", InputKind.APK, ("a.apk",)),
         signals=(Signal(SignalKind.MANIFEST_QUERY, "io.sentry.app", "AndroidManifest.xml"),),
     )
-    scan = match(app, REGISTRY)
+    sentry = Sdk(
+        id="sentry",
+        name="Sentry",
+        category="crash",
+        platforms=(Platform.ANDROID,),
+        signals=Signals(
+            android_manifest=("io.sentry.app",), lockfile_names=("maven:io.sentry:sentry-android",)
+        ),
+        settings=(),
+        facts=(),
+        owner_unknown=True,
+    )
+    registry = Registry(sdks=(sentry,), countries=(), country_lists=())
+    scan = match(app, registry)
     assert [(f.sdk_id, f.confidence) for f in scan.findings] == [("sentry", Confidence.LOW)]
     signals = SourceSignals(
         root="p",
         dependencies=(dep(Ecosystem.MAVEN, "io.sentry:sentry-android", "7", Scope.RUNTIME, True),),
     )
-    (finding,) = combine(scan, match_source(signals, REGISTRY)).findings
+    (finding,) = combine(scan, match_source(signals, registry)).findings
     # One strong source (the lock file): MEDIUM, and the explanation does not promise HIGH.
     assert finding.confidence is Confidence.MEDIUM
     assert "HIGH confidence when the app's own evidence is strong" in EXPLANATIONS["both"]
+
+
+def test_set_up_only_is_not_found_in_the_app() -> None:
+    # The app's Info.plist names the SDK but no code of it was seen; the source declares it.
+    vendor = Sdk(
+        id="vendor",
+        name="Vendor",
+        category="ads",
+        platforms=(Platform.IOS,),
+        signals=Signals(
+            ios_frameworks=("VendorKit",),
+            ios_plist_keys=("VendorAppID",),
+            lockfile_names=("pod:VendorKit",),
+        ),
+        settings=(),
+        facts=(),
+        owner_unknown=True,
+    )
+    registry = Registry(sdks=(vendor,), countries=(), country_lists=())
+    identity = AppIdentity("ios", "com.example", "1.0", "1", InputKind.IPA, ("a.ipa",))
+    clue = Signal(SignalKind.PLIST_KEY, "VendorAppID", "Info.plist")
+    source = match_source(
+        SourceSignals(
+            root="p",
+            dependencies=(dep(Ecosystem.POD, "VendorKit", "17.0.0", locked=True, platform="ios"),),
+        ),
+        registry,
+    )
+    result = combine(match(AppSignals(identity=identity, signals=(clue,)), registry), source)
+    (finding,) = result.findings
+    assert finding.set_up_only and finding.confidence is Confidence.LOW
+    assert finding.version is None and finding.evidence == (clue,)
+    assert result.comparison is not None
+    (compared,) = result.comparison.sdks
+    assert compared.presence is Presence.ONLY_IN_SOURCE and compared.source_ships
+    assert (compared.build_version, compared.source_version) == (None, "17.0.0")
+    assert compared.hints == (SET_UP_ONLY_HINT,)
+    # With the SDK's framework in the app, it is in both.
+    code = Signal(SignalKind.FRAMEWORK_BUNDLE, "VendorKit", "Frameworks/VendorKit.framework")
+    result = combine(match(AppSignals(identity=identity, signals=(clue, code)), registry), source)
+    assert result.comparison is not None
+    assert [c.presence for c in result.comparison.sdks] == [Presence.BOTH]
+    assert result.findings[0].confidence is Confidence.HIGH
+
+
+def test_versions_are_compared_artifact_by_artifact() -> None:
+    # One SDK, two Maven artifacts with their own version numbers.
+    agent = _sdk(
+        "agent", ("com.vendor.agent",), ("maven:com.vendor:agent", "maven:com.vendor:agent-ndk")
+    )
+    registry = Registry(sdks=(agent,), countries=(), country_lists=())
+    core = dep(Ecosystem.MAVEN, "com.vendor:agent", "7.6.0", locked=True)
+    ndk = dep(Ecosystem.MAVEN, "com.vendor:agent-ndk", "1.1.1", locked=True)
+
+    def compare(app_ndk_version: str, *deps: Dependency) -> tuple[str | None, bool]:
+        file = Signal(
+            SignalKind.VERSION_FILE,
+            "META-INF/com.vendor_agent-ndk.version",
+            "META-INF/com.vendor_agent-ndk.version",
+            app_ndk_version,
+        )
+        identity = AppIdentity("android", "com.example", "1.0", "1", InputKind.APK, ("a.apk",))
+        scan = match(AppSignals(identity=identity, signals=(file,)), registry)
+        source = match_source(SourceSignals(root="p", dependencies=deps), registry)
+        comparison = combine(scan, source).comparison
+        assert comparison is not None
+        (item,) = comparison.sdks
+        assert item.presence is Presence.BOTH and item.build_version == app_ndk_version
+        return item.source_version, item.version_mismatch
+
+    # The source's own version is the first-listed (core) artifact's, in either file order.
+    for deps in ((ndk, core), (core, ndk)):
+        source = match_source(SourceSignals(root="p", dependencies=deps), registry)
+        assert source.sdks[0].version == "7.6.0"
+    # The app's version file is the NDK artifact's: it is set beside the source's NDK version.
+    assert compare("1.1.1", ndk, core) == ("1.1.1", False)
+    assert compare("1.1.0", core, ndk) == ("1.1.1", True)
+    # The source does not state that artifact's version: nothing to compare with.
+    assert compare("1.1.1", core) == (None, False)
 
 
 def test_a_bom_never_matches_an_sdk() -> None:

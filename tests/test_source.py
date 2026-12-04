@@ -761,7 +761,7 @@ def test_code_after_a_string_or_comment_is_still_found_on_its_line() -> None:
     text = (
         "import 'package:google_mobile_ads/google_mobile_ads.dart'; // the SDK's name in a string\n"
         "/* two\n   lines */\n"
-        "final url = \"https://example.com/a\"; x.setTagForChildDirectedTreatment(\"yes\");\n"
+        'final url = "https://example.com/a"; x.setTagForChildDirectedTreatment("yes");\n'
         "<Text>Don't</Text>\n"
         "x.setTagForChildDirectedTreatment(1) // set\n"
     )

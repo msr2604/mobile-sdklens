@@ -321,6 +321,45 @@ def test_objc_prefix_needs_a_word_boundary(tmp_path: Path) -> None:
                 macho(classnames=["Gadget"])}), registry).findings == ()  # fmt: skip
 
 
+def test_a_pod_built_as_a_framework_by_cocoapods_is_found(tmp_path: Path) -> None:
+    def amplitude(bundle_id: str) -> dict[str, bytes]:
+        fw = "Frameworks/AmplitudeSwift.framework"
+        return {
+            "Info.plist": plist(info()),
+            "Example": macho(dylibs=["@rpath/AmplitudeSwift.framework/AmplitudeSwift"]),
+            f"{fw}/Info.plist": framework_info(bundle_id, "1.9.2", "AmplitudeSwift"),
+            f"{fw}/AmplitudeSwift": macho(classnames=["_TtC14AmplitudeSwift9Amplitude"]),
+        }
+
+    # the vendor's own id, and the id CocoaPods gives the pod when the app builds it
+    for bundle_id in ("com.amplitude.Amplitude-Swift", "org.cocoapods.AmplitudeSwift"):
+        app = write_app(tmp_path / f"{bundle_id}.app", amplitude(bundle_id))
+        (finding,) = scan(app).findings
+        assert (finding.sdk_id, finding.version) == ("amplitude", "1.9.2"), bundle_id
+        assert finding.confidence is Confidence.MEDIUM
+    # someone else's framework of that name is still not the SDK
+    other = write_app(tmp_path / "Other.app", amplitude("org.other.AmplitudeSwift"))
+    assert scan(other).findings == ()
+
+
+def test_own_classes_named_like_an_sdk_are_only_possible(tmp_path: Path) -> None:
+    names = ["AppDelegate", "AmplitudeMeterView", "SentryModeCameraView", "GADGETController"]
+    files = {
+        "Info.plist": plist(info()),
+        "Example": macho(classnames=names),
+        # the same code compiled into a widget is not a second source
+        "PlugIns/Widget.appex/Info.plist": plist(
+            info(CFBundleIdentifier="com.example.app.widget", CFBundleExecutable="Widget")
+        ),
+        "PlugIns/Widget.appex/Widget": macho(classnames=names),
+    }
+    result = scan(write_ipa(tmp_path / "Example.ipa", files))
+    assert {f.sdk_id for f in result.findings} == {"amplitude", "sentry", "google_mobile_ads"}
+    for finding in result.findings:
+        assert finding.confidence is Confidence.LOW, finding.sdk_id
+        assert finding.sources == ("ios:binary:Example",)
+
+
 def test_resource_bundle_naming_conventions(tmp_path: Path) -> None:
     registry = Registry(sdks=(_ios_sdk(ios_frameworks=("Kit",)),), countries=(), country_lists=())
     for name, matched in [

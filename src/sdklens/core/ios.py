@@ -18,6 +18,9 @@ if TYPE_CHECKING:
     from sdklens.core.index import SignalIndex
 
 _BUNDLE_ID = re.compile(r"(?:^|, )bundle id ([^\s,]+)")
+_NOT_RFC1034 = re.compile(r"[^A-Za-z0-9.-]")
+_PLAIN_WORDS = re.compile(r"(?:[A-Z][a-z]+)+")
+SHORT_OBJC_PREFIX = 4
 
 
 def bundle_owner(index: SignalIndex, name: str) -> str | None:
@@ -105,6 +108,19 @@ def objc_evidence(index: SignalIndex, classes: Sequence[ObjcClass]) -> dict[str,
     return evidence
 
 
+def loose_prefix(prefix: str) -> bool:
+    """Whether an ObjC class prefix can easily start an app's own class names: four characters
+    or fewer (GAD also starts GADGETController), or plain capitalised words with no acronym or
+    digit (Sentry, LevelPlay: SentryModeView and LevelPlayScene read as ordinary names)."""
+    return len(prefix) <= SHORT_OBJC_PREFIX or _PLAIN_WORDS.fullmatch(prefix) is not None
+
+
+def loose_class_match(signal: Signal) -> bool:
+    """An OBJC_CLASS signal that rests on a loose prefix (see loose_prefix). A finding with no
+    other strong evidence than such matches is `possible` (LOW)."""
+    return signal.kind is SignalKind.OBJC_CLASS and loose_prefix(signal.value)
+
+
 def bundle_id_of(signal: Signal) -> str | None:
     """The bundle identifier a FRAMEWORK_BUNDLE signal states in its detail, if any."""
     found = _BUNDLE_ID.search(signal.detail or "")
@@ -127,21 +143,32 @@ def generic_names(sdk: Sdk) -> frozenset[str]:
     )
 
 
+def cocoapods_id(framework: str) -> str:
+    """The bundle identifier CocoaPods gives a pod it builds as a framework:
+    `org.cocoapods.${PRODUCT_NAME:rfc1034identifier}` (CocoaPods, target/build_settings.rb),
+    where the product name is the framework's name."""
+    return "org.cocoapods." + _NOT_RFC1034.sub("-", framework)
+
+
 def foreign_frameworks(owner: dict[Signal, str], registry: Registry) -> set[str]:
     """Framework names whose bundle states a bundle identifier that is not the vendor's.
 
     A generic framework name (Segment, Branch, Heap) can be the app maker's own module or an
     unrelated open-source one. When the registry gives an SDK's bundle-identifier prefixes,
-    an embedded framework of that name must have one of them; otherwise the framework, the
-    link to it and its Swift module are not the SDK's evidence. A framework without a
-    readable bundle identifier is kept (nothing contradicts it)."""
+    an embedded framework of that name must have one of them, or the identifier CocoaPods
+    gives a pod of that name (cocoapods_id: the vendor's own identifier is replaced when the
+    app builds the pod from source); otherwise the framework, the link to it and its Swift
+    module are not the SDK's evidence. A framework without a readable bundle identifier is
+    kept (nothing contradicts it)."""
     names: set[str] = set()
     for signal, sdk_id in owner.items():
         if signal.kind is not SignalKind.FRAMEWORK_BUNDLE:
             continue
         stated = bundle_id_of(signal)
         prefixes = vendor_ids(registry.sdk(sdk_id))
-        if stated and prefixes and not any(stated.startswith(p) for p in prefixes):
+        if not stated or not prefixes or stated == cocoapods_id(signal.value):
+            continue
+        if not any(stated.startswith(p) for p in prefixes):
             names.add(signal.value)
     return names
 
