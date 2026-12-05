@@ -157,3 +157,14 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-02-18
 confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "Klarna Bank AB"
+statement = "Klarna's terms of service for Klarna Assets (APIs, SDKs and other assets) say the assets are defined by Klarna Bank AB (publ), SE-556737-0431, or any of its affiliates, and are governed by Swedish law."
+entity_id = "549300O3HXYXXUHR0897"
+note = "Read on the copy in the Wix platform section of Klarna's developer docs; the general docs path returned 404 on the day read."
+source_url = "https://docs.klarna.com/platform/wix/resources/legal-and-compliance/policies-and-term-of-service/terms-of-service/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

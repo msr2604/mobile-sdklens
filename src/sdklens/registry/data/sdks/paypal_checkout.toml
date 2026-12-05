@@ -75,3 +75,190 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-03-18
 confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "PayPal, Inc."
+statement = "The PayPal Developer Agreement (last updated 2024-11-18), which has a section on the PayPal Mobile SDKs, names PayPal, Inc., a Delaware corporation at 2211 North First Street, San Jose, CA, as the contracting entity for developers domiciled in the United States."
+scope = "Developers domiciled in the United States"
+entity_id = "LBQ3CAGQB6M55WHL3G85"
+note = "Read on PayPal's legal archive site (history.paypal.com) because www.paypal.com refused automated reads."
+source_url = "https://history.paypal.com/legalhub/xdeveloper-full"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "PayPal Payments Pte Holdings S.C.S."
+statement = "The PayPal Developer Agreement names PayPal Payments Pte Holdings S.C.S., 22-24 Boulevard Royal, L-2449 Luxembourg, as the contracting entity for developers domiciled in Brazil."
+scope = "Developers domiciled in Brazil"
+entity_id = "2221001Z98Q31691G813"
+source_url = "https://history.paypal.com/legalhub/xdeveloper-full"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "PayPal Pte. Ltd."
+statement = "The PayPal Developer Agreement names PayPal Pte. Ltd, a Singaporean company registered under number 200509725E, 5 Temasek Boulevard, Singapore, as the contracting entity for developers domiciled outside the United States and Brazil."
+scope = "Developers domiciled outside the United States and Brazil"
+entity_id = "549300ZO4GNVXIBGHK94"
+source_url = "https://history.paypal.com/legalhub/xdeveloper-full"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "LBQ3CAGQB6M55WHL3G85"
+statement = "GLEIF lists LEI LBQ3CAGQB6M55WHL3G85 for PAYPAL, INC., jurisdiction US-DE, headquarters WILMINGTON, US, registration status ISSUED."
+scope = "PayPal, Inc."
+entity_id = "LBQ3CAGQB6M55WHL3G85"
+source_url = "https://api.gleif.org/api/v1/lei-records/LBQ3CAGQB6M55WHL3G85"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2026-03-18
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "PayPal, Inc. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "PayPal, Inc."
+entity_id = "LBQ3CAGQB6M55WHL3G85"
+source_url = "https://api.gleif.org/api/v1/lei-records/LBQ3CAGQB6M55WHL3G85"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2026-03-18
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists PayPal, Inc.'s headquarters address in WILMINGTON, US."
+scope = "PayPal, Inc."
+entity_id = "LBQ3CAGQB6M55WHL3G85"
+source_url = "https://api.gleif.org/api/v1/lei-records/LBQ3CAGQB6M55WHL3G85"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2026-03-18
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "PAYPAL HOLDINGS, INC."
+statement = "GLEIF reports PAYPAL HOLDINGS, INC. (LEI 5493005X2GO78EFZ3E94) as the direct parent of PAYPAL, INC."
+scope = "PayPal, Inc."
+entity_id = "5493005X2GO78EFZ3E94"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/LBQ3CAGQB6M55WHL3G85/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2025-03-18
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "PAYPAL HOLDINGS, INC."
+statement = "GLEIF reports PAYPAL HOLDINGS, INC. (LEI 5493005X2GO78EFZ3E94) as the ultimate parent of PAYPAL, INC."
+scope = "PayPal, Inc."
+entity_id = "5493005X2GO78EFZ3E94"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/LBQ3CAGQB6M55WHL3G85/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2025-03-18
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300ZO4GNVXIBGHK94"
+statement = "GLEIF lists LEI 549300ZO4GNVXIBGHK94 for PAYPAL PTE. LTD., jurisdiction SG, registered as 200509725E, headquarters SINGAPORE, SG, registration status ISSUED."
+scope = "PayPal Pte. Ltd."
+entity_id = "549300ZO4GNVXIBGHK94"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300ZO4GNVXIBGHK94"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2026-11-18
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "SG"
+statement = "PayPal Pte. Ltd. is registered in jurisdiction SG per its GLEIF record."
+scope = "PayPal Pte. Ltd."
+entity_id = "549300ZO4GNVXIBGHK94"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300ZO4GNVXIBGHK94"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2026-11-18
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "SG"
+statement = "GLEIF lists PayPal Pte. Ltd.'s headquarters address in SINGAPORE, SG."
+scope = "PayPal Pte. Ltd."
+entity_id = "549300ZO4GNVXIBGHK94"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300ZO4GNVXIBGHK94"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2026-11-18
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "PAYPAL HOLDINGS, INC."
+statement = "GLEIF reports PAYPAL HOLDINGS, INC. (LEI 5493005X2GO78EFZ3E94) as the ultimate parent of PAYPAL PTE. LTD."
+scope = "PayPal Pte. Ltd."
+entity_id = "5493005X2GO78EFZ3E94"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage. GLEIF names PAYPAL PAYMENT HOLDINGS PTE. LTD. (LEI 5493008TDGYRVB84CI90) as the direct parent; not recorded here."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300ZO4GNVXIBGHK94/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2025-04-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "2221001Z98Q31691G813"
+statement = "GLEIF lists LEI 2221001Z98Q31691G813 for PAYPAL PAYMENTS PTE HOLDINGS S.C.S., jurisdiction LU, registered as B173185, headquarters LUXEMBOURG, LU, registration status LAPSED."
+scope = "PayPal Payments Pte Holdings S.C.S."
+entity_id = "2221001Z98Q31691G813"
+lei_status = "lapsed"
+note = "Medium, not high: the GLEIF record has lapsed and was last updated on 2018-07-25."
+source_url = "https://api.gleif.org/api/v1/lei-records/2221001Z98Q31691G813"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2018-07-25
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "LU"
+statement = "PayPal Payments Pte Holdings S.C.S. is registered in jurisdiction LU (registration B173185) per its GLEIF record."
+scope = "PayPal Payments Pte Holdings S.C.S."
+entity_id = "2221001Z98Q31691G813"
+lei_status = "lapsed"
+note = "Medium, not high: the GLEIF record has lapsed and was last updated on 2018-07-25. The Luxembourg company register was not checked."
+source_url = "https://api.gleif.org/api/v1/lei-records/2221001Z98Q31691G813"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2018-07-25
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "LU"
+statement = "The PayPal Developer Agreement gives PayPal Payments Pte Holdings S.C.S.'s address as 22-24 Boulevard Royal, L-2449 Luxembourg."
+scope = "PayPal Payments Pte Holdings S.C.S."
+entity_id = "2221001Z98Q31691G813"
+source_url = "https://history.paypal.com/legalhub/xdeveloper-full"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

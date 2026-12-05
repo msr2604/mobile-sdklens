@@ -100,3 +100,85 @@ source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2025-12-18
 confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "Content Square SAS"
+statement = "Heap's legal page links its Master Services Agreement to the Contentsquare MSA, whose contracting-entity schedule (version 2026.1) names Content Square SAS, 7 rue de Madrid, Paris, for customers in France and in other countries not listed."
+scope = "France, and customers in other countries not otherwise listed"
+entity_id = "894500GEMYP8TVC1H032"
+note = "Heap's legal page is https://www.heap.io/legal; its privacy page says Heap is now a part of Contentsquare."
+source_url = "https://contentsquare.com/legal/entity-schedule/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Content Square, Inc."
+statement = "The Contentsquare contracting-entity schedule, which Heap's Master Services Agreement links to, names Content Square, Inc., 60 Hudson St, New York, for customers in the USA, Central America and South America."
+scope = "USA, Central America and South America"
+entity_id = "content-square-inc"
+source_url = "https://contentsquare.com/legal/entity-schedule/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Content Square Ltd."
+statement = "The Contentsquare contracting-entity schedule, which Heap's Master Services Agreement links to, names Content Square Ltd., London, for customers in the UK, Ireland, the Netherlands, Australia and New Zealand."
+scope = "UK, Ireland, Netherlands, Australia and New Zealand"
+entity_id = "89450049NJ5FB1AKXI39"
+source_url = "https://contentsquare.com/legal/entity-schedule/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Content Square Singapore Pte. Ltd."
+statement = "The Contentsquare contracting-entity schedule, which Heap's Master Services Agreement links to, names Content Square Singapore Pte. Ltd. for Singapore and other Asia-Pacific countries not listed."
+scope = "Singapore and other Asia-Pacific countries not listed"
+entity_id = "content-square-singapore-pte-ltd"
+note = "The schedule also names other Contentsquare companies for Canada, Germany and Austria, the UAE, Italy, Spain and Japan; they are not recorded here."
+source_url = "https://contentsquare.com/legal/entity-schedule/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "89450049NJ5FB1AKXI39"
+statement = "GLEIF lists LEI 89450049NJ5FB1AKXI39 for CONTENT SQUARE LTD, jurisdiction GB, headquarters London, GB, registration status ISSUED."
+scope = "Content Square Ltd."
+entity_id = "89450049NJ5FB1AKXI39"
+source_url = "https://api.gleif.org/api/v1/lei-records/89450049NJ5FB1AKXI39"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2026-01-13
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "Content Square Ltd. is registered in jurisdiction GB per its GLEIF record."
+scope = "Content Square Ltd."
+entity_id = "89450049NJ5FB1AKXI39"
+source_url = "https://api.gleif.org/api/v1/lei-records/89450049NJ5FB1AKXI39"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2026-01-13
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "GB"
+statement = "GLEIF lists Content Square Ltd.'s headquarters address in London, GB."
+scope = "Content Square Ltd."
+entity_id = "89450049NJ5FB1AKXI39"
+source_url = "https://api.gleif.org/api/v1/lei-records/89450049NJ5FB1AKXI39"
+source_type = "lei_registry"
+retrieved = 2026-12-04
+as_of = 2026-01-13
+confidence = "high"
