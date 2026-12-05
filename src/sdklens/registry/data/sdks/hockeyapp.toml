@@ -67,3 +67,14 @@ source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-04-07
 confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "Microsoft Corporation"
+statement = "A Microsoft post archived on Microsoft Learn ('Microsoft acquires HockeyApp, ...', December 2014) says Microsoft has acquired HockeyApp, the mobile crash analytics and app distribution service."
+entity_id = "INR2EJN1ERAN0W5ZP974"
+note = "Retired: HockeyApp moved into Visual Studio App Center, as Microsoft's App Center blog post 'HockeyApp is being retired' (2019-11-16) says. Microsoft is recorded as its last owner."
+source_url = "https://learn.microsoft.com/en-us/archive/blogs/somasegar/microsoft-acquires-hockeyapp-leading-mobile-crash-analytics-and-beta-distribution-service-for-ios-android-and-windows-phone"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
