@@ -48,3 +48,38 @@ source_url = "https://usercentrics.com/terms-and-conditions/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "DE"
+statement = "Usercentrics' legal notice names Usercentrics GmbH, Sendlinger Straße 7, 80331 Munich, Germany, registered at the Munich local court (AG München) under HRB 241272."
+scope = "Usercentrics GmbH"
+entity_id = "usercentrics-gmbh"
+note = "Not checked in the German commercial register."
+source_url = "https://usercentrics.com/legal-notice/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "DE"
+statement = "Usercentrics' General Terms and Conditions give Usercentrics GmbH's address as Sendlinger Str. 7, 80331 Munich, Germany."
+scope = "Usercentrics GmbH"
+entity_id = "usercentrics-gmbh"
+source_url = "https://usercentrics.com/terms-and-conditions/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "DK"
+statement = "Usercentrics' General Terms and Conditions give Usercentrics A/S's address as Havnegade 39, 1058 Copenhagen, Denmark."
+scope = "Usercentrics A/S"
+entity_id = "usercentrics-a-s"
+note = "Not checked in the Danish CVR register (its site blocks automated reads)."
+source_url = "https://usercentrics.com/terms-and-conditions/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
