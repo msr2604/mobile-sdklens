@@ -38,6 +38,19 @@ as_of = 2025-07-31
 confidence = "medium"
 
 [[facts]]
+field = "country_hq"
+value = "SG"
+statement = "The BIGO Ads Privacy Policy (last updated July 2025) gives the postal address of Empathy Technology Pte.Ltd. as 30 Pasir Panjang Road #15-31A Mapletree Business City, Singapore 117440."
+scope = "Empathy Technology Pte. Ltd."
+entity_id = "empathy-technology-pte-ltd"
+note = "A contact address the company gives for itself; the policy does not call it a head office, and no company registry was checked. The BIGO Ads Terms of Use for Business are governed by the laws of Singapore. GLEIF has no LEI record under this name (searched 2026-12-03)."
+source_url = "https://www.bigoads.com/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2025-07-31
+confidence = "medium"
+
+[[facts]]
 field = "ultimate_parent"
 value = "JOYY Inc."
 statement = "JOYY Inc.'s 2025 Form 20-F (filed 2026-04-28) describes BIGO as its core business segment, including the advertising platform BIGO Ads, which it says it launched in 2019."

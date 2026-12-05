@@ -470,9 +470,9 @@ entity_id = "655600AW50D7VN363G24"
 lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/655600AW50D7VN363G24"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2022-03-01
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "lei"
