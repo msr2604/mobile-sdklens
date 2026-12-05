@@ -35,3 +35,16 @@ source_url = "https://www.helpshift.com/legal/privacy/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Keywords Studios plc's Annual Report and Accounts 2023 (note 28) lists Helpshift Inc as a 100%-owned subsidiary incorporated in the USA, acquired 15 December 2022, with its registered office at 343 Sansome Street, Suite 500, San Francisco."
+scope = "Helpshift, Inc."
+entity_id = "helpshift-inc"
+note = "List of subsidiaries as at 31 December 2023; the most recent group annual report found. The same list names Helpshift companies in China and India, which are not the owner named in Helpshift's privacy notice."
+source_url = "https://www.keywordsstudios.com/download/file/SjN0Tlo4Z3NMNXRXUkt1RG1ndlcxUT09/Annual-Report-2023"
+source_type = "official_filing"
+retrieved = 2026-12-04
+as_of = 2023-12-31
+confidence = "high"
