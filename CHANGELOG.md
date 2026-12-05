@@ -12,6 +12,8 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
+Registry 2026.12.5 (234 SDKs, 1,631 facts).
+
 ### Added
 
 - **Info.plist clues for iOS (JSON schema version 4, registry 2026.12.4).** App Store
