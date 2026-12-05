@@ -1,0 +1,48 @@
+id = "tenjin"
+name = "Tenjin SDK"
+category = "attribution"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.tenjin:android-sdk 2.1.0 (Maven Central); pod TenjinSDK 1.21.0
+[signals]
+android_packages = ["com.tenjin.android"]
+ios_frameworks = ["TenjinSDK"]
+lockfile_names = ["maven:com.tenjin:android-sdk", "pod:TenjinSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Tenjin, Inc."
+statement = "Tenjin's Software as a Service License Agreement is between Tenjin, Inc., a Delaware corporation, and the customer."
+entity_id = "tenjin-inc"
+source_url = "https://tenjin.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-10-22
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Tenjin, Inc."
+statement = "Tenjin's Privacy Policy is issued by Tenjin, Inc."
+entity_id = "tenjin-inc"
+source_url = "https://tenjin.com/privacy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-02-25
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Tenjin's Software as a Service License Agreement (last updated October 22, 2025) names 'Tenjin, Inc., a Delaware corporation'."
+scope = "Tenjin, Inc. (Delaware)"
+entity_id = "tenjin-inc"
+note = "The company's own statement in its agreement; the Delaware company register was not checked."
+source_url = "https://tenjin.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2025-10-22
+confidence = "medium"

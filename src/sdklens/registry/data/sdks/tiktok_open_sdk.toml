@@ -1,0 +1,273 @@
+id = "tiktok_open_sdk"
+name = "TikTok OpenSDK (login, share)"
+category = "auth"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.tiktok.open.sdk:tiktok-open-sdk-core and -auth 2.4.0, and older com.bytedance.ies.ugc.aweme:opensdk-oversea-external 0.2.1.2 (artifact.bytedance.com AwemeOpenSDK); pod TikTokOpenSDKCore 2.5.0
+[signals]
+android_packages = ["com.tiktok.open.sdk", "com.bytedance.sdk.open.tiktok"]
+android_manifest = ["com.bytedance.sdk.open.tiktok.ui.TikTokWebAuthorizeActivity"]
+lockfile_names = [
+    "maven:com.tiktok.open.sdk:tiktok-open-sdk-core",
+    "maven:com.tiktok.open.sdk:tiktok-open-sdk-auth",
+    "maven:com.bytedance.ies.ugc.aweme:opensdk-oversea-external",
+    "pod:TikTokOpenSDKCore",
+]
+
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# From the Info.plist step of https://developers.tiktok.com/doc/mobile-sdk-ios-quickstart. Its
+# snssdk* query schemes are left out: Douyin uses them too. The URL scheme is the bare client key
+# (no fixed prefix).
+ios_plist_keys = ["TikTokClientKey"]
+ios_query_schemes = ["tiktokopensdk", "tiktoksharesdk"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "BD TikTok USA LLC"
+statement = "The TikTok Developer Terms of Service (last modified Dec 26, 2025), which incorporate the TikTok For Business Commercial Terms of Service, so that the Commercial Terms define 'TikTok', 'we' and 'us' as BD TikTok USA LLC (US) (\"TT Commerce & Global Services\"), if you are based in the United States"
+scope = "Advertisers/developers based in the United States"
+entity_id = "bd-tiktok-usa-llc"
+note = "TikTok For Business Commercial Terms of Service, 'Last Revised: January 2026' (as_of set to month end). Page is JS-rendered; read in a rendering browser. The Developer Terms (https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en, last modified Dec 26, 2025) say they 'supplement and hereby incorporate the TikTok For Business Commercial Terms of Service' and that defined terms in the Commercial Terms have the same meaning."
+source_url = "https://ads.tiktok.com/i18n/official/policy/commercial-terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-01-31
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "TikTok Inc."
+statement = "The TikTok Developer Terms of Service (last modified Dec 26, 2025), which incorporate the TikTok For Business Commercial Terms of Service, so that the Commercial Terms define 'TikTok', 'we' and 'us' as TikTok Inc. (US), if you are based in Canada"
+scope = "Advertisers/developers based in Canada"
+entity_id = "254900ISB3ASUBZEU130"
+note = "TikTok For Business Commercial Terms of Service, 'Last Revised: January 2026' (as_of set to month end). Page is JS-rendered; read in a rendering browser. The Developer Terms (https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en, last modified Dec 26, 2025) say they 'supplement and hereby incorporate the TikTok For Business Commercial Terms of Service' and that defined terms in the Commercial Terms have the same meaning."
+source_url = "https://ads.tiktok.com/i18n/official/policy/commercial-terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-01-31
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "TikTok Information Technologies UK Limited"
+statement = "The TikTok Developer Terms of Service (last modified Dec 26, 2025), which incorporate the TikTok For Business Commercial Terms of Service, so that the Commercial Terms define 'TikTok', 'we' and 'us' as TikTok Information Technologies UK Limited (UK), if you are based in the United Kingdom"
+scope = "Advertisers/developers based in the United Kingdom"
+entity_id = "tiktok-info-tech-uk"
+note = "TikTok For Business Commercial Terms of Service, 'Last Revised: January 2026' (as_of set to month end). Page is JS-rendered; read in a rendering browser. The Developer Terms (https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en, last modified Dec 26, 2025) say they 'supplement and hereby incorporate the TikTok For Business Commercial Terms of Service' and that defined terms in the Commercial Terms have the same meaning."
+source_url = "https://ads.tiktok.com/i18n/official/policy/commercial-terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-01-31
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "TikTok Technology Limited"
+statement = "The TikTok Developer Terms of Service (last modified Dec 26, 2025), which incorporate the TikTok For Business Commercial Terms of Service, so that the Commercial Terms define 'TikTok', 'we' and 'us' as TikTok Technology Limited (Ireland), if you are based in the EEA or Switzerland"
+scope = "Advertisers/developers based in the EEA or Switzerland"
+entity_id = "tiktok-technology-ie"
+note = "TikTok For Business Commercial Terms of Service, 'Last Revised: January 2026' (as_of set to month end). Page is JS-rendered; read in a rendering browser. The Developer Terms (https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en, last modified Dec 26, 2025) say they 'supplement and hereby incorporate the TikTok For Business Commercial Terms of Service' and that defined terms in the Commercial Terms have the same meaning."
+source_url = "https://ads.tiktok.com/i18n/official/policy/commercial-terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-01-31
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "TikTok Pte. Ltd."
+statement = "The TikTok Developer Terms of Service (last modified Dec 26, 2025), which incorporate the TikTok For Business Commercial Terms of Service, so that the Commercial Terms define 'TikTok', 'we' and 'us' as TikTok Pte. Ltd. (Singapore), if you are based in any other geographic area"
+scope = "Advertisers/developers based in any other geographic area"
+entity_id = "549300OSM46B8Y8TXZ97"
+note = "TikTok For Business Commercial Terms of Service, 'Last Revised: January 2026' (as_of set to month end). Page is JS-rendered; read in a rendering browser. The Developer Terms (https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en, last modified Dec 26, 2025) say they 'supplement and hereby incorporate the TikTok For Business Commercial Terms of Service' and that defined terms in the Commercial Terms have the same meaning."
+source_url = "https://ads.tiktok.com/i18n/official/policy/commercial-terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-01-31
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300OSM46B8Y8TXZ97"
+statement = "GLEIF lists LEI 549300OSM46B8Y8TXZ97 for TIKTOK PTE. LTD., jurisdiction SG, headquarters SINGAPORE, SG, registration status ISSUED."
+scope = "TikTok Pte. Ltd."
+entity_id = "549300OSM46B8Y8TXZ97"
+note = "GLEIF reports parent reporting exception NO_LEI (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300OSM46B8Y8TXZ97"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "SG"
+statement = "TikTok Pte. Ltd. is registered in jurisdiction SG per its GLEIF record."
+scope = "TikTok Pte. Ltd."
+entity_id = "549300OSM46B8Y8TXZ97"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300OSM46B8Y8TXZ97"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "SG"
+statement = "GLEIF lists TikTok Pte. Ltd.'s headquarters address in SINGAPORE, SG."
+scope = "TikTok Pte. Ltd."
+entity_id = "549300OSM46B8Y8TXZ97"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300OSM46B8Y8TXZ97"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "ByteDance Ltd."
+statement = "GLEIF reports BYTEDANCE LTD. (LEI 54930057HU24VGK3CO92) as the ultimate parent of TIKTOK PTE. LTD.."
+scope = "TikTok Pte. Ltd."
+entity_id = "54930057HU24VGK3CO92"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300OSM46B8Y8TXZ97/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "54930057HU24VGK3CO92"
+statement = "GLEIF lists LEI 54930057HU24VGK3CO92 for BYTEDANCE LTD., jurisdiction KY, headquarters George Town, KY, registration status ISSUED."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-09-21
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "GLEIF lists BYTEDANCE LTD. (LEI 54930057HU24VGK3CO92, registration 267896) with jurisdiction KY (Cayman Islands)."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2026-09-21
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "KY"
+statement = "GLEIF gives the headquarters address of BYTEDANCE LTD. as P. O. Box 309, Ugland House, South Church Street, George Town, KY; its legal address is the same, care of Maples Corporate Services Limited."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
+note = "The address of a corporate services firm, as the company gave it to GLEIF. A US court opinion records a different description (the next fact). Sources disagree."
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2026-09-21
+confidence = "high"
+id = "bytedance_hq_gleif"
+conflicts_with = ["bytedance_hq_court"]
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The D.C. Circuit's opinion in TikTok Inc. and ByteDance Ltd. v. Garland (No. 24-1113, decided 2024-12-06) says 'The Government characterizes ByteDance as headquartered in China' and that ByteDance acknowledges it has significant operations there."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+note = "The court reports the US Government's description in a case ByteDance Ltd. was a party to; it is not ByteDance's own statement of its head office. The same opinion says ByteDance Ltd. is incorporated in the Cayman Islands, and its GLEIF record gives a Cayman Islands address (the fact above). Sources disagree."
+source_url = "https://media.cadc.uscourts.gov/opinions/docs/2024/12/24-1113-2088317.pdf"
+source_type = "government"
+retrieved = 2026-12-03
+as_of = 2024-12-06
+confidence = "medium"
+id = "bytedance_hq_court"
+conflicts_with = ["bytedance_hq_gleif"]
+
+[[facts]]
+field = "lei"
+value = "254900ISB3ASUBZEU130"
+statement = "GLEIF lists LEI 254900ISB3ASUBZEU130 for TIKTOK INC., jurisdiction US-CA, headquarters CULVER CITY, US, registration status ISSUED."
+scope = "TikTok Inc."
+entity_id = "254900ISB3ASUBZEU130"
+note = "GLEIF reports parent reporting exception NO_LEI (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ISB3ASUBZEU130"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-27
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "TikTok Inc. is registered in jurisdiction US-CA per its GLEIF record."
+scope = "TikTok Inc."
+entity_id = "254900ISB3ASUBZEU130"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ISB3ASUBZEU130"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-27
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists TikTok Inc.'s headquarters address in CULVER CITY, US."
+scope = "TikTok Inc."
+entity_id = "254900ISB3ASUBZEU130"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ISB3ASUBZEU130"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-27
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "ByteDance Ltd."
+statement = "The US Supreme Court's opinion in TikTok Inc. v. Garland (No. 24-656, decided 2025-01-17) says 'TikTok Inc.'s ultimate parent company is ByteDance Ltd.', a privately held company that has operations in China."
+scope = "TikTok Inc."
+entity_id = "54930057HU24VGK3CO92"
+control_type = "equity"
+note = "Describes January 2025, before the TikTok US joint venture of January 2026; no later source was checked. The D.C. Circuit's opinion of 2024-12-06 in the same case says TikTok Ltd., wholly owned by ByteDance, wholly owns TikTok LLC, which wholly owns TikTok Inc. GLEIF's record for TikTok Inc. names no parent (reporting exception NO_LEI, read 2026-12-03)."
+source_url = "https://www.supremecourt.gov/opinions/24pdf/24-656_ca7d.pdf"
+source_type = "government"
+retrieved = 2026-12-03
+as_of = 2025-01-17
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "The TikTok Pangle Publisher Agreement names the contracting entity for UK publishers as 'TikTok Information Technologies UK Limited (UK)'."
+scope = "TikTok Information Technologies UK Limited"
+entity_id = "tiktok-info-tech-uk"
+note = "Country from the agreement's label '(UK)'; not checked in a company registry."
+source_url = "https://www.pangleglobal.com/terms/28147"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "The TikTok Pangle Publisher Agreement names the contracting entity for EEA and Swiss publishers as 'TikTok Technology Limited (Ireland)'."
+scope = "TikTok Technology Limited"
+entity_id = "tiktok-technology-ie"
+note = "Country from the agreement's label '(Ireland)'; not checked in a company registry."
+source_url = "https://www.pangleglobal.com/terms/28147"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

@@ -1,0 +1,270 @@
+# US government lists that name companies, and the registry companies linked to their entries.
+# Data, not code: see registry/README.md (repository root), "US government lists".
+#
+# Only entries linked to a registry company are kept here; the lists themselves are not copied.
+# A link is never made by matching names: each [[link]] is written by hand, with its own
+# sources and a statement saying why the listed party and the registry company are the same.
+# When that is not clear, there is no link.
+#
+# These lists are kept apart from the DOJ and PADFA country lists in countries.toml.
+
+[[list]]
+id = "bis_entity_list"
+authority = "bis"
+name = "Entity List (Commerce Department, Bureau of Industry and Security)"
+short_name = "Commerce Entity List"
+legal_basis = "15 CFR Part 744, Supplement No. 4"
+about = "A list of foreign companies, organisations and people for which exporting, re-exporting or transferring (in-country) items subject to the US Export Administration Regulations to them needs a licence from the Commerce Department's Bureau of Industry and Security; each entry states the licence requirement and the review policy for applications. The requirement concerns items going to the listed party. It does not by itself forbid buying from the party or using its products. Entries are added and changed by rules published in the Federal Register. A BIS interim final rule of 2025-09-30 (the Affiliates Rule) would apply Entity List restrictions to any entity owned 50 percent or more by one or more listed entities. That rule is suspended: it was stayed on 2025-11-10 and the suspension now runs through 2027-01-10. While it is suspended, a company that is not itself on the list is not covered just because a listed party owns it. sdklens does not apply that rule."
+source_url = "https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-744/appendix-Supplement%20No.%204%20to%20Part%20744"
+source_type = "government"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+note = "Affiliates Rule: 90 FR 47201 (https://www.federalregister.gov/d/2025-19001), stayed at 90 FR 50857; the suspension was extended through 2027-01-10 by 91 FR 70789 (https://www.federalregister.gov/d/2026-22793). Both read 2026-12-03. Check again after 2027-01-10."
+
+[[list]]
+id = "fcc_covered_list"
+authority = "fcc"
+name = "Covered List (Federal Communications Commission)"
+short_name = "FCC Covered List"
+legal_basis = "Secure and Trusted Communications Networks Act of 2019 (47 U.S.C. 1601); 47 CFR 1.50002"
+about = "A list of communications equipment and services that US national security agencies have determined pose an unacceptable risk to US national security or to the security and safety of US persons. Its entries name equipment and services, not companies as such: some by who produces or provides them (for example 'Telecommunications equipment produced or provided by Huawei Technologies Company'), some by class (for example routers produced in a foreign country). The list says a named producer or provider includes its subsidiaries and affiliates. FCC rules tie limits to it, for example on using FCC-administered Universal Service Fund support for listed equipment or services and on FCC authorisation of listed equipment. The FCC publishes updates in public notices. sdklens has not matched any registry company against this list yet, so it shows no Covered List match for any SDK, including SDKs from companies the list names. No match here does not mean a company is absent from the list."
+source_url = "https://docs.fcc.gov/public/attachments/DA-26-870A1.pdf"
+source_type = "government"
+retrieved = 2026-12-03
+as_of = 2026-08-20
+note = "Read in Appendix A of FCC public notice DA 26-870 (Covered List updated August 20, 2026). The FCC keeps the current list at https://www.fcc.gov/supplychain/coveredlist, which refused automated reads on 2026-12-03. No registry company is linked to a Covered List entry: the entries give a producer's name without an address or registration number, so identity cannot be shown the way the links below require."
+
+[[list]]
+id = "ofac_sdn"
+authority = "ofac"
+name = "Specially Designated Nationals and Blocked Persons List (Treasury, OFAC)"
+short_name = "OFAC SDN List"
+legal_basis = "31 CFR Chapter V"
+about = "A list kept by the Treasury Department's Office of Foreign Assets Control of people and companies whose property and interests in property that are in the United States or in the possession or control of US persons are blocked under US sanctions programmes; US persons are generally prohibited from dealing with them unless OFAC authorises it (for example by a general licence). Each entry names the programmes it is listed under. Under OFAC's 50 Percent Rule, a company owned 50 percent or more by blocked persons is blocked too even when it is not listed; sdklens does not apply that rule."
+source_url = "https://sanctionssearch.ofac.treas.gov/"
+source_type = "government"
+retrieved = 2026-12-02
+as_of = 2026-12-02
+
+[[list]]
+id = "ofac_non_sdn"
+authority = "ofac"
+name = "Non-SDN Consolidated Sanctions List (Treasury, OFAC)"
+short_name = "OFAC non-SDN Consolidated Sanctions List"
+legal_basis = "31 CFR Chapter V"
+about = "OFAC's sanctions lists other than the SDN List, published together. Their restrictions are narrower than blocking and differ by list, as each entry's programme tags show. Two appear here. The Non-SDN Chinese Military-Industrial Complex Companies List (NS-CMIC List; tag CMIC-EO13959, under Executive Order 13959 as amended by Executive Order 14032) restricts US persons from buying or selling publicly traded securities of the listed companies (and securities derived from or designed to give exposure to them); it does not block property or bar other dealings. The Sectoral Sanctions Identifications List (tag UKRAINE-EO13662) names companies in sectors of Russia's economy that OFAC has made subject to a directive under Executive Order 13662. What is restricted depends on the directive each entry names: Directive 1, for example, covers dealings in certain new debt or new equity of the company, and Directive 4 covers providing goods, services or technology for certain deepwater, Arctic offshore or shale oil projects. A record can also carry directive listings under Executive Order 14024."
+source_url = "https://sanctionssearch.ofac.treas.gov/"
+source_type = "government"
+retrieved = 2026-12-02
+as_of = 2026-11-04
+note = "Directive 1 (as amended 2017-09-29, https://ofac.treasury.gov/media/8696/download?inline) and Directive 4 (as amended 2017-10-31, https://ofac.treasury.gov/media/8716/download?inline) under Executive Order 13662, read 2026-12-03."
+
+# --- Commerce Entity List ------------------------------------------------------------------
+
+[[entry]]
+id = "bis_huawei_technologies"
+lists = ["bis_entity_list"]
+listed_name = "Huawei Technologies Co., Ltd."
+aliases = ["Shenzhen Huawei Technologies", "Huawei Technology"]
+addresses = [
+    "Bantian Huawei Base, Longgang District, Shenzhen, 518129, China",
+    "No. 1899 Xi Yuan Road, High-Tech West District, Chengdu, 611731",
+    "C1, Wuhan Future City, No. 999 Gaoxin Ave., Wuhan, Hebei Province",
+    "Banxuegang Industrial Park, Buji Longgang, Shenzhen, Guangdong, 518129, China",
+    "R&D Center, No. 2222, Golden Bridge Road, Pu Dong District, Shanghai, China",
+    "Zone G, Huawei Base, Bantian, Longgang District, Shenzhen, China",
+    "Tsim Sha Tsui, Kowloon, Hong Kong",
+]
+listed_under = "China, People's Republic of"
+note = "The current Supplement No. 4 entry cites the adding rule at the page of the entry (84 FR 22963) and also cites later rules that changed it: 84 FR 43495, 85 FR 29853, 85 FR 36720, 85 FR 51603, 86 FR 71559, 87 FR 6026, 87 FR 8182, 87 FR 21012 and 87 FR 55250."
+source_url = "https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-744/appendix-Supplement%20No.%204%20to%20Part%20744"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "84 FR 22961"
+date = 2019-05-21
+document = "2019-10616"
+url = "https://www.federalregister.gov/documents/2019/05/21/2019-10616/addition-of-entities-to-the-entity-list"
+
+[[entry]]
+id = "bis_huawei_software_technologies"
+lists = ["bis_entity_list"]
+listed_name = "Huawei Software Technologies Co., Ltd."
+addresses = ["Nanjing, Jiangsu, China"]
+listed_under = "China, People's Republic of"
+note = "Added as one of 68 non-US affiliates of Huawei Technologies Co., Ltd.; it is a separate entry. The current Supplement No. 4 entry cites the adding rule at page 84 FR 22963 and also cites 85 FR 29853, 85 FR 36720, 85 FR 51603, 87 FR 6026 and 87 FR 55250. A separate entry under the United Kingdom, 'Huawei Technologies (UK) Co., Ltd.', gives 'Huawei Software Technologies Co. Ltd.' as an alias; it is a different listed party and is not linked here."
+source_url = "https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-744/appendix-Supplement%20No.%204%20to%20Part%20744"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "84 FR 22961"
+date = 2019-05-21
+document = "2019-10616"
+url = "https://www.federalregister.gov/documents/2019/05/21/2019-10616/addition-of-entities-to-the-entity-list"
+
+[[entry]]
+id = "bis_iflytek"
+lists = ["bis_entity_list"]
+listed_name = "IFLYTEK"
+addresses = [
+    "National Intelligent Speech High-tech Industrialization Base, No. 666, Wangjiang Road West, Hefei City, Anhui Province, China",
+]
+listed_under = "China, People's Republic of"
+note = "The current Supplement No. 4 entry cites the adding rule at the page of the entry (84 FR 54004) and also cites 85 FR 44159 and 87 FR 62202."
+source_url = "https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-744/appendix-Supplement%20No.%204%20to%20Part%20744"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "84 FR 54002"
+date = 2019-10-09
+document = "2019-22210"
+url = "https://www.federalregister.gov/documents/2019/10/09/2019-22210/addition-of-certain-entities-to-the-entity-list"
+
+# --- OFAC ----------------------------------------------------------------------------------
+
+[[entry]]
+id = "ofac_sberbank"
+lists = ["ofac_sdn", "ofac_non_sdn"]
+listed_name = "PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA"
+aliases = [
+    "SBERBANK ROSSII",
+    "SBERBANK OF RUSSIA",
+    "PJSC SBERBANK",
+    "SBERBANK ROSSII OAO (f.k.a.)",
+    "OPEN JOINT STOCK COMPANY SBERBANK OF RUSSIA (f.k.a.)",
+    "OJSC SBERBANK OF RUSSIA (f.k.a.)",
+]
+addresses = ["19 ul. Vavilova, Moscow 117312, Russia"]
+identifiers = ["Registration Number 1027700132195 (Russia)", "Tax ID No. 7707083893 (Russia)", "SWIFT/BIC SABRRUMM"]
+record_id = "17018"
+programs = ["RUSSIA-EO14024", "UKRAINE-EO13662"]
+note = "OFAC's search service shows this record on both the SDN List and the non-SDN lists. The record gives directive listing dates (EO 14024 Directives 2 and 3: 2022-02-24) and says 'Executive Order 13662 Directive Determination - Subject to Directive 1'; it does not state the day the entry was added to the SDN List. The record also lists offices in Beijing, New Delhi and Mumbai; only the Moscow address is copied here."
+source_url = "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17018"
+retrieved = 2026-12-03
+as_of = 2026-12-02
+
+[[entry]]
+id = "ofac_tbank"
+lists = ["ofac_sdn"]
+listed_name = "T-BANK"
+aliases = ["TINKOFF CREDIT SYSTEMS BANK CLOSED JOINT STOCK COMPANY", "KHIMMASHBANK", "JSC TINKOFF BANK"]
+addresses = ["Ul. 2nd Khutorskaya, 38A, building 26, Moscow 127287, Russia"]
+identifiers = [
+    "Legal Entity Number 2534000KL0PLD6KG7T76",
+    "Registration Number 1027739642281 (Russia)",
+    "Tax ID No. 7710140679 (Russia)",
+    "SWIFT/BIC TICSRUMM",
+]
+record_id = "44259"
+programs = ["RUSSIA-EO14024", "UKRAINE-EO13662"]
+note = "The record gives no listing date."
+source_url = "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=44259"
+retrieved = 2026-12-02
+as_of = 2026-12-02
+
+[[entry]]
+id = "ofac_huawei_technologies"
+lists = ["ofac_non_sdn"]
+listed_name = "HUAWEI TECHNOLOGIES CO., LTD."
+aliases = ["HUAWEI INVESTMENT & HOLDING CO LTD"]
+addresses = ["Huawei Headquarter Office Building, Bantian, Longgang District, Shenzhen, Guangdong 518129, China"]
+identifiers = ["Unified Social Credit Code (USCC) 914403001922038216 (China)"]
+record_id = "30947"
+programs = ["CMIC-EO13959"]
+listed_on = 2021-06-03
+note = "The record also gives 'Effective Date (CMIC) 02 Aug 2021' and 'Purchase/Sales For Divestment Date (CMIC) 03 Jun 2022', and 'Target Type Private Company'. It lists 'HUAWEI INVESTMENT & HOLDING CO LTD' as an a.k.a., while Huawei Investment & Holding Co., Ltd. has its own record (32087)."
+source_url = "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=30947"
+retrieved = 2026-12-02
+as_of = 2026-11-04
+
+[[entry]]
+id = "ofac_huawei_investment_holding"
+lists = ["ofac_non_sdn"]
+listed_name = "HUAWEI INVESTMENT & HOLDING CO., LTD."
+aliases = ["HUAWEI INVESTMENT AND HOLDING CO., LTD."]
+addresses = ["Building 1, Area B, Bantian Huawei Base, Longgang District, Shenzhen, Guangdong, China"]
+identifiers = ["Unified Social Credit Code (USCC) 91440300746645251H (China)"]
+record_id = "32087"
+programs = ["CMIC-EO13959"]
+listed_on = 2021-06-03
+note = "The record also gives 'Effective Date (CMIC) 02 Aug 2021', 'Purchase/Sales For Divestment Date (CMIC) 03 Jun 2022', six ISINs of securities it issued, and 'Linked To: HUAWEI TECHNOLOGIES CO., LTD.'"
+source_url = "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=32087"
+retrieved = 2026-12-02
+as_of = 2026-11-04
+
+# --- Links: registry companies to list entries ---------------------------------------------
+# basis: how identity was shown.
+#   identifier        the list entry publishes a registration number, tax ID or LEI that the
+#                     registry company's own record (GLEIF or a filing) also gives
+#   name_and_address  the listed name and a listed street address match the company's own
+#                     published name and registered address
+#   name_and_city     the listed name matches the company's full legal name, and the list gives
+#                     only a city, which matches the company's published address
+
+[[link]]
+entry = "bis_huawei_technologies"
+entity_ids = ["300300G4NLFHF8PDPY52"]
+basis = "name_and_address"
+statement = "The Entity List names 'Huawei Technologies Co., Ltd.' at 'Bantian Huawei Base, Longgang District, Shenzhen'. GLEIF record 300300G4NLFHF8PDPY52 is for 华为技术有限公司 (other name: Huawei Technologies Co., Ltd.), legal address 深圳市龙岗区坂田华为总部办公楼 (Huawei headquarters office building, Bantian, Longgang District, Shenzhen). Same full legal name, same site."
+source_urls = ["https://api.gleif.org/api/v1/lei-records/300300G4NLFHF8PDPY52"]
+retrieved = 2026-12-02
+
+[[link]]
+entry = "bis_huawei_software_technologies"
+entity_ids = ["huawei-software-technologies-co-ltd"]
+basis = "name_and_city"
+statement = "The Entity List names 'Huawei Software Technologies Co., Ltd., Nanjing, Jiangsu, China' (one of the 68 non-US Huawei affiliates added by 84 FR 22961). Huawei's Statement About HUAWEI Developers and Privacy (published 2026-11-13) names Huawei Software Technologies Co., Ltd., 'a Huawei subsidiary incorporated in the People's Republic of China', as contracting entity and data controller for Chinese-mainland accounts, at No. 101, Software Road, Yuhuatai District, Nanjing. A BSI ISO/IEC 27701 certificate published on huawei.com (PM 719801; valid 2022-01-22 to 2025-01-21, so expired) was held by 华为软件技术有限公司 / Huawei Software Technologies Co., Ltd., registration address No. 101 Ruanjian (Software) Avenue, Yuhuatai District, Nanjing, for HUAWEI Mobile Services including HMS Core, Push, Analytics Kit, IAP and ADS. Same full legal name, same city. The company has no LEI (GLEIF search, 2026-12-02), so no registration number was compared."
+source_urls = [
+    "https://consumer-img.huawei.com/content/dam/huawei-cbg-site/latam/latin/mkt/privacy/certification/PM-719801.pdf",
+    "https://developer.huawei.com/consumer/en/devservice/term",
+]
+retrieved = 2026-12-02
+
+[[link]]
+entry = "bis_iflytek"
+entity_ids = ["3003000T23C63KVWOH32"]
+basis = "name_and_address"
+statement = "The Entity List names 'IFLYTEK' at 'National Intelligent Speech High-tech Industrialization Base, No. 666, Wangjiang Road West, Hefei City, Anhui Province'. GLEIF record 3003000T23C63KVWOH32 gives 科大讯飞股份有限公司 the legal address 合肥市高新开发区望江西路666号 (No. 666 Wangjiang West Road, Hefei High-tech Zone); GLEIF gives no English name, and the record's registration status is LAPSED (last updated 2022-12-27). The 讯飞开放平台 privacy policy gives the same street address as 科大讯飞股份有限公司's registered and office address. The listed name carries no legal form: it is the company's English trade name (iFLYTEK), and the listed street address is its registered address."
+source_urls = [
+    "https://api.gleif.org/api/v1/lei-records/3003000T23C63KVWOH32",
+    "https://www.xfyun.cn/doc/policy/privacy.html",
+]
+retrieved = 2026-12-02
+
+[[link]]
+entry = "ofac_sberbank"
+entity_ids = ["549300WE6TAF5EEWQS81"]
+basis = "identifier"
+statement = "The OFAC record gives Registration Number 1027700132195 and the address 19 ul. Vavilova, Moscow. GLEIF record 549300WE6TAF5EEWQS81 is for Публичное акционерное общество \"Сбербанк России\" (other names: Sberbank of Russia, ПАО Сбербанк), registered as 1027700132195, legal address улица Вавилова, дом 19, Moscow."
+source_urls = ["https://api.gleif.org/api/v1/lei-records/549300WE6TAF5EEWQS81"]
+retrieved = 2026-12-02
+
+[[link]]
+entry = "ofac_tbank"
+entity_ids = ["2534000KL0PLD6KG7T76"]
+basis = "identifier"
+statement = "The OFAC record gives Legal Entity Number 2534000KL0PLD6KG7T76 and Registration Number 1027739642281. GLEIF record 2534000KL0PLD6KG7T76 is for Акционерное общество \"ТБанк\" (formerly Акционерное общество \"Тинькофф Банк\"), registered as 1027739642281."
+source_urls = ["https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76"]
+retrieved = 2026-12-02
+
+[[link]]
+entry = "ofac_huawei_technologies"
+entity_ids = ["300300G4NLFHF8PDPY52"]
+basis = "identifier"
+statement = "The OFAC record gives Unified Social Credit Code 914403001922038216. GLEIF record 300300G4NLFHF8PDPY52 for 华为技术有限公司 (Huawei Technologies Co., Ltd.) gives the same code as its registration number."
+source_urls = ["https://api.gleif.org/api/v1/lei-records/300300G4NLFHF8PDPY52"]
+retrieved = 2026-12-02
+
+[[link]]
+entry = "ofac_huawei_investment_holding"
+entity_ids = ["300300FKO0ZSE9WAE939"]
+basis = "identifier"
+statement = "The OFAC record gives Unified Social Credit Code 91440300746645251H and the address Building 1, Area B, Bantian Huawei Base, Shenzhen. GLEIF record 300300FKO0ZSE9WAE939 for 华为投资控股有限公司 (Huawei Investment & Holding Co., Ltd.; registration status LAPSED, last updated 2023-02-21) gives the same code as its registration number and the legal address 深圳市龙岗区坂田华为基地B区1号楼 (the same building)."
+source_urls = ["https://api.gleif.org/api/v1/lei-records/300300FKO0ZSE9WAE939"]
+retrieved = 2026-12-02

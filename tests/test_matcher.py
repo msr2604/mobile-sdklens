@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import dataclasses
+
 from sdklens.core import (
     REFERENCE,
     AppIdentity,
@@ -17,6 +19,7 @@ from sdklens.core import (
 )
 from sdklens.core.android import maven_version_files
 from sdklens.core.data_reach import APP, categories, data_reach
+from sdklens.core.ios import cocoapods_id, loose_prefix
 from sdklens.core.namespaces import is_platform, is_under, looks_obfuscated, root_of
 from sdklens.core.packages import package_names
 from sdklens.registry import load
@@ -260,10 +263,72 @@ def test_discovery_meta_data_names_a_class_after_a_colon() -> None:
 
 
 def test_query_alone_is_low_confidence() -> None:
-    signals = (Signal(K.MANIFEST_QUERY, "com.facebook.ads.app", "AndroidManifest.xml"),)
-    (finding,) = match(app(signals=signals), registry(FB)).findings
+    listed = sdk("vendor", packages=("com.vendor.sdk",), manifest=("com.vendor.app",))
+    signals = (Signal(K.MANIFEST_QUERY, "com.vendor.app", "AndroidManifest.xml"),)
+    (finding,) = match(app(signals=signals), registry(listed)).findings
     assert finding.confidence is Confidence.LOW
-    assert len(match(app(signals=signals), registry(FB)).queries) == 1
+    assert len(match(app(signals=signals), registry(listed)).queries) == 1
+
+
+def test_query_is_not_matched_by_package_prefix() -> None:
+    # <queries> names another app, not code in this one: an app id that happens to sit under
+    # an SDK's Java package prefix (or to equal it) says nothing about the SDK.
+    for name in ("com.facebook.ads.app", "com.facebook.ads"):
+        signals = (Signal(K.MANIFEST_QUERY, name, "AndroidManifest.xml", "<queries> package"),)
+        result = match(app(signals=signals), registry(FB))
+        assert result.findings == () and len(result.queries) == 1
+
+
+def test_setting_key_under_the_package_prefix_is_still_only_a_setting() -> None:
+    sentry = sdk(
+        "sentry",
+        packages=("io.sentry",),
+        settings=(
+            Setting(
+                "x",
+                Platform.ANDROID,
+                "manifest meta-data in <application>",
+                "io.sentry.auto-init",
+                "false",
+                "https://example.com",
+            ),
+        ),
+    )
+    signals = (Signal(K.META_DATA, "io.sentry.auto-init", "AndroidManifest.xml", "false"),)
+    assert match(app(signals=signals), registry(sentry)).findings == ()
+    with_code = match(app({"io.sentry": 3}, signals=signals), registry(sentry))
+    assert {e.kind for e in with_code.findings[0].evidence} == {K.CLASS_PREFIX, K.META_DATA}
+
+
+def test_age_signal_needs_more_than_a_hint() -> None:
+    age = sdk(
+        "google_play_age_signals",
+        packages=("com.google.android.play.agesignals",),
+        manifest=("com.vendor.agesignals.app",),
+    )
+    hint = (Signal(K.MANIFEST_QUERY, "com.vendor.agesignals.app", "AndroidManifest.xml"),)
+    result = match(app(signals=hint), registry(age))
+    assert [f.confidence for f in result.findings] == [Confidence.LOW]
+    assert [(c.sdk_id, c.found) for c in result.age_signals] == [("google_play_age_signals", False)]
+    result = match(app({"com.google.android.play.agesignals": 4}), registry(age))
+    assert [c.found for c in result.age_signals] == [True]
+
+
+def test_version_comes_from_the_first_listed_artifact() -> None:
+    # One SDK, two Maven artifacts with their own version numbers: the version is the first
+    # listed (core) artifact's, whatever order the files were read in.
+    agent = sdk(
+        "agent",
+        packages=("com.vendor.agent",),
+        lockfile=("maven:com.vendor:agent", "maven:com.vendor:agent-ndk"),
+    )
+    ndk = Signal(K.VERSION_FILE, "META-INF/com.vendor_agent-ndk.version", "META-INF/n", "1.1.1")
+    core = Signal(K.VERSION_FILE, "META-INF/com.vendor_agent.version", "META-INF/c", "7.6.0")
+    for signals in ((ndk, core), (core, ndk)):
+        (finding,) = match(app(signals=signals), registry(agent)).findings
+        assert (finding.version, finding.version_source) == ("7.6.0", "META-INF/c")
+    (finding,) = match(app(signals=(ndk,)), registry(agent)).findings
+    assert (finding.version, finding.version_source) == ("1.1.1", "META-INF/n")
 
 
 def test_unmatched_roots_skip_own_platform_obfuscated_and_matched() -> None:
@@ -457,6 +522,111 @@ def test_the_apps_own_binary_using_the_sdk_is_another_source() -> None:
         "ios:FBSDKCoreKit+FBSDKCoreKit_Basics+FBSDKCoreKit_Privacy.bundle",
         "ios:binary:Example",
     )
+
+
+def test_a_pod_built_by_cocoapods_keeps_its_name() -> None:
+    # CocoaPods gives a pod it builds as a framework the id org.cocoapods.<framework name>.
+    # It is not someone else's module, so it is kept, with its version; but for a common-word
+    # name it does not confirm the vendor either (the app's own pod would get the same id).
+    reg = _segment(("com.segment.",))
+    (finding,) = match(_ios_app("org.cocoapods.Segment"), reg).findings
+    assert (finding.sdk_id, finding.confidence, finding.version) == (
+        "segment",
+        Confidence.LOW,
+        "1.0",
+    )
+    assert match(_ios_app("org.cocoapods.Segment"), reg).unmatched_bundles == ()
+    # Another pod's id, or a longer one, is not this framework's.
+    assert match(_ios_app("org.cocoapods.SegmentedControl"), reg).findings == ()
+    assert match(_ios_app("org.cocoapods.Other"), reg).findings == ()
+    assert cocoapods_id("Kit_Core") == "org.cocoapods.Kit-Core"
+
+
+def _classes_app(*names: str, bundle: str | None = None) -> AppSignals:
+    signals = (Signal(K.FRAMEWORK_BUNDLE, bundle, bundle, "resource bundle"),) if bundle else ()
+    return AppSignals(
+        identity=AppIdentity("ios", "com.example.app", "1.0", "1", InputKind.IPA, ("a.ipa",)),
+        signals=signals,
+        objc_classes=tuple(
+            ObjcClass(name, binary)
+            for name in names
+            for binary in ("Example", "PlugIns/Widget.appex/Widget")
+        ),
+    )
+
+
+def _prefixes(*prefixes: str) -> Registry:
+    vendor = Sdk(
+        id="vendor",
+        name="Vendor",
+        category="ads",
+        platforms=(Platform.IOS,),
+        signals=Signals(ios_objc_prefixes=prefixes, ios_bundles=("VendorAds.bundle",)),
+        settings=(),
+        facts=(),
+        owner_unknown=True,
+    )
+    return registry(vendor)
+
+
+def test_loose_objc_prefixes() -> None:
+    for prefix in ("GAD", "ADJ", "Sentry", "Amplitude", "LevelPlay"):
+        assert loose_prefix(prefix), prefix
+    for prefix in ("UADS", "FBSDK", "JPUSHService", "SEGAnalytics", "MiPushSDK", "UMConfigure"):
+        assert not loose_prefix(prefix), prefix
+
+
+def test_a_short_or_word_like_objc_prefix_alone_is_only_possible() -> None:
+    # The app's own classes can start like these prefixes, in the app and in its extension.
+    for prefix, name in [
+        ("GAD", "GADGETController"),
+        ("Sentry", "SentryModeCameraView"),
+        ("LevelPlay", "LevelPlayScene"),
+    ]:
+        (finding,) = match(_classes_app(name), _prefixes(prefix)).findings
+        assert finding.confidence is Confidence.LOW, prefix
+        assert not finding.set_up_only
+    # With another strong signal of the SDK (its resource bundle) the classes count as before.
+    with_bundle = _classes_app("GADBannerView", bundle="VendorAds.bundle")
+    (finding,) = match(with_bundle, _prefixes("GAD")).findings
+    assert finding.confidence is Confidence.HIGH
+    # A prefix with an acronym in it is specific enough on its own.
+    (finding,) = match(_classes_app("FBSDKSettings"), _prefixes("FBSDK")).findings
+    assert finding.confidence is Confidence.MEDIUM
+    # Many distinct classes under a word-like prefix are a statically linked SDK, not chance.
+    many = [f"Sentry{part}" for part in ("Client", "Hub", "Scope", "Event", "Options")]
+    (finding,) = match(_classes_app(*many), _prefixes("Sentry")).findings
+    assert finding.confidence is Confidence.MEDIUM
+    (finding,) = match(_classes_app(*many[:4]), _prefixes("Sentry")).findings
+    assert finding.confidence is Confidence.LOW
+
+
+def test_the_app_and_its_extensions_are_one_source() -> None:
+    (finding,) = match(_classes_app("FBSDKSettings", "FBSDKAppEvents"), _prefixes("FBSDK")).findings
+    assert finding.sources == ("ios:binary:Example",)
+    assert finding.confidence is Confidence.MEDIUM
+
+
+def test_a_common_word_name_needs_the_vendors_bundle_id() -> None:
+    # The registry gives the vendor's bundle ids, but nothing in the app states one: a Swift
+    # module of that name in the app's own executable, or a framework without a readable id.
+    reg = _segment(("com.segment.",))
+    static = AppSignals(
+        identity=AppIdentity("ios", "com.example.app", "1.0", "1", InputKind.IPA, ("a.ipa",)),
+        signals=(Signal(K.SWIFT_MODULE, "Segment", "Example", "4 Swift classes or protocols"),),
+    )
+    # ... or a resource bundle named after it, as the app's own Swift package would have.
+    bundle = dataclasses.replace(
+        static,
+        signals=(
+            Signal(K.FRAMEWORK_BUNDLE, "Segment_Segment.bundle", "Segment_Segment.bundle", "x"),
+        ),
+    )
+    for unconfirmed in (static, bundle, _ios_app(None)):
+        (finding,) = match(unconfirmed, reg).findings
+        assert finding.confidence is Confidence.LOW
+    (finding,) = match(_ios_app("com.segment.analytics"), reg).findings
+    assert finding.confidence is Confidence.MEDIUM
 
 
 def test_a_framework_with_another_vendors_bundle_id_is_not_the_sdk() -> None:

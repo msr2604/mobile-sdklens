@@ -1,0 +1,48 @@
+id = "mob_secverify"
+name = "SecVerify one-click login SDK (MobTech 秒验)"
+category = "auth"
+platforms = ["android", "ios"]
+
+[signals]
+# Signals checked 2026-12-02 against: github.com/MobClub/SecVerify-for-Android
+# (SecVerify-Demo/src/com/mob/secverify/demo/DemoLoginActivity.java imports com.mob.secverify.SecVerify)
+# and podspec mob_secverify 3.5.6 (SecVerify.xcframework, plus the carrier SDKs TYRZUISDK,
+# EAccountHYSDK, OAuth and account_login_sdk_noui_core, which are not Mob's and are not listed).
+# com.mob and MOBFoundation are MobSDK core shared with ShareSDK and MobPush, so they are not listed.
+android_packages = ["com.mob.secverify"]
+ios_frameworks = ["SecVerify"]
+lockfile_names = ["pod:mob_secverify"]
+
+[[facts]]
+field = "owner"
+value = "上海掌之淘信息技术有限公司"
+statement = "The 秒验SDK隐私政策 (last updated 2026-11-12) says 秒验SDK is provided by 上海掌之淘信息技术有限公司 ('掌之淘' or '我们'), registered at 上海市闵行区合川路2679号8幢（A座）702A室."
+entity_id = "shanghai-zhangzhitao-information-technology-co-ltd"
+source_url = "https://policy.zztfly.com/sdk/verify/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-11-12
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The 秒验SDK隐私政策 gives 上海掌之淘信息技术有限公司's registered address as 上海市闵行区合川路2679号8幢（A座）702A室, Shanghai."
+scope = "上海掌之淘信息技术有限公司"
+entity_id = "shanghai-zhangzhitao-information-technology-co-ltd"
+source_url = "https://policy.zztfly.com/sdk/verify/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-11-12
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "A GLEIF full-text search for '掌之淘' on 2026-12-02 returned no LEI record."
+scope = "上海掌之淘信息技术有限公司"
+entity_id = "shanghai-zhangzhitao-information-technology-co-ltd"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E6%8E%8C%E4%B9%8B%E6%B7%98"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+confidence = "medium"

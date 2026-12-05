@@ -1,0 +1,48 @@
+id = "shumei"
+name = "Shumei device fingerprint / anti-fraud SDK (数美 SmAntiFraud)"
+category = "other"
+platforms = ["android"]
+
+[signals]
+# Signals checked 2026-12-02 against: com.ishumei.smantifraud:smsdk 2.9.9_hy_build2 (Maven Central):
+# classes under com.ishumei (com.ishumei.smantifraud, com.ishumei.dfp and obfuscated subpackages),
+# native lib libsmsdk.so. libsmsdk.so is not listed: the name is short and not vendor-specific.
+android_packages = ["com.ishumei"]
+lockfile_names = ["maven:com.ishumei.smantifraud:smsdk"]
+
+[[facts]]
+field = "owner"
+value = "北京数美时代科技有限公司 (Beijing Shumei Shidai Technology Co., Ltd.)"
+statement = "The 数美科技隐私政策 (updated and effective 2024-08-02) is issued by 北京数美时代科技有限公司 and its affiliates ('数美科技'); it applies to their website, SDK and API services and says the 数美SDK integrated in an app collects end users' device information for risk-control services."
+entity_id = "beijing-shumei-shidai-technology-co-ltd"
+note = "The English name is a translation."
+source_url = "https://www.ishumei.com/legal/cn/privacy.html"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2024-08-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The 数美科技隐私政策 gives the postal contact address 北京市朝阳区来广营西路5号院望京诚盈中心3号楼14层 (Beijing, China)."
+scope = "北京数美时代科技有限公司"
+entity_id = "beijing-shumei-shidai-technology-co-ltd"
+note = "A contact address, not a registered address."
+source_url = "https://www.ishumei.com/legal/cn/privacy.html"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2024-08-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for '数美' and '数美时代' on 2026-12-02 returned no LEI record for 北京数美时代科技有限公司."
+scope = "北京数美时代科技有限公司"
+entity_id = "beijing-shumei-shidai-technology-co-ltd"
+note = "A search for 'Shumei' returns SHUMEI TECHNOLOGY CORPORATION (Cayman Islands, LEI 655600TOHCA77YA4WQ44, lapsed) with a headquarters address in 朝阳区, Beijing; no source read here links it to 北京数美时代科技有限公司, so it is not recorded as a parent."
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E6%95%B0%E7%BE%8E%E6%97%B6%E4%BB%A3"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+confidence = "medium"

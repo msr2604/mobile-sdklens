@@ -1,0 +1,23 @@
+id = "mapbox"
+name = "Mapbox Maps SDK (v10 and later)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: package com.mapbox.maps in github.com/mapbox/mapbox-maps-android (maps-sdk/src/main/java/com/mapbox/maps); pod MapboxMaps 11.34.1. com.mapbox.mapboxsdk is left out on purpose: MapLibre Android before 10.0 used that package too.
+[signals]
+android_packages = ["com.mapbox.maps"]
+ios_frameworks = ["MapboxMaps"]
+lockfile_names = ["maven:com.mapbox.maps:android", "maven:com.mapbox.maps:android-ndk27", "pod:MapboxMaps", "spm:mapbox-maps-ios"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Mapbox, Inc."
+statement = "Mapbox's Terms of Service say the Mapbox site is owned and operated by Mapbox, Inc. and its direct and indirect wholly-owned subsidiaries, and govern use of its services and proprietary software."
+entity_id = "mapbox-inc"
+source_url = "https://www.mapbox.com/legal/tos"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

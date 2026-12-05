@@ -1,0 +1,51 @@
+id = "qiyu"
+name = "NetEase Qiyu customer service SDK (网易七鱼)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.qiyukf.unicorn:unicorn 11.14.0 (Maven Central); pod QY_iOS_SDK 11.12.0
+[signals]
+android_packages = ["com.qiyukf"]
+android_manifest = ["com.qiyukf.nimlib.service.NimService"]
+android_native_libs = ["libqiyune_audio.so"]
+ios_frameworks = ["QYSDK"]
+lockfile_names = ["maven:com.qiyukf.unicorn:unicorn", "pod:QY_iOS_SDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "杭州网易智企科技有限公司 (Hangzhou NetEase Zhiqi Technology Co., Ltd.)"
+statement = "The 网易智企·云商 AI客服SDK 隐私政策 (updated 2026-09-11) says the 七鱼 SDK is a customer-service SDK provided by 杭州网易智企科技有限公司 and its affiliates ('网易七鱼')."
+entity_id = "hangzhou-netease-zhiqi-technology-co-ltd"
+note = "qiyukf.com redirects to b.163.com. JS-rendered; read in a rendering browser. The English name is a translation."
+source_url = "https://b.163.com/home/privacypolicy/qy-privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-09-11
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The 网易智企易盾隐私政策 gives the postal contact address 杭州市滨江区网商路399号网易二期 (Hangzhou, China)."
+scope = "杭州网易智企科技有限公司"
+entity_id = "hangzhou-netease-zhiqi-technology-co-ltd"
+note = "A contact address, not a registered address."
+source_url = "https://dun.163.com/clause/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-07-23
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for '网易智企', '网易易盾' and 'Zhiqi' on 2026-12-02 returned no LEI record."
+scope = "杭州网易智企科技有限公司"
+entity_id = "hangzhou-netease-zhiqi-technology-co-ltd"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E7%BD%91%E6%98%93%E6%99%BA%E4%BC%81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+confidence = "medium"

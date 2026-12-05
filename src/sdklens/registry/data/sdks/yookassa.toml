@@ -1,0 +1,112 @@
+id = "yookassa"
+name = "YooKassa mobile SDK (ЮKassa)"
+category = "payments"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: ru.yoomoney.sdk.kassa.payments:yookassa-android-sdk 8.4.0 (Maven Central)
+[signals]
+android_packages = ["ru.yoomoney.sdk.kassa"]
+android_manifest = ["ru.yoomoney.sdk.kassa.payments.ui.CheckoutActivity"]
+lockfile_names = ["maven:ru.yoomoney.sdk.kassa.payments:yookassa-android-sdk"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "ООО НКО «ЮМани» (NBCO YooMoney LLC)"
+statement = "The YooKassa service rules (Правила работы сервиса «ЮKassa», Russian) say they were drawn up and approved by ООО НКО «ЮМани» (OGRN 1127711000031, Bank of Russia licence No. 3510-К) as the standard terms of contracts made with users of the ЮKassa service, and define the Operator as that company, at ул. Садовническая, д. 82, стр. 2, Moscow."
+entity_id = "nbco-yoomoney-llc"
+note = "yookassa.ru footer: '© 2026 ООО НКО «ЮМани»', licence No. 3510-К."
+source_url = "https://yoomoney.ru/page?id=527067"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "ООО НКО «ЮМани» (NBCO YooMoney LLC)"
+statement = "The YooKassa Android SDK's MIT LICENSE reads 'Copyright © 2020 NBCO YooMoney LLC'."
+entity_id = "nbco-yoomoney-llc"
+source_url = "https://raw.githubusercontent.com/yoomoney/yookassa-android-sdk/master/LICENSE.txt"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+statement = "Yandex N.V.'s 6-K of June 23, 2020 says that in July 2013 Yandex sold a 75% (less one ruble) interest in the charter capital of Yandex.Money to Sberbank, that Yandex agreed to sell its remaining 25% plus RUB 1 to a Sberbank subsidiary, and that after closing 'Sberbank will directly and indirectly own a 100% interest in Yandex.Money'."
+scope = "Yandex.Money, as the 2020 filings name the business"
+entity_id = "549300WE6TAF5EEWQS81"
+control_type = "equity"
+valid_from = 2013-07-01
+note = "The latest owner a primary source shows. Yandex's 6-K of 2020-07-28 (https://www.sec.gov/Archives/edgar/data/1513845/000151384520000015/yndx-20200728ex99127af46.htm) says 'The transactions closed on July 23' and that Yandex exited the Yandex.Money joint venture. These are the seller's filings and name 'Yandex.Money', not ООО НКО «ЮМани»; no later primary source on who owns ООО НКО «ЮМани» was found (the Bank of Russia's public record for it, read 2026-12-04, names no owners, and sberbank.com could not be reached). valid_from is month-level (July 2013)."
+source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000110465920076046/a20-23100_16k.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2020-06-23
+confidence = "medium"
+
+
+[[facts]]
+field = "ownership_percent"
+value = "25% plus RUB 1"
+statement = "Yandex N.V.'s 6-K of June 23, 2020 says Yandex agreed to sell its remaining 25% plus RUB 1 interest in Yandex.Money to 'Digital Assets Limited (“Digital Assets”), a Sberbank subsidiary'."
+scope = "Digital Assets Limited (Sberbank subsidiary), in Yandex.Money"
+valid_from = 2020-07-23
+note = "Yandex's 6-K of 2020-07-28 (https://www.sec.gov/Archives/edgar/data/1513845/000151384520000015/yndx-20200728ex99127af46.htm) says 'The transactions closed on July 23.', which is where valid_from comes from. Nothing later was found."
+source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000110465920076046/a20-23100_16k.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2020-06-23
+confidence = "medium"
+
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "The YooKassa service rules (Правила работы сервиса «ЮKassa») give the Operator's address as 115035, Moscow, Садовническая улица, дом 82, строение 2."
+scope = "ООО НКО «ЮМани» (NBCO YooMoney LLC)"
+entity_id = "nbco-yoomoney-llc"
+note = "An office or registered address; it says nothing about control."
+source_url = "https://yoomoney.ru/page?id=527067"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "The Bank of Russia's register of financial market participants lists ООО НКО «ЮМани» (OGRN 1127711000031, registration number 3510) as registered by the Bank of Russia on 02.08.2012, at 115035 Moscow, Садовническая улица, дом 82, строение 2."
+scope = "ООО НКО «ЮМани» (NBCO YooMoney LLC)"
+entity_id = "nbco-yoomoney-llc"
+note = "The record names no owners or shareholders."
+source_url = "https://cbr.ru/finorg/foinfo/?ogrn=1127711000031"
+source_type = "government"
+retrieved = 2026-12-03
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "ПАО Сбербанк (Sberbank of Russia PJSC) is registered in jurisdiction RU per its GLEIF record."
+scope = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+entity_id = "549300WE6TAF5EEWQS81"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WE6TAF5EEWQS81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-11
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "GLEIF lists ПАО Сбербанк (Sberbank of Russia PJSC)'s headquarters address in Москва, RU."
+scope = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+entity_id = "549300WE6TAF5EEWQS81"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WE6TAF5EEWQS81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-11
+confidence = "high"

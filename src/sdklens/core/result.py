@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from sdklens.core.app import AppIdentity, Permission, PrivacyManifest
+from sdklens.core.confidence import set_up_only
 from sdklens.core.data_reach import APP_LEVEL_NOTE, DataReach
 from sdklens.core.evidence import Confidence, Finding, Signal
 from sdklens.core.framework import FrameworkResult
@@ -18,8 +19,9 @@ LIMITS = (
     "sdklens reads the finished app without running it. It shows which SDKs are present and "
     "what the app can reach, not what runs or what data is sent. Code renamed by a shrinker "
     "(R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. "
-    "Owner facts come from the registry, each with its source and date. This is evidence for "
-    "review, not legal advice."
+    "SDKs that are not in the registry are not reported, so finding none is not a finding that "
+    "the app has no third-party code. Owner facts come from the registry, each with its source "
+    "and date. This is evidence for review, not legal advice."
 )
 
 # AppIdentity.platform of a source-only scan whose dependency files are not for Android or
@@ -64,6 +66,29 @@ class SdkFinding:
     @property
     def sources(self) -> tuple[str, ...]:
         return self.finding.sources
+
+    @property
+    def set_up_only(self) -> bool:
+        """Only Info.plist clues: the app is set up for the SDK; its code was not seen."""
+        return set_up_only(self.finding.evidence)
+
+
+@dataclass(frozen=True, slots=True)
+class AdNetworkClue:
+    """A registry ad network whose own SKAdNetwork identifier the app's Info.plist lists.
+
+    Apps often list dozens of these, for every network a mediation partner may buy ads from,
+    so this says only that the app is set up for the network's ad attribution, not that its SDK
+    is in the app. `found` is true when the SDK is also a finding by evidence other than
+    Info.plist clues (its code or bundles)."""
+
+    sdk: Sdk
+    evidence: tuple[Signal, ...]  # SKADNETWORK_ID signals
+    found: bool
+
+    @property
+    def sdk_id(self) -> str:
+        return self.sdk.id
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +165,9 @@ class ScanResult:
     # Cross-platform frameworks (React Native, Flutter...) and their npm or pub packages,
     # each linked to the registry SDK it names. See sdklens.core.framework.
     frameworks: tuple[FrameworkResult, ...] = ()
+    # iOS: registry ad networks whose SKAdNetwork identifier the Info.plist lists. Not
+    # findings (see AdNetworkClue).
+    ad_networks: tuple[AdNetworkClue, ...] = ()
     # How the scan was made (tool, registry, config, inputs, time); filled by the command
     # line. See sdklens.core.run.
     run: RunInfo | None = None

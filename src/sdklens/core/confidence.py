@@ -25,6 +25,10 @@ Origins (`origins_of`):
   link to it (LC_LOAD_DYLIB), and the Swift modules and Objective-C classes inside its binary.
   A resource bundle (`X.bundle`) is its own origin, as is code in another binary (classes of a
   statically linked SDK in the app's executable, or the app's imports of an SDK's classes).
+- `ios:binary:<path>`: code in the app's executable and in its extensions' executables
+  (`PlugIns/Widget.appex/Widget`). They are built together from one project and often compile
+  the same code in, so together they are one origin, named after the binary nearest the top
+  of the app (its main executable when the code is there).
 - `ios:<name>+<name>...`: when the SDK is known (`make_finding` with `bundle_of`), every iOS
   framework, dylib and resource bundle that the registry names as that SDK's own is one origin,
   named after all of them (`ios:FBAEMKit+FBSDKCoreKit`).
@@ -48,12 +52,32 @@ Levels (REQUIREMENTS.md section 7):
 - MEDIUM: strong evidence from one origin, however many signals or kinds it has. A binary scan
   of a native Android app therefore gives MEDIUM at most: everything in it comes from the
   library itself. A manifest entry with no classes is MEDIUM too.
-- LOW: only weak signals (a plain string, a `<queries>` entry, an entitlement).
+- LOW: only weak signals (a plain string, a `<queries>` entry, an entitlement), or only
+  configuration clues (below).
 - UNKNOWN: no evidence.
 
-A weak signal never raises the level. Test, debug and build-only dependencies never reach
-this function as evidence (sdklens.core.compare leaves them out). Each finding carries its raw
-signal vector (`signal_counts`) and its origins (`sources`) so the levels can be calibrated
+A weak signal never raises the level. The matcher also lowers to LOW a finding whose only
+strong evidence is a name the app's own code could carry: a common-word framework name that
+no vendor bundle identifier confirms, or class names under a short or word-like Objective-C
+prefix (sdklens.core.ios).
+
+Configuration clues (`CONFIG_KINDS`): an iOS app's own Info.plist names SDKs it is *set up*
+for: setup keys (`GADApplicationIdentifier`, `FacebookAppID`), URL schemes (`fb<app id>`),
+`LSApplicationQueriesSchemes` entries (`fbapi`) and SKAdNetwork identifiers. App Store builds
+encrypt the code but not the Info.plist, so these are often the only clue left. But the app
+maker writes them, not the SDK: they can outlive the dependency, and an SKAdNetwork ID is often
+listed for ad networks the app reaches only through a mediation partner. So:
+
+- they have no origin: they never count as an independent source, and never raise a finding
+  that code evidence supports (code MEDIUM plus a clue stays MEDIUM);
+- a finding resting only on them is LOW (*possible*), and every output says "the app is set
+  up for <SDK>", never that its code is in the app (`set_up_only`);
+- SKAdNetwork identifiers never make a finding at all: the matcher lists them apart, as ad
+  networks the app is set up for (sdklens.core.result.AdNetworkClue).
+
+Test, debug and build-only dependencies never reach this function as evidence
+(sdklens.core.compare leaves them out). Each finding carries its raw signal vector
+(`signal_counts`) and its origins (`sources`) so the levels can be calibrated
 against apps with known answers.
 """
 
@@ -89,6 +113,16 @@ STRONG_KINDS: frozenset[SignalKind] = frozenset(
 # listed here so every kind has a level.
 WEAK_KINDS: frozenset[SignalKind] = frozenset(
     {SignalKind.STRING, SignalKind.MANIFEST_QUERY, SignalKind.ENTITLEMENT}
+)
+
+# Info.plist clues that the app is set up for an SDK (see the module docstring). Never strong.
+CONFIG_KINDS: frozenset[SignalKind] = frozenset(
+    {
+        SignalKind.PLIST_KEY,
+        SignalKind.URL_SCHEME,
+        SignalKind.QUERY_SCHEME,
+        SignalKind.SKADNETWORK_ID,
+    }
 )
 
 ANDROID_LIBRARY = "android_library"
@@ -127,7 +161,7 @@ def _ios_binary(path: str) -> str:
 def origins_of(signal: Signal) -> frozenset[str]:
     """The artifacts a strong signal comes from (see the module docstring); empty for a weak
     signal. A signal that sums up several binaries (classes seen in two of them) has one
-    origin per binary."""
+    origin per binary; sources_of counts the app's and its extensions' binaries once."""
     kind = signal.kind
     if kind not in STRONG_KINDS:
         return frozenset()
@@ -159,8 +193,13 @@ def sources_of(
 ) -> tuple[str, ...]:
     """The independent origins of the strong signals, sorted. `bundle_of(name)` says whether
     an iOS framework, dylib (without `lib`) or resource bundle name is one of the SDK's own;
-    those are one origin, named after all of them."""
+    those are one origin, named after all of them. The app's executable and its extensions'
+    are one origin too."""
     origins = {_normal(o) for s in evidence for o in origins_of(s)}
+    binaries = sorted(
+        (o for o in origins if o.startswith(IOS + "binary:")), key=lambda o: (o.count("/"), o)
+    )
+    origins -= set(binaries[1:])
     if bundle_of is not None:
         own = {
             o
@@ -188,9 +227,16 @@ def confidence_of(
         return Confidence.HIGH
     if sources:
         return Confidence.MEDIUM
-    if any(s.kind in WEAK_KINDS for s in signals):
+    if any(s.kind in WEAK_KINDS or s.kind in CONFIG_KINDS for s in signals):
         return Confidence.LOW
     return Confidence.UNKNOWN
+
+
+def set_up_only(evidence: Iterable[Signal]) -> bool:
+    """True when the evidence is configuration clues only (no other kind of signal): the app
+    is set up for the SDK, but nothing shows the SDK's code is in it."""
+    signals = list(evidence)
+    return bool(signals) and all(s.kind in CONFIG_KINDS for s in signals)
 
 
 def make_finding(

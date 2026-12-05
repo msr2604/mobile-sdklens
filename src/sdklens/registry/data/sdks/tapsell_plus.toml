@@ -1,0 +1,54 @@
+id = "tapsell_plus"
+name = "TapsellPlus SDK (Tapsell ad mediation)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: ir.tapsell.plus:tapsell-plus-sdk-android 2.3.2 (Maven Central;
+# AAR package ir.tapsell.plus, all classes under ir.tapsell.plus); pod TapsellPlusSDK 1.4.0-r
+# (CocoaPods trunk; binary zip, framework name not checked); pub tapsell_plus 2.3.2 and npm
+# react-native-tapsell-plus 2.3.2 (repositories under github.com/tapsellorg).
+# TapsellPlus depends on ir.tapsell.sdk:tapsell-sdk-android, which the tapsell entry claims.
+[signals]
+android_packages = ["ir.tapsell.plus"]
+lockfile_names = [
+    "maven:ir.tapsell.plus:tapsell-plus-sdk-android",
+    "pod:TapsellPlusSDK",
+    "pub:tapsell_plus",
+    "npm:react-native-tapsell-plus",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Tapsell (تپسل)"
+statement = "The LICENSE of Tapsell's TapsellPlusSDK-FlutterPlugin repository reads 'Copyright 2019 Tapsellorg'."
+entity_id = "tapsell-ir"
+note = "Names only the brand/organisation. No legal company name was found on Tapsell's site."
+source_url = "https://github.com/tapsellorg/TapsellPlusSDK-FlutterPlugin/blob/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "Tapsell (تپسل)"
+statement = "Tapsell's website footer reads '© کپی رایت 2024 تپسل' and its navigation lists 'تپسل پلاس' (TapsellPlus) as a Tapsell product."
+entity_id = "tapsell-ir"
+source_url = "https://tapsell.com/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "Tapsell's contact and about pages give its address as 'بلوار نلسون ماندلا، شمال میرداماد، بن بست آناهیتا، پلاک ۲۳، طبقه چهارم' (Nelson Mandela Blvd, north of Mirdamad, Anahita dead end, No. 23, 4th floor) with 021 (Tehran) phone numbers, and the about page says Tapsell has built the digital advertising ecosystem 'در ایران' (in Iran)."
+scope = "Tapsell (تپسل)"
+entity_id = "tapsell-ir"
+note = "The page does not print the city name; Nelson Mandela Blvd and Mirdamad are streets in Tehran and 021 is the Tehran dialling code."
+source_url = "https://tapsell.com/about-us-2/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

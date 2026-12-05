@@ -28,6 +28,7 @@ def test_region_dependent_owners_are_all_listed() -> None:
         "Huawei Software Technologies Co., Ltd.",
         "Aspiegel SE",
         "Huawei Services (Hong Kong) Co., Limited",
+        "Shenzhen Huawei Siray Technologies Co., Ltd.",
     )
-    assert huawei.countries == ("CN", "IE", "HK")
+    assert huawei.countries == ("CN", "IE", "HK", "RU")
     assert huawei.sources_disagree

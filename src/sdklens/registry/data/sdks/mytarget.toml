@@ -13,6 +13,12 @@ ios_frameworks = ["MyTargetSDK"]
 ios_objc_prefixes = ["MTRG"]
 lockfile_names = ["maven:com.my.target:mytarget-sdk", "pod:myTargetSDK"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# The only ID on https://ads.vk.ru/en/help/general/apps/skadnetwork, under the myTarget SDK
+# heading. It may be VK Ads' ID rather than legacy myTarget's; an older ID could not be checked.
+skadnetwork_ids = ["r26jy69rpl.skadnetwork"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 # The myTarget site (target.vk.ru) now redirects to VK Ads (ads.vk.ru); no SDK-specific
@@ -34,7 +40,7 @@ value = "ООО «ВК» (VK LLC)"
 statement = "The VK Ads offer for partners that own advertising placements (published and effective 2026-10-01) is an offer of ООО «ВК» (OGRN 1027739850962, Leningradsky pr. 39/79, Moscow)."
 scope = "VK Ads publisher (partner) offer, Russian residents"
 entity_id = "vk-llc"
-note = "The offer does not mention myTarget or an SDK by name; myTarget's site now redirects to VK Ads."
+note = "The offer does not mention myTarget or an SDK by name. On 2026-12-03 target.my.com redirected to target.vk.ru (still titled myTarget), and that site's help and terms pages redirected to the VK Ads help (ads.vk.ru/help), which holds the SDK guides."
 source_url = "https://help.mail.ru/legal/terms/adsvk/partners-doc-offer-for-residents/"
 source_type = "vendor_site"
 retrieved = 2026-12-01
@@ -52,7 +58,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "ownership_percent"
@@ -64,7 +70,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "parent"
@@ -77,7 +83,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "ultimate_parent"
@@ -89,7 +95,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
@@ -101,7 +107,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
@@ -147,7 +153,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "lei"

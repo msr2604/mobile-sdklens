@@ -22,6 +22,15 @@ lockfile_names = [
     "npm:react-native-google-mobile-ads",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Google's own ID, labelled 'Google' in the Info.plist example of
+# https://developers.google.com/admob/ios/privacy/strategies; the other IDs there are additional
+# buyers.
+# Setup key from 'Update your Info.plist' in https://developers.google.com/admob/ios/quick-start.
+skadnetwork_ids = ["cstr6suwn9.skadnetwork"]
+ios_plist_keys = ["GADApplicationIdentifier"]
+
 [[settings]]
 name = "Child age treatment for ad requests"
 platform = "android"
@@ -101,9 +110,32 @@ confidence = "high"
 [[facts]]
 field = "country_incorporation"
 value = "US"
-statement = "Google LLC and Alphabet Inc. are both registered in Delaware (US-DE) per GLEIF."
-scope = "Google LLC and Alphabet Inc. (Delaware)"
+statement = "Google LLC is registered in Delaware, USA (jurisdiction US-DE) per its GLEIF LEI record."
+scope = "Google LLC (Delaware)"
 entity_id = "7ZW8QJWVPR4P1J1KQY45"
+source_url = "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-05-04
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Google's Terms of Service give Google LLC's address as 1600 Amphitheatre Parkway, Mountain View, California 94043, USA."
+scope = "Google LLC"
+entity_id = "7ZW8QJWVPR4P1J1KQY45"
+source_url = "https://policies.google.com/terms?hl=en&gl=us"
+source_type = "vendor_site"
+retrieved = 2026-12-01
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Alphabet Inc. is registered in Delaware (US-DE) with headquarters in Mountain View, US, per its GLEIF record and SEC EDGAR profile."
+scope = "Alphabet Inc., ultimate parent (Delaware)"
+entity_id = "5493006MHB84DD0ZWV18"
 source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV18"
 source_type = "lei_registry"
 retrieved = 2026-12-01

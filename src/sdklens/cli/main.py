@@ -17,6 +17,7 @@ from sdklens.cli.config import (
     FORMATS,
     LIST_ALIASES,
     MIN_CONFIDENCE,
+    US_LIST_ALIASES,
     ConfigError,
     Options,
     resolve,
@@ -136,6 +137,14 @@ def _parser() -> argparse.ArgumentParser:
         help=f"country lists to apply, comma-separated: {', '.join(LIST_ALIASES)} (default: all)",
     )
     scan.add_argument(
+        "--us-lists",
+        type=split_list,
+        default=None,
+        metavar="LISTS",
+        help="US government lists that name companies, comma-separated: "
+        f"{', '.join(US_LIST_ALIASES)} (default: all; '' for none)",
+    )
+    scan.add_argument(
         "--config",
         type=Path,
         default=None,
@@ -179,6 +188,14 @@ def _context(registry: Registry, options: Options, hidden: tuple[str, ...]) -> R
         raise ConfigError(
             f"unknown country list(s) {', '.join(unknown)}; choose from {', '.join(names)}"
         )
+    party = {p.id: p for p in registry.party_lists}
+    wanted = list(party) if options.us_lists is None else list(options.us_lists)
+    unknown = [x for x in wanted if x not in party]
+    if unknown:
+        names = sorted({*US_LIST_ALIASES, *party})
+        raise ConfigError(
+            f"unknown US list(s) {', '.join(unknown)}; choose from {', '.join(names)}"
+        )
     return ReportContext(
         tool_version=__version__,
         countries=registry.countries,
@@ -186,6 +203,9 @@ def _context(registry: Registry, options: Options, hidden: tuple[str, ...]) -> R
         min_confidence=options.min_confidence,
         hidden_findings=hidden,
         today=runinfo.utc_now().date(),
+        party_lists=tuple(party[x] for x in wanted),
+        party_list_entries=registry.party_list_entries,
+        party_list_links=registry.party_list_links,
     )
 
 
@@ -198,7 +218,7 @@ def _render(
     paths: list[Path],
 ) -> str:
     if fmt == "sarif":
-        return render_sarif(result, __version__, outputs, [_artifact(p) for p in paths])
+        return render_sarif(result, __version__, outputs, [_artifact(p) for p in paths], hidden)
     render = render_json if fmt == "json" else render_markdown
     return render(result, __version__, outputs, options.min_confidence, hidden)
 

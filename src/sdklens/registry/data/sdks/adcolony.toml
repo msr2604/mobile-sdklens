@@ -1,0 +1,32 @@
+id = "adcolony"
+name = "AdColony SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.adcolony:sdk 4.8.3 (Maven Central); pod AdColony 4.9.0
+[signals]
+android_packages = ["com.adcolony.sdk"]
+android_manifest = ["com.adcolony.sdk.AdColonyInterstitialActivity"]
+ios_frameworks = ["AdColony"]
+lockfile_names = ["maven:com.adcolony:sdk", "pod:AdColony"]
+
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'AdColony, Inc.' in Digital Turbine's (AdColony's owner) own list
+# https://github.com/DigitalTurbine/SKAdNetworks/blob/master/docs/index.json.
+skadnetwork_ids = ["4pfyvq9l8r.skadnetwork"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Affle MEA FZ LLC"
+statement = "Affle announced on 16 June 2026 that Affle MEA FZ LLC entered a definitive asset purchase agreement with DT (Digital Turbine) to acquire AdColony assets including the AdColony SDK for Android and iOS."
+entity_id = "affle-mea-fz-llc"
+note = "Acquirer's press release distributed via PR Newswire; it announces an agreement, closing date not stated. adcolony.com (fetched 2026-12-02) says 'AdColony is now part of Affle' and '© 2026 AdColony, powered by Affle.' Affle 3i Limited's Regulation 30 filing to BSE/NSE of 13 June 2026 (https://affle.com/hubfs/affle-investor-relation/financial-details/other-announcements/2026/Acquisition_Annoucement_June2026.pdf, read 2026-12-02) names the buyer as its wholly owned step-down subsidiary Affle MEA FZ-LLC (a subsidiary of Affle International Pte. Ltd.), USD 4.70 million cash, indicative completion 7 business days. DT's 10-Q for the quarter ended 30 June 2026 says the asset transfer was not completed by 30 June 2026 and the gain will be recognised in Q2 fiscal 2027; no completion notice found."
+source_url = "https://www.prnewswire.com/in/news-releases/affle-announces-strategic-acquisition-of-adcolony-technology-assets-and-trademark-from-dt-302801554.html"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-06-16
+confidence = "medium"

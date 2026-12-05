@@ -58,13 +58,13 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "Xiaomi Corporation"
-statement = "Xiaomi Corporation's 2025 Annual Report says Lei Jun is the ultimate controlling shareholder of the Company, which is controlled through weighted voting rights."
+statement = "Note 1 of Xiaomi Corporation's 2025 Annual Report says the Company is an investment holding company and that the Company and its subsidiaries, including controlled structured entities, together form the Group."
 entity_id = "2549001ACVFAZRNMKL32"
 control_type = "contractual_vie"
-note = "Xiaomi Corporation is a Cayman Islands company. Its control of Xiaomi Inc. is by contracts, not shares."
+note = "Xiaomi Corporation is a Cayman Islands company. Its control of Xiaomi Inc. is by contracts, not shares. The same note says Lei Jun, a person, is the ultimate controlling shareholder of the Company; his voting share is recorded in the next fact."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0428/2026042800526.pdf"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
@@ -124,9 +124,9 @@ entity_id = "2549001ACVFAZRNMKL32"
 lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/2549001ACVFAZRNMKL32"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-05-18
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "lei"

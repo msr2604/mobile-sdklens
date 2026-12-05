@@ -1,0 +1,159 @@
+id = "klarna"
+name = "Klarna Mobile SDK"
+category = "payments"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.klarna.mobile:sdk 2.17.0 (x.klarnacdn.net/mobile-sdk); pod KlarnaMobileSDK 2.17.0
+[signals]
+android_packages = ["com.klarna.mobile"]
+ios_frameworks = ["KlarnaMobileSDK", "KlarnaCore"]
+lockfile_names = ["maven:com.klarna.mobile:sdk", "pod:KlarnaMobileSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Klarna Bank AB"
+statement = "The Apache-2.0 licence file of the Klarna Mobile SDK for Android carries a copyright notice for Klarna Bank AB."
+entity_id = "549300O3HXYXXUHR0897"
+source_url = "https://raw.githubusercontent.com/klarna/klarna-mobile-sdk-android/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300O3HXYXXUHR0897"
+statement = "GLEIF lists LEI 549300O3HXYXXUHR0897 for Klarna Bank AB, jurisdiction SE, headquarters Stockholm, SE, registration status ISSUED."
+scope = "Klarna Bank AB"
+entity_id = "549300O3HXYXXUHR0897"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300O3HXYXXUHR0897"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-13
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "SE"
+statement = "Klarna Bank AB is registered in jurisdiction SE per its GLEIF record."
+scope = "Klarna Bank AB"
+entity_id = "549300O3HXYXXUHR0897"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300O3HXYXXUHR0897"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-13
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "SE"
+statement = "GLEIF lists Klarna Bank AB's headquarters address in Stockholm, SE."
+scope = "Klarna Bank AB"
+entity_id = "549300O3HXYXXUHR0897"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300O3HXYXXUHR0897"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-13
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Klarna Holding AB"
+statement = "GLEIF reports Klarna Holding AB (LEI 984500CCFABF562J8533) as the direct parent of Klarna Bank AB."
+scope = "Klarna Bank AB"
+entity_id = "984500CCFABF562J8533"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300O3HXYXXUHR0897/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-13
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "KLARNA GROUP PLC"
+statement = "GLEIF reports KLARNA GROUP PLC (LEI 636700HER4JIK7GZUN17) as the ultimate parent of Klarna Bank AB."
+scope = "Klarna Bank AB"
+entity_id = "636700HER4JIK7GZUN17"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300O3HXYXXUHR0897/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-13
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "984500CCFABF562J8533"
+statement = "GLEIF lists LEI 984500CCFABF562J8533 for Klarna Holding AB, jurisdiction SE, headquarters Stockholm, SE, registration status ISSUED."
+scope = "Klarna Holding AB"
+entity_id = "984500CCFABF562J8533"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500CCFABF562J8533"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-02
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "SE"
+statement = "Klarna Holding AB is registered in jurisdiction SE per its GLEIF record."
+scope = "Klarna Holding AB"
+entity_id = "984500CCFABF562J8533"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500CCFABF562J8533"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-02
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "SE"
+statement = "GLEIF lists Klarna Holding AB's headquarters address in Stockholm, SE."
+scope = "Klarna Holding AB"
+entity_id = "984500CCFABF562J8533"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500CCFABF562J8533"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-02
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "636700HER4JIK7GZUN17"
+statement = "GLEIF lists LEI 636700HER4JIK7GZUN17 for KLARNA GROUP PLC, jurisdiction GB, headquarters London, GB, registration status ISSUED."
+scope = "KLARNA GROUP PLC"
+entity_id = "636700HER4JIK7GZUN17"
+source_url = "https://api.gleif.org/api/v1/lei-records/636700HER4JIK7GZUN17"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-18
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "KLARNA GROUP PLC is registered in jurisdiction GB per its GLEIF record."
+scope = "KLARNA GROUP PLC"
+entity_id = "636700HER4JIK7GZUN17"
+source_url = "https://api.gleif.org/api/v1/lei-records/636700HER4JIK7GZUN17"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-18
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "GB"
+statement = "GLEIF lists KLARNA GROUP PLC's headquarters address in London, GB."
+scope = "KLARNA GROUP PLC"
+entity_id = "636700HER4JIK7GZUN17"
+source_url = "https://api.gleif.org/api/v1/lei-records/636700HER4JIK7GZUN17"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-18
+confidence = "high"

@@ -32,6 +32,15 @@ class SignalKind(StrEnum):
     PUB_PACKAGE = "pub_package"
     MANIFEST_QUERY = "manifest_query"  # a package or intent the app asks to see (<queries>)
     STRING = "string"  # a plain string match anywhere
+    # Configuration clues from an iOS app's own Info.plist. They show the app is set up for an
+    # SDK, not that the SDK's code is in it (sdklens.core.confidence, CONFIG_KINDS). They stay
+    # readable in App Store (FairPlay-encrypted) builds, which encrypt only the code.
+    PLIST_KEY = "plist_key"  # a top-level key a vendor's setup guide adds (FacebookAppID)
+    URL_SCHEME = "url_scheme"  # a CFBundleURLSchemes entry (fb1234567890)
+    QUERY_SCHEME = "query_scheme"  # an LSApplicationQueriesSchemes entry (fbapi)
+    # an SKAdNetworkItems identifier: often listed for ad networks the app only reaches through
+    # mediation, so never a finding (ScanResult.ad_networks)
+    SKADNETWORK_ID = "skadnetwork_id"
 
 
 class Confidence(StrEnum):

@@ -1,0 +1,26 @@
+id = "honor_push"
+name = "Honor Push SDK"
+category = "push"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: com.hihonor.mcs:push 10.0.39.302 (developer.hihonor.com/repo)
+[signals]
+android_packages = ["com.hihonor.push.sdk"]
+android_manifest = ["com.hihonor.push.sdk_version"]
+lockfile_names = ["maven:com.hihonor.mcs:push"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "深圳荣耀软件技术有限公司 (Shenzhen Honor Software Technology Co., Ltd.)"
+statement = "Honor's 荣耀推送SDK privacy statement (updated 2024-12-20) says the Honor Push SDK is provided by 深圳荣耀软件技术有限公司 ('Honor'); the statement says it applies only when the end user's active region is China."
+scope = "End users whose active region is China"
+entity_id = "shenzhen-honor-software-technology-co-ltd"
+note = "Reached from developer.hihonor.com (redirect). JS-rendered; read in a rendering browser. The English name is a translation."
+source_url = "https://developer.honor.com/cn/docs/11002/guides/sdk-data-security"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2024-12-20
+confidence = "medium"

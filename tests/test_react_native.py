@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import struct
 
 import pytest
 
@@ -8,6 +9,7 @@ from framework_helpers import MemoryFiles, hermes
 from sdklens.core import AppIdentity, AppSignals, CodePackage, InputKind, SignalKind
 from sdklens.frameworks.react_native import ReactNativeAnalyzer
 from sdklens.frameworks.react_native.hermes import (
+    MAX_DECODED,
     SUPPORTED_VERSIONS,
     HermesError,
     UnsupportedHermesVersion,
@@ -67,6 +69,42 @@ def test_hermes_string_past_storage() -> None:
     data[128:132] = entry.to_bytes(4, "little")
     with pytest.raises(HermesError, match="past the string storage"):
         read_strings(io.BytesIO(bytes(data)), len(data))
+
+
+def _shared_storage(entries: int, storage: int) -> bytes:
+    """A Hermes file whose every small entry points at one overflow entry that spans the
+    whole storage: `entries` strings of `storage` bytes each from one copy of the bytes."""
+    body = struct.pack("<I", 255 << 24) * entries + struct.pack("<II", 0, storage)
+    body += b"A" * storage + b"\0" * (-storage % 4)
+    header = struct.pack("<QI", 0x1F1903C103BC1FC6, 96) + b"\x11" * 20
+    header += struct.pack("<8I", 128 + len(body), 0, 0, 0, 0, entries, 1, storage)
+    return header + b"\0" * (128 - len(header)) + body
+
+
+def test_hermes_strings_that_share_storage_are_capped() -> None:
+    # 1,000 entries x 1 KiB from a 5 KB file: 1 MiB of strings. The cap stops the reader
+    # before it copies more than `max_decoded` bytes, whatever the entry count.
+    data = _shared_storage(1000, 1024)
+    assert len(data) < 6000
+    with pytest.raises(HermesError, match="add up to more than"):
+        read_strings(io.BytesIO(data), len(data), max_decoded=64 * 1024)
+    # The same file is fine when the strings fit the cap.
+    table = read_strings(io.BytesIO(data), len(data), max_decoded=1000 * 1024)
+    assert len(table.strings) == 1000
+    assert len(table.strings[0]) == 1024
+
+
+def test_hermes_bomb_is_unreadable_not_read() -> None:
+    # 280 KB in, 70 MiB of strings out without the cap (the default cap is 64 MiB).
+    data = _shared_storage(70_000, 1024 + 28)
+    assert MAX_DECODED < 70_000 * (1024 + 28)
+    result = ReactNativeAnalyzer().analyze(_app(), MemoryFiles({BUNDLE: data}))
+    assert result.packages == ()
+    assert len(result.unreadable) == 1
+    assert (
+        "Hermes string table unreadable (the strings add up to more than 64 MiB"
+        in (result.unreadable[0])
+    )
 
 
 # --- names in text -----------------------------------------------------------------------------

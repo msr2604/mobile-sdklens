@@ -14,6 +14,12 @@ ios_frameworks = ["ChartboostSDK"]
 ios_objc_prefixes = ["CHB", "Chartboost"]
 lockfile_names = ["maven:com.chartboost:chartboost-sdk", "pod:ChartboostSDK"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# "Chartboost's SKAdNetworkIdentifier value" in
+# https://docs.chartboost.com/en/monetization/integrate/ios/upgrading-the-sdk/.
+skadnetwork_ids = ["f38h382jlk.skadnetwork"]
+
 [[settings]]
 name = "COPPA data use consent"
 platform = "android"

@@ -1,0 +1,45 @@
+id = "dgis_mapsdk"
+name = "2GIS Mobile SDK"
+category = "other"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: ru.dgis.sdk:sdk-map 14.3.0 (artifactory.2gis.dev/sdk-maven-release; POM read, AAR too large to fetch); package ru.dgis.sdk per github.com/2gis docs
+[signals]
+android_packages = ["ru.dgis.sdk"]
+lockfile_names = ["maven:ru.dgis.sdk:sdk-map", "maven:ru.dgis.sdk:sdk-full"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "ООО «ДубльГИС» (DoubleGIS LLC)"
+statement = "2GIS's API legal terms, which the SDK package licence points to as the licence agreement, define the rights holder as ООО «ДубльГИС», OGRN 1045401929847, пл. Карла Маркса 7, Novosibirsk."
+entity_id = "doublegis-llc"
+note = "The LICENSE of 2GIS's Flutter SDK package (https://github.com/2gis/dgis_mobile_sdk_full/blob/master/LICENSE) reads 'Copyright (c) 2024 DoubleGIS. All rights reserved.' and 'The full text of the license agreement governing the use of this Software can be found at: https://law.2gis.ru/api-rules/'."
+source_url = "https://law.2gis.ru/api-rules"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "ООО «ДубльГИС» (DoubleGIS LLC)"
+statement = "The LICENSE of 2GIS's dgis_mobile_sdk_full package is a proprietary licence reading 'Copyright (c) 2024 DoubleGIS. All rights reserved.'."
+entity_id = "doublegis-llc"
+source_url = "https://raw.githubusercontent.com/2gis/dgis_mobile_sdk_full/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "2GIS's API legal terms give ООО «ДубльГИС»'s address as пл. Карла Маркса 7, Novosibirsk, Russia."
+scope = "ООО «ДубльГИС» (DoubleGIS LLC)"
+entity_id = "doublegis-llc"
+note = "An office or registered address; it says nothing about control."
+source_url = "https://law.2gis.ru/api-rules"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

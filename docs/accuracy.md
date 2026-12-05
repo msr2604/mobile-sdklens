@@ -1,7 +1,7 @@
 # Detection accuracy
 
 How often sdklens finds the SDKs that are really in an app, and how often it names SDKs that
-are not. Measured on 2026-12-02 with the registry in this repository.
+are not. Measured on 2026-12-04 with registry 2026.12.5.
 
 Two ground truths are used, because neither is enough alone:
 
@@ -37,13 +37,11 @@ app that calls each SDK's init method, `aapt2`, D8 or R8 9.5.34, `apksigner`. 17
 SDKs covered, by registry category: ads 14 (AdMob, UMP, AppLovin, Unity Ads, ironSource/LevelPlay,
 Yandex Mobile Ads, myTarget, Pangle, Mintegral, Tencent GDT, Liftoff/Vungle, InMobi, Chartboost,
 DT FairBid), analytics 13, crash 8, push 7, attribution 5, payments 2, other 2, auth, social and
-platform 1 each. With registry 2026.12.1, 20 of the 54 have a country on the DOJ list (28 CFR
-202.601) somewhere in their registry facts, for any company, date, confidence or source. For 16
-of them that country is in the owner chain and sets the origin report's status. For the other 4
-it does not: Pushwoosh's is only in 2022 news reports at low confidence; Pangle's only in the
-company named for its mainland-China service, which the registry records outside the owner
-chain; Mintegral's only in companies outside the owner chain and in history; and ByteDance
-AppLog's only in its publisher.
+platform 1 each. With registry 2026.12.5, 20 of the 54 have a country on the DOJ list (28 CFR
+202.601) somewhere in their registry facts, for any company, date, confidence or source. For 18
+of them that country is in the owner chain and sets the origin report's status (`listed` or
+`review`). For the other 2 it does not: Pushwoosh's is only in 2022 news reports at low
+confidence, and Mintegral's only in companies outside the owner chain and in history.
 These counts change as the registry changes; `bench/origin_counts.py` recomputes them from the
 same code the report uses. Exact versions are in `bench/sdks.toml`; every SDK's init call
 compiled against its pinned version.
@@ -87,7 +85,7 @@ Recall after R8 by the share of classes R8 renamed in the app:
 | level | findings | precision [95% CI] | by variant |
 |---|---|---|---|
 | HIGH | 0 | n/a |  |
-| MEDIUM | 367 | 367/367 = 1.000 [0.99, 1.00] | plain 177, r8 167, r8agg 23 |
+| MEDIUM | 381 | 381/381 = 1.000 [0.99, 1.00] | plain 183, r8 173, r8agg 25 |
 | LOW | 0 | n/a |  |
 
 This 1.000 is measured on synthetic apps that contain little besides the SDKs the registry
@@ -96,7 +94,7 @@ real apps, see the F-Droid control below (6/6, [0.61, 1.00]).
 
 Every finding in a binary-only Android scan is MEDIUM: by design (`core/confidence.py`) all
 Android binary evidence is one origin, so HIGH needs a second, independent origin such as a lock
-file. So the binary scans can only test that MEDIUM is precise (367/367, including the transitive
+file. So the binary scans can only test that MEDIUM is precise (381/381, including the transitive
 SDKs below), not that the levels are ordered. No LOW finding occurred.
 
 With a synthetic `gradle.lockfile` listing exactly the resolved dependencies (`evaluate.py source`):
@@ -117,6 +115,9 @@ correct, but they were not asked for.
 
 | SDK | variant | found / in build |
 |---|---|---|
+| firebase_messaging | plain | 2/2 |
+| firebase_messaging | r8 | 2/2 |
+| firebase_messaging | r8agg | 1/1 |
 | google_ads_identifier | plain | 22/22 |
 | google_ads_identifier | r8 | 22/22 |
 | google_ads_identifier | r8agg | 4/4 |
@@ -125,9 +126,14 @@ correct, but they were not asked for.
 | google_ump | r8agg | 1/1 |
 | mytracker | plain | 2/2 |
 | mytracker | r8 | 2/2 |
+| tiktok_business_sdk | plain | 2/2 |
+| tiktok_business_sdk | r8 | 2/2 |
 | yandex_appmetrica | plain | 1/1 |
 | yandex_appmetrica | r8 | 1/1 |
 | yandex_appmetrica | r8agg | 1/1 |
+| yandex_varioqub | plain | 2/2 |
+| yandex_varioqub | r8 | 2/2 |
+| yandex_varioqub | r8agg | 1/1 |
 
 After R8, `google_ads_identifier` and `google_ump` are often found from their
 `*.properties` version files alone, with their code removed by R8. sdklens reports them because
@@ -298,17 +304,16 @@ SDKs.
 
 The two declared-but-not-found entries:
 
-- **glean, in one native app**: a corpus truth error. The F-Droid recipe deletes the Glean
-  module from `settings.gradle.kts` (the corpus notes say so) but the dependency line was not
-  flagged as removed. The APK has no Glean code.
-- **amplitude, in one React Native app**: a probable real miss, still open. F-Droid removes
-  Amplitude's native Android code, but `@amplitude/analytics-react-native` is a JavaScript
-  dependency, and the React Native bundle contains the string `api2.amplitude.com` twice. The registry already
-  lists `npm:@amplitude/analytics-react-native` and `npm:@amplitude/react-native` (both
-  checked on npm, published from Amplitude's repositories), but sdklens names npm packages in a
-  bundle only from module paths and error strings, which release bundles mostly drop. It does
-  not use network endpoints: the registry has no field for weak string signals, so an endpoint
-  family (`api2.amplitude.com` as LOW evidence) is future work.
+- **One native app**: a corpus truth error. The store's build recipe removes the SDK's module,
+  but our truth file still listed the dependency. The APK has none of the SDK's code.
+- **One React Native app**: a probable real miss, still open. The SDK is a JavaScript-only
+  dependency in that build. sdklens names npm packages in a bundle only from module paths and
+  error strings, which release bundles mostly drop, and the registry has no field for weak
+  string signals such as a vendor's network endpoint. Reading endpoints as low evidence is
+  future work.
+
+We do not describe the apps further: findings about a specific app go to its maintainers
+privately, not into this document.
 
 ### Framework package recovery (same corpus)
 
@@ -455,8 +460,8 @@ and Facebook and OneSignal were HIGH.
   links, no classes in the main executable.
 - **Server-side settings are unseen.** sdklens reads what is in the app. Which SDK features are
   on, and what data is sent, can be decided by the vendor's server.
-- **54 SDKs, one version each.** The registry has 77; the other 23 are not on public Maven
-  repositories (Baidu Mobile Ads, Sigmob, Kuaishou, TalkingData, ShareSDK, Xiaomi, OPPO, vivo
+- **54 SDKs, one version each.** The registry has 234 SDKs; only these 54 have benchmark apps. Of the 77
+  SDKs the benchmark was planned for, the other 23 are not on public Maven repositories (Baidu Mobile Ads, Sigmob, Kuaishou, TalkingData, ShareSDK, Xiaomi, OPPO, vivo
   and QQ SDKs ship as vendor downloads), or were too large (Yandex MapKit), or are KMP-only.
   Version accuracy is measured on one version per SDK.
 - The F-Droid corpus truth comes from build files read by regex, and Gradle transitive

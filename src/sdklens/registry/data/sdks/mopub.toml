@@ -1,0 +1,113 @@
+id = "mopub"
+name = "MoPub SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.mopub:mopub-sdk-base 5.18.0 (Maven Central; classes.jar and
+# AndroidManifest.xml). The pod name mopub-ios-sdk is from trunk.cocoapods.org; no iOS framework name was
+# verified, so none is listed.
+[signals]
+android_packages = ["com.mopub"]
+android_manifest = ["com.mopub.common.MoPubBrowser", "com.mopub.common.privacy.ConsentDialogActivity"]
+lockfile_names = [
+    "maven:com.mopub:mopub-sdk",
+    "maven:com.mopub:mopub-sdk-base",
+    "maven:com.mopub:mopub-sdk-banner",
+    "maven:com.mopub:mopub-sdk-fullscreen",
+    "maven:com.mopub:mopub-sdk-native-static",
+    "maven:com.mopub:mopub-sdk-util",
+    "maven:com.mopub:mopub-sdk-networking",
+    "pod:mopub-ios-sdk",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Twitter, Inc."
+statement = "The Maven POM of com.mopub:mopub-sdk-base 5.18.0 names the organization 'MoPub (a division of Twitter, Inc.)' and the 'MoPub SDK License Agreement' as its licence."
+entity_id = "549300I8RX485XMK6836"
+source_url = "https://repo1.maven.org/maven2/com/mopub/mopub-sdk-base/5.18.0/mopub-sdk-base-5.18.0.pom"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Twitter, Inc."
+statement = "Twitter, Inc.'s 10-K for 2021 says: 'On January 1, 2022, we closed the sale of our MoPub business to AppLovin Corporation.'"
+entity_id = "549300I8RX485XMK6836"
+valid_to = 2022-01-01
+note = "Former owner of the MoPub business, until the sale to AppLovin closed on 2022-01-01."
+source_url = "https://www.sec.gov/Archives/edgar/data/1418091/000141809122000029/twtr-20211231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2021-12-31
+confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "AppLovin Corporation"
+statement = "Twitter, Inc.'s 10-K for 2021 says that on October 6, 2021 it entered into a definitive agreement to sell its MoPub business to AppLovin Corporation for $1.05 billion in cash, and that it closed the transaction on January 1, 2022."
+entity_id = "549300LLVXMUAOL3SQ07"
+valid_from = 2022-01-01
+note = "The filings describe the acquired MoPub business, not the current state of the SDK; no source was read on whether the SDK is still distributed."
+source_url = "https://www.sec.gov/Archives/edgar/data/1418091/000141809122000029/twtr-20211231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2021-12-31
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300LLVXMUAOL3SQ07"
+statement = "GLEIF lists LEI 549300LLVXMUAOL3SQ07 for APPLOVIN CORPORATION, jurisdiction US-DE, headquarters Wilmington, US, status ISSUED."
+scope = "AppLovin Corporation"
+entity_id = "549300LLVXMUAOL3SQ07"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300LLVXMUAOL3SQ07"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-11
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "AppLovin Corporation is registered in jurisdiction US-DE per its GLEIF record."
+scope = "AppLovin Corporation"
+entity_id = "549300LLVXMUAOL3SQ07"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300LLVXMUAOL3SQ07"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-02-11
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "AppLovin Corporation's FY2025 10-K gives its principal executive offices as 1100 Page Mill Road, Palo Alto, California."
+scope = "AppLovin Corporation"
+entity_id = "549300LLVXMUAOL3SQ07"
+source_url = "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000010/app-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SEC EDGAR lists TWITTER, INC. (CIK 1418091) with state of incorporation DE and business address 1355 Market Street, San Francisco, CA; the last filing under this record is dated 2022-12-02."
+scope = "Twitter, Inc."
+entity_id = "549300I8RX485XMK6836"
+note = "History. Twitter, Inc. filed a Form 15 on 2022-11-07 ending its SEC registration, and 2022-12-02 is only the last day EDGAR shows a filing for it. X Corp., a Nevada corporation, later describes itself as successor-in-interest to Twitter, Inc. (office sublease filed with the SEC: https://www.sec.gov/Archives/edgar/data/1646681/000162828025058773/exhibit109-sx1.htm)."
+valid_to = 2022-12-02
+valid_to_approx = true
+source_url = "https://data.sec.gov/submissions/CIK0001418091.json"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2022-12-02
+confidence = "high"

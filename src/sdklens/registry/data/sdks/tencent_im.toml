@@ -1,0 +1,134 @@
+id = "tencent_im"
+name = "Tencent Cloud Chat SDK (腾讯云即时通信 IM)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.tencent.imsdk:imsdk-plus 9.1.7834 (Maven Central); pod TXIMSDK_Plus_iOS 9.1.7834
+[signals]
+android_packages = ["com.tencent.imsdk"]
+android_native_libs = ["libImSDK.so"]
+ios_frameworks = ["ImSDK_Plus"]
+lockfile_names = ["maven:com.tencent.imsdk:imsdk-plus", "pod:TXIMSDK_Plus_iOS"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "腾讯云计算（北京）有限责任公司 (Tencent Cloud Computing (Beijing) Co., Ltd.)"
+statement = "Tencent Cloud's IM SDK 个人信息保护规则 (page last updated 2025-06-25) says the IM SDK is a public-cloud product provided by 腾讯云计算（北京）有限责任公司, registered at 北京市海淀区知春路49号3层西部309."
+entity_id = "8368001WKJCQA7DJJ193"
+source_url = "https://cloud.tencent.com/document/product/269/58094"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-06-25
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "8368001WKJCQA7DJJ193"
+statement = "GLEIF lists LEI 8368001WKJCQA7DJJ193 for 腾讯云计算（北京）有限责任公司, jurisdiction CN, headquarters 海淀区, CN, registration status LAPSED."
+scope = "腾讯云计算（北京）有限责任公司 (Tencent Cloud Computing (Beijing) Co., Ltd.)"
+entity_id = "8368001WKJCQA7DJJ193"
+lei_status = "lapsed"
+note = "GLEIF reports parent reporting exception NO_LEI (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/8368001WKJCQA7DJJ193"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-11
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "腾讯云计算（北京）有限责任公司 (Tencent Cloud Computing (Beijing) Co., Ltd.) is registered in jurisdiction CN per its GLEIF record."
+scope = "腾讯云计算（北京）有限责任公司 (Tencent Cloud Computing (Beijing) Co., Ltd.)"
+entity_id = "8368001WKJCQA7DJJ193"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/8368001WKJCQA7DJJ193"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-11
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "GLEIF lists 腾讯云计算（北京）有限责任公司 (Tencent Cloud Computing (Beijing) Co., Ltd.)'s headquarters address in 海淀区, CN."
+scope = "腾讯云计算（北京）有限责任公司 (Tencent Cloud Computing (Beijing) Co., Ltd.)"
+entity_id = "8368001WKJCQA7DJJ193"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/8368001WKJCQA7DJJ193"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-11
+confidence = "high"
+
+# Group: Tencent's annual report lists the company as a controlled structured entity.
+
+[[facts]]
+field = "ultimate_parent"
+value = "Tencent Holdings Limited"
+statement = "Tencent's 2025 Annual Report (Note 48) lists Tencent Cloud Computing (Beijing) Company Limited, established in the PRC, among the material companies marked Note (a): the Company has no legal ownership in their equity and controls them through contractual agreements, so they are accounted for as controlled structured entities."
+scope = "Tencent Cloud Computing (Beijing) Company Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+control_type = "contractual_vie"
+note = "The report gives the company's English name only; it is taken to be 腾讯云计算（北京）有限责任公司, the SDK operator."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Tencent's 2025 Annual Report (Note 1) says the Company was incorporated in the Cayman Islands with limited liability, with its registered office in Grand Cayman."
+scope = "Tencent Holdings Limited (holding company)"
+entity_id = "254900N4SLUMW4XUYY11"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+id = "hq_head_office"
+field = "country_hq"
+value = "CN"
+statement = "Tencent's 2025 Annual Report gives the 'Tencent Group Head Office' as Tencent Binhai Towers, No. 33 Haitian 2nd Road, Nanshan District, Shenzhen, the PRC."
+scope = "Tencent Holdings Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+note = "The same report also gives a principal place of business in Hong Kong (Three Pacific Place, Wanchai); the two addresses serve different roles. The company states more than one office; this is not a disagreement between sources."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+id = "hq_gleif"
+field = "country_hq"
+value = "HK"
+statement = "GLEIF lists 騰訊控股有限公司 (Tencent Holdings Limited) with headquarters address 29/F., Three Pacific Place, No. 1 Queen's Road East, Wanchai, Hong Kong."
+scope = "Tencent Holdings Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+note = "This is the address the annual report calls its principal place of business in Hong Kong. The company states more than one office; this is not a disagreement between sources."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900N4SLUMW4XUYY11"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-01-09
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "254900N4SLUMW4XUYY11"
+statement = "GLEIF lists LEI 254900N4SLUMW4XUYY11 for 騰訊控股有限公司 (Tencent Holdings Limited), jurisdiction KY, registration status issued."
+scope = "Tencent Holdings Limited"
+entity_id = "254900N4SLUMW4XUYY11"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900N4SLUMW4XUYY11"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-01-09
+confidence = "high"

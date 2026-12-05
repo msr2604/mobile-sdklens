@@ -1,0 +1,61 @@
+id = "geetest"
+name = "GeeTest SDKs (极验: captcha, OneLogin one-click login)"
+category = "other"
+platforms = ["android", "ios"]
+
+[signals]
+# Signals checked 2026-12-02 against: com.geetest.sensebot:sensebot 4.4.4 (classes in com.geetest.sdk),
+# com.geetest.captcha:captcha 1.5.1 (com.geetest.captcha), com.geetest.android:onelogin 2.9.7
+# (com.geetest.onelogin, com.geetest.onepassv2, com.geetest.common) on Maven Central; podspecs
+# GT3Captcha-iOS 0.15.9 (SDK/GT3Captcha.framework), GTCaptcha4-iOS 1.5.0 (SDK/GTCaptcha4.framework)
+# and GTOneLoginSDK 2.3.8.2 (SDK/OneLoginSDK.framework), authors @geetest.com, homepage geetest.com.
+# The OneLogin artifacts also bundle the China Mobile / Telecom / Unicom login SDKs
+# (com.cmic.gen.sdk, cn.com.chinatelecom.account, com.unicom.online.account; EAccountApiSDK,
+# TYRZUISDK, account_login_sdk_noui_core); those are not GeeTest's and are not listed.
+# The pod "GT3Captcha" (no -iOS) is owned by a non-GeeTest account and is not listed.
+android_packages = ["com.geetest"]
+ios_frameworks = ["GT3Captcha", "GTCaptcha4", "OneLoginSDK"]
+lockfile_names = [
+    "maven:com.geetest.sensebot:sensebot",
+    "maven:com.geetest.sensebot:sensebot-x5",
+    "maven:com.geetest.captcha:captcha",
+    "maven:com.geetest.android:onelogin",
+    "maven:com.geetest.android:sensebot-x5",
+    "pod:GT3Captcha-iOS",
+    "pod:GTCaptcha4-iOS",
+    "pod:GTOneLoginSDK",
+]
+
+[[facts]]
+field = "owner"
+value = "武汉极意网络科技有限公司 (Wuhan Jiyi Network Technology Co., Ltd.)"
+statement = "The 极验用户隐私政策 says 武汉极意网络科技有限公司 ('极验' or '我们') provides the service, and lists the data its device-identifier SDK (极验设备标识 SDK) collects on Android, iOS and HarmonyOS."
+entity_id = "wuhan-jiyi-network-technology-co-ltd"
+note = "The site footer reads 'Copyright © 2012- WUHAN JIYI NETWORK TECHNOLOGY CO., LTD. 武汉极意网络科技有限公司'; the English name is from that footer."
+source_url = "https://www.geetest.com/Private"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The 极验用户隐私政策 gives the contact address 武汉市东湖新技术开发区武大航域二期B3栋8楼 (Wuhan, China)."
+scope = "武汉极意网络科技有限公司"
+entity_id = "wuhan-jiyi-network-technology-co-ltd"
+note = "A contact address, not a registered address."
+source_url = "https://www.geetest.com/Private"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for 'GeeTest', '极意', '极意网络' and 'Jiyi Network' on 2026-12-02 returned no matching LEI record."
+scope = "武汉极意网络科技有限公司"
+entity_id = "wuhan-jiyi-network-technology-co-ltd"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=GeeTest"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+confidence = "medium"

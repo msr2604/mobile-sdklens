@@ -98,12 +98,12 @@ lei_status = "lapsed"
 statement = "GLEIF lists LEI 529900S6SQUFLIEWSB58 for adjust GmbH, jurisdiction DE, register no. HRB 140616, address Saarbrücker Straße 37 a, Berlin; registration status LAPSED."
 scope = "adjust GmbH"
 entity_id = "529900S6SQUFLIEWSB58"
-note = "GLEIF reports parent exception NO_KNOWN_PERSON on this lapsed record, which predates or was not updated for the AppLovin acquisition."
+note = "GLEIF reports parent exception NO_KNOWN_PERSON on this lapsed record, which predates or was not updated for the AppLovin acquisition. Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2022-09-13 and it was last updated on 2022-09-12."
 source_url = "https://api.gleif.org/api/v1/lei-records/529900S6SQUFLIEWSB58"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2022-09-12
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"

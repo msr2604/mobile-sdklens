@@ -1,0 +1,203 @@
+id = "yandex_varioqub"
+name = "Varioqub SDK (Yandex A/B testing and remote config)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.yandex.varioqub:config 0.7.0 (Maven Central; AAR package
+# com.yandex.varioqub.config, classes under com.yandex.varioqub; POM 'Varioqub library for AB testing
+# and remote configs', developer AppMetrica). Pod Varioqub (CocoaPods trunk; podspec in
+# github.com/appmetrica/varioqub-sdk-ios, subspecs Core and ObjC).
+[signals]
+android_packages = ["com.yandex.varioqub"]
+lockfile_names = [
+    "maven:com.yandex.varioqub:config",
+    "maven:com.yandex.varioqub:appmetrica-adapter",
+    "pod:Varioqub",
+    "spm:varioqub-sdk-ios",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "YANDEX LLC (ООО «ЯНДЕКС»)"
+statement = "The LICENSE of AppMetrica's varioqub-sdk-ios repository reads 'Copyright (c) 2025 YANDEX LLC'."
+entity_id = "253400QS6NB20B1EVG74"
+note = "The Android artifact's POM names developer 'AppMetrica' (https://appmetrica.yandex.com/) and has no public repository."
+source_url = "https://github.com/appmetrica/varioqub-sdk-ios/blob/main/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+# Group facts for YANDEX LLC: the LEI record was re-read on 2026-12-02; the IFRS facts are copied
+# from yandex_id (read 2026-12-01).
+
+[[facts]]
+field = "lei"
+value = "253400QS6NB20B1EVG74"
+statement = "GLEIF lists LEI 253400QS6NB20B1EVG74 (status ISSUED) for ООО «ЯНДЕКС» (YANDEX LLC), jurisdiction RU, registration 1027700229193, headquarters Moscow."
+scope = "YANDEX LLC"
+entity_id = "253400QS6NB20B1EVG74"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-02
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+statement = "MKPAO Yandex's audited consolidated IFRS statements for 2025 list ООО «ЯНДЕКС» (Russian Federation) as a significant subsidiary with a 100% interest at 31 Dec 2025 and 2024."
+scope = "YANDEX LLC"
+entity_id = "yandex-mkpao"
+control_type = "equity"
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "medium"
+
+[[facts]]
+field = "ownership_percent"
+value = "100%"
+statement = "MKPAO Yandex's 2025 IFRS statements report a 100% ownership interest in ООО «ЯНДЕКС» at 31 December 2025."
+scope = "МКПАО «ЯНДЕКС» in YANDEX LLC"
+entity_id = "yandex-mkpao"
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+statement = "MKPAO Yandex's 2025 IFRS statements say it was formed in December 2023 under Russian law, is registered in Kaliningrad, and has had shares trading on the Moscow Exchange (YDEX) since July 2024."
+entity_id = "yandex-mkpao"
+control_type = "equity"
+note = "Top of the consolidated group. The report names no controlling party. It says the charter limits any holder (alone or with related persons) to no more than 10% of the ordinary shares without the consent of the holder of the type-A preferred share."
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-01
+as_of = 2025-12-31
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "GLEIF lists YANDEX LLC with legal jurisdiction RU (registration 1027700229193)."
+scope = "YANDEX LLC"
+entity_id = "253400QS6NB20B1EVG74"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-02
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "GLEIF lists YANDEX LLC's headquarters address in Moscow, RU."
+scope = "YANDEX LLC"
+entity_id = "253400QS6NB20B1EVG74"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/253400QS6NB20B1EVG74"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-02
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "MKPAO Yandex's 2025 IFRS statements (Note 1) say the company was established in December 2023 under the law of the Russian Federation and is registered at Solnechny bulvar 3, Kaliningrad."
+scope = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+entity_id = "yandex-mkpao"
+note = "Kaliningrad is the registered address. The same note says the group works mainly in the Russian Federation."
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "YANDEX LLC (ООО «ЯНДЕКС»)"
+statement = "The Varioqub Terms of Use (published 08.04.2026) are a supplementary agreement to the Terms of Use of Yandex Metrica and AppMetrica and bind the same parties. The Terms of Use of Yandex Metrica and AppMetrica (dated 2026-08-07) are an offer of YANDEX, LLC."
+scope = "Varioqub service, where no regional section of the terms applies"
+entity_id = "253400QS6NB20B1EVG74"
+note = "The Varioqub terms (https://yandex.ru/legal/varioqub/ru/) name no company themselves; the parties come from the Metrica and AppMetrica terms."
+source_url = "https://yandex.ru/legal/varioqub/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-04-08
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Air Smart Advertising Solutions FZ-LLC"
+statement = "The Terms of Use of Yandex Metrica and AppMetrica (dated 2026-08-07) say that where the GDPR, Swiss or UK data protection law, the CCPA or COPPA applies to the personal data processed, the contract for the service is with Air Smart Advertising Solutions FZ-LLC."
+scope = "Varioqub service, where GDPR (EU/EEA), UK or Swiss data protection law, CCPA or COPPA applies"
+entity_id = "984500AFHF1P8NB0E045"
+note = "The terms give no country or parent for this company. GLEIF lists it in Dubai, United Arab Emirates (see the country fact). The Varioqub terms (https://yandex.ru/legal/varioqub/ru/) name no company themselves; the parties come from the Metrica and AppMetrica terms."
+source_url = "https://yandex.com/legal/metrica_termsofuse/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-08-07
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Büyük Reklam Çözümleri Limited Şirketi"
+statement = "The Terms of Use of Yandex Metrica and AppMetrica (dated 2026-08-07) say the agreement with users that are Turkish legal entities or residents of Turkey is concluded with Büyük Reklam Çözümleri Limited Şirketi, Şişli, Istanbul."
+scope = "Varioqub service, users that are Turkish legal entities or residents of Turkey"
+entity_id = "buyuk-reklam-cozumleri"
+note = "No LEI found in GLEIF and no source found that names its parent. The Varioqub terms (https://yandex.ru/legal/varioqub/ru/) name no company themselves; the parties come from the Metrica and AppMetrica terms."
+source_url = "https://yandex.com/legal/metrica_termsofuse/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-08-07
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "AE"
+statement = "GLEIF lists Air Smart Advertising Solutions FZ-LLC (LEI 984500AFHF1P8NB0E045, status LAPSED) with jurisdiction AE, Dubai."
+scope = "Air Smart Advertising Solutions FZ-LLC"
+entity_id = "984500AFHF1P8NB0E045"
+lei_status = "lapsed"
+note = "The record was last updated 2023-11-02, so this is medium, not high."
+source_url = "https://api.gleif.org/api/v1/lei-records/984500AFHF1P8NB0E045"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2023-11-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "TR"
+statement = "The Yandex ID terms of use (published 29.10.2026) call Büyük Reklam Çözümleri Limited Şirketi a legal entity created and operating under the law of the Republic of Turkey (registration number 477257-5)."
+scope = "Büyük Reklam Çözümleri Limited Şirketi"
+entity_id = "buyuk-reklam-cozumleri"
+note = "The company's own group terms; not checked in the Turkish trade register."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "TR"
+statement = "The Terms of Use of Yandex Metrica and AppMetrica (dated 2026-08-07) give Büyük Reklam Çözümleri Limited Şirketi's address as Esentepe Mah. Ali Kaya Sk. Focus Levent No: 3, Şişli / İstanbul."
+scope = "Büyük Reklam Çözümleri Limited Şirketi"
+entity_id = "buyuk-reklam-cozumleri"
+note = "An address in the terms, not a stated headquarters."
+source_url = "https://yandex.com/legal/metrica_termsofuse/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-08-07
+confidence = "medium"

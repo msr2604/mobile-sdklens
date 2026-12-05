@@ -1,0 +1,79 @@
+id = "verve_hybid"
+name = "Verve HyBid SDK (PubNative)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: net.pubnative:hybid.sdk 3.10.0 (verve.jfrog.io); pod HyBid 3.9.3
+[signals]
+android_packages = ["net.pubnative.lite.sdk"]
+android_manifest = ["net.pubnative.lite.sdk.interstitial.activity.MraidInterstitialActivity"]
+lockfile_names = ["maven:net.pubnative:hybid.sdk", "pod:HyBid"]
+
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'Verve Group Europe GMBH (Previously PubNative)' in the vendor's own list
+# https://verve.com/skadnetworkids.json.
+skadnetwork_ids = ["tl55sbb4fm.skadnetwork"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Verve Group Europe GmbH"
+statement = "The PubNative Product Privacy Notice is issued by Verve Group Europe GmbH, Behringstr. 16b, Hamburg, for its mobile advertising technology integrated into mobile apps."
+entity_id = "39120002J6RNL7CQSY36"
+note = "verve.com/product-privacy-policies/ labels this 'Product Privacy Policy — Verve Group Europe GmbH (Performance+ Marketplace)'."
+source_url = "https://pubnative.net/privacy-notice/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-05-13
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Verve Group, Inc."
+statement = "Verve's Advertising and Data Services Privacy Policy is issued by Verve Group, Inc. and VGI CTV, Inc.; Verve lists it as the product privacy policy for Verve Group, Inc. (Performance+ Marketplace)."
+entity_id = "verve-group-inc"
+note = "verve.com/privacy-policy/ redirects here. The page does not say which region each Performance+ Marketplace entity serves."
+source_url = "https://verve.com/product-privacy-policies/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "39120002J6RNL7CQSY36"
+statement = "GLEIF lists LEI 39120002J6RNL7CQSY36 for Verve Group Europe GmbH, jurisdiction DE, headquarters Berlin, DE, registration status ISSUED."
+scope = "Verve Group Europe GmbH"
+entity_id = "39120002J6RNL7CQSY36"
+note = "GLEIF reports the reporting exception NON_CONSOLIDATING for the direct and ultimate parent (re-read 2026-12-03). That is the company's own report to GLEIF and does not mean it has no parent; no primary source naming its parent company could be read, so none is recorded."
+source_url = "https://api.gleif.org/api/v1/lei-records/39120002J6RNL7CQSY36"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-10-28
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "DE"
+statement = "Verve Group Europe GmbH is registered in jurisdiction DE per its GLEIF record."
+scope = "Verve Group Europe GmbH"
+entity_id = "39120002J6RNL7CQSY36"
+source_url = "https://api.gleif.org/api/v1/lei-records/39120002J6RNL7CQSY36"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-10-28
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "DE"
+statement = "GLEIF lists Verve Group Europe GmbH's headquarters address in Berlin, DE."
+scope = "Verve Group Europe GmbH"
+entity_id = "39120002J6RNL7CQSY36"
+source_url = "https://api.gleif.org/api/v1/lei-records/39120002J6RNL7CQSY36"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2025-10-28
+confidence = "high"

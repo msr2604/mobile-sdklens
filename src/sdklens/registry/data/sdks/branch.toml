@@ -20,6 +20,11 @@ lockfile_names = [
     "npm:react-native-branch",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# From 'Configure Info.plist' in https://help.branch.io/developers-hub/docs/ios-basic-integration.
+ios_plist_keys = ["branch_key", "branch_universal_link_domains"]
+
 [[settings]]
 name = "Consumer protection attribution level"
 platform = "android"

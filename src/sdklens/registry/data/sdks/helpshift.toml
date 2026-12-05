@@ -1,0 +1,37 @@
+id = "helpshift"
+name = "Helpshift SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.helpshift:android-helpshift-aar 7.11.2 (Maven Central); pods Helpshift 7.11.2 and HelpshiftX 10.6.0
+[signals]
+android_packages = ["com.helpshift"]
+ios_frameworks = ["Helpshift", "HelpshiftX"]
+lockfile_names = ["maven:com.helpshift:android-helpshift-aar", "pod:Helpshift", "pod:HelpshiftX"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Helpshift, Inc."
+statement = "Helpshift's privacy notice is given by Helpshift, Inc, which it describes as a subsidiary of Keywords Studios Group."
+entity_id = "helpshift-inc"
+note = "Privacy notice (largely the Keywords website notice), not a customer contract; no customer terms found on helpshift.com/legal."
+source_url = "https://www.helpshift.com/legal/privacy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Keywords Studios Group"
+statement = "Helpshift's privacy notice states that Helpshift, Inc is a subsidiary of Keywords Studios Group."
+scope = "Helpshift, Inc."
+entity_id = "keywords-studios-group"
+control_type = "equity"
+note = "Source names only the group, not the legal entity holding Helpshift; GLEIF has KEYWORDS STUDIOS LIMITED (GB, 2138007VR9ZYCWS7VE12) but the link to Helpshift is not sourced."
+source_url = "https://www.helpshift.com/legal/privacy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

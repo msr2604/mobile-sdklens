@@ -1,0 +1,131 @@
+id = "criteo"
+name = "Criteo Publisher SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.criteo.publisher:criteo-publisher-sdk 7.1.0 (Maven Central); pod CriteoPublisherSdk 7.0.0
+[signals]
+android_packages = ["com.criteo.publisher"]
+android_manifest = ["com.criteo.publisher.CriteoInterstitialActivity"]
+ios_frameworks = ["CriteoPublisherSdk"]
+lockfile_names = ["maven:com.criteo.publisher:criteo-publisher-sdk", "pod:CriteoPublisherSdk"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Criteo Corp."
+statement = "Criteo's contracting-entities document says the Criteo Service for US audiences is provided by Criteo Corp."
+scope = "Audiences in the United States and listed Latin American countries"
+entity_id = "5493001M67BMAFJT4E33"
+note = "PDF linked from criteo.com/terms-and-conditions/; text extracted with pdftotext. The document lists one Criteo affiliate per audience region (Criteo K.K., Criteo GmbH, Criteo Ltd, Criteo Singapore Pte. Ltd, Criteo Canada Corp., etc.)."
+source_url = "https://www.criteo.com/wp-content/uploads/2025/05/Criteo-contracting-entities-governing-law-and-jurisdiction-2025-May-EN.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-05-01
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Criteo SAS"
+statement = "Criteo's contracting-entities document says the Criteo Service for audiences in France, Switzerland and Ireland is provided by Criteo SAS."
+scope = "Audiences in France, Switzerland, Ireland and listed territories"
+entity_id = "criteo-sas"
+note = "PDF text extracted with pdftotext."
+source_url = "https://www.criteo.com/wp-content/uploads/2025/05/Criteo-contracting-entities-governing-law-and-jurisdiction-2025-May-EN.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-05-01
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Criteo S.A."
+statement = "Exhibit 21.1 to Criteo S.A.'s 10-K for FY2025 lists Criteo Corp. (Delaware) as a subsidiary of Criteo S.A."
+scope = "Criteo Corp."
+entity_id = "2549009PHMCORUWV8M97"
+control_type = "equity"
+note = "Same exhibit also lists Criteo France S.A.S., Criteo GmbH, Criteo Ltd. and other regional affiliates."
+source_url = "https://www.sec.gov/Archives/edgar/data/1576427/000157642726000014/exhibit211subsidiariesfy20.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-02-26
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "5493001M67BMAFJT4E33"
+statement = "GLEIF lists LEI 5493001M67BMAFJT4E33 for Criteo Corp., jurisdiction US-DE, headquarters Paris, FR, registration status LAPSED."
+scope = "Criteo Corp."
+entity_id = "5493001M67BMAFJT4E33"
+lei_status = "lapsed"
+note = "GLEIF reports parent reporting exception NON_PUBLIC (direct parent): parent data not disclosed, not 'no parent'."
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001M67BMAFJT4E33"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2023-08-04
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Criteo Corp. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "Criteo Corp."
+entity_id = "5493001M67BMAFJT4E33"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001M67BMAFJT4E33"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2023-08-04
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "FR"
+statement = "GLEIF lists Criteo Corp.'s headquarters address in Paris, FR."
+scope = "Criteo Corp."
+entity_id = "5493001M67BMAFJT4E33"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493001M67BMAFJT4E33"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2023-08-04
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "2549009PHMCORUWV8M97"
+statement = "GLEIF lists LEI 2549009PHMCORUWV8M97 for CRITEO, jurisdiction LU, headquarters Luxembourg, LU, registration status ISSUED."
+scope = "Criteo S.A."
+entity_id = "2549009PHMCORUWV8M97"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/2549009PHMCORUWV8M97"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-10
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "LU"
+statement = "Criteo S.A. is registered in jurisdiction LU per its GLEIF record."
+scope = "Criteo S.A."
+entity_id = "2549009PHMCORUWV8M97"
+source_url = "https://api.gleif.org/api/v1/lei-records/2549009PHMCORUWV8M97"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-10
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "LU"
+statement = "GLEIF lists Criteo S.A.'s headquarters address in Luxembourg, LU."
+scope = "Criteo S.A."
+entity_id = "2549009PHMCORUWV8M97"
+source_url = "https://api.gleif.org/api/v1/lei-records/2549009PHMCORUWV8M97"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-10
+confidence = "high"

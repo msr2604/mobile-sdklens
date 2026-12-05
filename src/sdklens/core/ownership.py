@@ -15,7 +15,9 @@ is about the owner when there is exactly one owner entity.
 whose source is not `news` count: they alone set a status. News, low-confidence and historical
 facts are shown apart ("reported, not confirmed", "history"). An entity is in the owner chain
 only through counting `owner`, `parent` or `ultimate_parent` facts; `data_controller` and
-`publisher` facts never put a company in the chain.
+`publisher` facts never put a company in the chain. A `parent` or `ultimate_parent` fact whose
+value is a GLEIF reporting exception (`... (GLEIF: NON_CONSOLIDATING)`) names no company: it is
+kept as a fact and shown, but it is not an entity in the chain.
 
 **Rules.** Each rule names one chain level and one kind of country fact:
 
@@ -60,6 +62,7 @@ __all__ = [
     "RuleResult",
     "VieControl",
     "counts",
+    "gleif_exception",
     "ownership",
 ]
 
@@ -126,6 +129,21 @@ def counts(fact: Fact) -> bool:
         and fact.confidence is not FactConfidence.LOW
         and fact.source_type is not SourceType.NEWS
     )
+
+
+_GLEIF_EXCEPTION = re.compile(r"\(GLEIF: ([A-Z_]+)\)")
+
+
+def gleif_exception(value: str) -> str | None:
+    """The GLEIF reporting-exception code when a parent value names no company
+    (`No consolidating parent reported (GLEIF: NON_CONSOLIDATING)`), else None."""
+    found = _GLEIF_EXCEPTION.search(value)
+    return found.group(1) if found else None
+
+
+def _in_chain(fact: Fact) -> bool:
+    """A counting owner, parent or ultimate-parent fact that names a company."""
+    return fact.field in CHAIN_ROLES and counts(fact) and gleif_exception(fact.value) is None
 
 
 @dataclass(frozen=True, slots=True)
@@ -291,8 +309,12 @@ def _entities(facts: tuple[Fact, ...], keys: tuple[str | None, ...]) -> tuple[En
     for key in order:
         mine = tuple(f for f, k in zip(facts, keys, strict=True) if k == key)
         role_facts = [f for f in mine if f.field in ROLE_FIELDS]
-        roles = [f.field.value for f in role_facts if f.field in CHAIN_ROLES and counts(f)]
-        others = [f.field.value for f in role_facts if f.field.value not in roles]
+        roles = [f.field.value for f in role_facts if _in_chain(f)]
+        others = [
+            f.field.value
+            for f in role_facts
+            if f.field.value not in roles and gleif_exception(f.value) is None
+        ]
         named = [f.value for f in role_facts] + [f.scope for f in mine if f.scope]
         out.append(
             Entity(
@@ -312,7 +334,7 @@ def _rules(facts: tuple[Fact, ...], keys: tuple[str | None, ...]) -> tuple[RuleR
     out = []
     for rule in COUNTRY_RULES:
         level = tuple(
-            dict.fromkeys(k for f, k in pairs if k and f.field is rule.level and counts(f))
+            dict.fromkeys(k for f, k in pairs if k and f.field is rule.level and _in_chain(f))
         )
         hits = tuple(f for f, k in pairs if k in level and f.field is rule.field and counts(f))
         codes = tuple(dict.fromkeys(f.value for f in hits))
@@ -365,7 +387,11 @@ def ownership(sdk: Sdk) -> Ownership:
     return Ownership(
         owners=tuple(dict.fromkeys(f.value for f in current if f.field is FactField.OWNER)),
         ultimate_parents=tuple(
-            dict.fromkeys(f.value for f in current if f.field is FactField.ULTIMATE_PARENT)
+            dict.fromkeys(
+                f.value
+                for f in current
+                if f.field is FactField.ULTIMATE_PARENT and gleif_exception(f.value) is None
+            )
         ),
         countries=tuple(
             dict.fromkeys(f.value for f in facts if f.field in COUNTRY_FIELDS and not f.historical)

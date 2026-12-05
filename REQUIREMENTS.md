@@ -9,10 +9,15 @@ messages, crash reports and more. Some US rules depend on who owns the companies
 receive an app's data, or on what an app discloses to third parties:
 
 - **28 CFR Part 202** (the Justice Department's Data Security Program, in force since April 8,
-  2025). It limits giving "countries of concern" or companies they own access to bulk US
-  sensitive data. For example, precise location from more than 1,000 US devices in 12 months
-  counts as bulk. Its covered-person test includes ownership (50% or more) and place of
-  organization or principal place of business (28 CFR 202.211), not where servers sit.
+  2025; its due-diligence, audit and reporting duties since October 6, 2025). It limits giving
+  "countries of concern" or "covered persons" (companies organized or based there, companies
+  50% or more owned by them, and certain individuals) access to government-related data or
+  bulk US sensitive personal data. For example, precise location data on more than 1,000 US
+  devices at any point in the preceding 12 months counts as bulk (28 CFR 202.205). Its
+  covered-person test includes ownership (50% or more) and place of organization or principal
+  place of business (28 CFR 202.211), not where servers sit. One of the rule's own examples is
+  an app whose maker knowingly installed SDKs that give such access for targeted advertising
+  (28 CFR 202.214(b)(7)).
 - **The amended COPPA Rule** (16 CFR Part 312; effective 2025-06-23, compliance required by
   2026-04-22). For operators covered by COPPA, it requires separate verifiable parental consent
   to disclose a child's personal information to third parties, unless the disclosure is
@@ -20,8 +25,12 @@ receive an app's data, or on what an app discloses to third parties:
   internal operations need no consent (312.5(c)(7)).
 - **FTC cases involving SDKs**, for example *US v. Apitor* (2025; the complaint alleged the app
   let the JPush SDK collect children's precise location) and *US v. Easy Healthcare* (Premom,
-  2023; the complaint alleged health data was shared with two China-based SDK providers). Both
-  cases settled; the allegations concern the app makers.
+  2023; the [complaint](https://www.ftc.gov/system/files/ftc_gov/pdf/2023186easyhealthcarecomplaint.pdf)
+  alleged that the app shared users' health information with Google and AppsFlyer; that it
+  shared social media account information with Umeng; and that the SDKs of Umeng and Jiguang,
+  which the complaint describes as Chinese analytics providers, collected device identifiers
+  and precise location and sent them to those two companies). Both cases settled; the
+  allegations concern the app makers.
 
 App makers, agencies, schools and health teams often can't answer four simple questions about
 a build:
@@ -120,7 +129,7 @@ files are one source; a cross-platform framework's own package record is one sou
 **Fact confidence** (how strong the source of an ownership fact is): high = a regulator filing,
 or a registry such as GLEIF whose record is current; medium = the company's own site, a lapsed
 LEI record, or a negative LEI search; low = news or other secondary sources. Low-confidence and
-news facts are shown as reported, not confirmed, and never set an owner-country status
+news facts are shown as reported, not confirmed, and never set an owner-chain country status
 (`src/sdklens/core/ownership.py`). Both scales are explained in plain words in every Markdown
 report, and are checked against apps where the true answer is known (section 11).
 

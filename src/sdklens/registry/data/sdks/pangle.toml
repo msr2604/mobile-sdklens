@@ -32,18 +32,27 @@ lockfile_names = [
     "pod:Ads-CN",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Both listed on https://pangleglobal.com/resource/27851;
+# https://www.pangleglobal.com/skadnetworkids.json names 22mmun2rn5 'Pangle_Bytedance Pte Ltd'.
+# The page does not say which ID is for mainland China (CSJ).
+skadnetwork_ids = ["22mmun2rn5.skadnetwork", "238da6jt44.skadnetwork"]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 
 [[facts]]
 field = "owner"
 value = "Bytedance Pte. Ltd."
-statement = "The Pangle privacy policy (last updated 23 July 2021) says Pangle is operated by Bytedance Pte. Ltd., 'a company incorporated in Singapore', registered office 1 Raffles Quay, #26-10, Singapore 048583."
-scope = "Pangle global platform (outside mainland China)"
+statement = "The Pangle Partner Data Privacy Policy (last updated 23 July 2021) is given by Bytedance Pte. Ltd., 'a company incorporated in Singapore' with its registered office at 1 Raffles Quay, #26-10, Singapore 048583, and says Pangle is operated by 'Bytedance'."
+scope = "Pangle partner accounts and site visitors, per the policy last updated 23 July 2021"
 entity_id = "bytedance-pte"
+note = "An older policy that is still published. The Publisher Agreement revised in December 2025 names TikTok companies by region (the owner facts below) and ByteDance Pte. Ltd only for Korean inventory."
 source_url = "https://www.pangleglobal.com/privacy"
 source_type = "vendor_site"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
+as_of = 2021-07-23
 confidence = "medium"
 
 [[facts]]
@@ -75,11 +84,13 @@ confidence = "medium"
 field = "owner"
 value = "TikTok Pte. Ltd."
 statement = "The TikTok Pangle Publisher Agreement (last updated December 2025, 'For other traffic') defines TikTok Pangle as 'TikTok Pte. Ltd (Singapore), if you are based in any other geographic area' than the US, the UK, the EEA or Switzerland."
+note = "The agreement says 'Last Revised: December 2025'; as_of is set to the month end."
 scope = "Pangle publishers based outside the US, UK, EEA and Switzerland (agreement for other traffic)"
 entity_id = "549300OSM46B8Y8TXZ97"
 source_url = "https://www.pangleglobal.com/terms/28147"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
+as_of = 2025-12-31
 confidence = "medium"
 
 [[facts]]
@@ -87,10 +98,11 @@ field = "owner"
 value = "TikTok Inc."
 statement = "The TikTok Pangle Publisher Agreement (last updated December 2025) defines TikTok Pangle as 'TikTok Inc. (US), if you are based in the United States'."
 scope = "Pangle publishers based in the United States"
-entity_id = "tiktok-inc-us"
+entity_id = "254900ISB3ASUBZEU130"
 source_url = "https://www.pangleglobal.com/terms/28147"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
+as_of = 2025-12-31
 confidence = "medium"
 
 [[facts]]
@@ -101,7 +113,8 @@ scope = "Pangle publishers based in the United Kingdom"
 entity_id = "tiktok-info-tech-uk"
 source_url = "https://www.pangleglobal.com/terms/28147"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
+as_of = 2025-12-31
 confidence = "medium"
 
 [[facts]]
@@ -112,7 +125,8 @@ scope = "Pangle publishers based in the EEA or Switzerland"
 entity_id = "tiktok-technology-ie"
 source_url = "https://www.pangleglobal.com/terms/28147"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
+as_of = 2025-12-31
 confidence = "medium"
 
 [[facts]]
@@ -127,15 +141,54 @@ retrieved = 2026-12-02
 confidence = "medium"
 
 [[facts]]
+field = "lei"
+value = "254900ISB3ASUBZEU130"
+statement = "GLEIF lists LEI 254900ISB3ASUBZEU130 for TIKTOK INC., jurisdiction US-CA, headquarters CULVER CITY, US, registration status ISSUED."
+scope = "TikTok Inc."
+entity_id = "254900ISB3ASUBZEU130"
+note = "GLEIF reports parent reporting exception NO_LEI (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ISB3ASUBZEU130"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-27
+confidence = "high"
+
+[[facts]]
 field = "country_incorporation"
 value = "US"
-statement = "The TikTok Pangle Publisher Agreement names the contracting entity for US publishers as 'TikTok Inc. (US)'."
+statement = "TikTok Inc. is registered in jurisdiction US-CA per its GLEIF record."
 scope = "TikTok Inc."
-entity_id = "tiktok-inc-us"
-note = "Country from the agreement's label '(US)'; not checked in a company registry."
-source_url = "https://www.pangleglobal.com/terms/28147"
-source_type = "vendor_site"
+entity_id = "254900ISB3ASUBZEU130"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ISB3ASUBZEU130"
+source_type = "lei_registry"
 retrieved = 2026-12-02
+as_of = 2026-03-27
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists TikTok Inc.'s headquarters address in CULVER CITY, US."
+scope = "TikTok Inc."
+entity_id = "254900ISB3ASUBZEU130"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ISB3ASUBZEU130"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-27
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "ByteDance Ltd."
+statement = "The US Supreme Court's opinion in TikTok Inc. v. Garland (No. 24-656, decided 2025-01-17) says 'TikTok Inc.'s ultimate parent company is ByteDance Ltd.', a privately held company that has operations in China."
+scope = "TikTok Inc."
+entity_id = "54930057HU24VGK3CO92"
+control_type = "equity"
+note = "Describes January 2025, before the TikTok US joint venture of January 2026; no later source was checked. The D.C. Circuit's opinion of 2024-12-06 in the same case says TikTok Ltd., wholly owned by ByteDance, wholly owns TikTok LLC, which wholly owns TikTok Inc. GLEIF's record for TikTok Inc. names no parent (reporting exception NO_LEI, read 2026-12-03)."
+source_url = "https://www.supremecourt.gov/opinions/24pdf/24-656_ca7d.pdf"
+source_type = "government"
+retrieved = 2026-12-03
+as_of = 2025-01-17
 confidence = "medium"
 
 [[facts]]
@@ -200,7 +253,7 @@ value = "北京巨量引擎网络技术有限公司 (Beijing Ocean Engine Networ
 statement = "The 穿山甲广告SDK隐私政策 (updated 2026-06-26, effective 2026-07-03) says '作为穿山甲广告SDK产品/服务的提供方，北京巨量引擎网络技术有限公司及其关联方' (as provider of the 穿山甲 ad SDK product/service, 北京巨量引擎网络技术有限公司 and its affiliates)."
 scope = "穿山甲 CSJ, mainland China"
 entity_id = "ocean-engine-beijing"
-note = "The provider of the mainland-China service (穿山甲 CSJ) only, named in an SDK privacy policy; Pangle outside mainland China is operated by Bytedance Pte. Ltd. A regional provider is a publisher, not an owner (registry/README.md, 'Owners, publishers and regional companies'). English rendering is ours; the policy gives only the Chinese name."
+note = "The provider of the mainland-China service (穿山甲 CSJ) only, named in an SDK privacy policy; outside mainland China other companies contract for Pangle (the owner facts above). A regional provider is a publisher, not an owner (registry/README.md, 'Owners, publishers and regional companies'). English rendering is ours; the policy gives only the Chinese name."
 source_url = "https://www.csjplatform.com/privacy"
 source_type = "vendor_site"
 retrieved = 2026-12-02
@@ -209,14 +262,14 @@ confidence = "medium"
 [[facts]]
 field = "country_incorporation"
 value = "CN"
-statement = "The 穿山甲 privacy policy names 北京巨量引擎网络技术有限公司, a company with a Beijing (mainland China) registered name."
+statement = "The 穿山甲 privacy policy names 北京巨量引擎网络技术有限公司, and the page footer shows that company's business licence with Beijing filings (京ICP备17021358号-49, licence 京B2-20181623)."
 scope = "北京巨量引擎网络技术有限公司"
 entity_id = "ocean-engine-beijing"
-note = "The policy gives no registered address; country taken from the company's Beijing name."
+note = "Reported, not confirmed: the policy gives no registered address. The country is inferred from the company's Beijing name and Beijing licence numbers, not read from a company registry."
 source_url = "https://www.csjplatform.com/privacy"
 source_type = "vendor_site"
-retrieved = 2026-12-01
-confidence = "medium"
+retrieved = 2026-12-03
+confidence = "low"
 
 [[facts]]
 field = "ultimate_parent"
@@ -252,35 +305,56 @@ statement = "GLEIF lists LEI 54930057HU24VGK3CO92 (issued) for BYTEDANCE LTD., j
 scope = "ByteDance Ltd."
 entity_id = "54930057HU24VGK3CO92"
 lei_status = "issued"
+note = "GLEIF names no parent for BYTEDANCE LTD.: it reports the exception NON_CONSOLIDATING for both the direct and the ultimate parent. That is the company's own report to GLEIF, not proof that no one controls it."
 source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2026-09-21
 confidence = "high"
 
 [[facts]]
 field = "country_incorporation"
 value = "KY"
-statement = "GLEIF lists BYTEDANCE LTD. with jurisdiction KY (Cayman Islands) and legal and headquarters addresses at Ugland House, George Town."
+statement = "GLEIF lists BYTEDANCE LTD. (LEI 54930057HU24VGK3CO92, registration 267896) with jurisdiction KY (Cayman Islands)."
 scope = "ByteDance Ltd."
 entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2026-09-21
 confidence = "high"
 
 [[facts]]
-field = "parent"
-value = "No consolidating parent (GLEIF: NON_CONSOLIDATING)"
-statement = "GLEIF reports reporting exception NON_CONSOLIDATING for both the direct and ultimate accounting-consolidation parent of BYTEDANCE LTD."
+field = "country_hq"
+value = "KY"
+statement = "GLEIF gives the headquarters address of BYTEDANCE LTD. as P. O. Box 309, Ugland House, South Church Street, George Town, KY; its legal address is the same, care of Maples Corporate Services Limited."
 scope = "ByteDance Ltd."
-control_type = "unknown"
-source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92/ultimate-parent-reporting-exception"
+entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
+note = "The address of a corporate services firm, as the company gave it to GLEIF. A US court opinion records a different description (the next fact). Sources disagree."
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2026-09-21
 confidence = "high"
+id = "bytedance_hq_gleif"
+conflicts_with = ["bytedance_hq_court"]
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The D.C. Circuit's opinion in TikTok Inc. and ByteDance Ltd. v. Garland (No. 24-1113, decided 2024-12-06) says 'The Government characterizes ByteDance as headquartered in China' and that ByteDance acknowledges it has significant operations there."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+note = "The court reports the US Government's description in a case ByteDance Ltd. was a party to; it is not ByteDance's own statement of its head office. The same opinion says ByteDance Ltd. is incorporated in the Cayman Islands, and its GLEIF record gives a Cayman Islands address (the fact above). Sources disagree."
+source_url = "https://media.cadc.uscourts.gov/opinions/docs/2024/12/24-1113-2088317.pdf"
+source_type = "government"
+retrieved = 2026-12-03
+as_of = 2024-12-06
+confidence = "medium"
+id = "bytedance_hq_court"
+conflicts_with = ["bytedance_hq_gleif"]
 
 [[facts]]
 field = "lei"
@@ -325,6 +399,18 @@ statement = "GLEIF lists TIKTOK PTE. LTD. (LEI 549300OSM46B8Y8TXZ97, issued) wit
 scope = "TikTok Pte. Ltd."
 entity_id = "549300OSM46B8Y8TXZ97"
 lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300OSM46B8Y8TXZ97"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-12-01
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "SG"
+statement = "GLEIF lists TikTok Pte. Ltd.'s headquarters address in SINGAPORE, SG."
+scope = "TikTok Pte. Ltd."
+entity_id = "549300OSM46B8Y8TXZ97"
 source_url = "https://api.gleif.org/api/v1/lei-records/549300OSM46B8Y8TXZ97"
 source_type = "lei_registry"
 retrieved = 2026-12-02

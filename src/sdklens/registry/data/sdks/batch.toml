@@ -1,0 +1,35 @@
+id = "batch"
+name = "Batch SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.batch.android:batch-sdk 3.5.0 (Maven Central); pod Batch 3.5.0
+[signals]
+android_packages = ["com.batch.android"]
+android_manifest = ["com.batch.android.BatchPushService"]
+lockfile_names = ["maven:com.batch.android:batch-sdk", "pod:Batch"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "IMEDIAPP SA"
+statement = "Batch's Service Agreement, which also covers the SDK, is made between the client and IMEDIAPP, Société Anonyme, Paris RCS 525 279 600, 43 rue Beaubourg, Paris."
+entity_id = "imediapp-sa"
+source_url = "https://batch.com/service-agreement"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "FR"
+statement = "Batch's Service Agreement (updated June 2026) names IMEDIAPP, Société Anonyme, registered in the Trade Register of Paris under number 525 279 600, at 43 rue Beaubourg, 75003 Paris, France."
+scope = "IMEDIAPP SA"
+entity_id = "imediapp-sa"
+note = "The company's own statement in its agreement; the French company register was not checked."
+source_url = "https://batch.com/service-agreement"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+confidence = "medium"

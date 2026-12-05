@@ -1,0 +1,67 @@
+id = "emarsys"
+name = "SAP Emarsys SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.emarsys:core 3.10.0 and com.emarsys:mobile-engage 3.10.0 (Maven
+# Central; classes under com/emarsys; manifest provider com.emarsys.EmarsysSdkInitializer) and the
+# EmarsysSDK 3.10.2 podspec on cdn.cocoapods.org (homepage github.com/emartech/ios-emarsys-sdk). Every
+# artifact in the Maven group com.emarsys is part of the Emarsys SDK (core, emarsys, emarsys-sdk,
+# mobile-engage, predict, emarsys-firebase, emarsys-huawei and their -api modules).
+[signals]
+android_packages = ["com.emarsys"]
+android_manifest = ["com.emarsys.EmarsysSdkInitializer"]
+lockfile_names = ["maven:com.emarsys:*", "pod:EmarsysSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "SAP SE"
+statement = "SAP SE's 2025 Form 20-F says 'SAP Emarsys' and other SAP products and services mentioned in it are trademarks or registered trademarks of SAP SE (or an SAP affiliate company), and its list of subsidiaries gives SAP 100% of Emarsys eMarketing Systems GmbH (Vienna) and other Emarsys companies."
+scope = "SAP Emarsys (group level)"
+entity_id = "529900D6BF99LW9R2E68"
+note = "Group-level only: the 20-F names the product as an SAP trademark, not the SDK or the company that contracts for it, so this is medium rather than high. The subsidiary list also includes Emarsys Interactive Services GmbH (Berlin), Emarsys North America, Inc. and Emarsys Limited, Hong Kong, China (each 100%); which of them provides the SDK was not found. The SAP Emarsys website privacy statement (effective 2026-07-01) names Emarsys eMarketing Systems GmbH and Emarsys North America, Inc. together with SAP group entities as 'SAP Emarsys'; not an SDK document, not recorded as a fact."
+source_url = "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/sap-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2025-12-31
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "Emarsys"
+statement = "The EmarsysSDK 3.10.2 podspec names the author 'Emarsys Technologies' (mobile-team@emarsys.com) and the homepage github.com/emartech/ios-emarsys-sdk."
+entity_id = "emarsys"
+note = "A brand name in a podspec, not a legal entity."
+source_url = "https://cdn.cocoapods.org/Specs/f/a/2/EmarsysSDK/3.10.2/EmarsysSDK.podspec.json"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "529900D6BF99LW9R2E68"
+statement = "GLEIF lists LEI 529900D6BF99LW9R2E68 for SAP SE, jurisdiction DE, headquarters Walldorf, status ISSUED."
+scope = "SAP SE"
+entity_id = "529900D6BF99LW9R2E68"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/529900D6BF99LW9R2E68"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-30
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "DE"
+statement = "SAP SE is registered in jurisdiction DE per its GLEIF record."
+scope = "SAP SE"
+entity_id = "529900D6BF99LW9R2E68"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/529900D6BF99LW9R2E68"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-30
+confidence = "high"
