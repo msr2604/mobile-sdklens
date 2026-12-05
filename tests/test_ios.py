@@ -392,17 +392,32 @@ def test_not_a_zip(tmp_path: Path) -> None:
 def test_broken_parts_are_listed_not_fatal(tmp_path: Path) -> None:
     files = {
         "Info.plist": plist(info()),
-        "Example": macho(classnames=["GADView"])[:60],  # cut inside the load commands
+        "Example": macho(classnames=["GADView"]),
         "Frameworks/Bad.framework/Bad": macho(),
         "Frameworks/Bad.framework/Info.plist": b"not a plist",
         "Frameworks/Bad.framework/PrivacyInfo.xcprivacy": b"<plist>broken",
     }
     app = extract(write_app(tmp_path / "Example.app", files))
     text = "\n".join(app.unreadable)
-    assert "Example: " in text and "Frameworks/Bad.framework/Info.plist: unreadable" in text
+    assert "Frameworks/Bad.framework/Info.plist: unreadable" in text
     assert "unreadable privacy manifest" in text
     bad = next(s for s in app.signals if s.value == "Bad")
     assert bad.detail == "no readable Info.plist, with a privacy manifest"
+
+
+def test_an_unreadable_main_executable_stops_the_scan(tmp_path: Path) -> None:
+    # Nobody read the app's own code, so a result would wrongly look complete. Older
+    # readytoship versions listed it as unreadable instead; both are accepted.
+    files = {
+        "Info.plist": plist(info()),
+        "Example": macho(classnames=["GADView"])[:60],  # cut inside the load commands
+    }
+    try:
+        app = extract(write_app(tmp_path / "Cut.app", files))
+    except UnreadableInputError as e:
+        assert "cannot read the app's executable Example" in str(e)
+    else:
+        assert any(n.startswith("Example: ") for n in app.unreadable)
 
 
 def test_class_names_that_cannot_be_read_are_listed(
