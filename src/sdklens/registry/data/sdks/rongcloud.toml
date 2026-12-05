@@ -23,3 +23,15 @@ source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2026-01-06
 confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "RongCloud's company page names 北京云中融信网络科技股份有限公司 and gives its address as 北京市朝阳区广顺南大街16号东煌大厦6层 (Chaoyang District, Beijing)."
+scope = "北京云中融信网络科技股份有限公司 (Beijing Yunzhong Rongxin Network Technology Co., Ltd.)"
+entity_id = "beijing-yunzhong-rongxin-network-technology-co-ltd"
+note = "Not checked in the national enterprise credit register."
+source_url = "https://www.rongcloud.cn/about"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

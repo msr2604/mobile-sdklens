@@ -38,3 +38,15 @@ source_url = "https://www.start.io/policy/privacy-policy-site/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Start.io's Services and SDK License Agreement gives Start.io Inc.'s contact address as 584 Broadway St., 12th Floor, Suite 1206, New York, NY 10012."
+scope = "Start.io Inc."
+entity_id = "start-io-inc"
+note = "No state or country of incorporation found in Start.io's own pages or in SEC EDGAR."
+source_url = "https://www.start.io/startio-services-site/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

@@ -125,3 +125,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-03-18
 confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "PayPal, Inc."
+statement = "The Braintree Payment Services Agreement (US, last updated 2026-03-02) is entered into by PayPal, Inc., a Delaware corporation at 2211 North First Street, San Jose, CA 95131 ('Braintree', 'PayPal'), and the merchant."
+scope = "US merchants (Braintree Payment Services Agreement, US version)"
+entity_id = "LBQ3CAGQB6M55WHL3G85"
+note = "Read on PayPal's legal archive site (history.paypal.com) because www.paypal.com refused automated reads. Agreements for merchants outside the US were not checked."
+source_url = "https://history.paypal.com/us/legalhub/braintree/payment-services-agreement"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

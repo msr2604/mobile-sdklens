@@ -22,3 +22,16 @@ source_url = "https://docs.rollbar.com/docs/terms-of-service"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Rollbar's SOC 3 report for June 2023 to May 2024 says Rollbar, Inc. is based in San Francisco, CA, with satellite offices in Barcelona and Budapest."
+scope = "Rollbar, Inc."
+entity_id = "rollbar-inc"
+note = "System description in the vendor's own published SOC 3 report. The Terms of Service (effective 1 May 2026) send notices to Rollbar, Inc. at 548 Market St, San Francisco. No source read states the state of incorporation."
+source_url = "https://rollbar.com/wp-content/uploads/2024/06/Rollbar-Inc.-SOC-3-Report-5-31-24.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+as_of = 2024-05-31
+confidence = "medium"
