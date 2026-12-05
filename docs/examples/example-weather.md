@@ -155,6 +155,6 @@ These SDKs are not ad, analytics or attribution SDKs, but they are code from oth
 
 ---
 
-sdklens 0.1.0; registry 2026.12.5 (sha256 05c7f7e647fe, 234 SDKs); scanned 2026-12-05T04:31:19Z in 0.206 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
+sdklens 0.1.0; registry 2026.12.6 (sha256 6d2f7050a0d9, 228 SDKs); scanned 2026-12-05T05:31:16Z in 0.201 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
 
 To report a wrong or outdated fact: [CORRECTIONS.md](<https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md>), or open a [registry correction issue](<https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml>).

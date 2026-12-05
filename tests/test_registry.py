@@ -373,10 +373,9 @@ def test_repo_registry_seed() -> None:
         "google_ads_identifier",  # phase 1: keeps the ad-ID library apart from AdMob
         "google_play_age_signals",  # phase 1: the platform age-signal API
     }
-    not_researched = {"google_ads_identifier", "google_play_age_signals"}
     for sdk in registry.sdks:
-        assert sdk.owner_unknown == (sdk.id in not_researched), sdk.id
-        assert bool(sdk.facts) != sdk.owner_unknown, sdk.id
+        assert not sdk.owner_unknown, sdk.id
+        assert sdk.facts, sdk.id
 
 
 def test_repo_registry_records_disagreement_control_and_history() -> None:
@@ -784,8 +783,8 @@ def test_valid_to_approx(tmp_path: Path) -> None:
 def test_repo_registry_has_identity_and_hosting() -> None:
     registry = load()
     assert registry.version != "unversioned" and registry.content_hash.startswith("sha256:")
-    acra = registry.sdk("acra").hosting
-    assert acra is not None and acra.modes == (Hosting.SELF_HOSTABLE,)
+    matomo = registry.sdk("matomo").hosting
+    assert matomo is not None and matomo.modes == (Hosting.SELF_HOSTABLE, Hosting.VENDOR_CLOUD)
     signals = registry.sdk("firebase_analytics").signals
     assert not any(
         p.startswith("com.google.android.gms.measurement") for p in signals.android_packages
