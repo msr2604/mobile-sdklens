@@ -38,12 +38,10 @@ field = "parent"
 value = "ПАО Сбербанк (Sberbank of Russia PJSC)"
 statement = "Yandex N.V.'s 6-K of June 23, 2020 says that in July 2013 Yandex sold a 75% (less one ruble) interest in the charter capital of Yandex.Money to Sberbank, that Yandex agreed to sell its remaining 25% plus RUB 1 to a Sberbank subsidiary, and that after closing 'Sberbank will directly and indirectly own a 100% interest in Yandex.Money'."
 scope = "Yandex.Money, as the 2020 filings name the business"
-entity_id = "sberbank-of-russia-pjsc"
+entity_id = "549300WE6TAF5EEWQS81"
 control_type = "equity"
 valid_from = 2013-07-01
-valid_to = 2020-07-28
-valid_to_approx = true
-note = "History, last seen in 2020: valid_to is the date of the last filing read, not a dated change. Yandex's 6-K of 2020-07-28 (https://www.sec.gov/Archives/edgar/data/1513845/000151384520000015/yndx-20200728ex99127af46.htm) says 'The transactions closed on July 23.' These are the seller's filings and name 'Yandex.Money', not ООО НКО «ЮМани». No current primary source was found for who owns ООО НКО «ЮМани» today: the Bank of Russia's public record for it (read 2026-12-03) names no owners, and sberbank.com could not be reached. valid_from is month-level (July 2013)."
+note = "The latest owner a primary source shows. Yandex's 6-K of 2020-07-28 (https://www.sec.gov/Archives/edgar/data/1513845/000151384520000015/yndx-20200728ex99127af46.htm) says 'The transactions closed on July 23' and that Yandex exited the Yandex.Money joint venture. These are the seller's filings and name 'Yandex.Money', not ООО НКО «ЮМани»; no later primary source on who owns ООО НКО «ЮМани» was found (the Bank of Russia's public record for it, read 2026-12-04, names no owners, and sberbank.com could not be reached). valid_from is month-level (July 2013)."
 source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000110465920076046/a20-23100_16k.htm"
 source_type = "official_filing"
 retrieved = 2026-12-03
@@ -57,9 +55,7 @@ value = "25% plus RUB 1"
 statement = "Yandex N.V.'s 6-K of June 23, 2020 says Yandex agreed to sell its remaining 25% plus RUB 1 interest in Yandex.Money to 'Digital Assets Limited (“Digital Assets”), a Sberbank subsidiary'."
 scope = "Digital Assets Limited (Sberbank subsidiary), in Yandex.Money"
 valid_from = 2020-07-23
-valid_to = 2020-07-28
-valid_to_approx = true
-note = "History, last seen in 2020. Yandex's 6-K of 2020-07-28 (https://www.sec.gov/Archives/edgar/data/1513845/000151384520000015/yndx-20200728ex99127af46.htm) says 'The transactions closed on July 23.', which is where valid_from comes from. Nothing later was found."
+note = "Yandex's 6-K of 2020-07-28 (https://www.sec.gov/Archives/edgar/data/1513845/000151384520000015/yndx-20200728ex99127af46.htm) says 'The transactions closed on July 23.', which is where valid_from comes from. Nothing later was found."
 source_url = "https://www.sec.gov/Archives/edgar/data/1513845/000110465920076046/a20-23100_16k.htm"
 source_type = "official_filing"
 retrieved = 2026-12-03
@@ -89,4 +85,28 @@ note = "The record names no owners or shareholders."
 source_url = "https://cbr.ru/finorg/foinfo/?ogrn=1127711000031"
 source_type = "government"
 retrieved = 2026-12-03
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "ПАО Сбербанк (Sberbank of Russia PJSC) is registered in jurisdiction RU per its GLEIF record."
+scope = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+entity_id = "549300WE6TAF5EEWQS81"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WE6TAF5EEWQS81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-11
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "GLEIF lists ПАО Сбербанк (Sberbank of Russia PJSC)'s headquarters address in Москва, RU."
+scope = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+entity_id = "549300WE6TAF5EEWQS81"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WE6TAF5EEWQS81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-11
 confidence = "high"
