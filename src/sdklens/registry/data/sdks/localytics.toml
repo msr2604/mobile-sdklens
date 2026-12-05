@@ -72,3 +72,14 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-02-17
 confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "Localytics, Inc."
+statement = "The Localytics Terms of Service (updated 2026-04-29) say 'Localytics', 'we' and 'us' mean Localytics, Inc. and its affiliates, and choose the laws of the State of Texas."
+entity_id = "localytics-inc"
+note = "No company register, filing or GLEIF record for Localytics, Inc. was found, so its country is not recorded. Upland Software's subsidiary list for FY2025 (10-K Exhibit 21.1) names neither Localytics, Inc. nor Char Software, Inc."
+source_url = "https://www.localytics.com/terms"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

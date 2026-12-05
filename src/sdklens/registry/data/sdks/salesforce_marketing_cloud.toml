@@ -71,3 +71,13 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-10-26
 confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "Salesforce, Inc."
+statement = "Salesforce's Marketing Cloud Notice and License Information (published 2026-11-17) covers services provided by Salesforce under the Marketing Cloud brands, including Marketing Cloud Engagement (Mobile Studio), and refers to the MobilePush services; each page carries 'Copyright 2000 - 2026 Salesforce, Inc.'"
+entity_id = "RCGZFPDMRW58VJ54VR07"
+source_url = "https://www.salesforce.com/en-us/wp-content/uploads/sites/4/documents/legal/misc/marketing-cloud-notices-and-license-information.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
