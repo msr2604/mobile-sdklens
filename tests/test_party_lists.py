@@ -399,7 +399,7 @@ def test_report_json_lists_and_matches() -> None:
     sdks = _by_id(data)
     assert [c["id"] for c in data["us_lists"]] == [p.id for p in registry().party_lists]
     assert data["us_lists_note"] == US_LISTS_NOTE
-    assert data["summary"]["us_lists"] == 4
+    assert data["summary"]["us_lists"] == 5
     assert sdks["google_mobile_ads"]["us_lists"] == []
     tbank = sdks["tbank_sdk"]["us_lists"][0]
     assert tbank["role"] == "publisher" and tbank["lists"] == ["ofac_sdn"]
@@ -415,8 +415,9 @@ def test_report_json_lists_and_matches() -> None:
         "appears on the Commerce Entity List as 'Huawei Software Technologies Co., Ltd.' "
         "(84 FR 22961, 2019-05-21)."
     )
-    # a parent recorded only as history (last seen in 2020) gives no match
-    assert sdks["yookassa"]["us_lists"] == []
+    assert sdks["yookassa"]["us_lists"][0]["text"].startswith(
+        "The owner's parent, ПАО Сбербанк (Sberbank of Russia PJSC), as parent of Yandex.Money"
+    )
 
 
 def test_role_scope_and_sources_are_shown() -> None:
@@ -489,7 +490,7 @@ def test_report_sarif_has_a_separate_rule() -> None:
     assert RULE_US_LIST in out.rules
     results = [r for r in out.results if r.rule_id == RULE_US_LIST.id]
     assert {r.properties["sdk_id"] for r in results} == {
-        "huawei_push", "tbank_sdk", "sber_id", "iflytek_msc"
+        "huawei_push", "tbank_sdk", "sber_id", "yookassa", "iflytek_msc"
     }  # fmt: skip
     assert all(r.level == "note" for r in results)
     assert all(r.message.endswith("Evidence for review, not legal advice.") for r in results)
