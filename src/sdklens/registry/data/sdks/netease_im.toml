@@ -26,13 +26,14 @@ as_of = 2026-01-06
 confidence = "medium"
 
 [[facts]]
-field = "country_hq"
+field = "country_incorporation"
 value = "CN"
-statement = "The 网易智企云信隐私政策 gives 杭州网易质云科技有限公司's address as 网商路599号, Hangzhou, China."
+statement = "The 网易智企云信隐私政策 (updated 2026-01-06) gives the registered address (注册地址) of 杭州网易质云科技有限公司 as 浙江省杭州市滨江区长河街道网商路599号4幢308室, Hangzhou, China."
 scope = "杭州网易质云科技有限公司 (Hangzhou NetEase Zhiyun Technology Co., Ltd.)"
 entity_id = "hangzhou-netease-zhiyun-technology-co-ltd"
-note = "An office or registered address; it says nothing about control."
+note = "A registered address as the company states it; not checked in a company registry, and it says nothing about control."
 source_url = "https://yunxin.163.com/clauses?serviceType=3"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
+as_of = 2026-01-06
 confidence = "medium"

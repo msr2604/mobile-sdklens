@@ -25,3 +25,27 @@ source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2026-09-11
 confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The 网易智企易盾隐私政策 gives the postal contact address 杭州市滨江区网商路399号网易二期 (Hangzhou, China)."
+scope = "杭州网易智企科技有限公司"
+entity_id = "hangzhou-netease-zhiqi-technology-co-ltd"
+note = "A contact address, not a registered address."
+source_url = "https://dun.163.com/clause/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-07-23
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for '网易智企', '网易易盾' and 'Zhiqi' on 2026-12-02 returned no LEI record."
+scope = "杭州网易智企科技有限公司"
+entity_id = "hangzhou-netease-zhiqi-technology-co-ltd"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E7%BD%91%E6%98%93%E6%99%BA%E4%BC%81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+confidence = "medium"

@@ -7,7 +7,13 @@ platforms = ["android", "ios"]
 [signals]
 android_packages = ["cn.jiguang.verifysdk"]
 android_manifest = ["cn.jiguang.verifysdk.CtLoginActivity"]
-lockfile_names = ["maven:cn.jiguang.sdk:jverification", "pod:JVerification"]
+# jverification-google and jverification-noui seen in https://repo1.maven.org/maven2/cn/jiguang/sdk/ on 2026-12-03.
+lockfile_names = [
+    "maven:cn.jiguang.sdk:jverification",
+    "maven:cn.jiguang.sdk:jverification-google",
+    "maven:cn.jiguang.sdk:jverification-noui",
+    "pod:JVerification",
+]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
@@ -52,13 +58,13 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "Aurora Mobile Limited"
-statement = "Aurora Mobile's 2025 20-F states founder, chairman and CEO Weidong Luo held 76.2% of total voting power as of February 28, 2026."
+statement = "Aurora Mobile's 2025 Form 20-F says Aurora Mobile Limited is 'a Cayman Islands holding company with no equity ownership in' the VIE, and that under the contractual arrangements it is considered the VIE's primary beneficiary and consolidates its results."
 entity_id = "aurora-mobile"
 control_type = "contractual_vie"
-note = "Aurora Mobile Limited is a Cayman Islands company. Its control of the operating entity is by VIE contracts, not shares."
+note = "Aurora Mobile Limited is the listed company at the top of the group. Its control of the operating entity is by VIE contracts, not shares. The largest holder of its voting power is a person (the percentage fact below)."
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
@@ -70,42 +76,44 @@ scope = "Weidong Luo, in Aurora Mobile Limited"
 note = "Voting power, not economic ownership."
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm"
 source_type = "official_filing"
-retrieved = 2026-12-01
-as_of = 2025-12-31
+retrieved = 2026-12-03
+as_of = 2026-02-28
 confidence = "high"
 
 [[facts]]
 field = "country_incorporation"
 value = "CN"
-statement = "Aurora Mobile's 2025 20-F calls Aurora Mobile Limited 'our Cayman Islands holding company' and lists Hexun Huagu as incorporated in mainland China."
+statement = "Exhibit 8.1 to Aurora Mobile's 2025 Form 20-F lists Shenzhen Hexun Huagu Information Technology Co., Ltd. (深圳市和讯华谷信息技术有限公司) as a consolidated variable interest entity with place of incorporation Mainland China."
 scope = "Shenzhen Hexun Huagu (operating entity)"
+entity_id = "hexun-huagu-shenzhen"
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
 field = "country_incorporation"
 value = "KY"
-statement = "Aurora Mobile's 2025 20-F calls Aurora Mobile Limited 'our Cayman Islands holding company' and lists Hexun Huagu as incorporated in mainland China."
+statement = "The cover page of Aurora Mobile's 2025 Form 20-F gives the Cayman Islands as the jurisdiction of incorporation, and the filing calls Aurora Mobile Limited 'our Cayman Islands holding company'."
 scope = "Aurora Mobile Limited (holding company)"
 entity_id = "aurora-mobile"
-source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm"
+source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
 field = "country_hq"
 value = "CN"
-statement = "SEC EDGAR lists Aurora Mobile Ltd's business address in Nanshan District, Shenzhen, China, with state of incorporation code E9 (Cayman Islands)."
+statement = "The cover page of Aurora Mobile's 2025 Form 20-F gives the address of principal executive offices as 31/F, Block 12-A, Shenzhen Bay Science and Technology Ecological Park, Nanshan District, Shenzhen, People's Republic of China."
 scope = "Aurora Mobile Limited"
 entity_id = "aurora-mobile"
-source_url = "https://data.sec.gov/submissions/CIK0001737339.json"
+source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
+as_of = 2025-12-31
 confidence = "high"
 
 [[facts]]
@@ -114,7 +122,7 @@ value = "Aurora Mobile Limited"
 statement = "Aurora Mobile's 2025 Form 20-F says the company provides developer services to mobile app developers in mainland China, including push notification, calls 'Jiguang' its brand, and offers downloadable SDKs on its website Jiguang.cn."
 scope = "Jiguang developer services (group level)"
 entity_id = "aurora-mobile"
-note = "The 20-F names the brand and the group, not JPush by name; the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the FTC's complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact."
+note = "The 20-F names the service ('JVerification—One-click Verification'); the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact."
 source_url = "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm"
 source_type = "official_filing"
 retrieved = 2026-12-02

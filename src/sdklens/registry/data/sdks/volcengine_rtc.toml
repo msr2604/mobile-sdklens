@@ -47,3 +47,47 @@ source_url = "https://docs.volcengine.com/docs/real-time-communication/vertc-sdk
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "GLEIF lists BYTEDANCE LTD. (LEI 54930057HU24VGK3CO92, registration 267896) with jurisdiction KY (Cayman Islands)."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2026-09-21
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "KY"
+statement = "GLEIF gives the headquarters address of BYTEDANCE LTD. as P. O. Box 309, Ugland House, South Church Street, George Town, KY; its legal address is the same, care of Maples Corporate Services Limited."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
+note = "The address of a corporate services firm, as the company gave it to GLEIF. A US court opinion records a different description (the next fact). Sources disagree."
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2026-09-21
+confidence = "high"
+id = "bytedance_hq_gleif"
+conflicts_with = ["bytedance_hq_court"]
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The D.C. Circuit's opinion in TikTok Inc. and ByteDance Ltd. v. Garland (No. 24-1113, decided 2024-12-06) says 'The Government characterizes ByteDance as headquartered in China' and that ByteDance acknowledges it has significant operations there."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+note = "The court reports the US Government's description in a case ByteDance Ltd. was a party to; it is not ByteDance's own statement of its head office. The same opinion says ByteDance Ltd. is incorporated in the Cayman Islands, and its GLEIF record gives a Cayman Islands address (the fact above). Sources disagree."
+source_url = "https://media.cadc.uscourts.gov/opinions/docs/2024/12/24-1113-2088317.pdf"
+source_type = "government"
+retrieved = 2026-12-03
+as_of = 2024-12-06
+confidence = "medium"
+id = "bytedance_hq_court"
+conflicts_with = ["bytedance_hq_gleif"]

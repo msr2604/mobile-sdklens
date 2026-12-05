@@ -156,26 +156,46 @@ confidence = "high"
 [[facts]]
 field = "country_incorporation"
 value = "KY"
-statement = "ByteDance Ltd. is registered in jurisdiction KY per its GLEIF record."
+statement = "GLEIF lists BYTEDANCE LTD. (LEI 54930057HU24VGK3CO92, registration 267896) with jurisdiction KY (Cayman Islands)."
 scope = "ByteDance Ltd."
 entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
 source_type = "lei_registry"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-09-21
 confidence = "high"
 
 [[facts]]
 field = "country_hq"
 value = "KY"
-statement = "GLEIF lists ByteDance Ltd.'s headquarters address in George Town, KY."
+statement = "GLEIF gives the headquarters address of BYTEDANCE LTD. as P. O. Box 309, Ugland House, South Church Street, George Town, KY; its legal address is the same, care of Maples Corporate Services Limited."
 scope = "ByteDance Ltd."
 entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
+note = "The address of a corporate services firm, as the company gave it to GLEIF. A US court opinion records a different description (the next fact). Sources disagree."
 source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
 source_type = "lei_registry"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-09-21
 confidence = "high"
+id = "bytedance_hq_gleif"
+conflicts_with = ["bytedance_hq_court"]
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The D.C. Circuit's opinion in TikTok Inc. and ByteDance Ltd. v. Garland (No. 24-1113, decided 2024-12-06) says 'The Government characterizes ByteDance as headquartered in China' and that ByteDance acknowledges it has significant operations there."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+note = "The court reports the US Government's description in a case ByteDance Ltd. was a party to; it is not ByteDance's own statement of its head office. The same opinion says ByteDance Ltd. is incorporated in the Cayman Islands, and its GLEIF record gives a Cayman Islands address (the fact above). Sources disagree."
+source_url = "https://media.cadc.uscourts.gov/opinions/docs/2024/12/24-1113-2088317.pdf"
+source_type = "government"
+retrieved = 2026-12-03
+as_of = 2024-12-06
+confidence = "medium"
+id = "bytedance_hq_court"
+conflicts_with = ["bytedance_hq_gleif"]
 
 [[facts]]
 field = "lei"
@@ -213,3 +233,41 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-03-27
 confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "ByteDance Ltd."
+statement = "The US Supreme Court's opinion in TikTok Inc. v. Garland (No. 24-656, decided 2025-01-17) says 'TikTok Inc.'s ultimate parent company is ByteDance Ltd.', a privately held company that has operations in China."
+scope = "TikTok Inc."
+entity_id = "54930057HU24VGK3CO92"
+control_type = "equity"
+note = "Describes January 2025, before the TikTok US joint venture of January 2026; no later source was checked. The D.C. Circuit's opinion of 2024-12-06 in the same case says TikTok Ltd., wholly owned by ByteDance, wholly owns TikTok LLC, which wholly owns TikTok Inc. GLEIF's record for TikTok Inc. names no parent (reporting exception NO_LEI, read 2026-12-03)."
+source_url = "https://www.supremecourt.gov/opinions/24pdf/24-656_ca7d.pdf"
+source_type = "government"
+retrieved = 2026-12-03
+as_of = 2025-01-17
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "The TikTok Pangle Publisher Agreement names the contracting entity for UK publishers as 'TikTok Information Technologies UK Limited (UK)'."
+scope = "TikTok Information Technologies UK Limited"
+entity_id = "tiktok-info-tech-uk"
+note = "Country from the agreement's label '(UK)'; not checked in a company registry."
+source_url = "https://www.pangleglobal.com/terms/28147"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "The TikTok Pangle Publisher Agreement names the contracting entity for EEA and Swiss publishers as 'TikTok Technology Limited (Ireland)'."
+scope = "TikTok Technology Limited"
+entity_id = "tiktok-technology-ie"
+note = "Country from the agreement's label '(Ireland)'; not checked in a company registry."
+source_url = "https://www.pangleglobal.com/terms/28147"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
