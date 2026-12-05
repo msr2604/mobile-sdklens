@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "tool": {
     "name": "sdklens",
     "version": "0.1.0",
@@ -35,6 +35,7 @@
     },
     "owner_status": {
       "listed": 1,
+      "review": 0,
       "not_listed": 1,
       "parent_unknown": 1,
       "owner_unknown": 0,
@@ -47,7 +48,10 @@
       "sdks_possible": 0,
       "sdks_set_up_only": 0,
       "sdks_without_documented_settings": 0,
+      "other_sdks": 2,
       "settings": 2,
+      "child_directed_settings": 2,
+      "child_directed_checked": 0,
       "checked": 0,
       "not_visible": 2,
       "at_documented_value": 0,
@@ -139,16 +143,20 @@
             "entities": [
               "7ZW8QJWVPR4P1J1KQY45"
             ],
-            "countries": [],
-            "state": "no_country"
+            "countries": [
+              "US"
+            ],
+            "state": "countries"
           },
           {
             "rule": "parent_incorporation",
             "entities": [
               "5493006MHB84DD0ZWV18"
             ],
-            "countries": [],
-            "state": "no_country"
+            "countries": [
+              "US"
+            ],
+            "state": "countries"
           },
           {
             "rule": "parent_hq",
@@ -165,8 +173,10 @@
             "entities": [
               "5493006MHB84DD0ZWV18"
             ],
-            "countries": [],
-            "state": "no_country"
+            "countries": [
+              "US"
+            ],
+            "state": "countries"
           },
           {
             "rule": "ultimate_parent_hq",
@@ -304,10 +314,58 @@
             "id": null,
             "field": "country_incorporation",
             "value": "US",
-            "statement": "Google LLC and Alphabet Inc. are both registered in Delaware (US-DE) per GLEIF.",
-            "scope": "Google LLC and Alphabet Inc. (Delaware)",
+            "statement": "Google LLC is registered in Delaware, USA (jurisdiction US-DE) per its GLEIF LEI record.",
+            "scope": "Google LLC (Delaware)",
             "entity_id": "7ZW8QJWVPR4P1J1KQY45",
             "entity_key": "7ZW8QJWVPR4P1J1KQY45",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "valid_to_approx": false,
+            "as_of": "2026-05-04",
+            "historical": false,
+            "counts": true,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45",
+            "source_type": "lei_registry",
+            "retrieved": "2026-12-01",
+            "confidence": "high"
+          },
+          {
+            "id": null,
+            "field": "country_hq",
+            "value": "US",
+            "statement": "Google's Terms of Service give Google LLC's address as 1600 Amphitheatre Parkway, Mountain View, California 94043, USA.",
+            "scope": "Google LLC",
+            "entity_id": "7ZW8QJWVPR4P1J1KQY45",
+            "entity_key": "7ZW8QJWVPR4P1J1KQY45",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "valid_to_approx": false,
+            "as_of": null,
+            "historical": false,
+            "counts": true,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://policies.google.com/terms?hl=en&gl=us",
+            "source_type": "vendor_site",
+            "retrieved": "2026-12-01",
+            "confidence": "medium"
+          },
+          {
+            "id": null,
+            "field": "country_incorporation",
+            "value": "US",
+            "statement": "Alphabet Inc. is registered in Delaware (US-DE) with headquarters in Mountain View, US, per its GLEIF record and SEC EDGAR profile.",
+            "scope": "Alphabet Inc., ultimate parent (Delaware)",
+            "entity_id": "5493006MHB84DD0ZWV18",
+            "entity_key": "5493006MHB84DD0ZWV18",
             "control_type": null,
             "lei_status": null,
             "valid_from": null,
@@ -573,7 +631,7 @@
             "id": null,
             "field": "ultimate_parent",
             "value": "Aurora Mobile Limited",
-            "statement": "Aurora Mobile's 2025 20-F states founder, chairman and CEO Weidong Luo held 76.2% of total voting power as of February 28, 2026.",
+            "statement": "Aurora Mobile's 2025 Form 20-F says Aurora Mobile Limited is 'a Cayman Islands holding company with no equity ownership in' the VIE, and that under the contractual arrangements it is considered the VIE's primary beneficiary and consolidates its results.",
             "scope": null,
             "entity_id": "aurora-mobile",
             "entity_key": "aurora-mobile",
@@ -587,10 +645,10 @@
             "counts": true,
             "conflicts_with": [],
             "disputed": false,
-            "note": "Aurora Mobile Limited is a Cayman Islands company. Its control of the operating entity is by VIE contracts, not shares.",
+            "note": "Aurora Mobile Limited is the listed company at the top of the group. Its control of the operating entity is by VIE contracts, not shares. The largest holder of its voting power is a person (the percentage fact below).",
             "source_url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
             "source_type": "official_filing",
-            "retrieved": "2026-12-01",
+            "retrieved": "2026-12-03",
             "confidence": "high"
           },
           {
@@ -606,7 +664,7 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": "2025-12-31",
+            "as_of": "2026-02-28",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
@@ -614,16 +672,16 @@
             "note": "Voting power, not economic ownership.",
             "source_url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
             "source_type": "official_filing",
-            "retrieved": "2026-12-01",
+            "retrieved": "2026-12-03",
             "confidence": "high"
           },
           {
             "id": null,
             "field": "country_incorporation",
             "value": "CN",
-            "statement": "Aurora Mobile's 2025 20-F calls Aurora Mobile Limited 'our Cayman Islands holding company' and lists Hexun Huagu as incorporated in mainland China.",
+            "statement": "Exhibit 8.1 to Aurora Mobile's 2025 Form 20-F lists Shenzhen Hexun Huagu Information Technology Co., Ltd. (深圳市和讯华谷信息技术有限公司) as a consolidated variable interest entity with place of incorporation Mainland China.",
             "scope": "Shenzhen Hexun Huagu (operating entity)",
-            "entity_id": null,
+            "entity_id": "hexun-huagu-shenzhen",
             "entity_key": "hexun-huagu-shenzhen",
             "control_type": null,
             "lei_status": null,
@@ -638,14 +696,14 @@
             "note": null,
             "source_url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm",
             "source_type": "official_filing",
-            "retrieved": "2026-12-01",
+            "retrieved": "2026-12-03",
             "confidence": "high"
           },
           {
             "id": null,
             "field": "country_incorporation",
             "value": "KY",
-            "statement": "Aurora Mobile's 2025 20-F calls Aurora Mobile Limited 'our Cayman Islands holding company' and lists Hexun Huagu as incorporated in mainland China.",
+            "statement": "The cover page of Aurora Mobile's 2025 Form 20-F gives the Cayman Islands as the jurisdiction of incorporation, and the filing calls Aurora Mobile Limited 'our Cayman Islands holding company'.",
             "scope": "Aurora Mobile Limited (holding company)",
             "entity_id": "aurora-mobile",
             "entity_key": "aurora-mobile",
@@ -660,16 +718,16 @@
             "conflicts_with": [],
             "disputed": false,
             "note": null,
-            "source_url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
             "source_type": "official_filing",
-            "retrieved": "2026-12-01",
+            "retrieved": "2026-12-03",
             "confidence": "high"
           },
           {
             "id": null,
             "field": "country_hq",
             "value": "CN",
-            "statement": "SEC EDGAR lists Aurora Mobile Ltd's business address in Nanshan District, Shenzhen, China, with state of incorporation code E9 (Cayman Islands).",
+            "statement": "The cover page of Aurora Mobile's 2025 Form 20-F gives the address of principal executive offices as 31/F, Block 12-A, Shenzhen Bay Science and Technology Ecological Park, Nanshan District, Shenzhen, People's Republic of China.",
             "scope": "Aurora Mobile Limited",
             "entity_id": "aurora-mobile",
             "entity_key": "aurora-mobile",
@@ -678,15 +736,15 @@
             "valid_from": null,
             "valid_to": null,
             "valid_to_approx": false,
-            "as_of": null,
+            "as_of": "2025-12-31",
             "historical": false,
             "counts": true,
             "conflicts_with": [],
             "disputed": false,
             "note": null,
-            "source_url": "https://data.sec.gov/submissions/CIK0001737339.json",
+            "source_url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
             "source_type": "official_filing",
-            "retrieved": "2026-12-01",
+            "retrieved": "2026-12-03",
             "confidence": "high"
           },
           {
@@ -707,7 +765,7 @@
             "counts": true,
             "conflicts_with": [],
             "disputed": false,
-            "note": "The 20-F names the brand and the group, not JPush by name; the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the FTC's complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact.",
+            "note": "The 20-F names the service ('Our push notification service, JPush'); the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact.",
             "source_url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
             "source_type": "official_filing",
             "retrieved": "2026-12-02",
@@ -978,13 +1036,13 @@
           "kind": "meta_data",
           "value": "io.sentry.auto-init",
           "location": "AndroidManifest.xml <application>",
-          "detail": "false"
+          "detail": "\"false\" (text, not a boolean)"
         },
         {
           "kind": "meta_data",
           "value": "io.sentry.send-default-pii",
           "location": "AndroidManifest.xml <application>",
-          "detail": "true"
+          "detail": "\"true\" (text, not a boolean)"
         }
       ]
     }
@@ -1029,7 +1087,7 @@
       "status": "differs_from_documented_value",
       "status_text": "setting found; value differs from the more protective value per the vendor's docs",
       "purpose": "privacy",
-      "value": "true",
+      "value": "\"true\" (text, not a boolean)",
       "documented_value": "false",
       "default_value": null,
       "location": "AndroidManifest.xml <application>",
@@ -1042,7 +1100,7 @@
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.data-collection.user-info",
       "status": "not_found",
-      "status_text": "not found in build (the SDK's default applies; default not recorded)",
+      "status_text": "not found in the build; unless the app sets it in code, the SDK's default applies (default not recorded)",
       "purpose": "privacy",
       "value": null,
       "documented_value": "false",
@@ -1056,10 +1114,10 @@
       "name": "Automatic SDK initialization",
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.auto-init",
-      "status": "at_documented_value",
-      "status_text": "setting found, at the more protective value per the vendor's docs",
+      "status": "differs_from_documented_value",
+      "status_text": "setting found; value differs from the more protective value per the vendor's docs",
       "purpose": "privacy",
-      "value": "false",
+      "value": "\"false\" (text, not a boolean)",
       "documented_value": "false",
       "default_value": null,
       "location": "AndroidManifest.xml <application>",
@@ -1072,7 +1130,7 @@
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.session-replay.mask-all-text",
       "status": "not_found",
-      "status_text": "not found in build (the SDK's default applies; default not recorded)",
+      "status_text": "not found in the build; unless the app sets it in code, the SDK's default applies (default not recorded)",
       "purpose": "privacy",
       "value": null,
       "documented_value": "true",
@@ -1087,7 +1145,7 @@
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.session-replay.mask-all-images",
       "status": "not_found",
-      "status_text": "not found in build (the SDK's default applies; default not recorded)",
+      "status_text": "not found in the build; unless the app sets it in code, the SDK's default applies (default not recorded)",
       "purpose": "privacy",
       "value": null,
       "documented_value": "true",
@@ -1174,7 +1232,7 @@
     "native_libraries": 0,
     "version_files": 0
   },
-  "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
+  "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. SDKs that are not in the registry are not reported, so finding none is not a finding that the app has no third-party code. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
   "display": {
     "min_confidence": "low",
     "hidden_findings": 0,
@@ -1182,7 +1240,7 @@
   },
   "reports": {
     "origin": {
-      "limits": "Not legal advice; evidence for review. Owner facts come from the sdklens registry, each with its source, the day it was read and, where known, the date its source describes; they can be out of date. The report shows which lists name a country; it does not say that any rule applies to your app or that any company is a covered person.",
+      "limits": "Not legal advice; evidence for review. Owner facts come from the sdklens registry, each with its source, the day it was read and, where known, the date its source describes; they can be out of date. The report shows which lists name a country; it does not say that any rule applies to your app or that any company is a covered person. \"Not on a chosen list\" describes the recorded facts only: it is not a finding that an SDK or its owner is outside any rule.",
       "corrections_url": "https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md",
       "min_confidence": "low",
       "hidden_below_min_confidence": 0,
@@ -1196,7 +1254,7 @@
           "ultimate_parent_incorporation",
           "ultimate_parent_hq"
         ],
-        "text": "Default rule set: a country counts when it is the country of incorporation or headquarters of the owner, a parent or the ultimate parent, from current facts that are not low confidence and not news."
+        "text": "Default rule set: a country counts when it is the country of incorporation or headquarters of the owner, a parent or the ultimate parent, from current facts that are not low confidence, not news and not disputed by another source. A listed country in a disputed fact, or recorded for a company that is not confirmed as part of the owner chain, gives the status \"review\" instead."
       },
       "rules": [
         {
@@ -1255,9 +1313,9 @@
             "IR",
             "KP"
           ],
-          "note": "PADFA's foreign adversary countries are those specified in 10 U.S.C. 4872(d)(2) (15 U.S.C. 9901(c)(4)); after Pub. L. 118-159 that list is at 4872(f)(2): North Korea, China, Russia and Iran. PADFA bars data brokers from making Americans' personally identifiable sensitive data available to these countries or entities they control (15 U.S.C. 9901(a)); it does not by itself regulate using an SDK.",
+          "note": "PADFA's foreign adversary countries are those specified in 10 U.S.C. 4872(d)(2) (15 U.S.C. 9901(c)(4)); after Pub. L. 118-159 that list is at 4872(f)(2): North Korea, China, Russia and Iran. PADFA bars data brokers from making personally identifiable sensitive data of United States individuals available to these countries or to any entity 'controlled by a foreign adversary' (15 U.S.C. 9901(a)). That term is wider than state control: it covers any foreign person domiciled, headquartered or organized in such a country, and entities such persons own at least 20 percent of (9901(c)(2)). The Federal Trade Commission enforces it (9901(b)). PADFA does not by itself regulate using an SDK.",
           "source_url": "https://www.law.cornell.edu/uscode/text/15/9901",
-          "retrieved": "2026-12-02",
+          "retrieved": "2026-12-03",
           "unnamed_regions": [
             "HK",
             "MO"
@@ -1272,11 +1330,11 @@
           "short_name": "Commerce Entity List",
           "authority": "bis",
           "legal_basis": "15 CFR Part 744, Supplement No. 4",
-          "about": "A list of foreign companies, organisations and people for which exporting, re-exporting or transferring (in-country) items subject to the US Export Administration Regulations to them needs a licence from the Commerce Department's Bureau of Industry and Security; each entry states the licence requirement and the review policy for applications. The requirement concerns items going to the listed party. It does not by itself forbid buying from the party or using its products. Entries are added and changed by rules published in the Federal Register.",
+          "about": "A list of foreign companies, organisations and people for which exporting, re-exporting or transferring (in-country) items subject to the US Export Administration Regulations to them needs a licence from the Commerce Department's Bureau of Industry and Security; each entry states the licence requirement and the review policy for applications. The requirement concerns items going to the listed party. It does not by itself forbid buying from the party or using its products. Entries are added and changed by rules published in the Federal Register. A BIS interim final rule of 2025-09-30 (the Affiliates Rule) would apply Entity List restrictions to any entity owned 50 percent or more by one or more listed entities. That rule is suspended: it was stayed on 2025-11-10 and the suspension now runs through 2027-01-10. While it is suspended, a company that is not itself on the list is not covered just because a listed party owns it. sdklens does not apply that rule.",
           "source_url": "https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-744/appendix-Supplement%20No.%204%20to%20Part%20744",
           "retrieved": "2026-12-02",
           "as_of": "2026-12-01",
-          "note": null
+          "note": "Affiliates Rule: 90 FR 47201 (https://www.federalregister.gov/d/2025-19001), stayed at 90 FR 50857; the suspension was extended through 2027-01-10 by 91 FR 70789 (https://www.federalregister.gov/d/2026-22793). Both read 2026-12-03. Check again after 2027-01-10."
         },
         {
           "id": "fcc_covered_list",
@@ -1284,11 +1342,11 @@
           "short_name": "FCC Covered List",
           "authority": "fcc",
           "legal_basis": "Secure and Trusted Communications Networks Act of 2019 (47 U.S.C. 1601); 47 CFR 1.50002",
-          "about": "A list of communications equipment and services that US national security agencies have determined pose an unacceptable risk to US national security or to the security and safety of US persons. It names equipment and services (often by the company that makes or provides them), not companies as such. FCC rules tie limits to it, for example on using FCC-administered Universal Service Fund support for listed equipment or services and on FCC authorisation of listed equipment. The FCC publishes updates in public notices.",
+          "about": "A list of communications equipment and services that US national security agencies have determined pose an unacceptable risk to US national security or to the security and safety of US persons. Its entries name equipment and services, not companies as such: some by who produces or provides them (for example 'Telecommunications equipment produced or provided by Huawei Technologies Company'), some by class (for example routers produced in a foreign country). The list says a named producer or provider includes its subsidiaries and affiliates. FCC rules tie limits to it, for example on using FCC-administered Universal Service Fund support for listed equipment or services and on FCC authorisation of listed equipment. The FCC publishes updates in public notices. sdklens has not matched any registry company against this list yet, so it shows no Covered List match for any SDK, including SDKs from companies the list names. No match here does not mean a company is absent from the list.",
           "source_url": "https://docs.fcc.gov/public/attachments/DA-26-870A1.pdf",
-          "retrieved": "2026-12-02",
+          "retrieved": "2026-12-03",
           "as_of": "2026-08-20",
-          "note": "Read in Appendix A of FCC public notice DA 26-870 (Covered List updated August 20, 2026). The FCC keeps the current list at https://www.fcc.gov/supplychain/coveredlist, which refused automated reads on 2026-12-02. No registry company is linked to a Covered List entry yet."
+          "note": "Read in Appendix A of FCC public notice DA 26-870 (Covered List updated August 20, 2026). The FCC keeps the current list at https://www.fcc.gov/supplychain/coveredlist, which refused automated reads on 2026-12-03. No registry company is linked to a Covered List entry: the entries give a producer's name without an address or registration number, so identity cannot be shown the way the links below require."
         },
         {
           "id": "ofac_sdn",
@@ -1308,22 +1366,22 @@
           "short_name": "OFAC non-SDN Consolidated Sanctions List",
           "authority": "ofac",
           "legal_basis": "31 CFR Chapter V",
-          "about": "OFAC's sanctions lists other than the SDN List, published together. Their restrictions are narrower than blocking and differ by list, as each entry's programme tags show. Two appear here. The Non-SDN Chinese Military-Industrial Complex Companies List (NS-CMIC List; tag CMIC-EO13959, under Executive Order 13959 as amended by Executive Order 14032) restricts US persons from buying or selling publicly traded securities of the listed companies (and securities derived from or designed to give exposure to them); it does not block property or bar other dealings. The Sectoral Sanctions Identifications List (tag UKRAINE-EO13662) restricts dealings in certain new debt or equity of the listed companies, as the directive named in each entry describes.",
+          "about": "OFAC's sanctions lists other than the SDN List, published together. Their restrictions are narrower than blocking and differ by list, as each entry's programme tags show. Two appear here. The Non-SDN Chinese Military-Industrial Complex Companies List (NS-CMIC List; tag CMIC-EO13959, under Executive Order 13959 as amended by Executive Order 14032) restricts US persons from buying or selling publicly traded securities of the listed companies (and securities derived from or designed to give exposure to them); it does not block property or bar other dealings. The Sectoral Sanctions Identifications List (tag UKRAINE-EO13662) names companies in sectors of Russia's economy that OFAC has made subject to a directive under Executive Order 13662. What is restricted depends on the directive each entry names: Directive 1, for example, covers dealings in certain new debt or new equity of the company, and Directive 4 covers providing goods, services or technology for certain deepwater, Arctic offshore or shale oil projects. A record can also carry directive listings under Executive Order 14024.",
           "source_url": "https://sanctionssearch.ofac.treas.gov/",
           "retrieved": "2026-12-02",
           "as_of": "2026-11-04",
-          "note": null
+          "note": "Directive 1 (as amended 2017-09-29, https://ofac.treasury.gov/media/8696/download?inline) and Directive 4 (as amended 2017-10-31, https://ofac.treasury.gov/media/8716/download?inline) under Executive Order 13662, read 2026-12-03."
         }
       ],
-      "us_lists_note": "These lists are separate from the country lists and never change the owner-country status. sdklens ties a company to a list entry only through a hand-reviewed link in its registry, with sources and a written reason; it never matches names automatically, so a company not shown here may still be on a list. A company is checked when current facts name it as owner, parent, ultimate parent, data controller or publisher. Appearing on a list does not by itself mean that using an SDK is unlawful: what a listing means depends on the list, the facts and the law, which sdklens does not assess. This is evidence for review, not legal advice.",
+      "us_lists_note": "These lists are separate from the country lists and never change the owner-chain country status. sdklens ties a company to a list entry only through a hand-written link in its registry, with sources and a written reason; it never matches names automatically, so a company not shown here may still be on a list. A company is checked when current facts name it as owner, parent, ultimate parent, data controller or publisher. Appearing on a list does not by itself mean that using an SDK is unlawful: what a listing means depends on the list, the facts and the law, which sdklens does not assess. This is evidence for review, not legal advice.",
       "ownership_tests": [
         {
           "list": "doj_28cfr202_601",
           "percent": 50,
-          "text": "Under the DOJ rule, a covered person includes a foreign person that is an entity 50% or more owned, directly or indirectly, individually or in the aggregate, by countries of concern or covered persons, or that is organized or chartered under the laws of, or has its principal place of business in, a country of concern (28 CFR 202.211(a)(1)-(2)). An entity organized solely under the laws of the United States is a U.S. person, not a covered person, whoever owns it (202.256). The rule also covers certain individuals (employees or contractors of such entities, and people primarily resident in a country of concern) and persons the Attorney General designates (202.211(a)(3)-(5)); sdklens does not check residence or designations.",
-          "citation": "28 CFR 202.211(a); 202.256",
+          "text": "Under the DOJ rule, a covered person includes a foreign person that is an entity 50% or more owned, directly or indirectly, individually or in the aggregate, by countries of concern or covered persons, or that is organized or chartered under the laws of, or has its principal place of business in, a country of concern (28 CFR 202.211(a)(1)-(2)). An entity organized solely under the laws of the United States is a U.S. person, not a covered person under these ownership and place tests, whoever owns it (202.256; 202.211(b)(6)); the Attorney General can still designate it as a covered person (202.211(a)(5), which reaches 'any person, wherever located'). The rule also covers certain individuals (employees or contractors of such entities, and people primarily resident in a country of concern) and persons the Attorney General designates (202.211(a)(3)-(5)); sdklens does not check residence or designations.",
+          "citation": "28 CFR 202.211(a), (b)(6); 202.256",
           "source_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.211",
-          "retrieved": "2026-12-02"
+          "retrieved": "2026-12-03"
         },
         {
           "list": "padfa",
@@ -1337,6 +1395,7 @@
       "determination_note": "Percentages are shown as each source states them (equity, voting power or registered capital). They are not a covered-person or foreign-adversary-control determination; that depends on facts the registry does not hold. Consult counsel.",
       "summary": {
         "listed": 1,
+        "review": 0,
         "not_listed": 1,
         "parent_unknown": 1,
         "owner_unknown": 0,
@@ -1354,7 +1413,7 @@
           "set_up_only": false,
           "status": "not_listed",
           "status_text": "no country recorded for the owner or its parents is on a chosen list",
-          "status_short": "not on a chosen list",
+          "status_short": "no listed country recorded",
           "rule_set": [
             "owner_incorporation",
             "owner_hq",
@@ -1364,6 +1423,7 @@
             "ultimate_parent_hq"
           ],
           "lists": [],
+          "review": [],
           "owner_known": true,
           "sources_disagree": false,
           "vie": [],
@@ -1379,7 +1439,8 @@
                 {
                   "code": "US",
                   "name": "United States",
-                  "lists": []
+                  "lists": [],
+                  "disputed": false
                 }
               ],
               "status": "not_listed"
@@ -1390,8 +1451,15 @@
               "entities": [
                 "Google LLC"
               ],
-              "countries": [],
-              "status": "no_country"
+              "countries": [
+                {
+                  "code": "US",
+                  "name": "United States",
+                  "lists": [],
+                  "disputed": false
+                }
+              ],
+              "status": "not_listed"
             },
             {
               "rule": "parent_incorporation",
@@ -1399,8 +1467,15 @@
               "entities": [
                 "Alphabet Inc."
               ],
-              "countries": [],
-              "status": "no_country"
+              "countries": [
+                {
+                  "code": "US",
+                  "name": "United States",
+                  "lists": [],
+                  "disputed": false
+                }
+              ],
+              "status": "not_listed"
             },
             {
               "rule": "parent_hq",
@@ -1412,7 +1487,8 @@
                 {
                   "code": "US",
                   "name": "United States",
-                  "lists": []
+                  "lists": [],
+                  "disputed": false
                 }
               ],
               "status": "not_listed"
@@ -1423,8 +1499,15 @@
               "entities": [
                 "Alphabet Inc."
               ],
-              "countries": [],
-              "status": "no_country"
+              "countries": [
+                {
+                  "code": "US",
+                  "name": "United States",
+                  "lists": [],
+                  "disputed": false
+                }
+              ],
+              "status": "not_listed"
             },
             {
               "rule": "ultimate_parent_hq",
@@ -1436,7 +1519,8 @@
                 {
                   "code": "US",
                   "name": "United States",
-                  "lists": []
+                  "lists": [],
+                  "disputed": false
                 }
               ],
               "status": "not_listed"
@@ -1450,7 +1534,8 @@
               "roles": [
                 "owner"
               ],
-              "other_roles": []
+              "other_roles": [],
+              "gleif_exception": null
             },
             {
               "key": "5493006MHB84DD0ZWV18",
@@ -1460,7 +1545,8 @@
                 "parent",
                 "ultimate_parent"
               ],
-              "other_roles": []
+              "other_roles": [],
+              "gleif_exception": null
             }
           ],
           "owner_chain": [
@@ -1470,6 +1556,7 @@
               "scope": null,
               "entity": "Google LLC",
               "entity_id": "7ZW8QJWVPR4P1J1KQY45",
+              "gleif_exception": null,
               "control_type": null,
               "note": null,
               "disputed": false,
@@ -1498,6 +1585,7 @@
               "scope": "Google LLC",
               "entity": "Alphabet Inc.",
               "entity_id": "5493006MHB84DD0ZWV18",
+              "gleif_exception": null,
               "control_type": null,
               "note": null,
               "disputed": false,
@@ -1518,6 +1606,7 @@
               "scope": "Google LLC",
               "entity": "Alphabet Inc.",
               "entity_id": "5493006MHB84DD0ZWV18",
+              "gleif_exception": null,
               "control_type": null,
               "note": null,
               "disputed": false,
@@ -1538,10 +1627,60 @@
               "id": null,
               "field": "country_incorporation",
               "value": "US",
-              "statement": "Google LLC and Alphabet Inc. are both registered in Delaware (US-DE) per GLEIF.",
-              "scope": "Google LLC and Alphabet Inc. (Delaware)",
+              "statement": "Google LLC is registered in Delaware, USA (jurisdiction US-DE) per its GLEIF LEI record.",
+              "scope": "Google LLC (Delaware)",
               "entity": "Google LLC",
               "entity_id": "7ZW8QJWVPR4P1J1KQY45",
+              "control_type": null,
+              "valid_from": null,
+              "valid_to": null,
+              "valid_to_approx": false,
+              "disputed": false,
+              "note": null,
+              "source": {
+                "url": "https://api.gleif.org/api/v1/lei-records/7ZW8QJWVPR4P1J1KQY45",
+                "source_type": "lei_registry",
+                "retrieved": "2026-12-01",
+                "as_of": "2026-05-04",
+                "confidence": "high",
+                "stale": false
+              },
+              "name": "United States",
+              "lists": []
+            },
+            {
+              "id": null,
+              "field": "country_hq",
+              "value": "US",
+              "statement": "Google's Terms of Service give Google LLC's address as 1600 Amphitheatre Parkway, Mountain View, California 94043, USA.",
+              "scope": "Google LLC",
+              "entity": "Google LLC",
+              "entity_id": "7ZW8QJWVPR4P1J1KQY45",
+              "control_type": null,
+              "valid_from": null,
+              "valid_to": null,
+              "valid_to_approx": false,
+              "disputed": false,
+              "note": null,
+              "source": {
+                "url": "https://policies.google.com/terms?hl=en&gl=us",
+                "source_type": "vendor_site",
+                "retrieved": "2026-12-01",
+                "as_of": null,
+                "confidence": "medium",
+                "stale": false
+              },
+              "name": "United States",
+              "lists": []
+            },
+            {
+              "id": null,
+              "field": "country_incorporation",
+              "value": "US",
+              "statement": "Alphabet Inc. is registered in Delaware (US-DE) with headquarters in Mountain View, US, per its GLEIF record and SEC EDGAR profile.",
+              "scope": "Alphabet Inc., ultimate parent (Delaware)",
+              "entity": "Alphabet Inc.",
+              "entity_id": "5493006MHB84DD0ZWV18",
               "control_type": null,
               "valid_from": null,
               "valid_to": null,
@@ -1598,7 +1737,7 @@
           "detection": "found",
           "set_up_only": false,
           "status": "listed",
-          "status_text": "a country in the owner chain is on a chosen list",
+          "status_text": "a country of the owner or one of its parents is on a chosen list",
           "status_short": "on a chosen list",
           "rule_set": [
             "owner_incorporation",
@@ -1612,6 +1751,7 @@
             "doj_28cfr202_601",
             "padfa"
           ],
+          "review": [],
           "owner_known": true,
           "sources_disagree": false,
           "vie": [
@@ -1636,12 +1776,14 @@
                   "lists": [
                     "doj_28cfr202_601",
                     "padfa"
-                  ]
+                  ],
+                  "disputed": false
                 },
                 {
                   "code": "KY",
                   "name": "Cayman Islands",
-                  "lists": []
+                  "lists": [],
+                  "disputed": false
                 }
               ],
               "status": "listed"
@@ -1660,7 +1802,8 @@
                   "lists": [
                     "doj_28cfr202_601",
                     "padfa"
-                  ]
+                  ],
+                  "disputed": false
                 }
               ],
               "status": "listed"
@@ -1675,7 +1818,8 @@
                 {
                   "code": "KY",
                   "name": "Cayman Islands",
-                  "lists": []
+                  "lists": [],
+                  "disputed": false
                 }
               ],
               "status": "not_listed"
@@ -1693,7 +1837,8 @@
                   "lists": [
                     "doj_28cfr202_601",
                     "padfa"
-                  ]
+                  ],
+                  "disputed": false
                 }
               ],
               "status": "listed"
@@ -1708,7 +1853,8 @@
                 {
                   "code": "KY",
                   "name": "Cayman Islands",
-                  "lists": []
+                  "lists": [],
+                  "disputed": false
                 }
               ],
               "status": "not_listed"
@@ -1726,7 +1872,8 @@
                   "lists": [
                     "doj_28cfr202_601",
                     "padfa"
-                  ]
+                  ],
+                  "disputed": false
                 }
               ],
               "status": "listed"
@@ -1740,7 +1887,8 @@
               "roles": [
                 "owner"
               ],
-              "other_roles": []
+              "other_roles": [],
+              "gleif_exception": null
             },
             {
               "key": "aurora-mobile",
@@ -1751,14 +1899,16 @@
                 "ultimate_parent",
                 "owner"
               ],
-              "other_roles": []
+              "other_roles": [],
+              "gleif_exception": null
             },
             {
               "key": "name:weidongluoinauroramobilelimited",
               "entity_id": null,
               "name": "Weidong Luo, in Aurora Mobile Limited",
               "roles": [],
-              "other_roles": []
+              "other_roles": [],
+              "gleif_exception": null
             }
           ],
           "owner_chain": [
@@ -1768,6 +1918,7 @@
               "scope": null,
               "entity": "深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.)",
               "entity_id": "hexun-huagu-shenzhen",
+              "gleif_exception": null,
               "control_type": null,
               "note": null,
               "disputed": false,
@@ -1788,8 +1939,9 @@
               "scope": "Jiguang developer services (group level)",
               "entity": "Aurora Mobile Limited",
               "entity_id": "aurora-mobile",
+              "gleif_exception": null,
               "control_type": null,
-              "note": "The 20-F names the brand and the group, not JPush by name; the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the FTC's complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact.",
+              "note": "The 20-F names the service ('Our push notification service, JPush'); the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact.",
               "disputed": false,
               "sources": [
                 {
@@ -1808,6 +1960,7 @@
               "scope": "Shenzhen Hexun Huagu",
               "entity": "Aurora Mobile Limited",
               "entity_id": "aurora-mobile",
+              "gleif_exception": null,
               "control_type": "contractual_vie",
               "note": null,
               "disputed": false,
@@ -1836,14 +1989,15 @@
               "scope": null,
               "entity": "Aurora Mobile Limited",
               "entity_id": "aurora-mobile",
+              "gleif_exception": null,
               "control_type": "contractual_vie",
-              "note": "Aurora Mobile Limited is a Cayman Islands company. Its control of the operating entity is by VIE contracts, not shares.",
+              "note": "Aurora Mobile Limited is the listed company at the top of the group. Its control of the operating entity is by VIE contracts, not shares. The largest holder of its voting power is a person (the percentage fact below).",
               "disputed": false,
               "sources": [
                 {
                   "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
                   "source_type": "official_filing",
-                  "retrieved": "2026-12-01",
+                  "retrieved": "2026-12-03",
                   "as_of": "2025-12-31",
                   "confidence": "high",
                   "stale": false
@@ -1856,6 +2010,7 @@
               "scope": "Weidong Luo, in Aurora Mobile Limited",
               "entity": "Weidong Luo, in Aurora Mobile Limited",
               "entity_id": null,
+              "gleif_exception": null,
               "control_type": null,
               "note": "Voting power, not economic ownership.",
               "disputed": false,
@@ -1863,8 +2018,8 @@
                 {
                   "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
                   "source_type": "official_filing",
-                  "retrieved": "2026-12-01",
-                  "as_of": "2025-12-31",
+                  "retrieved": "2026-12-03",
+                  "as_of": "2026-02-28",
                   "confidence": "high",
                   "stale": false
                 }
@@ -1876,10 +2031,10 @@
               "id": null,
               "field": "country_incorporation",
               "value": "CN",
-              "statement": "Aurora Mobile's 2025 20-F calls Aurora Mobile Limited 'our Cayman Islands holding company' and lists Hexun Huagu as incorporated in mainland China.",
+              "statement": "Exhibit 8.1 to Aurora Mobile's 2025 Form 20-F lists Shenzhen Hexun Huagu Information Technology Co., Ltd. (深圳市和讯华谷信息技术有限公司) as a consolidated variable interest entity with place of incorporation Mainland China.",
               "scope": "Shenzhen Hexun Huagu (operating entity)",
               "entity": "深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.)",
-              "entity_id": null,
+              "entity_id": "hexun-huagu-shenzhen",
               "control_type": null,
               "valid_from": null,
               "valid_to": null,
@@ -1889,7 +2044,7 @@
               "source": {
                 "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm",
                 "source_type": "official_filing",
-                "retrieved": "2026-12-01",
+                "retrieved": "2026-12-03",
                 "as_of": "2025-12-31",
                 "confidence": "high",
                 "stale": false
@@ -1904,7 +2059,7 @@
               "id": null,
               "field": "country_incorporation",
               "value": "KY",
-              "statement": "Aurora Mobile's 2025 20-F calls Aurora Mobile Limited 'our Cayman Islands holding company' and lists Hexun Huagu as incorporated in mainland China.",
+              "statement": "The cover page of Aurora Mobile's 2025 Form 20-F gives the Cayman Islands as the jurisdiction of incorporation, and the filing calls Aurora Mobile Limited 'our Cayman Islands holding company'.",
               "scope": "Aurora Mobile Limited (holding company)",
               "entity": "Aurora Mobile Limited",
               "entity_id": "aurora-mobile",
@@ -1915,9 +2070,9 @@
               "disputed": false,
               "note": null,
               "source": {
-                "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm",
+                "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
                 "source_type": "official_filing",
-                "retrieved": "2026-12-01",
+                "retrieved": "2026-12-03",
                 "as_of": "2025-12-31",
                 "confidence": "high",
                 "stale": false
@@ -1929,7 +2084,7 @@
               "id": null,
               "field": "country_hq",
               "value": "CN",
-              "statement": "SEC EDGAR lists Aurora Mobile Ltd's business address in Nanshan District, Shenzhen, China, with state of incorporation code E9 (Cayman Islands).",
+              "statement": "The cover page of Aurora Mobile's 2025 Form 20-F gives the address of principal executive offices as 31/F, Block 12-A, Shenzhen Bay Science and Technology Ecological Park, Nanshan District, Shenzhen, People's Republic of China.",
               "scope": "Aurora Mobile Limited",
               "entity": "Aurora Mobile Limited",
               "entity_id": "aurora-mobile",
@@ -1940,10 +2095,10 @@
               "disputed": false,
               "note": null,
               "source": {
-                "url": "https://data.sec.gov/submissions/CIK0001737339.json",
+                "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
                 "source_type": "official_filing",
-                "retrieved": "2026-12-01",
-                "as_of": null,
+                "retrieved": "2026-12-03",
+                "as_of": "2025-12-31",
                 "confidence": "high",
                 "stale": false
               },
@@ -1978,6 +2133,7 @@
             "ultimate_parent_hq"
           ],
           "lists": [],
+          "review": [],
           "owner_known": true,
           "sources_disagree": false,
           "vie": [],
@@ -2002,7 +2158,8 @@
                 {
                   "code": "US",
                   "name": "United States",
-                  "lists": []
+                  "lists": [],
+                  "disputed": false
                 }
               ],
               "status": "not_listed"
@@ -2017,7 +2174,8 @@
                 {
                   "code": "US",
                   "name": "United States",
-                  "lists": []
+                  "lists": [],
+                  "disputed": false
                 }
               ],
               "status": "not_listed"
@@ -2059,7 +2217,8 @@
               "roles": [
                 "owner"
               ],
-              "other_roles": []
+              "other_roles": [],
+              "gleif_exception": null
             }
           ],
           "owner_chain": [
@@ -2069,6 +2228,7 @@
               "scope": null,
               "entity": "Functional Software, Inc.",
               "entity_id": "254900HAQRSOM0F0QT50",
+              "gleif_exception": null,
               "control_type": null,
               "note": null,
               "disputed": false,
@@ -2154,12 +2314,12 @@
         "sdks": [
           "jpush"
         ],
-        "intro": "The DOJ rule (28 CFR part 202) prohibits or restricts certain covered data transactions (data brokerage, and vendor, employment and investment agreements) that give a country of concern or a covered person access to government-related data or bulk U.S. sensitive personal data (202.210, 202.301, 202.401). It regulates transactions by U.S. persons, not the data an app holds.",
+        "intro": "The DOJ rule (28 CFR part 202) prohibits or restricts certain covered data transactions (data brokerage, and vendor, employment and investment agreements) that give a country of concern or a covered person access to government-related data or bulk U.S. sensitive personal data (202.210, 202.301, 202.401). It regulates transactions by U.S. persons, not the data an app holds. The prohibitions and restrictions apply to a U.S. person who knowingly engages in such a transaction (202.301(a), 202.401(a)). The rule gives an SDK example: a U.S. company's app contains software development kits that the company knowingly installed or approved, and they transfer or give access to such data to a country of concern or covered person-owned social media app for targeted advertising; the rule treats this as data brokerage that it prohibits (202.214(b)(7)). Data brokerage does not include a vendor agreement (202.214(a)). Which kind of transaction, if any, an SDK in your app involves is a legal question sdklens does not answer.",
         "counting": "\"Bulk\" is the rule's own definition: data meeting the amounts below at any point in the preceding 12 months, whether through a single covered data transaction or aggregated across covered data transactions involving the same U.S. person and the same foreign person or covered person (202.205).",
         "cannot_know": "sdklens cannot see transactions, counterparties or volumes, so this does not say that the rule applies to your app or that a threshold is met. Consult counsel.",
         "citation": "28 CFR 202.205",
         "source_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.205",
-        "retrieved": "2026-12-02",
+        "retrieved": "2026-12-03",
         "categories": [
           {
             "id": "precise_geolocation",
@@ -2224,7 +2384,7 @@
                 "attributed_to": "app"
               }
             ],
-            "note": "SDKs that use the network typically receive the device's IP address, and many receive device or advertising identifiers. These are listed identifiers (202.234(c), (e), (g)); linked to another listed identifier or to sensitive data they are covered personal identifiers (202.212). A build cannot rule this out.",
+            "note": "SDKs that use the network typically receive the device's IP address, and many receive device or advertising identifiers. These are listed identifiers (202.234(c), (e), (g)); linked to another listed identifier or to sensitive data they are covered personal identifiers (202.212(a)), subject to the exclusions in 202.212(b) (for example a network-based identifier linked only to other such data as necessary to provide a telecommunications, networking or similar service). A build cannot rule this out.",
             "definition": "28 CFR 202.212; 202.234",
             "definition_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.234"
           }
@@ -2253,18 +2413,18 @@
           },
           {
             "id": "transactions",
-            "text": "The rule prohibits some covered data transactions (data brokerage, 202.301; onward transfers, 202.302; transactions giving access to bulk human 'omic data or biospecimens, 202.303), allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations.",
+            "text": "The rule prohibits data brokerage with a country of concern or covered person (202.301). It also prohibits data brokerage with any other foreign person, unless the U.S. person contractually requires that foreign person not to pass the same data on through data brokerage to a country of concern or covered person, and reports any known or suspected breach of that requirement (202.302). It prohibits transactions giving a country of concern or covered person access to bulk human 'omic data or to biospecimens from which it could be derived (202.303). It allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations.",
             "citation": "28 CFR 202.301-202.303; 202.401; part 202 subparts E and G",
             "source_url": "https://www.ecfr.gov/current/title-28/chapter-I/part-202",
-            "retrieved": "2026-12-02"
+            "retrieved": "2026-12-03"
           }
         ]
       },
       "doj_not_shown": null
     },
     "kids": {
-      "scope_note": "This report lists third parties and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children or whether any rule applies to it.",
-      "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
+      "scope_note": "This report lists SDKs from other companies and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children, whether a company is a 'third party' under COPPA, or whether any rule applies to your app.",
+      "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. SDKs that are not in the registry are not reported, so finding none is not a finding that the app has no third-party code. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
       "min_confidence": "low",
       "hidden_below_min_confidence": 0,
       "summary": {
@@ -2272,7 +2432,10 @@
         "sdks_possible": 0,
         "sdks_set_up_only": 0,
         "sdks_without_documented_settings": 0,
+        "other_sdks": 2,
         "settings": 2,
+        "child_directed_settings": 2,
+        "child_directed_checked": 0,
         "checked": 0,
         "not_visible": 2,
         "at_documented_value": 0,
@@ -2329,6 +2492,108 @@
           "privacy_manifests": []
         }
       ],
+      "other_sdks": [
+        {
+          "sdk_id": "jpush",
+          "name": "JPush (Jiguang push SDK)",
+          "category": "push",
+          "confidence": "medium",
+          "detection": "found",
+          "set_up_only": false,
+          "reasons": [
+            "other SDK from the registry (category: push)"
+          ],
+          "documented_settings": false,
+          "settings": [],
+          "privacy_manifests": []
+        },
+        {
+          "sdk_id": "sentry",
+          "name": "Sentry SDK",
+          "category": "crash",
+          "confidence": "medium",
+          "detection": "found",
+          "set_up_only": false,
+          "reasons": [
+            "other SDK from the registry (category: crash)"
+          ],
+          "documented_settings": true,
+          "settings": [
+            {
+              "name": "Send default PII (deprecated; replaced by Data Collection)",
+              "key": "io.sentry.send-default-pii",
+              "where": "manifest meta-data in <application>",
+              "status": "differs_from_documented_value",
+              "status_text": "setting found; value differs from the more protective value per the vendor's docs",
+              "purpose": "privacy",
+              "value": "\"true\" (text, not a boolean)",
+              "documented_value": "false",
+              "default_value": null,
+              "location": "AndroidManifest.xml <application>",
+              "doc_url": "https://docs.sentry.io/platforms/android/configuration/options/#sendDefaultPii",
+              "note": null
+            },
+            {
+              "name": "Data Collection: user info",
+              "key": "io.sentry.data-collection.user-info",
+              "where": "manifest meta-data in <application>",
+              "status": "not_found",
+              "status_text": "not found in the build; unless the app sets it in code, the SDK's default applies (default not recorded)",
+              "purpose": "privacy",
+              "value": null,
+              "documented_value": "false",
+              "default_value": null,
+              "location": null,
+              "doc_url": "https://docs.sentry.io/platforms/android/configuration/options/#dataCollection",
+              "note": null
+            },
+            {
+              "name": "Automatic SDK initialization",
+              "key": "io.sentry.auto-init",
+              "where": "manifest meta-data in <application>",
+              "status": "differs_from_documented_value",
+              "status_text": "setting found; value differs from the more protective value per the vendor's docs",
+              "purpose": "privacy",
+              "value": "\"false\" (text, not a boolean)",
+              "documented_value": "false",
+              "default_value": null,
+              "location": "AndroidManifest.xml <application>",
+              "doc_url": "https://docs.sentry.io/platforms/android/manual-setup/",
+              "note": "This setting turns automatic start on or off. With automatic start off, the app may still start the SDK in its own code; check the code."
+            },
+            {
+              "name": "Session Replay: mask all text",
+              "key": "io.sentry.session-replay.mask-all-text",
+              "where": "manifest meta-data in <application>",
+              "status": "not_found",
+              "status_text": "not found in the build; unless the app sets it in code, the SDK's default applies (default not recorded)",
+              "purpose": "privacy",
+              "value": null,
+              "documented_value": "true",
+              "default_value": null,
+              "location": null,
+              "doc_url": "https://docs.sentry.io/platforms/android/session-replay/",
+              "note": null
+            },
+            {
+              "name": "Session Replay: mask all images",
+              "key": "io.sentry.session-replay.mask-all-images",
+              "where": "manifest meta-data in <application>",
+              "status": "not_found",
+              "status_text": "not found in the build; unless the app sets it in code, the SDK's default applies (default not recorded)",
+              "purpose": "privacy",
+              "value": null,
+              "documented_value": "true",
+              "default_value": null,
+              "location": null,
+              "doc_url": "https://docs.sentry.io/platforms/android/session-replay/",
+              "note": null
+            }
+          ],
+          "privacy_manifests": []
+        }
+      ],
+      "other_sdks_note": "These SDKs are not ad, analytics or attribution SDKs, but they are code from other companies in the app. sdklens does not see what they collect or send. Check each vendor's documentation for the data its SDK can receive (for example device identifiers, IP address or location), and whether that is a disclosure under the rule text below.",
       "age_signals": [
         {
           "sdk_id": "google_play_age_signals",
@@ -2358,21 +2623,28 @@
           "text": "COPPA's rule binds operators of websites or online services directed to children, and operators with actual knowledge that they collect or maintain personal information from a child.",
           "citation": "16 CFR 312.3",
           "source_url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.3",
-          "retrieved": "2026-12-02"
+          "retrieved": "2026-12-03"
         },
         {
           "id": "coppa_separate_consent",
           "text": "For such operators, the amended rule (effective 2025-06-23; compliance required by 2026-04-22) says an operator must give the parent the option to consent to the collection and use of the child's personal information without consenting to its disclosure to third parties, unless the disclosure is integral to the website or online service, and must obtain separate verifiable parental consent to such disclosure.",
           "citation": "16 CFR 312.5(a)(2); 90 FR 16918",
           "source_url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5",
-          "retrieved": "2026-12-02"
+          "retrieved": "2026-12-03"
         },
         {
           "id": "coppa_internal_operations",
           "text": "No consent is needed where an operator collects a persistent identifier and no other personal information, and uses it only to support the internal operations of the website or online service (with notice under 312.4(d)(3)).",
           "citation": "16 CFR 312.5(c)(7)",
           "source_url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5",
-          "retrieved": "2026-12-02"
+          "retrieved": "2026-12-03"
+        },
+        {
+          "id": "coppa_definitions",
+          "text": "In the rule, a child is an individual under the age of 13. Personal information includes a persistent identifier that can be used to recognize a user over time and across different websites or online services, such as an IP address or a unique device identifier. A third party is any person other than (1) an operator of the website or online service, and (2) a person who provides support for its internal operations and does not use or disclose the information for any other purpose.",
+          "citation": "16 CFR 312.2",
+          "source_url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.2",
+          "retrieved": "2026-12-03"
         }
       ],
       "rules_not_shown": null
@@ -2387,8 +2659,8 @@
     "platform": "Darwin arm64",
     "readytoship_version": "0.5.2",
     "registry_path": "(built in)",
-    "registry_version": "2026.12.4",
-    "registry_content_hash": "sha256:c979955137402ec7972c7012166095efdfa62c2a2d64e8f0296ef4ba4ef7c1e2",
+    "registry_version": "2026.12.5",
+    "registry_content_hash": "sha256:05c7f7e647fe78872980d8dc16d56182402591e65011b6f5e2cde6014f6540cd",
     "registry_sdks": 234,
     "config_path": null,
     "config_sha256": null,
@@ -2397,12 +2669,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1227,
-        "sha256": "7fd3f65f5122672e7bc941b17c41c64f7b2b8ae918d68b9d2887ad43d45ca374"
+        "sha256": "d109ccb0be2631508d85f5eb4af2425b6d33881b95925858b93d16c59e270169"
       }
     ],
-    "started_at": "2026-12-03T02:42:44Z",
-    "duration_seconds": 0.171,
-    "peak_rss_bytes": 43139072,
+    "started_at": "2026-12-05T04:31:19Z",
+    "duration_seconds": 0.206,
+    "peak_rss_bytes": 42614784,
     "status": "complete",
     "findings": 3,
     "unreadable": 0
