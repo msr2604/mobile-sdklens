@@ -22,3 +22,27 @@ source_url = "https://radar.com/terms"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Radar's privacy notice (last updated 13 May 2025) describes Radar Labs, Inc. as a Delaware corporation located at 111 5th Ave, 12th Floor, New York, NY 10003."
+scope = "Radar Labs, Inc. (Delaware)"
+entity_id = "radar-labs-inc"
+source_url = "https://radar.com/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+as_of = 2025-05-13
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Radar's privacy notice (last updated 13 May 2025) says Radar Labs, Inc. is located at 111 5th Ave, 12th Floor, New York, NY 10003."
+scope = "Radar Labs, Inc."
+entity_id = "radar-labs-inc"
+source_url = "https://radar.com/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+as_of = 2025-05-13
+confidence = "medium"
