@@ -230,3 +230,13 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-03-13
 confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "mParticle, Inc."
+statement = "The mParticle Platform Terms of Service (effective 2024-05-01, published on rokt.com) are a binding commitment between the customer and mParticle, Inc., a Delaware corporation, and license the mParticle SDK to the customer."
+entity_id = "254900L3B3I42YVM1D49"
+source_url = "https://www.rokt.com/policies/mparticle-platform-terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

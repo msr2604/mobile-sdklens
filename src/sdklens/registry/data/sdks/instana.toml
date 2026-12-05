@@ -83,3 +83,14 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-09-16
 confidence = "high"
+
+[[facts]]
+field = "owner"
+value = "International Business Machines Corporation"
+statement = "IBM sells Instana as 'IBM Instana Observability' on ibm.com and lists mobile application monitoring among its uses."
+entity_id = "VGRQXHF3J8VDLUA7XE92"
+note = "The product page names the brand IBM, not the legal entity; the legal name is used for consistency. IBM's acquisition of Instana is in the parent fact below."
+source_url = "https://www.ibm.com/products/instana"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
