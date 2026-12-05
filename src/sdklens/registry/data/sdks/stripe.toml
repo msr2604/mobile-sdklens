@@ -1,0 +1,192 @@
+id = "stripe"
+name = "Stripe Android and iOS SDKs"
+category = "payments"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.stripe:stripe-android 24.0.0 and payments-core (Maven Central); pods Stripe and StripeCore 26.15.0
+[signals]
+android_packages = ["com.stripe.android"]
+android_manifest = ["com.stripe.android.view.PaymentAuthWebViewActivity"]
+lockfile_names = [
+    "maven:com.stripe:stripe-android",
+    "maven:com.stripe:payments-core",
+    "pod:Stripe",
+    "pod:StripeCore",
+    "spm:stripe-ios",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Stripe, LLC"
+statement = "Stripe's Services Agreement lists Stripe, LLC as the Stripe contracting entity for the United States and other countries in the Americas not separately listed."
+scope = "United States and other Americas countries not listed"
+entity_id = "549300CLHGIPTCYHQ143"
+source_url = "https://stripe.com/legal/ssa"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Stripe Payments Europe, Limited"
+statement = "Stripe's Services Agreement lists Stripe Payments Europe, Limited as the contracting entity for EEA countries, the UK, Switzerland, the UAE and other EMEA countries served."
+scope = "EEA, UK, Switzerland, UAE and other EMEA countries"
+entity_id = "549300DSKP4KJP52XY61"
+source_url = "https://stripe.com/legal/ssa"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300CLHGIPTCYHQ143"
+statement = "GLEIF lists LEI 549300CLHGIPTCYHQ143 for STRIPE, LLC, jurisdiction US-DE, headquarters South San Francisco, US, registration status ISSUED."
+scope = "Stripe, LLC"
+entity_id = "549300CLHGIPTCYHQ143"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300CLHGIPTCYHQ143"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-12
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Stripe, LLC is registered in jurisdiction US-DE per its GLEIF record."
+scope = "Stripe, LLC"
+entity_id = "549300CLHGIPTCYHQ143"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300CLHGIPTCYHQ143"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-12
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Stripe, LLC's headquarters address in South San Francisco, US."
+scope = "Stripe, LLC"
+entity_id = "549300CLHGIPTCYHQ143"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300CLHGIPTCYHQ143"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-12
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "STRIPE GLOBAL HOLDINGS INC."
+statement = "GLEIF reports STRIPE GLOBAL HOLDINGS INC. (LEI 254900VYCQ4K0SLSXF22) as the direct parent of STRIPE, LLC."
+scope = "Stripe, LLC"
+entity_id = "254900VYCQ4K0SLSXF22"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300CLHGIPTCYHQ143/direct-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-12
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "STRIPE GLOBAL HOLDINGS INC."
+statement = "GLEIF reports STRIPE GLOBAL HOLDINGS INC. (LEI 254900VYCQ4K0SLSXF22) as the ultimate parent of STRIPE, LLC."
+scope = "Stripe, LLC"
+entity_id = "254900VYCQ4K0SLSXF22"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300CLHGIPTCYHQ143/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-12
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "254900VYCQ4K0SLSXF22"
+statement = "GLEIF lists LEI 254900VYCQ4K0SLSXF22 for STRIPE GLOBAL HOLDINGS INC., jurisdiction US-DE, headquarters South San Francisco, US, registration status ISSUED."
+scope = "STRIPE GLOBAL HOLDINGS INC."
+entity_id = "254900VYCQ4K0SLSXF22"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900VYCQ4K0SLSXF22"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-07
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "STRIPE GLOBAL HOLDINGS INC. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "STRIPE GLOBAL HOLDINGS INC."
+entity_id = "254900VYCQ4K0SLSXF22"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900VYCQ4K0SLSXF22"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-07
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists STRIPE GLOBAL HOLDINGS INC.'s headquarters address in South San Francisco, US."
+scope = "STRIPE GLOBAL HOLDINGS INC."
+entity_id = "254900VYCQ4K0SLSXF22"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900VYCQ4K0SLSXF22"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-07
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300DSKP4KJP52XY61"
+statement = "GLEIF lists LEI 549300DSKP4KJP52XY61 for STRIPE PAYMENTS EUROPE, LIMITED, jurisdiction IE, headquarters DUBLIN, IE, registration status ISSUED."
+scope = "Stripe Payments Europe, Limited"
+entity_id = "549300DSKP4KJP52XY61"
+note = "GLEIF reports parent reporting exception NON_PUBLIC (direct parent): parent data not disclosed, not 'no parent'."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300DSKP4KJP52XY61"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-08
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "Stripe Payments Europe, Limited is registered in jurisdiction IE per its GLEIF record."
+scope = "Stripe Payments Europe, Limited"
+entity_id = "549300DSKP4KJP52XY61"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300DSKP4KJP52XY61"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-08
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IE"
+statement = "GLEIF lists Stripe Payments Europe, Limited's headquarters address in DUBLIN, IE."
+scope = "Stripe Payments Europe, Limited"
+entity_id = "549300DSKP4KJP52XY61"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300DSKP4KJP52XY61"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-08
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "STRIPE GLOBAL HOLDINGS INC."
+statement = "GLEIF reports STRIPE GLOBAL HOLDINGS INC. (LEI 254900VYCQ4K0SLSXF22) as the ultimate parent of STRIPE PAYMENTS EUROPE, LIMITED."
+scope = "Stripe Payments Europe, Limited"
+entity_id = "254900VYCQ4K0SLSXF22"
+control_type = "unknown"
+note = "GLEIF parent relationships are accounting-consolidation links; they do not state a percentage."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300DSKP4KJP52XY61/ultimate-parent"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-08
+confidence = "high"

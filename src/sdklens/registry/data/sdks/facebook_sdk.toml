@@ -43,6 +43,17 @@ lockfile_names = [
     "npm:react-native-fbsdk-next",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Meta's two IDs, the only ones in the Info.plist snippet of
+# https://developers.facebook.com/documentation/audience-network/setting-up/platform-setup/ios/SKAdNetwork.md.
+# Keys, the fb<APP-ID> URL scheme and the query schemes from 'Configure Your Project' in
+# https://developers.facebook.com/docs/ios/getting-started.
+skadnetwork_ids = ["v9wttpbfk9.skadnetwork", "n38lu8286q.skadnetwork"]
+ios_plist_keys = ["FacebookAppID", "FacebookClientToken", "FacebookDisplayName"]
+ios_url_schemes = ["fb{digits}"]
+ios_query_schemes = ["fbapi", "fb-messenger-share-api"]
+
 [[settings]]
 name = "Automatic app event logging"
 platform = "android"
@@ -110,9 +121,9 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "Meta Platforms, Inc."
-statement = "GLEIF reports no parent for META PLATFORMS, INC., with reporting exception NO_KNOWN_PERSON for direct and ultimate parent."
+statement = "GLEIF names no parent for META PLATFORMS, INC.: the company reports the exception NO_KNOWN_PERSON for its direct and ultimate parent."
 entity_id = "BQ4BKCS1HXDV9HN80Z93"
-note = "GLEIF reports no parent above Meta Platforms, Inc."
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
 source_url = "https://api.gleif.org/api/v1/lei-records/BQ4BKCS1HXDV9HN80Z93/direct-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01

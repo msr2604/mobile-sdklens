@@ -27,10 +27,22 @@ lockfile_names = [
 # See "How we state ownership" in registry/README.md (repository root).
 
 [[facts]]
+field = "owner"
+value = "北京火山引擎科技有限公司 (Beijing Volcano Engine Technology Ltd.)"
+statement = "Volcano Engine's 增长营销套件SDK开发者使用合规规范 (last updated 2025-07-23), the compliance guide for the SDK that is set up through AppLog calls and the RangersAppLog pod, says 北京火山引擎科技有限公司 is the provider (提供方) of the SDK."
+entity_id = "beijing-volcano-engine-technology-ltd"
+note = "The SDK privacy policy in the same developer guide (https://docs.volcengine.com/docs/growth-analysis-privatization/growth-marketing-kit-sdk-privacy-policy?lang=zh) also names 北京火山引擎科技有限公司 as provider of the SDK product and service. JS-rendered; read in a rendering browser."
+source_url = "https://docs.volcengine.com/docs/growth-analysis-privatization/growth-marketing-kit-sdk-developer-use-compliance-specification?lang=zh"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2025-07-23
+confidence = "medium"
+
+[[facts]]
 field = "publisher"
 value = "Beijing Volcano Engine Technology Ltd."
 statement = "The LICENSE of Volcano Engine's DataRangers Android SDK repository reads 'Copyright 2022 Beijing Volcano Engine Technology Ltd.' and says the DataRangers SDK was developed by Beijing Volcanoengine Technology Ltd. ('Volcanoengine')."
-note = "Chinese legal name not confirmed from a vendor page read for this entry."
+entity_id = "beijing-volcano-engine-technology-ltd"
 source_url = "https://github.com/volcengine/datarangers-sdk-android/blob/main/LICENSE"
 source_type = "vendor_site"
 retrieved = 2026-12-01
@@ -40,20 +52,22 @@ confidence = "medium"
 field = "publisher"
 value = "Beijing Volcano Engine Technology Ltd."
 statement = "The README of Volcano Engine's DataRangers iOS SDK repository states the SDK 'was developed by Beijing Volcanoengine Technology Ltd.' and is licensed under a commercial license."
+entity_id = "beijing-volcano-engine-technology-ltd"
 source_url = "https://github.com/volcengine/datarangers-sdk-ios"
 source_type = "vendor_site"
 retrieved = 2026-12-01
 confidence = "medium"
 
 [[facts]]
-field = "country_incorporation"
+field = "country_hq"
 value = "CN"
-statement = "The SDK license names Beijing Volcano Engine Technology Ltd., a company with a Beijing (mainland China) name."
-scope = "Beijing Volcano Engine Technology Ltd."
-note = "No registered address seen; country taken from the company's Beijing name."
-source_url = "https://github.com/volcengine/datarangers-sdk-android/blob/main/LICENSE"
+statement = "The footer of Volcano Engine's documentation site reads '© 北京火山引擎科技有限公司 2026 版权所有' and gives the address 北京市海淀区北三环西路甲18号院大钟寺广场1号楼 (Haidian District, Beijing, China)."
+scope = "北京火山引擎科技有限公司 (Beijing Volcano Engine Technology Ltd.)"
+entity_id = "beijing-volcano-engine-technology-ltd"
+note = "A contact address in a website footer; the page does not say whether it is the registered office, and it says nothing about control. JS-rendered; read in a rendering browser."
+source_url = "https://docs.volcengine.com/docs/real-time-communication/vertc-sdk-privacy-policy?lang=zh"
 source_type = "vendor_site"
-retrieved = 2026-12-01
+retrieved = 2026-12-02
 confidence = "medium"
 
 [[facts]]
@@ -85,20 +99,53 @@ confidence = "high"
 [[facts]]
 field = "country_incorporation"
 value = "KY"
-statement = "GLEIF lists BYTEDANCE LTD. with jurisdiction KY (Cayman Islands)."
+statement = "GLEIF lists BYTEDANCE LTD. (LEI 54930057HU24VGK3CO92, registration 267896) with jurisdiction KY (Cayman Islands)."
 scope = "ByteDance Ltd."
 entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
 source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2026-09-21
 confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "KY"
+statement = "GLEIF gives the headquarters address of BYTEDANCE LTD. as P. O. Box 309, Ugland House, South Church Street, George Town, KY; its legal address is the same, care of Maples Corporate Services Limited."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+lei_status = "issued"
+note = "The address of a corporate services firm, as the company gave it to GLEIF. A US court opinion records a different description (the next fact). Sources disagree."
+source_url = "https://api.gleif.org/api/v1/lei-records/54930057HU24VGK3CO92"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2026-09-21
+confidence = "high"
+id = "bytedance_hq_gleif"
+conflicts_with = ["bytedance_hq_court"]
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The D.C. Circuit's opinion in TikTok Inc. and ByteDance Ltd. v. Garland (No. 24-1113, decided 2024-12-06) says 'The Government characterizes ByteDance as headquartered in China' and that ByteDance acknowledges it has significant operations there."
+scope = "ByteDance Ltd."
+entity_id = "54930057HU24VGK3CO92"
+note = "The court reports the US Government's description in a case ByteDance Ltd. was a party to; it is not ByteDance's own statement of its head office. The same opinion says ByteDance Ltd. is incorporated in the Cayman Islands, and its GLEIF record gives a Cayman Islands address (the fact above). Sources disagree."
+source_url = "https://media.cadc.uscourts.gov/opinions/docs/2024/12/24-1113-2088317.pdf"
+source_type = "government"
+retrieved = 2026-12-03
+as_of = 2024-12-06
+confidence = "medium"
+id = "bytedance_hq_court"
+conflicts_with = ["bytedance_hq_gleif"]
 
 [[facts]]
 field = "lei"
 value = "not found"
 statement = "GLEIF full-text searches on 2026-12-01 for '火山引擎' and 'Beijing Volcano Engine' returned no LEI record."
 scope = "Beijing Volcano Engine Technology Ltd."
+entity_id = "beijing-volcano-engine-technology-ltd"
 source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Beijing%20Volcano%20Engine"
 source_type = "lei_registry"
 retrieved = 2026-12-01

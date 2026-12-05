@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
@@ -128,6 +129,19 @@ SIGNAL_FIELDS: tuple[str, ...] = (
     "ios_objc_prefixes",
     "ios_bundle_ids",
     "lockfile_names",
+    "skadnetwork_ids",
+    "ios_plist_keys",
+    "ios_url_schemes",
+    "ios_query_schemes",
+)
+
+# Signal fields that show only how the app is set up (its Info.plist), not that the SDK's
+# code is in it. sdklens.core.confidence treats them as configuration clues.
+CONFIG_SIGNAL_FIELDS: tuple[str, ...] = (
+    "skadnetwork_ids",
+    "ios_plist_keys",
+    "ios_url_schemes",
+    "ios_query_schemes",
 )
 
 
@@ -146,6 +160,58 @@ class Signals:
     # lists them, a framework name match should also need a matching bundle id.
     ios_bundle_ids: tuple[str, ...] = ()
     lockfile_names: tuple[str, ...] = ()
+    # Configuration clues from the app's Info.plist (see registry/README.md, "Info.plist
+    # clues"). They show the app is set up for the SDK, not that its code is there.
+    skadnetwork_ids: tuple[str, ...] = ()  # the network's own SKAdNetworkIdentifier values
+    ios_plist_keys: tuple[str, ...] = ()  # top-level keys the vendor's setup guide adds
+    ios_url_schemes: tuple[str, ...] = ()  # CFBundleURLSchemes patterns (scheme_problem)
+    ios_query_schemes: tuple[str, ...] = ()  # LSApplicationQueriesSchemes patterns
+
+
+# --- URL scheme patterns ---------------------------------------------------------------------
+#
+# A pattern is lower-case literal text, optionally ending in one placeholder. Nothing else is
+# accepted, so a pattern compiles to an anchored regular expression with one literal and at
+# most one character-class repetition: it cannot backtrack badly on any input.
+
+SCHEME_PLACEHOLDERS: dict[str, str] = {
+    "{digits}": "[0-9]+",
+    "{hex}": "[0-9a-f]+",
+    "{alnum}": "[0-9a-z]+",
+    "{any}": "[0-9a-z.+-]+",
+}
+_SCHEME_LITERAL = re.compile(r"^[a-z][a-z0-9.+-]*$")
+MIN_SCHEME_PREFIX = 2  # literal characters before a placeholder
+
+
+def scheme_problem(pattern: str) -> str | None:
+    """Why `pattern` is not a valid URL scheme pattern, or None when it is."""
+    literal, placeholder = pattern, ""
+    for name in SCHEME_PLACEHOLDERS:
+        if pattern.endswith(name):
+            literal, placeholder = pattern[: -len(name)], name
+            break
+    if not _SCHEME_LITERAL.match(literal):
+        return (
+            "must be lower-case literal text (a-z, 0-9, '.', '+', '-', starting with a letter), "
+            f"optionally ending in one of {', '.join(SCHEME_PLACEHOLDERS)}; regular "
+            "expressions are not accepted"
+        )
+    if placeholder and len(literal) < MIN_SCHEME_PREFIX:
+        return f"needs at least {MIN_SCHEME_PREFIX} literal characters before {placeholder}"
+    return None
+
+
+def scheme_regex(pattern: str) -> re.Pattern[str]:
+    """The anchored expression a valid pattern stands for (compare with the case-folded
+    scheme). Raises ValueError for an invalid pattern."""
+    problem = scheme_problem(pattern)
+    if problem is not None:
+        raise ValueError(f"URL scheme pattern {pattern!r} {problem}")
+    for name, cls in SCHEME_PLACEHOLDERS.items():
+        if pattern.endswith(name):
+            return re.compile(re.escape(pattern[: -len(name)]) + cls + r"\Z")
+    return re.compile(re.escape(pattern) + r"\Z")
 
 
 @dataclass(frozen=True, slots=True)
@@ -251,6 +317,99 @@ class CountryList:
     confidence: FactConfidence
 
 
+class CitationKind(StrEnum):
+    """Where a list entry was published."""
+
+    FEDERAL_REGISTER = "federal_register"  # "84 FR 22961", with the FR document number
+    FCC_PUBLIC_NOTICE = "fcc_public_notice"  # "DA 26-870"
+
+
+class ListAuthority(StrEnum):
+    """Who publishes a party list. It decides what each entry must cite."""
+
+    BIS = "bis"  # Commerce, Bureau of Industry and Security: a Federal Register citation
+    FCC = "fcc"  # Federal Communications Commission: an FCC public notice
+    OFAC = "ofac"  # Treasury, OFAC: the record number and its programme tags
+
+
+class LinkBasis(StrEnum):
+    """How a link shows that a listed party and a registry company are the same."""
+
+    # The list entry publishes a registration number, tax ID or LEI that the company's own
+    # record (GLEIF or a filing) also gives.
+    IDENTIFIER = "identifier"
+    # The listed name and a listed street address match the company's published name and
+    # registered address.
+    NAME_AND_ADDRESS = "name_and_address"
+    # The listed name is the company's full legal name, and the list gives only a city, which
+    # matches the company's published address.
+    NAME_AND_CITY = "name_and_city"
+
+
+@dataclass(frozen=True, slots=True)
+class PartyList:
+    """A US government list that names companies (the Commerce Entity List, the FCC Covered
+    List, OFAC's lists). Kept apart from the country lists."""
+
+    id: str
+    name: str
+    short_name: str
+    authority: ListAuthority  # who publishes it; decides what an entry must cite
+    legal_basis: str  # "15 CFR Part 744, Supplement No. 4"
+    about: str  # what the list is, in plain words
+    source_url: str
+    source_type: SourceType
+    retrieved: date
+    as_of: date | None = None  # the list version read ("up to date as of")
+    note: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ListCitation:
+    """Where an entry was published: a Federal Register rule or an FCC public notice."""
+
+    kind: CitationKind
+    cite: str  # "84 FR 22961", "DA 26-870"
+    published: date  # the `date` key in the data file
+    url: str
+    document: str | None = None  # the FR document number, "2019-10616"
+
+
+@dataclass(frozen=True, slots=True)
+class PartyListEntry:
+    """One entry of one or more party lists, as published. Only entries a link points at are
+    kept in the registry."""
+
+    id: str
+    lists: tuple[str, ...]  # PartyList ids
+    listed_name: str  # exactly as published
+    source_url: str  # where the entry's text was read
+    retrieved: date
+    aliases: tuple[str, ...] = ()
+    addresses: tuple[str, ...] = ()
+    identifiers: tuple[str, ...] = ()  # registration numbers, tax IDs, LEIs the entry gives
+    listed_under: str | None = None  # the country heading the entry sits under, if any
+    citations: tuple[ListCitation, ...] = ()
+    record_id: str | None = None  # OFAC's record number
+    programs: tuple[str, ...] = ()  # OFAC programme tags, "RUSSIA-EO14024"
+    listed_on: date | None = None  # a listing date the source gives
+    as_of: date | None = None
+    note: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PartyListLink:
+    """A hand-written statement that registry companies (by entity_id) are the party a list
+    entry names. Never made by matching names."""
+
+    entry: str  # a PartyListEntry id
+    entity_ids: tuple[str, ...]  # registry entity_ids of the same company
+    basis: LinkBasis
+    statement: str  # why they are the same, citing what each side publishes
+    source_urls: tuple[str, ...]  # sources for the registry side
+    retrieved: date
+
+
 @dataclass(frozen=True, slots=True)
 class RegistryInfo:
     """Which registry a run used, for the run manifest."""
@@ -266,6 +425,9 @@ class Registry:
     countries: tuple[Country, ...]
     country_lists: tuple[CountryList, ...]
     info: RegistryInfo | None = None  # None only for registries built in code (tests)
+    party_lists: tuple[PartyList, ...] = ()
+    party_list_entries: tuple[PartyListEntry, ...] = ()
+    party_list_links: tuple[PartyListLink, ...] = ()
 
     @property
     def version(self) -> str:
@@ -289,4 +451,10 @@ class Registry:
         for country_list in self.country_lists:
             if country_list.id == list_id:
                 return country_list
+        raise KeyError(list_id)
+
+    def party_list(self, list_id: str) -> PartyList:
+        for party_list in self.party_lists:
+            if party_list.id == list_id:
+                return party_list
         raise KeyError(list_id)

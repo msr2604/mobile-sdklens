@@ -1,0 +1,74 @@
+id = "didomi"
+name = "Didomi CMP SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: io.didomi.sdk:android 2.55.1 (Maven Central); pod Didomi-XCFramework 2.55.1
+[signals]
+android_packages = ["io.didomi.sdk", "io.didomi.iabtcf"]
+ios_frameworks = ["Didomi"]
+lockfile_names = ["maven:io.didomi.sdk:android", "pod:Didomi-XCFramework"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Didomi SAS"
+statement = "Didomi's privacy policy says 'we' refers to Didomi SAS, 137 Boulevard de Sébastopol, Paris, whose services are aimed at professionals."
+entity_id = "969500FHL74HDHVAMJ49"
+note = "Company privacy policy, not an SDK contract; customer terms page (didomi.io/legal/terms-and-conditions) returned 404 and the SDK licence on GitLab requires sign-in."
+source_url = "https://www.didomi.io/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "Didomi SAS"
+statement = "Didomi's legal notice says the website is published by Didomi SAS, registered in Paris."
+entity_id = "969500FHL74HDHVAMJ49"
+source_url = "https://www.didomi.io/legal-notice"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "969500FHL74HDHVAMJ49"
+statement = "GLEIF lists LEI 969500FHL74HDHVAMJ49 for DIDOMI SAS, jurisdiction FR, headquarters PARIS, FR, registration status LAPSED."
+scope = "Didomi SAS"
+entity_id = "969500FHL74HDHVAMJ49"
+lei_status = "lapsed"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/969500FHL74HDHVAMJ49"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-07
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "FR"
+statement = "Didomi SAS is registered in jurisdiction FR per its GLEIF record."
+scope = "Didomi SAS"
+entity_id = "969500FHL74HDHVAMJ49"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/969500FHL74HDHVAMJ49"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-07
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "FR"
+statement = "GLEIF lists Didomi SAS's headquarters address in PARIS, FR."
+scope = "Didomi SAS"
+entity_id = "969500FHL74HDHVAMJ49"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/969500FHL74HDHVAMJ49"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-07
+confidence = "high"

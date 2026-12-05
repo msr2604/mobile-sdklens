@@ -1,0 +1,38 @@
+id = "smaato"
+name = "Smaato SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.smaato.android.sdk:smaato-sdk 23.3.0 and module-core (s3 smaato-sdk-releases); pod SmaatoSDK 10.2.7 (iSoma.framework)
+[signals]
+android_packages = ["com.smaato.sdk"]
+ios_frameworks = ["iSoma"]
+lockfile_names = [
+    "maven:com.smaato.android.sdk:smaato-sdk",
+    "maven:com.smaato.android.sdk:module-core",
+    "pod:SmaatoSDK",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Smaato, Inc."
+statement = "Smaato's SDK License Agreement is between Smaato, Inc. and the person or entity using the licensed software."
+entity_id = "smaato-inc"
+source_url = "https://www.smaato.com/sdk-license-agreement/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2023-11-30
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Smaato, Inc."
+statement = "Smaato's Privacy Policy is provided by Smaato, Inc."
+entity_id = "smaato-inc"
+source_url = "https://www.smaato.com/privacy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

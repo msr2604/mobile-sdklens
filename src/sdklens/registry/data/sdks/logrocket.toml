@@ -1,0 +1,61 @@
+id = "logrocket"
+name = "LogRocket SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.logrocket:logrocket 3.19.0 (storage.googleapis.com/logrocket-maven); pod LogRocket 3.17.1
+[signals]
+android_packages = ["com.logrocket"]
+android_manifest = ["com.logrocket.core.ApplicationInitProvider"]
+ios_frameworks = ["LogRocket"]
+lockfile_names = ["maven:com.logrocket:logrocket", "pod:LogRocket"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "LogRocket, Inc."
+statement = "LogRocket's Terms and Conditions are an agreement between LogRocket, Inc. and the person or entity agreeing to them."
+entity_id = "9845007F1AFK8AE07078"
+source_url = "https://logrocket.com/terms-and-conditions"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "9845007F1AFK8AE07078"
+statement = "GLEIF lists LEI 9845007F1AFK8AE07078 for LOGROCKET, INC., jurisdiction US-DE, headquarters BOSTON, US, registration status ISSUED."
+scope = "LogRocket, Inc."
+entity_id = "9845007F1AFK8AE07078"
+note = "GLEIF reports parent reporting exception NATURAL_PERSONS (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/9845007F1AFK8AE07078"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-30
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "LogRocket, Inc. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "LogRocket, Inc."
+entity_id = "9845007F1AFK8AE07078"
+source_url = "https://api.gleif.org/api/v1/lei-records/9845007F1AFK8AE07078"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-30
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists LogRocket, Inc.'s headquarters address in BOSTON, US."
+scope = "LogRocket, Inc."
+entity_id = "9845007F1AFK8AE07078"
+source_url = "https://api.gleif.org/api/v1/lei-records/9845007F1AFK8AE07078"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-30
+confidence = "high"

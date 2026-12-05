@@ -1,0 +1,43 @@
+id = "pubmatic_openwrap"
+name = "PubMatic OpenWrap SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.pubmatic.sdk:openwrap 5.6.0 (repo.pubmatic.com; depends on com.pubmatic.sdk:openwrapcore); pod OpenWrapSDK 5.6.0
+[signals]
+android_packages = ["com.pubmatic.sdk"]
+ios_frameworks = ["OpenWrapSDK"]
+lockfile_names = ["maven:com.pubmatic.sdk:openwrap", "pod:OpenWrapSDK"]
+
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'PubMatic Inc' in the vendor's own list
+# https://pubmatic.com/skadnetworkids.json.
+skadnetwork_ids = ["k674qkevps.skadnetwork"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "PubMatic, Inc."
+statement = "PubMatic's Privacy Policy says 'PubMatic', 'we' or 'our' means PubMatic, Inc. and its global subsidiaries."
+entity_id = "pubmatic-inc"
+note = "Subsidiaries listed: PubMatic US, Inc., PubMatic Limited, PubMatic GmbH, PubMatic India Private Limited, PubMatic KK, PubMatic Pte. Ltd., PubMatic Software (Shanghai)."
+source_url = "https://www.pubmatic.com/legal/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "PubMatic, Inc.'s Form 10-K for the fiscal year ended December 31, 2025 gives Delaware as its state of incorporation and calls OpenWrap 'our header bidding solution'."
+scope = "PubMatic, Inc. (Delaware)"
+entity_id = "pubmatic-inc"
+note = "The 10-K cover gives 'Not applicable' as the address of principal executive offices, so no country_hq fact is recorded."
+source_url = "https://www.sec.gov/Archives/edgar/data/1422930/000142293026000010/pubm-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"

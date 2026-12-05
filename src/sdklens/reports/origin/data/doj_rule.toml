@@ -2,7 +2,10 @@
 # lists, the ownership tests behind each list, and the DOJ Data Security Program's sensitive
 # data categories and bulk thresholds. Data, not code: every entry has its source and the day
 # it was read. Every legal sentence here was checked on 2026-12-02 against the eCFR text
-# (Title 28 and Title 16 up to date as of 2026-11-30) or the U.S. Code (LII).
+# (Title 28 and Title 16 up to date as of 2026-11-30) or the U.S. Code (LII). The sentences on
+# 28 CFR 202.205, 202.210 to 202.214, 202.256, 202.301 to 202.303 and 202.401, and on
+# 15 U.S.C. 9901, were checked again on 2026-12-03 (eCFR up to date as of 2026-12-02; part 202
+# last amended 2025-04-18).
 # The report never decides whether a threshold is met or whether a rule applies: it cannot see
 # transactions, counterparties or volumes.
 
@@ -23,22 +26,22 @@ retrieved = 2026-12-02
 id = "padfa"
 label = "PADFA list"
 citation = "15 U.S.C. 9901(c)(4); 10 U.S.C. 4872(f)(2)"
-note = "PADFA's foreign adversary countries are those specified in 10 U.S.C. 4872(d)(2) (15 U.S.C. 9901(c)(4)); after Pub. L. 118-159 that list is at 4872(f)(2): North Korea, China, Russia and Iran. PADFA bars data brokers from making Americans' personally identifiable sensitive data available to these countries or entities they control (15 U.S.C. 9901(a)); it does not by itself regulate using an SDK."
+note = "PADFA's foreign adversary countries are those specified in 10 U.S.C. 4872(d)(2) (15 U.S.C. 9901(c)(4)); after Pub. L. 118-159 that list is at 4872(f)(2): North Korea, China, Russia and Iran. PADFA bars data brokers from making personally identifiable sensitive data of United States individuals available to these countries or to any entity 'controlled by a foreign adversary' (15 U.S.C. 9901(a)). That term is wider than state control: it covers any foreign person domiciled, headquartered or organized in such a country, and entities such persons own at least 20 percent of (9901(c)(2)). The Federal Trade Commission enforces it (9901(b)). PADFA does not by itself regulate using an SDK."
 # For these codes the report says the list names the People's Republic of China and does not
 # name them separately, instead of "not on the list".
 unnamed_regions = ["HK", "MO"]
 unnamed_region_note = "PADFA's list names the People's Republic of China and does not name Hong Kong or Macau separately"
 source_url = "https://www.law.cornell.edu/uscode/text/15/9901"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 
 # The ownership test that goes with each list, by list id.
 [[ownership_test]]
 list = "doj_28cfr202_601"
 percent = 50
-text = "Under the DOJ rule, a covered person includes a foreign person that is an entity 50% or more owned, directly or indirectly, individually or in the aggregate, by countries of concern or covered persons, or that is organized or chartered under the laws of, or has its principal place of business in, a country of concern (28 CFR 202.211(a)(1)-(2)). An entity organized solely under the laws of the United States is a U.S. person, not a covered person, whoever owns it (202.256). The rule also covers certain individuals (employees or contractors of such entities, and people primarily resident in a country of concern) and persons the Attorney General designates (202.211(a)(3)-(5)); sdklens does not check residence or designations."
-citation = "28 CFR 202.211(a); 202.256"
+text = "Under the DOJ rule, a covered person includes a foreign person that is an entity 50% or more owned, directly or indirectly, individually or in the aggregate, by countries of concern or covered persons, or that is organized or chartered under the laws of, or has its principal place of business in, a country of concern (28 CFR 202.211(a)(1)-(2)). An entity organized solely under the laws of the United States is a U.S. person, not a covered person under these ownership and place tests, whoever owns it (202.256; 202.211(b)(6)); the Attorney General can still designate it as a covered person (202.211(a)(5), which reaches 'any person, wherever located'). The rule also covers certain individuals (employees or contractors of such entities, and people primarily resident in a country of concern) and persons the Attorney General designates (202.211(a)(3)-(5)); sdklens does not check residence or designations."
+citation = "28 CFR 202.211(a), (b)(6); 202.256"
 source_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.211"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 
 [[ownership_test]]
 list = "padfa"
@@ -54,12 +57,12 @@ retrieved = 2026-12-02
 list = "doj_28cfr202_601"
 citation = "28 CFR 202.205"
 source_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.205"
-retrieved = 2026-12-02
-intro = "The DOJ rule (28 CFR part 202) prohibits or restricts certain covered data transactions (data brokerage, and vendor, employment and investment agreements) that give a country of concern or a covered person access to government-related data or bulk U.S. sensitive personal data (202.210, 202.301, 202.401). It regulates transactions by U.S. persons, not the data an app holds."
+retrieved = 2026-12-03
+intro = "The DOJ rule (28 CFR part 202) prohibits or restricts certain covered data transactions (data brokerage, and vendor, employment and investment agreements) that give a country of concern or a covered person access to government-related data or bulk U.S. sensitive personal data (202.210, 202.301, 202.401). It regulates transactions by U.S. persons, not the data an app holds. The prohibitions and restrictions apply to a U.S. person who knowingly engages in such a transaction (202.301(a), 202.401(a)). The rule gives an SDK example: a U.S. company's app contains software development kits that the company knowingly installed or approved, and they transfer or give access to such data to a country of concern or covered person-owned social media app for targeted advertising; the rule treats this as data brokerage that it prohibits (202.214(b)(7)). Data brokerage does not include a vendor agreement (202.214(a)). Which kind of transaction, if any, an SDK in your app involves is a legal question sdklens does not answer."
 counting = "\"Bulk\" is the rule's own definition: data meeting the amounts below at any point in the preceding 12 months, whether through a single covered data transaction or aggregated across covered data transactions involving the same U.S. person and the same foreign person or covered person (202.205)."
 cannot_know = "sdklens cannot see transactions, counterparties or volumes, so this does not say that the rule applies to your app or that a threshold is met. Consult counsel."
 # Printed in place of the whole section when no SDK found has a country on the DOJ list.
-not_shown = "The DOJ data rule section is not shown: no SDK found has a country on the DOJ list in its owner chain (under the rules used). See the JSON for the thresholds."
+not_shown = "The DOJ data rule section is not shown: no SDK found has a country on the DOJ list in its records (under the rules used). An SDK whose owner or parent is not recorded is not assessed, so this says nothing about it. See the JSON for the thresholds."
 
 [[threshold]]
 id = "precise_geolocation"
@@ -105,7 +108,7 @@ more_than = 100000
 counted = "U.S. persons"
 reach = ["advertising_id", "phone_device_ids", "user_id", "contact_info", "accounts", "call_log"]
 # Always printed for this row, whatever the permissions: no permission gates an IP address.
-note = "SDKs that use the network typically receive the device's IP address, and many receive device or advertising identifiers. These are listed identifiers (202.234(c), (e), (g)); linked to another listed identifier or to sensitive data they are covered personal identifiers (202.212). A build cannot rule this out."
+note = "SDKs that use the network typically receive the device's IP address, and many receive device or advertising identifiers. These are listed identifiers (202.234(c), (e), (g)); linked to another listed identifier or to sensitive data they are covered personal identifiers (202.212(a)), subject to the exclusions in 202.212(b) (for example a network-based identifier linked only to other such data as necessary to provide a telecommunications, networking or similar service). A build cannot rule this out."
 definition = "28 CFR 202.212; 202.234"
 definition_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202/section-202.234"
 
@@ -133,7 +136,7 @@ retrieved = 2026-12-02
 
 [[other]]
 id = "transactions"
-text = "The rule prohibits some covered data transactions (data brokerage, 202.301; onward transfers, 202.302; transactions giving access to bulk human 'omic data or biospecimens, 202.303), allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations."
+text = "The rule prohibits data brokerage with a country of concern or covered person (202.301). It also prohibits data brokerage with any other foreign person, unless the U.S. person contractually requires that foreign person not to pass the same data on through data brokerage to a country of concern or covered person, and reports any known or suspected breach of that requirement (202.302). It prohibits transactions giving a country of concern or covered person access to bulk human 'omic data or to biospecimens from which it could be derived (202.303). It allows vendor, employment and investment agreements only under security requirements (202.401), and exempts some transactions (subpart E). The Attorney General can designate covered persons (subpart G); sdklens does not check designations."
 citation = "28 CFR 202.301-202.303; 202.401; part 202 subparts E and G"
 source_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202"
-retrieved = 2026-12-02
+retrieved = 2026-12-03

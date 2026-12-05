@@ -28,6 +28,23 @@
               "helpUri": "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
             },
             {
+              "id": "sdklens/origin/country-list-review",
+              "name": "ListedCountryInRecordsNeedsReview",
+              "shortDescription": {
+                "text": "A country on a chosen country list appears in this SDK's records, but not as a confirmed, undisputed country of the owner or its parents (sources disagree, the owner is not confirmed, or the company is outside the owner chain). Evidence for review, not legal advice."
+              },
+              "fullDescription": {
+                "text": "A country on a chosen country list appears in this SDK's records, but not as a confirmed, undisputed country of the owner or its parents (sources disagree, the owner is not confirmed, or the company is outside the owner chain). Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "help": {
+                "text": "A country on a chosen country list appears in this SDK's records, but not as a confirmed, undisputed country of the owner or its parents (sources disagree, the owner is not confirmed, or the company is outside the owner chain). Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
+            },
+            {
               "id": "sdklens/origin/sources-disagree",
               "name": "OwnershipSourcesDisagree",
               "shortDescription": {
@@ -62,6 +79,23 @@
               "helpUri": "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
             },
             {
+              "id": "sdklens/origin/us-government-list",
+              "name": "CompanyInOwnershipRecordOnUsGovernmentList",
+              "shortDescription": {
+                "text": "A company in this SDK's ownership records (owner, parent, ultimate parent, data controller or publisher) appears on a chosen US government list, through a reviewed link in the registry. Evidence for review, not legal advice."
+              },
+              "fullDescription": {
+                "text": "A company in this SDK's ownership records (owner, parent, ultimate parent, data controller or publisher) appears on a chosen US government list, through a reviewed link in the registry. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "help": {
+                "text": "A company in this SDK's ownership records (owner, parent, ultimate parent, data controller or publisher) appears on a chosen US government list, through a reviewed link in the registry. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "helpUri": "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
+            },
+            {
               "id": "sdklens/kids/setting-differs",
               "name": "KidsSettingNotAtDocumentedValue",
               "shortDescription": {
@@ -82,13 +116,13 @@
               "id": "sdklens/kids/setting-not-found",
               "name": "KidsSettingNotFound",
               "shortDescription": {
-                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was not found in the build, so the SDK's default applies. Evidence for review, not legal advice."
+                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was not found in the build; unless the app sets it in code, the SDK's default applies. Evidence for review, not legal advice."
               },
               "fullDescription": {
-                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was not found in the build, so the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was not found in the build; unless the app sets it in code, the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
               },
               "help": {
-                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was not found in the build, so the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
+                "text": "A setting with a more protective value in the SDK's documentation (a child-directed flag or a data-collection switch) was not found in the build; unless the app sets it in code, the SDK's default applies. Evidence for review, not legal advice. sdklens reads the finished app without running it; it shows evidence for review, not legal advice, and never decides whether a rule applies."
               },
               "defaultConfiguration": {
                 "level": "note"
@@ -130,6 +164,7 @@
             "report": "origin",
             "sdk_id": "jpush",
             "confidence": "medium",
+            "set_up_only": false,
             "lists": [
               "doj_28cfr202_601",
               "padfa"
@@ -140,16 +175,16 @@
       ],
       "properties": {
         "app_id": "com.example.weather",
-        "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
+        "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. SDKs that are not in the registry are not reported, so finding none is not a finding that the app has no third-party code. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
         "run": {
           "sdklens_version": "0.1.0",
           "python_version": "3.13.18",
           "platform": "Darwin arm64",
           "readytoship_version": "0.5.2",
           "registry_path": "(built in)",
-          "registry_version": "2026.12.1",
-          "registry_content_hash": "sha256:2868ad484a977317b5f12ee3880bee690817643a7c37dfae3a412c065f007592",
-          "registry_sdks": 77,
+          "registry_version": "2026.12.5",
+          "registry_content_hash": "sha256:05c7f7e647fe78872980d8dc16d56182402591e65011b6f5e2cde6014f6540cd",
+          "registry_sdks": 234,
           "config_path": null,
           "config_sha256": null,
           "inputs": [
@@ -157,12 +192,12 @@
               "name": "example-weather.apk",
               "kind": "file",
               "size": 1227,
-              "sha256": "e131a6d17220f6f749252acb6fb22376a246c8020c97be718c5997cc88753985"
+              "sha256": "d109ccb0be2631508d85f5eb4af2425b6d33881b95925858b93d16c59e270169"
             }
           ],
-          "started_at": "2026-12-02T11:31:15Z",
-          "duration_seconds": 0.074,
-          "peak_rss_bytes": 40288256,
+          "started_at": "2026-12-05T04:31:19Z",
+          "duration_seconds": 0.206,
+          "peak_rss_bytes": 42614784,
           "status": "complete",
           "findings": 3,
           "unreadable": 0

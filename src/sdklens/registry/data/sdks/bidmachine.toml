@@ -1,0 +1,47 @@
+id = "bidmachine"
+name = "BidMachine SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: io.bidmachine:ads 4.0.0 (Maven Central); pod BidMachine 4.0.0
+[signals]
+android_packages = ["io.bidmachine"]
+android_manifest = ["io.bidmachine.BidMachineInitProvider"]
+ios_frameworks = ["BidMachine"]
+lockfile_names = ["maven:io.bidmachine:ads", "pod:BidMachine"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "BidMachine, Inc."
+statement = "BidMachine's Terms of Service are an agreement between the publisher partner and Bidmachine, Inc., a Delaware corporation."
+entity_id = "bidmachine-inc"
+source_url = "https://bidmachine.io/terms-of-service/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "BidMachine, Inc."
+statement = "BidMachine's Privacy Policy is issued by BidMachine, Inc., a Delaware corporation."
+entity_id = "bidmachine-inc"
+source_url = "https://bidmachine.io/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "BidMachine's Terms of Service (last update January 17, 2024) call Bidmachine, Inc. 'a Delaware corporation'."
+scope = "BidMachine, Inc. (Delaware)"
+entity_id = "bidmachine-inc"
+note = "The company's own statement in its terms; the Delaware company register was not checked. bidmachine.io/terms-of-service/ redirects to this page."
+source_url = "https://www.bidmachine.com/terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2024-01-17
+confidence = "medium"

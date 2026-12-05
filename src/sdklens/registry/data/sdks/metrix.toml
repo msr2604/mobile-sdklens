@@ -1,0 +1,60 @@
+id = "metrix"
+name = "Metrix SDK (attribution and analytics)"
+category = "attribution"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: ir.metrix:core 2.6.3 and ir.metrix.attribution:metrix 2.6.3
+# (Maven Central; AAR packages ir.metrix and ir.metrix.attribution; manifest
+# ir.metrix.internal.init.Initializer; POM organization Metrix, https://metrix.ir).
+# Pod Metrix 2.1.0 (CocoaPods trunk; source github.com/metrixorg/iOS-SDK-v2-Release, binary zip,
+# framework name not checked). pub metrix_plugin 1.5.0 and npm @metrixorg/react-native-metrix 0.17.0.
+[signals]
+android_packages = ["ir.metrix"]
+android_manifest = ["ir.metrix.internal.init.Initializer"]
+lockfile_names = [
+    "maven:ir.metrix:core",
+    "maven:ir.metrix:metrix",
+    "maven:ir.metrix.attribution:metrix",
+    "maven:ir.metrix.analytics:metrix",
+    "maven:ir.metrix.notification:metrix",
+    "maven:ir.metrix.push:metrix",
+    "pod:Metrix",
+    "pub:metrix_plugin",
+    "npm:@metrixorg/react-native-metrix",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Metrix Ltd."
+statement = "Metrix's privacy policy names 'شرکت Metrix Ltd. و شرکت‌های وابسته به آن' (Metrix Ltd. and its affiliates) as the company behind the service, and lists the SDK among the ways customers send it data."
+entity_id = "metrix-ltd"
+note = "No registration number or policy date is shown; the footer reads '© ۱۴۰۵ تمامی حقوق برای پلتفرم متریکس محفوظ است'."
+source_url = "https://metrix.ir/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "Tapsell (تپسل)"
+statement = "The LICENSE.txt of Metrix's MetrixSDK-iOS repository reads 'Copyright (C) Tapsell, Inc - All Rights Reserved ... Written by matrix <info@metrix.ir>, July 2019'."
+entity_id = "tapsell-ir"
+note = "A copyright line only; no filing describing a Tapsell-Metrix ownership link was found. Metrix's privacy policy address (Nelson Mandela Blvd, Anahita dead end, No. 23) is the same building Tapsell gives."
+source_url = "https://github.com/metrixorg/MetrixSDK-iOS/blob/master/LICENSE.txt"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "Metrix's privacy policy gives its address as 'تهران، بلوار نلسون ماندلا، بن‌بست آناهیتا، پلاک ۲۳' (Tehran, Nelson Mandela Blvd, Anahita dead end, No. 23)."
+scope = "Metrix Ltd."
+entity_id = "metrix-ltd"
+source_url = "https://metrix.ir/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

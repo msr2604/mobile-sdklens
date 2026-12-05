@@ -1,0 +1,36 @@
+id = "huq"
+name = "Huq SourceKit SDK"
+category = "other"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: io.huq.sourcekit:sourcekit 3.1.14 (Maven Central)
+[signals]
+android_packages = ["io.huq.sourcekit"]
+android_manifest = ["io.huq.sourcekit.location.HILocationReceiver"]
+lockfile_names = ["maven:io.huq.sourcekit:sourcekit"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Huq Industries Limited"
+statement = "Huq's Website & Service Privacy Policy is given by Huq Industries Limited, registered at 9 Dallington Street, London, which it names as data controller."
+entity_id = "huq-industries-limited"
+note = "Company website & service privacy policy; no SDK-specific licence or notice found on huq.io."
+source_url = "https://huq.io/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "Companies House lists HUQ INDUSTRIES LIMITED (company number 09202565) as a private limited company incorporated on 3 September 2014, with its registered office in Winchester, Hampshire, United Kingdom."
+scope = "Huq Industries Limited"
+entity_id = "huq-industries-limited"
+note = "Huq's privacy policy (last updated February 2026) gives the same company number, 09202565, and an address at 9 Dallington Street, London."
+source_url = "https://find-and-update.company-information.service.gov.uk/company/09202565"
+source_type = "government"
+retrieved = 2026-12-03
+confidence = "high"

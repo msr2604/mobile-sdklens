@@ -1,9 +1,12 @@
 """The kids report: ad, analytics, attribution and tracking SDKs found, their settings for
 children's data (child-directed flags and other data-collection switches), what their own iOS
-privacy manifests declare about tracking, and the rule text it cites.
+privacy manifests declare about tracking, and the rule text it cites. Every other registry SDK
+found (push, crash reports, sign-in...) is listed too, as "other SDKs: check what they
+collect": the report never says that an SDK collects anything.
 
-It lists third parties and checks settings. It does not decide whether an app is directed to
-children or whether a rule applies, and it says so. Settings are described as found at the
+It lists SDKs from other companies and checks settings. It does not decide whether an app is
+directed to children, whether a company is a "third party" under COPPA, or whether a rule
+applies, and it says so. Settings are described as found at the
 more protective value the vendor documents, differing from it, not found in the
 build, or set in code: never as "safe" or "unsafe". Only a setting the vendor documents for
 children or COPPA is called child-directed (sdklens.core.settings.purpose_of); the others are
@@ -23,6 +26,7 @@ from sdklens.core import (
     LIMITS,
     NOTE,
     WARNING,
+    Confidence,
     ReportContext,
     ReportOutput,
     SarifResult,
@@ -31,7 +35,7 @@ from sdklens.core import (
     SdkFinding,
     SettingResult,
 )
-from sdklens.core.settings import purpose_of
+from sdklens.core.settings import CHILD_DIRECTED, purpose_of
 from sdklens.core.text import link, md
 from sdklens.core.wording import (
     CHECKED,
@@ -40,8 +44,11 @@ from sdklens.core.wording import (
     NOT_FOUND,
     NOT_VISIBLE,
     PURPOSE_TEXT,
+    SET_UP_SHORT,
     SETTING_STATUSES,
     detection,
+    detection_label,
+    set_up_text,
     setting_note,
     setting_status,
     setting_text,
@@ -61,8 +68,8 @@ RULE_NOT_FOUND = SarifRule(
     "sdklens/kids/setting-not-found",
     "KidsSettingNotFound",
     "A setting with a more protective value in the SDK's documentation (a child-directed flag "
-    "or a data-collection switch) was not found in the build, so the SDK's default applies. "
-    "Evidence for review, not legal advice.",
+    "or a data-collection switch) was not found in the build; unless the app sets it in code, "
+    "the SDK's default applies. Evidence for review, not legal advice.",
     HELP_URI,
 )
 RULES = (RULE_DIFFERS, RULE_NOT_FOUND)
@@ -93,22 +100,28 @@ def _setting(item: SettingResult) -> dict[str, Any]:
     }
 
 
-def _sdk(item: SdkFinding, result: ScanResult, categories: list[str]) -> dict[str, Any] | None:
+def _sdk(
+    item: SdkFinding, result: ScanResult, categories: list[str]
+) -> tuple[bool, dict[str, Any]]:
+    """One SDK found, and whether it belongs to the first group (ad, analytics, attribution or
+    tracking). Every other registry SDK is listed in the second group, in the same shape."""
     manifests = [d.manifest for d in result.privacy_manifests if d.attributed_to == item.sdk_id]
     reasons = []
     if item.sdk.category in categories:
         reasons.append(f"registry category: {item.sdk.category}")
     if any(m.tracking for m in manifests):
         reasons.append("its privacy manifest says NSPrivacyTracking = true")
-    if not reasons:
-        return None
+    first_group = bool(reasons)
+    if not first_group:
+        reasons.append(f"other SDK from the registry (category: {item.sdk.category})")
     settings = [_setting(s) for s in result.settings if s.sdk_id == item.sdk_id]
-    return {
+    return first_group, {
         "sdk_id": item.sdk_id,
         "name": item.sdk.name,
         "category": item.sdk.category,
         "confidence": item.confidence.value,
         "detection": detection(item.confidence),
+        "set_up_only": item.set_up_only,
         "reasons": reasons,
         "documented_settings": bool(settings),
         "settings": settings,
@@ -126,12 +139,12 @@ def _sdk(item: SdkFinding, result: ScanResult, categories: list[str]) -> dict[st
 
 def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
     data = kids_data()
-    sdks = [
-        s
-        for s in (_sdk(item, result, data["categories"]) for item in result.findings)
-        if s is not None
-    ]
-    statuses = [setting["status"] for s in sdks for setting in s["settings"]]
+    entries = [_sdk(item, result, data["categories"]) for item in result.findings]
+    sdks = [s for first_group, s in entries if first_group]
+    other = [s for first_group, s in entries if not first_group]
+    settings = [setting for s in sdks for setting in s["settings"]]
+    statuses = [setting["status"] for setting in settings]
+    child = [s["status"] for s in settings if s["purpose"] == CHILD_DIRECTED]
     return {
         "scope_note": data["scope_note"],
         "limits": LIMITS,
@@ -140,13 +153,23 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
         "summary": {
             "sdks": len(sdks),
             "sdks_possible": sum(s["detection"] == "possible" for s in sdks),
+            "sdks_set_up_only": sum(s["set_up_only"] for s in sdks),
             "sdks_without_documented_settings": sum(not s["documented_settings"] for s in sdks),
+            "other_sdks": len(other),
             "settings": len(statuses),
+            # Settings the vendor documents for children or COPPA, and how many of them the
+            # build shows; the counts below cover these and general data-collection switches.
+            "child_directed_settings": len(child),
+            "child_directed_checked": sum(s in CHECKED for s in child),
             "checked": sum(s in CHECKED for s in statuses),
             "not_visible": sum(s in NOT_VISIBLE for s in statuses),
             **{status: statuses.count(status) for status in SETTING_STATUSES},
         },
         "sdks": sdks,
+        # Every other registry SDK found, in the same shape as `sdks`. Listed for review only:
+        # their settings are not in the summary counts and give no SARIF result here.
+        "other_sdks": other,
+        "other_sdks_note": data["other_sdks_note"],
         "age_signals": [
             {
                 "sdk_id": a.sdk_id,
@@ -178,26 +201,38 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
             for r in data["rule"]
         ],
         "rules_not_shown": None
-        if sdks
+        if sdks or other
         else data["not_shown"]
         if not context.hidden_findings
         else (
-            "The COPPA context is not shown: no ad, analytics, attribution or tracking SDK at or "
-            f"above `{context.min_confidence.value}` confidence was found, and "
+            "The COPPA context is not shown: no SDK from the registry at or above "
+            f"`{context.min_confidence.value}` confidence was found, and "
             f"{len(context.hidden_findings)} SDK(s) below it are hidden."
         ),
     }
 
 
 def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
-    """A result per setting that differs from its documented value (warning) or was not found
-    in the build (note). Listing an SDK is not a result on its own."""
+    """A result per setting that differs from its documented value or was not found in the
+    build (note). A differing value is a warning only for a setting the vendor documents for
+    children or COPPA: a general data-collection switch says nothing about children, so it
+    stays a note. Listing an SDK is not a result on its own."""
     out = []
     for sdk in data["sdks"]:
-        props = {"sdk_id": sdk["sdk_id"], "confidence": sdk["confidence"]}
+        props = {
+            "sdk_id": sdk["sdk_id"],
+            "confidence": sdk["confidence"],
+            "set_up_only": sdk["set_up_only"],
+        }
+        name = sdk["name"] + (
+            f" ({SET_UP_SHORT}: the app is set up for it)" if sdk["set_up_only"] else ""
+        )
         for s in sdk["settings"]:
             if s["status"] == DIFFERS:
-                rule, level = RULE_DIFFERS.id, WARNING
+                # A note, not a warning, when only Info.plist clues show the SDK (low confidence).
+                child_directed = s["purpose"] == CHILD_DIRECTED
+                level = WARNING if child_directed and not sdk["set_up_only"] else NOTE
+                rule = RULE_DIFFERS.id
             elif s["status"] == NOT_FOUND:
                 rule, level = RULE_NOT_FOUND.id, NOTE
             else:
@@ -206,7 +241,7 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
                 SarifResult(
                     rule,
                     level,
-                    f"{sdk['name']}: {s['name']} ({s['key']}): {s['status_text']}. More "
+                    f"{name}: {s['name']} ({s['key']}): {s['status_text']}. More "
                     f"protective value per the vendor's docs: {s['documented_value']} "
                     f"(purpose: {PURPOSE_TEXT[s['purpose']]}). Docs: "
                     f"{s['doc_url']}. Evidence for review, not legal advice.",
@@ -226,21 +261,41 @@ def none_found(data: dict[str, Any]) -> str:
             f"`{data['min_confidence']}` confidence; {hidden} SDK(s) hidden below the chosen "
             "confidence (they may include such SDKs; scan without --min-confidence to see them)"
         )
-    return "no ad, analytics, attribution or tracking SDK from the registry found"
+    return (
+        "none of the registry's ad, analytics, attribution or tracking SDKs was found in this scan"
+    )
+
+
+def other_found(data: dict[str, Any]) -> str | None:
+    """The other registry SDKs found, in a few words: never that they collect anything."""
+    other = data["other_sdks"]
+    if not other:
+        return None
+    categories = ", ".join(sorted({s["category"] for s in other}))
+    return (
+        f"{len(other)} other SDK(s) from the registry (categories: {categories}): not ad or "
+        "analytics SDKs, but check what they collect"
+    )
 
 
 def summary_line(data: dict[str, Any]) -> str:
     """One line for the scan's executive summary."""
     s = data["summary"]
+    other = other_found(data)
     if not s["sdks"]:
-        return none_found(data)
+        return "; ".join(x for x in (none_found(data), other) if x)
     parts = [
         f"{s['sdks']} ad, analytics, attribution or tracking SDK(s)",
-        f"settings: {s['checked']} checked in the build ({s['at_documented_value']} at the "
-        f"more protective value per the vendor's docs, {s[DIFFERS]} differ), "
-        f"{s[NOT_FOUND]} not found in the build, {s['not_visible']} set in code or elsewhere "
-        "(not visible)",
+        f"child-directed settings (the vendor documents them for children or COPPA): "
+        f"{s['child_directed_settings']} in the registry for these SDKs, "
+        f"{s['child_directed_checked']} of them checked in the build",
+        f"all settings, including general data-collection switches: {s['checked']} checked "
+        f"in the build ({s['at_documented_value']} at the more protective value per the "
+        f"vendor's docs, {s[DIFFERS]} differ), {s[NOT_FOUND]} not found in the build, "
+        f"{s['not_visible']} set in code or elsewhere (not visible)",
     ]
+    if other:
+        parts.append(other)
     if s[FOUND_IN_SOURCE]:
         parts.append(f"{s[FOUND_IN_SOURCE]} found in the source")
     if s["sdks_without_documented_settings"]:
@@ -252,21 +307,35 @@ def summary_line(data: dict[str, Any]) -> str:
 
 
 def context_markdown(data: dict[str, Any]) -> list[str]:
-    """The rule text, only when the report lists an SDK."""
+    """The rule text and the other registry SDKs found, only when the report lists an SDK."""
     out = ["## Children's data: rule context", ""]
-    if not data["sdks"]:
+    if not data["sdks"] and not data["other_sdks"]:
         return [*out, str(data["rules_not_shown"]), ""]
     out += [f"{data['scope_note']}", ""]
-    out += [f"- {r['text']} ({r['citation']}, {link(r['source_url'])})" for r in data["rules"]]
+    if data["other_sdks"]:
+        names = ", ".join(
+            f"{md(s['name'])} ({md(s['category'])}; "
+            f"{md(detection_label(Confidence(s['confidence']), s['set_up_only']))})"
+            for s in data["other_sdks"]
+        )
+        out += [f"Other SDKs from the registry found in the app: {names}.", ""]
+        out += [f"{data['other_sdks_note']}", ""]
+    out += [
+        f"- {r['text']} ({r['citation']}, {link(r['source_url'])}, read {r['retrieved']})"
+        for r in data["rules"]
+    ]
     return [*out, ""]
 
 
 def build_markdown(data: dict[str, Any]) -> list[str]:
     """The whole report on its own: used when it is rendered without the scan summary."""
-    out = ["## Kids report: third parties and child-directed settings", ""]
+    out = ["## Kids report: SDKs from other companies and their settings for children's data", ""]
     out += [f"- {summary_line(data)}.", ""]
     for sdk in data["sdks"]:
-        out += [f"### {md(sdk['name'])} ({md(sdk['detection'])})", ""]
+        label = detection_label(Confidence(sdk["confidence"]), sdk["set_up_only"])
+        out += [f"### {md(sdk['name'])} ({md(label)})", ""]
+        if sdk["set_up_only"]:
+            out += [f"{md(set_up_text(sdk['name']))}.", ""]
         if sdk["settings"]:
             out += [*settings_table(sdk["settings"]), ""]
         else:

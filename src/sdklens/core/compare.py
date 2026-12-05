@@ -7,7 +7,9 @@ them with a scan of the finished app.
   evidence of the source's *shipping* declarations (a second, independent origin; see
   sdklens.core.confidence), settings made in code show what the source sets, and `comparison`
   lists what is in one but not the other. Test, debug, build-only and BOM declarations add
-  neither evidence nor a version.
+  neither evidence nor a version. An SDK the app is only set up for (an Info.plist clue, no
+  code seen) is not "found in the app": it stays set up only and is listed as only in the
+  source.
 - `source_only(source, registry)`: a scan result from the source alone, when no app is given.
 
 Matching uses the registry's `lockfile_names` through the one package index every part of
@@ -23,11 +25,18 @@ from collections import defaultdict
 from collections.abc import Iterable, Sequence
 
 from sdklens.core.age import age_checks
+from sdklens.core.android import maven_version_files
 from sdklens.core.app import AppIdentity, InputKind
 from sdklens.core.confidence import make_finding
 from sdklens.core.evidence import Signal, SignalKind
 from sdklens.core.ios import own_bundles
-from sdklens.core.packages import MAVEN, PackageIndex, package_index
+from sdklens.core.packages import (
+    MAVEN,
+    PackageIndex,
+    package_index,
+    package_names,
+    parse_package_name,
+)
 from sdklens.core.result import (
     PLATFORM_UNKNOWN,
     ScanResult,
@@ -62,6 +71,10 @@ SOURCE_REACH_NOTE = (
     "app (with --source) to see them."
 )
 MAX_EVIDENCE = 8  # evidence items per SDK from the source; JSON `source.dependencies` has all
+SET_UP_ONLY_HINT = (
+    "the app's Info.plist is set up for it, but its code was not seen in the app (encrypted "
+    "code cannot be read; or the setup was left in after the SDK was removed)"
+)
 
 EXPLANATIONS: dict[str, str] = {
     Presence.BOTH.value: (
@@ -218,9 +231,13 @@ def _platforms(deps: Iterable[Dependency], sdk: Sdk) -> tuple[str, ...]:
     return tuple(sorted(seen))
 
 
-def _pick_version(deps: Sequence[Dependency]) -> tuple[str | None, str | None]:
-    """A lock file's or tree's version first (what the build resolved), shipping ones first."""
-    ordered = sorted(deps, key=lambda d: (not d.locked, not d.ships))
+def _pick_version(deps: Sequence[Dependency], sdk: Sdk) -> tuple[str | None, str | None]:
+    """A lock file's or tree's version first (what the build resolved), shipping ones first.
+    An SDK can span several packages with their own version numbers: among equals, the
+    package the registry lists first (the SDK's core package) gives the version."""
+    listed = [name.key for name in package_names(sdk)]
+    rank = {key: i for i, key in reversed(list(enumerate(listed)))}
+    ordered = sorted(deps, key=lambda d: (not d.locked, not d.ships, rank.get(d.key, len(rank))))
     for dep in ordered:
         if dep.version:
             return dep.version, dep.location
@@ -228,7 +245,7 @@ def _pick_version(deps: Sequence[Dependency]) -> tuple[str | None, str | None]:
 
 
 def _source_sdk(sdk: Sdk, deps: Sequence[Dependency]) -> SourceSdk:
-    version, where = _pick_version(deps)
+    version, where = _pick_version(deps, sdk)
     ordered = sorted(deps, key=lambda d: (not d.ships, not d.locked, d.location))
     evidence = tuple(dict.fromkeys(_signal(d) for d in ordered))[:MAX_EVIDENCE]
     return SourceSdk(
@@ -303,6 +320,31 @@ def _with_source(finding: SdkFinding, item: SourceSdk) -> SdkFinding:
     )
 
 
+def _same_artifact_version(finding: SdkFinding, item: SourceSdk) -> str | None:
+    """The source's version to set beside the app's, so that like is compared with like. When
+    the app's version was read from a version file named after one Maven artifact, it is the
+    source's version of that artifact, or None when the source does not state one: another
+    artifact of the same SDK has its own version number."""
+    file = next(
+        (
+            s
+            for s in finding.evidence
+            if s.kind is SignalKind.VERSION_FILE
+            and s.detail == finding.version
+            and s.location == finding.version_source
+        ),
+        None,
+    )
+    if file is None or file.value in finding.sdk.signals.android_version_files:
+        return item.version
+    same = []
+    for dep in item.dependencies:
+        name = parse_package_name(dep.key)
+        if name is not None and file.value in maven_version_files((name,)):
+            same.append(dep)
+    return _pick_version(same, item.sdk)[0]
+
+
 def _other_platform_hint(item: SourceSdk, platform: str) -> str:
     others = sorted({d.platform for d in item.dependencies if d.platform} - {platform})
     files = sorted({d.location.split(":", 1)[0] for d in item.dependencies})
@@ -325,6 +367,7 @@ def combine(scan: ScanResult, source: SourceResult) -> ScanResult:
             declared[item.sdk_id] = relevant
     findings: list[SdkFinding] = []
     compared: list[ComparedSdk] = []
+    only_source: list[ComparedSdk] = []
     for finding in scan.findings:
         declared_item = declared.get(finding.sdk_id)
         if declared_item is None:
@@ -345,6 +388,23 @@ def combine(scan: ScanResult, source: SourceResult) -> ScanResult:
                 )
             )
             continue
+        if finding.set_up_only:
+            # The app's own Info.plist names the SDK, but no code of it was seen: that is not
+            # "found in the finished app". The finding stays as it is (set up only).
+            findings.append(finding)
+            only_source.append(
+                ComparedSdk(
+                    finding.sdk_id,
+                    finding.sdk.name,
+                    finding.sdk.category,
+                    Presence.ONLY_IN_SOURCE,
+                    None,
+                    declared_item.version,
+                    declared_item.ships,
+                    (*declared_item.hints, SET_UP_ONLY_HINT),
+                )
+            )
+            continue
         findings.append(_with_source(finding, declared_item))
         compared.append(
             ComparedSdk(
@@ -353,13 +413,12 @@ def combine(scan: ScanResult, source: SourceResult) -> ScanResult:
                 finding.sdk.category,
                 Presence.BOTH,
                 finding.version,
-                declared_item.version,
+                _same_artifact_version(finding, declared_item),
                 declared_item.ships,
                 () if declared_item.ships else declared_item.hints,
             )
         )
     found = {f.sdk_id for f in scan.findings}
-    only_source: list[ComparedSdk] = []
     for sdk_id, item in sorted(declared.items()):
         if sdk_id not in found:
             only_source.append(

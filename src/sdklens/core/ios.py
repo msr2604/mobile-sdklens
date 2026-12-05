@@ -12,12 +12,14 @@ from typing import TYPE_CHECKING
 from sdklens.core.app import AppSignals, ObjcClass
 from sdklens.core.evidence import Signal, SignalKind
 from sdklens.registry.schema import Registry, Sdk
-from sdklens.registry.validator import GENERIC_FRAMEWORK_WORDS
+from sdklens.registry.validator import GENERIC_FRAMEWORK_WORDS, MIN_OBJC_PREFIX
 
 if TYPE_CHECKING:
     from sdklens.core.index import SignalIndex
 
 _BUNDLE_ID = re.compile(r"(?:^|, )bundle id ([^\s,]+)")
+_NOT_RFC1034 = re.compile(r"[^A-Za-z0-9.-]")
+_PLAIN_WORDS = re.compile(r"(?:[A-Z][a-z]+)+")
 
 
 def bundle_owner(index: SignalIndex, name: str) -> str | None:
@@ -105,6 +107,29 @@ def objc_evidence(index: SignalIndex, classes: Sequence[ObjcClass]) -> dict[str,
     return evidence
 
 
+def loose_prefix(prefix: str) -> bool:
+    """Whether an ObjC class prefix can easily start an app's own class names: shorter than
+    the registry's usual minimum (GAD also starts GADGETController), or plain capitalised
+    words with no acronym or digit (Sentry, LevelPlay: SentryModeView and LevelPlayScene read
+    as ordinary names)."""
+    return len(prefix) < MIN_OBJC_PREFIX or _PLAIN_WORDS.fullmatch(prefix) is not None
+
+
+MIN_LOOSE_CLASSES = 5  # distinct classes defined under a loose prefix that settle it
+_DEFINED = re.compile(r"(\d+) classes defined")
+
+
+def loose_class_match(signal: Signal) -> bool:
+    """An OBJC_CLASS signal that rests on a loose prefix (see loose_prefix) and on fewer than
+    MIN_LOOSE_CLASSES classes defined in the app. One or two class names can be the app's own
+    (SentryModeView); a statically linked SDK defines many under its prefix. A finding with no
+    other strong evidence than such matches is `possible` (LOW)."""
+    if signal.kind is not SignalKind.OBJC_CLASS or not loose_prefix(signal.value):
+        return False
+    defined = _DEFINED.search(signal.detail or "")
+    return defined is None or int(defined.group(1)) < MIN_LOOSE_CLASSES
+
+
 def bundle_id_of(signal: Signal) -> str | None:
     """The bundle identifier a FRAMEWORK_BUNDLE signal states in its detail, if any."""
     found = _BUNDLE_ID.search(signal.detail or "")
@@ -117,14 +142,43 @@ def vendor_ids(sdk: Sdk) -> tuple[str, ...]:
 
 
 def generic_names(sdk: Sdk) -> frozenset[str]:
-    """The SDK's framework names that are common words (Segment, Heap, Clarity), when the
-    registry gives no bundle-identifier prefix to confirm them. Such a name alone can be the
-    app maker's own module, so a finding resting only on it is `possible` (LOW)."""
-    if vendor_ids(sdk):
-        return frozenset()
+    """The SDK's framework names that are common words (Segment, Heap, Sentry). Such a name
+    alone can be the app maker's own module, so a finding resting only on it is `possible`
+    (LOW), unless a framework of that name states the vendor's bundle identifier
+    (vendor_confirmed)."""
     return frozenset(
         n for n in sdk.signals.ios_frameworks if n.casefold() in GENERIC_FRAMEWORK_WORDS
     )
+
+
+def generic_named(signal: Signal, sdk: Sdk) -> bool:
+    """Whether a framework, link, Swift module or resource bundle points to the SDK only
+    through one of its common-word framework names (generic_names): the name itself, or a
+    resource bundle named after it (`Segment_Segment.bundle`, `HeapResources.bundle`) that
+    the registry does not list by name."""
+    generic = generic_names(sdk)
+    value = signal.value
+    if not generic or not value.endswith(".bundle"):
+        return value in generic
+    if value in sdk.signals.ios_bundles:
+        return False
+    stem = value.removesuffix(".bundle")
+    return any(stem in (n, n + "Resources") or stem.startswith(n + "_") for n in generic)
+
+
+def vendor_confirmed(signal: Signal, sdk: Sdk) -> bool:
+    """Whether a signal is a framework bundle that states one of the bundle identifiers the
+    registry gives for the SDK. A Swift module in the app's own executable, a link, a
+    framework without a readable identifier or with the one CocoaPods assigns do not."""
+    stated = bundle_id_of(signal) if signal.kind is SignalKind.FRAMEWORK_BUNDLE else None
+    return stated is not None and any(stated.startswith(p) for p in vendor_ids(sdk))
+
+
+def cocoapods_id(framework: str) -> str:
+    """The bundle identifier CocoaPods gives a pod it builds as a framework:
+    `org.cocoapods.${PRODUCT_NAME:rfc1034identifier}` (CocoaPods, target/build_settings.rb),
+    where the product name is the framework's name."""
+    return "org.cocoapods." + _NOT_RFC1034.sub("-", framework)
 
 
 def foreign_frameworks(owner: dict[Signal, str], registry: Registry) -> set[str]:
@@ -132,16 +186,20 @@ def foreign_frameworks(owner: dict[Signal, str], registry: Registry) -> set[str]
 
     A generic framework name (Segment, Branch, Heap) can be the app maker's own module or an
     unrelated open-source one. When the registry gives an SDK's bundle-identifier prefixes,
-    an embedded framework of that name must have one of them; otherwise the framework, the
-    link to it and its Swift module are not the SDK's evidence. A framework without a
-    readable bundle identifier is kept (nothing contradicts it)."""
+    an embedded framework of that name must have one of them, or the identifier CocoaPods
+    gives a pod of that name (cocoapods_id: the vendor's own identifier is replaced when the
+    app builds the pod from source); otherwise the framework, the link to it and its Swift
+    module are not the SDK's evidence. A framework without a readable bundle identifier is
+    kept (nothing contradicts it)."""
     names: set[str] = set()
     for signal, sdk_id in owner.items():
         if signal.kind is not SignalKind.FRAMEWORK_BUNDLE:
             continue
         stated = bundle_id_of(signal)
         prefixes = vendor_ids(registry.sdk(sdk_id))
-        if stated and prefixes and not any(stated.startswith(p) for p in prefixes):
+        if not stated or not prefixes or stated == cocoapods_id(signal.value):
+            continue
+        if not any(stated.startswith(p) for p in prefixes):
             names.add(signal.value)
     return names
 

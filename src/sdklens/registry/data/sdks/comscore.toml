@@ -1,0 +1,60 @@
+id = "comscore"
+name = "Comscore Analytics SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.comscore:android-analytics 6.17.0 (Maven Central); pod ComScore 6.19.0
+[signals]
+android_packages = ["com.comscore"]
+android_native_libs = ["libcomScore.so"]
+ios_frameworks = ["ComScore"]
+lockfile_names = ["maven:com.comscore:android-analytics", "pod:ComScore"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Comscore, Inc."
+statement = "The licence agreement shipped with Comscore's Android SDK states that the software is comScore, Inc.'s."
+entity_id = "comscore-inc"
+note = "PDF in the vendor's official GitHub repo comScore/ComScore-Android; text read with pdftotext."
+source_url = "https://raw.githubusercontent.com/comScore/ComScore-Android/master/LicenseAgreement.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "comScore, Inc.'s Form 10-K for the fiscal year ended December 31, 2025 gives Delaware as its state of incorporation."
+scope = "Comscore, Inc. (Delaware)"
+entity_id = "comscore-inc"
+source_url = "https://www.sec.gov/Archives/edgar/data/1158172/000115817226000009/scor-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "comScore, Inc.'s Form 10-K for the fiscal year ended December 31, 2025 gives its principal executive offices at 11950 Democracy Drive, Suite 600, Reston, Virginia."
+scope = "Comscore, Inc."
+entity_id = "comscore-inc"
+source_url = "https://www.sec.gov/Archives/edgar/data/1158172/000115817226000009/scor-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "data_controller"
+value = "Comscore B.V."
+statement = "Comscore's privacy page names Comscore B.V., Amsterdam, as data controller for people in the EU, EEA and UK."
+scope = "EU, EEA and UK"
+entity_id = "comscore-b-v"
+source_url = "https://www.comscore.com/About/Privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

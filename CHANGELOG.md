@@ -12,6 +12,97 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
+Registry 2026.12.5 (234 SDKs, 1,631 facts).
+
+### Added
+
+- **Info.plist clues for iOS (JSON schema version 4, registry 2026.12.4).** App Store
+  (FairPlay-encrypted) builds hide the code but not the Info.plist, so sdklens now reads its
+  setup keys, URL schemes, `LSApplicationQueriesSchemes` and `SKAdNetworkItems`, without
+  decrypting anything. They show the app is *set up for* an SDK, not that its code is there:
+  an SDK known only from them is low confidence (*possible, set up only*), every report says
+  "the app is set up for ...", and they never raise the confidence of an SDK found by its code.
+  SKAdNetwork IDs are never findings: they are listed apart as "ad networks the app is set up
+  for", because apps list them for their mediation partners too. New JSON: evidence kinds
+  `plist_key`, `url_scheme`, `query_scheme`, `skadnetwork_id`; `set_up_only` on findings and
+  report SDKs; top-level `ad_networks`; new summary and stats counts. A kids-report SARIF result
+  for a set-up-only SDK is a note. Batch `findings.csv` gained `set_up_only`.
+- Registry: new optional signal fields `skadnetwork_ids` (17 ad networks: each network's own ID
+  from its own docs or published list), `ios_plist_keys` (7 SDKs), `ios_url_schemes` (8 SDKs)
+  and `ios_query_schemes` (9 SDKs), from vendor setup guides read 2026-12-02. URL scheme
+  patterns are literal text with at most one trailing placeholder (`fb{digits}`); the
+  validator rejects anything else (so no regular expression can backtrack badly), checks
+  formats, and treats an SKAdNetwork ID or overlapping scheme pattern claimed by two SDKs as an
+  error unless `registry.toml` allows it with a reason.
+
+- **Registry 2026.12.2: 234 SDKs (was 77).** 157 new SDK files: ad networks (for example
+  Criteo, Moloco, BIGO Ads, Ogury, KIDOZ, SuperAwesome), attribution and engagement, analytics
+  and session replay, crash and performance monitoring, support chat, consent (CMP), maps and
+  location, login, payments, feature flags, identity checks, push, and more China- and
+  Russia-linked SDKs (Tencent, Baidu, Huawei kits, Agora, NetEase, Honor, Meizu, Sber ID,
+  YooKassa, RuStore, 2GIS). Signals were checked against published Maven artifacts,
+  CocoaPods specs or vendor docs; every ownership fact has a source and the day it was read.
+  Countries added: Estonia, Japan, South Korea, Spain, Sweden.
+- **First Iranian SDKs and more high-risk SDKs:** Iranian ad, push, analytics and billing
+  SDKs (Tapsell, Adivery, Pushe, Metrix, Chabok, Najva, AdTrace, Cafe Bazaar, Myket), Chinese
+  device-risk, speech and face SDKs (GeeTest, Shumei, NetEase Yidun, Dingxiang, iFlytek, Megvii),
+  more Russian SDKs (OK, Tinkoff ID, AppMetrica Push, Varioqub), and retired SDKs still found in
+  older apps (MoPub, Twitter Kit, HockeyApp, Parse, Localytics).
+- An iOS framework named only `SupportSDK` or `ConsentViewController` is treated as a common
+  name: without the vendor's bundle id, a match is reported as possible.
+- **US government lists in the origin report.** A separate section shows when a company in an
+  SDK's records (owner, parent, ultimate parent, data controller or publisher) appears on the
+  Commerce Entity List, the FCC Covered List, the OFAC SDN List or OFAC's non-SDN lists. Links
+  are hand-written, each with sources and a written reason, in the new registry file
+  `us_lists.toml`; names are never matched automatically. Each line gives the role's scope
+  when it has one (for example "for Chinese-mainland accounts") and the source the role rests
+  on. First links: Huawei Technologies, Huawei Software Technologies and iFLYTEK (Entity
+  List), Huawei Investment & Holding and Huawei Technologies
+  (OFAC non-SDN CMIC list), Sberbank and T-Bank (OFAC SDN List). Choose lists with
+  `--us-lists` or `us_lists` in `sdklens.toml` (default: all). The validator checks the new
+  file. JSON schema version 3 (new fields only) and a new SARIF rule,
+  `sdklens/origin/us-government-list`.
+
+### Changed
+
+- **Origin report: new status `review` (JSON schema version 5).** A disputed fact, or a
+  listed country recorded for a company whose ownership is not confirmed, no longer gives a
+  plain yes or no: the SDK is marked *review* with the reason (`sources_disagree`,
+  `owner_not_confirmed`, `outside_owner_chain`, `unnamed_region`). Hong Kong and Macau under
+  the PADFA list alone are *review*, because that list does not name them separately. `listed`
+  now needs a confirmed owner and an undisputed fact. News and low-confidence facts still never
+  set a status. The column is now called "Owner-chain country status". New SARIF rule
+  `sdklens/origin/country-list-review`.
+- A GLEIF reporting exception (for example NON_CONSOLIDATING) is no longer treated as a parent
+  company.
+- **Registry validator:** `high` confidence only for official filings, LEI records and
+  government sources; news and other sources only `low`; LEI facts must cite the GLEIF API and
+  pass the ISO 17442 check digits; a company named in several SDK files must have the same
+  country facts in each.
+- **Detection:** fewer findings from weak or borrowed evidence. On iOS, an app and its
+  extensions are one source; a short Objective-C prefix needs five or more classes; a
+  common-word framework name needs the vendor's bundle id; `<queries>` match exactly; a
+  settings key alone is not a finding. Code-settings search skips strings, comments and
+  imports. Android settings are read as Android reads them (application-level meta-data, the
+  last one wins).
+- **Coverage notes:** the scan says when it may have missed code (unreadable class names,
+  non-standard DEX or JAR files, packers, missing splits, size caps), in the text report and
+  as the SARIF result `sdklens/scan/coverage`.
+- **Kids report:** lists every registry SDK found (not only ad and tracking SDKs) and says
+  which child-directed settings were checked.
+- **GitHub Action:** the coverage note is shown as a notice and never counts towards
+  `fail-on`; new input `fail-on-incomplete` (default off). The Action no longer reads a
+  `sdklens.toml` from the workspace on its own: pass `config: sdklens.toml`.
+- Registry: owner and country facts corrected and added for many SDKs; facts from lapsed LEI
+  records are `medium`; four signals that caused wrong findings removed or narrowed
+  (Firebase Remote Config, Firebase Performance, Google Maps for React Native, CleverTap's
+  ad ID setting).
+
+### Fixed
+
+- Hermes bytecode reading is capped at 64 MiB; package-prefix and DEX name handling is
+  capped, so a crafted app cannot make a scan very slow.
+
 ## [0.1.0] - Unreleased
 
 First public release.

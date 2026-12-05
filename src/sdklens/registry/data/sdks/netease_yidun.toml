@@ -1,0 +1,66 @@
+id = "netease_yidun"
+name = "NetEase Yidun SDKs (网易易盾: captcha, liveness, one-click login)"
+category = "other"
+platforms = ["android", "ios"]
+
+[signals]
+# Signals checked 2026-12-02 against: io.github.yidun:captcha 3.6.4 (com.netease.nis.captcha),
+# io.github.yidun:base-core 1.1.4.1 (com.netease.nis.basesdk), io.github.yidun:livedetect 3.3.3.1
+# (com.netease.nis.alivedetected, com.netease.cloud.nos.yidun; libalive_detected.so) and
+# io.github.yidun:quicklogin 3.5.4 (com.netease.nis.quicklogin) on Maven Central (POM url
+# dun.163.com, scm github.com/yidun); podspecs NTESVerifyCode 3.8.7, NTESLiveDetect 3.3.2
+# (NTESLiveDetect, NTESFaceARDetect, NTESBaseComponent, NEYDnn) and NTESQuickPass 3.7.9
+# (github.com/yidun). The carrier login SDKs bundled in quicklogin / NTESQuickPass
+# (com.cmic.gen.sdk, cn.com.chinatelecom.account, com.unicom.online.account; EAccountApiSDK,
+# OAuth, TYRZUISDK) are not Yidun's and are not listed. VerifyCode.xcframework (NTESVerifyCode)
+# is not listed as a framework name because it is generic; the pod name covers it.
+# com.netease.nimlib belongs to netease_im and is not affected by the com.netease.nis prefix.
+android_packages = ["com.netease.nis", "com.netease.cloud.nos.yidun"]
+android_native_libs = ["libalive_detected.so"]
+ios_frameworks = ["NTESLiveDetect", "NTESFaceARDetect", "NTESBaseComponent", "NTESQuickPass", "NEYDnn"]
+lockfile_names = [
+    "maven:io.github.yidun:captcha",
+    "maven:io.github.yidun:livedetect",
+    "maven:io.github.yidun:quicklogin",
+    "maven:io.github.yidun:base-core",
+    "pod:NTESVerifyCode",
+    "pod:NTESLiveDetect",
+    "pod:NTESQuickPass",
+    "pod:NTESBaseComponent",
+]
+
+[[facts]]
+field = "owner"
+value = "杭州网易智企科技有限公司 (Hangzhou NetEase Zhiqi Technology Co., Ltd.)"
+statement = "The 网易智企易盾隐私政策 (updated and effective 2025-07-23) says the 易盾 products and services are provided by 杭州网易智企科技有限公司 and its affiliates ('网易智企易盾')."
+entity_id = "hangzhou-netease-zhiqi-technology-co-ltd"
+note = "Same company as the owner fact in qiyu. The English name is a translation."
+source_url = "https://dun.163.com/clause/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-07-23
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The 网易智企易盾隐私政策 gives the postal contact address 杭州市滨江区网商路399号网易二期 (Hangzhou, China)."
+scope = "杭州网易智企科技有限公司"
+entity_id = "hangzhou-netease-zhiqi-technology-co-ltd"
+note = "A contact address, not a registered address."
+source_url = "https://dun.163.com/clause/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2025-07-23
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for '网易智企', '网易易盾' and 'Zhiqi' on 2026-12-02 returned no LEI record."
+scope = "杭州网易智企科技有限公司"
+entity_id = "hangzhou-netease-zhiqi-technology-co-ltd"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=%E7%BD%91%E6%98%93%E6%99%BA%E4%BC%81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+confidence = "medium"

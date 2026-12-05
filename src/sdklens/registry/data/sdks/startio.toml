@@ -1,0 +1,40 @@
+id = "startio"
+name = "Start.io SDK (formerly StartApp)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.startapp:inapp-sdk 5.5.2 (Maven Central); pod StartAppSDK 4.15.0 (StartApp.xcframework)
+[signals]
+android_packages = ["com.startapp.sdk"]
+android_manifest = ["com.startapp.sdk.adsbase.StartAppInitProvider"]
+ios_frameworks = ["StartApp"]
+lockfile_names = ["maven:com.startapp:inapp-sdk", "pod:StartAppSDK"]
+
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'Start.io' in the vendor's own list https://www.start.io/skadnetworkids.json.
+skadnetwork_ids = ["5l3tpt7t6e.skadnetwork"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Start.io Inc."
+statement = "Start.io's Services and SDK License Agreement is with Start.io Inc., 584 Broadway St., New York, NY 10012."
+entity_id = "start-io-inc"
+source_url = "https://www.start.io/startio-services-site/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2021-01-05
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Start.io Inc."
+statement = "Start.io's End User Privacy Policy is issued by Start.io Inc. and its affiliates, formerly StartApp Inc., and describes data collected through the Start.io SDK."
+entity_id = "start-io-inc"
+source_url = "https://www.start.io/policy/privacy-policy-site/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

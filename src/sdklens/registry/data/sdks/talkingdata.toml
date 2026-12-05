@@ -35,13 +35,14 @@ retrieved = 2026-12-01
 confidence = "medium"
 
 [[facts]]
-field = "country_incorporation"
+field = "country_hq"
 value = "CN"
-statement = "The TalkingData SDK privacy policy names 北京腾云天下科技有限公司 (a Beijing company) as provider and shows Beijing ICP filing 京ICP备12005794号."
+statement = "TalkingData's contact page lists 北京腾云天下科技有限公司 as the headquarters ('总部', 'Headquarter') at 北京市朝阳区光华路1号嘉里中心北楼2208, Beijing."
 scope = "北京腾云天下科技有限公司"
-source_url = "https://www.talkingdata.com/sdkprivacy.jsp?languagetype=zh_cn"
+note = "The company's own statement of its head office. No source for the place of incorporation was read."
+source_url = "https://www.talkingdata.com/contact.jsp?languagetype=zh_cn"
 source_type = "vendor_site"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 confidence = "medium"
 
 [[facts]]

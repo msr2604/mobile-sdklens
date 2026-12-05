@@ -1,0 +1,85 @@
+id = "instana"
+name = "IBM Instana mobile agent"
+category = "crash"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.instana:android-agent-runtime 6.5.0 (Maven Central); pod InstanaAgent 1.10.3
+[signals]
+android_packages = ["com.instana.android"]
+android_manifest = ["com.instana.android.performance.launchtime.StartupInitializer"]
+lockfile_names = ["maven:com.instana:android-agent-runtime", "pod:InstanaAgent"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "International Business Machines Corporation"
+statement = "The MIT licence of Instana's Android agent carries copyright notices for IBM Corp. and Instana Inc."
+entity_id = "VGRQXHF3J8VDLUA7XE92"
+note = "Licence names 'IBM Corp.'; legal name used for consistency."
+source_url = "https://raw.githubusercontent.com/instana/android-agent/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "Instana Inc."
+statement = "The MIT licence of Instana's Android agent carries copyright notices for IBM Corp. and Instana Inc."
+entity_id = "instana-inc"
+source_url = "https://raw.githubusercontent.com/instana/android-agent/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "International Business Machines Corporation"
+statement = "IBM's 2021 annual report (Exhibit 13 to the 10-K) lists Instana among the acquisitions IBM completed in the fourth quarter of 2020 and refers to its recent acquisitions including Instana."
+scope = "Instana Inc."
+entity_id = "VGRQXHF3J8VDLUA7XE92"
+control_type = "equity"
+note = "Filing names the acquired business as 'Instana' (not the legal entity) in a table of 2020 acquisitions, Fourth Quarter; no exact close date."
+source_url = "https://www.sec.gov/Archives/edgar/data/51143/000155837022001584/ibm-20211231xex13.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2021-12-31
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "VGRQXHF3J8VDLUA7XE92"
+statement = "GLEIF lists LEI VGRQXHF3J8VDLUA7XE92 for INTERNATIONAL BUSINESS MACHINES CORPORATION, jurisdiction US-NY, headquarters NORTH CASTLE, US, registration status ISSUED."
+scope = "International Business Machines Corporation"
+entity_id = "VGRQXHF3J8VDLUA7XE92"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/VGRQXHF3J8VDLUA7XE92"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-09-16
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "International Business Machines Corporation is registered in jurisdiction US-NY per its GLEIF record."
+scope = "International Business Machines Corporation"
+entity_id = "VGRQXHF3J8VDLUA7XE92"
+source_url = "https://api.gleif.org/api/v1/lei-records/VGRQXHF3J8VDLUA7XE92"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-09-16
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists International Business Machines Corporation's headquarters address in NORTH CASTLE, US."
+scope = "International Business Machines Corporation"
+entity_id = "VGRQXHF3J8VDLUA7XE92"
+source_url = "https://api.gleif.org/api/v1/lei-records/VGRQXHF3J8VDLUA7XE92"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-09-16
+confidence = "high"

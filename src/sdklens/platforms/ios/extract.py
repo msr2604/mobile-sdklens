@@ -9,7 +9,10 @@ resource bundles. This module adds what readytoship does not read:
 - Mach-O load commands (macho.py): linked libraries, encryption info, build version, and the
   entitlements in the code signature;
 - Objective-C class names from the class-name section, and Swift module names from the
-  mangled Swift class names there.
+  mangled Swift class names there;
+- configuration clues in the app's own Info.plist: its top-level keys, URL schemes
+  (CFBundleURLTypes), LSApplicationQueriesSchemes and SKAdNetworkItems. They say what the app
+  is set up for, not what code it holds (sdklens.core.confidence, CONFIG_KINDS).
 
 App Store downloads are encrypted (FairPlay). sdklens never decrypts: for an encrypted binary
 it skips the class-name section (ciphertext) and says so, and still reads what encryption
@@ -51,6 +54,7 @@ from sdklens.core import (
 from sdklens.core.app import AccessedApi, CollectedDataType, ObjcClass, PrivacyManifest
 from sdklens.platforms.ios.files import ZIP_ERRORS, AppFiles, open_app
 from sdklens.platforms.ios.macho import (
+    MAX_CLASS_NAMES,
     MachO,
     MachOError,
     class_names,
@@ -63,12 +67,26 @@ PLATFORM = "ios"
 MAX_PLIST = 1 << 20  # a framework's Info.plist is a few KiB
 MAX_CLASS_NAMES_TOTAL = 1_000_000  # Objective-C names kept from the whole app
 MAX_VALUE = 200  # longest Info.plist or entitlement value kept as evidence detail
+MAX_CLUES = 1000  # Info.plist clues of each kind kept (real apps list a few hundred at most)
 
 ENCRYPTED = (
     "{path}: encrypted by the App Store; code-level signals unavailable (Objective-C class "
     "names and Swift modules in this binary). Its load commands, imported symbols, the "
     "Info.plists, privacy manifests and bundle names were still read. Scan your own "
     "unencrypted build for full results."
+)
+NO_CLASS_NAMES = (
+    "{path}: defines classes, but has no readable class-name section "
+    "(__TEXT,__objc_classname); Objective-C class names and Swift modules in this binary "
+    "were not seen, so SDKs linked into it can be missing."
+)
+CLASS_NAME_LIMIT = (
+    "{path}: more than {limit:,} class names; the rest were not read, so SDKs seen only "
+    "there can be missing."
+)
+TOTAL_CLASS_NAME_LIMIT = (
+    f"The app has more than {MAX_CLASS_NAMES_TOTAL:,} Objective-C class names; the rest were "
+    "not kept, so SDKs seen only there can be missing."
 )
 STATIC_NOTE = (
     "SDKs linked statically into an app binary have no bundle of their own. sdklens finds "
@@ -105,6 +123,7 @@ class _Scan:
     encrypted: int = 0
     frameworks: int = 0
     linked: set[str] = field(default_factory=set)
+    class_names_dropped: bool = False  # more than MAX_CLASS_NAMES_TOTAL were seen
 
 
 class IosExtractor:
@@ -379,8 +398,8 @@ def _binary(
     for symbol in symbols:
         if symbol.startswith(_OBJC_CLASS_SYMBOL):
             name = symbol[len(_OBJC_CLASS_SYMBOL) :]
-            if name and len(scan.objc) < MAX_CLASS_NAMES_TOTAL:
-                scan.objc[(name, path, True)] = None
+            if name:
+                _keep_class(scan, (name, path, True))
     try:
         with files.source(path) as src:
             macho = read_macho(src)
@@ -389,7 +408,14 @@ def _binary(
                 scan.encrypted += 1
                 scan.unreadable.append(ENCRYPTED.format(path=path))
             else:
-                _classes(class_names(src, macho.main), path, scan)
+                names = class_names(src, macho.main)
+                if macho.main.has_classes and not names:
+                    scan.unreadable.append(NO_CLASS_NAMES.format(path=path))
+                if len(names) >= MAX_CLASS_NAMES:
+                    scan.unreadable.append(
+                        CLASS_NAME_LIMIT.format(path=path, limit=MAX_CLASS_NAMES)
+                    )
+                _classes(names, path, scan)
             if main_executable:
                 _entitlements(entitlements_blob(src, macho.main), path, scan)
     except MachOError as e:
@@ -411,6 +437,14 @@ def _load_commands(macho: MachO, path: str, scan: _Scan) -> None:
         scan.signals.append(Signal(SignalKind.LINKED_LIBRARY, dylib.name, path, detail))
 
 
+def _keep_class(scan: _Scan, key: tuple[str, str, bool]) -> None:
+    """Keeps an Objective-C class name, up to MAX_CLASS_NAMES_TOTAL; past it, says so."""
+    if len(scan.objc) < MAX_CLASS_NAMES_TOTAL:
+        scan.objc[key] = None
+    elif key not in scan.objc:
+        scan.class_names_dropped = True
+
+
 def _classes(names: Sequence[str], path: str, scan: _Scan) -> None:
     modules: dict[str, int] = {}
     for name in names:
@@ -418,8 +452,8 @@ def _classes(names: Sequence[str], path: str, scan: _Scan) -> None:
             module = swift_module(name)
             if module and module != "__C":
                 modules[module] = modules.get(module, 0) + 1
-        elif len(scan.objc) < MAX_CLASS_NAMES_TOTAL:
-            scan.objc[(name, path, False)] = None
+        else:
+            _keep_class(scan, (name, path, False))
     for module, count in sorted(modules.items()):
         scan.signals.append(
             Signal(SignalKind.SWIFT_MODULE, module, path, f"{count} Swift classes or protocols")
@@ -522,6 +556,47 @@ def _settings(info: Mapping[str, Any]) -> tuple[MetaData, ...]:
     )
 
 
+def _clue_strings(value: object) -> list[str]:
+    """Short, non-empty strings of a property-list array, at most MAX_CLUES."""
+    items = [v.strip() for v in value if isinstance(v, str)] if is_array(value) else []
+    return [v for v in items if v and len(v) <= MAX_VALUE][:MAX_CLUES]
+
+
+def _dicts(value: object) -> list[Mapping[str, Any]]:
+    return [v for v in value if isinstance(v, Mapping)] if is_array(value) else []
+
+
+def plist_clues(info: Mapping[str, Any]) -> tuple[list[Signal], list[tuple[str, int]]]:
+    """Configuration clues in the app's Info.plist, and how many of each kind. Values are
+    not kept for setup keys (an app id or client token is the app maker's, not evidence)."""
+    where = "Info.plist"
+    keys = [k for k, _ in _string_items(info) if k and len(k) <= MAX_VALUE][:MAX_CLUES]
+    signals = [Signal(SignalKind.PLIST_KEY, k, where) for k in keys]
+    schemes: list[str] = []
+    for url_type in _dicts(info.get("CFBundleURLTypes")):
+        schemes += _clue_strings(url_type.get("CFBundleURLSchemes"))
+    schemes = list(dict.fromkeys(schemes))[:MAX_CLUES]
+    signals += [Signal(SignalKind.URL_SCHEME, v, f"{where} CFBundleURLTypes") for v in schemes]
+    queries = list(dict.fromkeys(_clue_strings(info.get("LSApplicationQueriesSchemes"))))
+    signals += [
+        Signal(SignalKind.QUERY_SCHEME, v, f"{where} LSApplicationQueriesSchemes") for v in queries
+    ]
+    ids: list[str] = []
+    for item in _dicts(info.get("SKAdNetworkItems"))[:MAX_CLUES]:
+        value = item.get("SKAdNetworkIdentifier")
+        if isinstance(value, str) and value.strip() and len(value) <= MAX_VALUE:
+            ids.append(value.strip())
+    ids = list(dict.fromkeys(ids))
+    signals += [Signal(SignalKind.SKADNETWORK_ID, v, f"{where} SKAdNetworkItems") for v in ids]
+    counts = [
+        ("info_plist_keys", len(keys)),
+        ("url_schemes", len(schemes)),
+        ("query_schemes", len(queries)),
+        ("skadnetwork_ids", len(ids)),
+    ]
+    return signals, counts
+
+
 # --- putting it together ------------------------------------------------------------------------
 
 
@@ -555,11 +630,15 @@ def _extract(app: IosApp, files: AppFiles, kind: InputKind, path: Path) -> AppSi
             # counted as a FRAMEWORK_BUNDLE, not independent evidence for the confidence level.
     _dylib_bundles(files, scan)
     _resource_bundles(app, scan)
+    clues, clue_counts = plist_clues(info)
+    scan.signals += clues
 
     if executable and executable not in files.names:
         scan.unreadable.append(f"{executable}: the main executable named in Info.plist is missing")
     if scan.binaries == 0:
         scan.unreadable.append("No Mach-O binary found, so no code-level signals could be read.")
+    if scan.class_names_dropped:
+        scan.unreadable.append(TOTAL_CLASS_NAME_LIMIT)
     scan.notes.append(STATIC_NOTE)
     if any(b.path == "Frameworks/Flutter.framework" for b in app.bundles):
         scan.notes.append(FLUTTER_NOTE)
@@ -587,6 +666,7 @@ def _extract(app: IosApp, files: AppFiles, kind: InputKind, path: Path) -> AppSi
         ("objc_classes_imported", sum(1 for c in objc if c.imported)),
         ("linked_libraries", len(scan.linked)),
         ("usage_descriptions", len(permissions)),
+        *clue_counts,
     )
     return AppSignals(
         identity=identity,

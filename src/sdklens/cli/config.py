@@ -24,12 +24,21 @@ EXTENSIONS = {"json": ".json", "markdown": ".md", "sarif": ".sarif"}
 MIN_CONFIDENCE = ("low", "medium", "high")
 # Short names users write for the registry's country lists (registry/countries.toml ids).
 LIST_ALIASES = {"doj": "doj_28cfr202_601", "padfa": "padfa"}
+# Short names for the US government lists that name companies (registry us_lists.toml ids).
+# Default: every such list the registry has.
+US_LIST_ALIASES = {
+    "entity_list": "bis_entity_list",
+    "fcc": "fcc_covered_list",
+    "sdn": "ofac_sdn",
+    "non_sdn": "ofac_non_sdn",
+}
 KEYS = (
     "reports",
     "formats",
     "min_confidence",
     "registry",
     "country_lists",
+    "us_lists",
     "source",
     "gradle_deps",
 )
@@ -47,6 +56,8 @@ class Options:
     registry: Path | None  # None: the default registry
     country_lists: tuple[str, ...]  # registry list ids, aliases resolved
     config: Path | None  # the config file used, if any
+    # US government list ids, aliases resolved; None: every list the registry has.
+    us_lists: tuple[str, ...] | None = None
     source: Path | None = None  # the project folder to read as source (--source)
     gradle_deps: Path | None = None  # a saved `gradlew dependencies` report (--gradle-deps)
     config_sha256: str | None = None  # of the config file's bytes, for the run manifest
@@ -120,7 +131,7 @@ def _values(path: Path, data: dict[str, Any]) -> dict[str, Any]:
             f"{path}: unknown key(s) {', '.join(unknown)}; known keys: {', '.join(KEYS)}"
         )
     out: dict[str, Any] = {}
-    for key in ("reports", "formats", "country_lists"):
+    for key in ("reports", "formats", "country_lists", "us_lists"):
         if key in data:
             out[key] = _string_list(path, key, data[key])
     if "min_confidence" in data:
@@ -187,6 +198,7 @@ def resolve(
     level, where = pick("min_confidence", "low")
     _check(where, "min_confidence", [level], MIN_CONFIDENCE)
     lists, _ = pick("country_lists", list(LIST_ALIASES))
+    us_lists, _ = pick("us_lists", None)
     registry, _ = pick("registry", None)
     source, _ = pick("source", None)
     gradle_deps, _ = pick("gradle_deps", None)
@@ -201,6 +213,9 @@ def resolve(
         min_confidence=Confidence(level),
         registry=registry,
         country_lists=tuple(dict.fromkeys(LIST_ALIASES.get(x, x) for x in lists)),
+        us_lists=None
+        if us_lists is None
+        else tuple(dict.fromkeys(US_LIST_ALIASES.get(x, x) for x in us_lists)),
         config=config_path,
         source=source,
         gradle_deps=gradle_deps,

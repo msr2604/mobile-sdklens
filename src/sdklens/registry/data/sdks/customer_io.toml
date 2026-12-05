@@ -1,0 +1,63 @@
+id = "customer_io"
+name = "Customer.io SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: io.customer.android:datapipelines and core 5.2.0 (Maven Central); pod CustomerIO 5.3.2
+[signals]
+android_packages = ["io.customer.sdk", "io.customer.datapipelines"]
+lockfile_names = [
+    "maven:io.customer.android:datapipelines",
+    "maven:io.customer.android:core",
+    "pod:CustomerIO",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Peaberry Software, Inc."
+statement = "Customer.io's Terms of Service are a binding agreement between Peaberry Software, Inc. d/b/a Customer.io and the customer."
+entity_id = "254900Q908ZS3BHS9L14"
+source_url = "https://customer.io/legal/terms-of-service"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "254900Q908ZS3BHS9L14"
+statement = "GLEIF lists LEI 254900Q908ZS3BHS9L14 for PEABERRY SOFTWARE INC., jurisdiction US-DE, headquarters BEAVERTON, US, registration status ISSUED."
+scope = "Peaberry Software, Inc."
+entity_id = "254900Q908ZS3BHS9L14"
+note = "GLEIF reports parent reporting exception NON_PUBLIC (direct parent): parent data not disclosed, not 'no parent'."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900Q908ZS3BHS9L14"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-04
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Peaberry Software, Inc. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "Peaberry Software, Inc."
+entity_id = "254900Q908ZS3BHS9L14"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900Q908ZS3BHS9L14"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-04
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists Peaberry Software, Inc.'s headquarters address in BEAVERTON, US."
+scope = "Peaberry Software, Inc."
+entity_id = "254900Q908ZS3BHS9L14"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900Q908ZS3BHS9L14"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-04
+confidence = "high"

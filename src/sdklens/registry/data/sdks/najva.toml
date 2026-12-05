@@ -1,0 +1,50 @@
+id = "najva"
+name = "Najva SDK (push notifications)"
+category = "push"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: com.najva:sdk 1.8.4 (Maven Central; AAR package com.najva.sdk,
+# manifest com.najva.sdk.NajvaInitProvider and com.najva.sdk.push.FirebasePushService; POM url
+# https://najva.com, scm github.com/najva-com).
+[signals]
+android_packages = ["com.najva.sdk"]
+android_manifest = ["com.najva.sdk.NajvaInitProvider", "com.najva.sdk.push.FirebasePushService"]
+lockfile_names = ["maven:com.najva:sdk"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "شرکت تجارت الکترونیک نجوا (Najva Electronic Commerce Co.)"
+statement = "The footer of najva.com reads '© ۱۴۰۵ - تمامی حقوق این وبسایت متعلق به شرکت تجارت الکترونیک نجوا است' (all rights to this website belong to Najva Electronic Commerce Company)."
+entity_id = "najva-ecommerce"
+note = "A footer only; the terms page (updated 18 Aban 1405) names no other contracting party. No registration number or address was shown. The English name is a translation."
+source_url = "https://www.najva.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "Najva's GitHub organisation profile (najva-com, website https://www.najva.com/) gives its location as 'Tehran, Iran'."
+scope = "شرکت تجارت الکترونیک نجوا (Najva Electronic Commerce Co.)"
+entity_id = "najva-ecommerce"
+note = "A self-declared profile location, not a registered address."
+source_url = "https://api.github.com/users/najva-com"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "low"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "najva.com describes Najva as 'بزرگترین سرویس نگهداشت مشتری ایرانی' (the largest Iranian customer-retention service) with the phone number ۰۲۱-۹۱۰۹۱۷۳۲ (021 is the Tehran dialling code); its terms (updated 18 Aban 1405) require sent content not to conflict with the constitution of the Islamic Republic of Iran and cite Iranian statutes such as Article 74 of the Electronic Commerce Law."
+scope = "شرکت تجارت الکترونیک نجوا (Najva Electronic Commerce Co.)"
+entity_id = "najva-ecommerce"
+note = "Worked out from the vendor's own description and phone number, so low: the site shows no street address or registration number."
+source_url = "https://www.najva.com/terms/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "low"

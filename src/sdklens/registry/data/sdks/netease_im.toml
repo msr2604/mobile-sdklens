@@ -1,0 +1,39 @@
+id = "netease_im"
+name = "NetEase Yunxin IM SDK (网易云信)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.netease.nimlib:basesdk 10.11.2 (Maven Central); pod NIMSDK_LITE 10.11.5
+[signals]
+android_packages = ["com.netease.nimlib"]
+android_manifest = ["com.netease.nimlib.service.NimServiceV2"]
+ios_frameworks = ["NIMSDK"]
+lockfile_names = ["maven:com.netease.nimlib:basesdk", "pod:NIMSDK_LITE"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "杭州网易质云科技有限公司 (Hangzhou NetEase Zhiyun Technology Co., Ltd.)"
+statement = "The 网易智企云信隐私政策 (updated 2026-01-06, effective 2026-01-09) says 杭州网易质云科技有限公司 ('网易智企云信'), registered at 网商路599号, Hangzhou, provides the 云信 services and acts as data processor for customers' end users."
+entity_id = "hangzhou-netease-zhiyun-technology-co-ltd"
+note = "Text is rendered inside a shadow DOM; read in a rendering browser. The 网易智企云信服务协议 (serviceType=0) names only '网易公司' as the contracting party. The English name is a translation."
+source_url = "https://yunxin.163.com/clauses?serviceType=3"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+as_of = 2026-01-06
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "The 网易智企云信隐私政策 (updated 2026-01-06) gives the registered address (注册地址) of 杭州网易质云科技有限公司 as 浙江省杭州市滨江区长河街道网商路599号4幢308室, Hangzhou, China."
+scope = "杭州网易质云科技有限公司 (Hangzhou NetEase Zhiyun Technology Co., Ltd.)"
+entity_id = "hangzhou-netease-zhiyun-technology-co-ltd"
+note = "A registered address as the company states it; not checked in a company registry, and it says nothing about control."
+source_url = "https://yunxin.163.com/clauses?serviceType=3"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-01-06
+confidence = "medium"

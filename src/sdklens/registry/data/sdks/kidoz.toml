@@ -1,0 +1,24 @@
+id = "kidoz"
+name = "KIDOZ SDK"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: net.kidoz.sdk:kidoz-android-native 11.0.0 (Maven Central); pod KidozSDK 11.0.0
+[signals]
+android_packages = ["net.kidoz"]
+ios_frameworks = ["KidozSDK"]
+lockfile_names = ["maven:net.kidoz.sdk:kidoz-android-native", "pod:KidozSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Kidoz Inc."
+statement = "Kidoz's Privacy Policy is issued by Kidoz Inc. (with its subsidiaries and affiliates), Pacific Centre, 701 West Georgia Street, Vancouver, and covers its SDK."
+entity_id = "kidoz-inc"
+note = "Page is JS-rendered (Webflow); read via a rendering browser. The policy's next words name 'mobile technology, such as our SDK'."
+source_url = "https://www.kidoz.net/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

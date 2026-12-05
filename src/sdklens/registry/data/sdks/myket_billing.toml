@@ -1,0 +1,41 @@
+id = "myket_billing"
+name = "Myket in-app billing client"
+category = "payments"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: com.github.myketstore:myket-billing-client 1.19 (JitPack, built
+# from github.com/myketstore/myket-billing-client tag 1.19; AAR package ir.myket.billingclient,
+# manifest ir.myket.billingclient.util.ProxyBillingActivity and ir.myket.billingclient.util.IABReceiver).
+# The AAR also has the AIDL package com.android.vending.billing; not listed.
+# pub myket_iap 2.0.1 (homepage https://myket.ir).
+[signals]
+android_packages = ["ir.myket.billingclient"]
+android_manifest = ["ir.myket.billingclient.util.ProxyBillingActivity", "ir.myket.billingclient.util.IABReceiver"]
+lockfile_names = ["maven:com.github.myketstore:myket-billing-client", "pub:myket_iap"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "شرکت هوشمند گستر هوتن پارس (Hoshmand Gostar Hooten Pars)"
+statement = "Myket's about page says 'تمام حقوق مایکت متعلق به شرکت دانش‌بنیان «هوشمند‌ گستر هوتن پارس» است' (all rights to Myket belong to the knowledge-based company Hoshmand Gostar Hooten Pars), and its footer reads 'کلیه حقوق این سایت متعلق به شرکت هوشمند گستر هوتن پارس (استور اندرویدی مایکت)'."
+scope = "The Myket app store"
+entity_id = "hoshmand-gostar-hooten-pars"
+note = "The page says who the Myket store belongs to; it does not name the billing SDK, which is the store's in-app billing client, published in Myket's GitHub organisation (myketstore). Read on 2026-12-02 and not re-read: the terms page named no other party, and the Flutter plugin's LICENSE (myketstore/myket-billing-flutter) reads 'Copyright 2020 Myket.ir'. The English name is a transliteration."
+source_url = "https://myket.ir/about"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "Myket's about page gives its address as 'میدان آرژانتین، خیابان بخارست، خیابان سیزدهم، پلاک۱۱، طبقه۵' (Argentina Square, Bucharest St, 13th St, No. 11, 5th floor), with a Google Maps link to 'Tehran Province, Tehran, 13th St, Iran'."
+scope = "شرکت هوشمند گستر هوتن پارس (Myket)"
+entity_id = "hoshmand-gostar-hooten-pars"
+note = "An office address on the about page, not a registered address."
+source_url = "https://myket.ir/about"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

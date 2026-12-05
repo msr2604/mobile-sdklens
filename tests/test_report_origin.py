@@ -52,11 +52,13 @@ def test_statuses_and_summary() -> None:
     assert sdks["google_mobile_ads"]["status"] == "not_listed"
     assert data["summary"] == {
         "listed": 2,
+        "review": 0,
         "not_listed": 1,
         "parent_unknown": 1,
         "owner_unknown": 0,
         "sources_disagree": 1,
         "possible": 0,
+        "us_lists": 0,
     }
     assert set(STATUSES) <= set(data["summary"])
 
@@ -113,7 +115,9 @@ def test_rules_give_a_status_each() -> None:
     assert jpush["rule_set"] == list(rules)
 
 
-def test_data_controller_and_publisher_never_set_the_status() -> None:
+def test_data_controller_and_publisher_never_set_listed() -> None:
+    """A listed country recorded for a company outside the owner chain gives "review": it is
+    never "listed", and never hidden behind "not listed"."""
     sdk = _with_facts(
         _fact(FactField.OWNER, "Example Ltd"),
         _fact(FactField.COUNTRY_INCORPORATION, "US", scope="Example Ltd"),
@@ -124,12 +128,90 @@ def test_data_controller_and_publisher_never_set_the_status() -> None:
         _fact(FactField.COUNTRY_HQ, "GB", scope="Example Holdings Ltd"),
     )
     item = _sdks(build_data(scan_result([sdk]), context()))["example"]
-    assert item["status"] == "not_listed"
+    assert item["status"] == "review"
+    assert [(r["reason"], r["country"], r["entity"]) for r in item["review"]] == [
+        ("outside_owner_chain", "CN", "Example China Co., Ltd.")
+    ]
+    assert item["lists"] == [DOJ, "padfa"]
+    assert all(r["status"] != "listed" for r in item["rules"])
     assert {e["field"] for e in item["other_entities"]} == {"data_controller", "publisher"}
     out = OriginReport().build(scan_result([sdk]), context())
     text = "\n".join(out.markdown)
-    assert "outside the owner chain; they never set the status" in text
+    assert "- To review: Example China Co., Ltd.: CN (China)" in text
+    assert 'a listed country here gives "review", never "on a chosen list"' in text
     assert "Named as data controller: Example China Co., Ltd." in text
+    assert [r.rule_id for r in out.results] == ["sdklens/origin/country-list-review"]
+    assert all(r.level == NOTE for r in out.results)
+
+
+def test_a_disputed_country_gives_review_not_listed() -> None:
+    """Two sources disagree about the parent's headquarters: neither side sets "listed"."""
+    sdk = _with_facts(
+        _fact(FactField.OWNER, "Example Pte. Ltd."),
+        _fact(FactField.COUNTRY_INCORPORATION, "SG", scope="Example Pte. Ltd."),
+        _fact(FactField.ULTIMATE_PARENT, "Example Holdings Inc."),
+        _fact(FactField.COUNTRY_HQ, "CN", scope="Example Holdings Inc.", id="hq-registry",
+              source_type=SourceType.LEI_REGISTRY, confidence=FactConfidence.HIGH),
+        _fact(FactField.COUNTRY_HQ, "SG", scope="Example Holdings Inc.", id="hq-filing",
+              source_type=SourceType.OFFICIAL_FILING, confidence=FactConfidence.HIGH,
+              conflicts_with=("hq-registry",)),
+    )  # fmt: skip
+    out = OriginReport().build(scan_result([sdk]), context())
+    item = _sdks(out.data)["example"]
+    assert item["status"] == "review"
+    assert [(r["reason"], r["country"]) for r in item["review"]] == [("sources_disagree", "CN")]
+    rule = next(r for r in item["rules"] if r["rule"] == "ultimate_parent_hq")
+    assert rule["status"] == "review"
+    assert [(c["code"], c["disputed"]) for c in rule["countries"]] == [("CN", True), ("SG", True)]
+    assert "ultimate parent HQ CN (disputed), SG (disputed)" in "\n".join(out.markdown)
+    # The same country from a second, undisputed fact settles it.
+    extra = _fact(FactField.COUNTRY_INCORPORATION, "CN", scope="Example Holdings Inc.")
+    settled = dataclasses.replace(sdk, facts=(*sdk.facts, extra))
+    out = OriginReport().build(scan_result([settled]), context())
+    item = _sdks(out.data)["example"]
+    assert item["status"] == "listed" and item["review"] == []
+    assert "- Set by: ultimate parent's country of incorporation: CN." in "\n".join(out.markdown)
+
+
+def test_a_listed_parent_without_a_confirmed_owner_gives_review() -> None:
+    """Only a low-confidence source names the owner, but a filing gives the parent's country:
+    the listed country is shown for review, not dropped as "owner not recorded"."""
+    sdk = _with_facts(
+        _fact(FactField.OWNER, "Example Network Co., Ltd.", confidence=FactConfidence.LOW),
+        _fact(FactField.PARENT, "Example Group, Inc.", scope="Example Network Co., Ltd."),
+        _fact(FactField.COUNTRY_HQ, "CN", scope="Example Group, Inc."),
+    )
+    item = _sdks(build_data(scan_result([sdk]), context()))["example"]
+    assert item["status"] == "review"
+    assert [(r["reason"], r["country"]) for r in item["review"]] == [("owner_not_confirmed", "CN")]
+    assert item["lists"] == [DOJ, "padfa"]
+    baidu = _sdks(build_data(scan_result(["baidu_push"]), context()))["baidu_push"]
+    assert baidu["status"] in ("review", "listed") and baidu["lists"]
+
+
+def test_lists_are_empty_unless_listed_or_review() -> None:
+    reg = registry()
+    for item in build_data(scan_result([s.id for s in reg.sdks]), context())["sdks"]:
+        assert bool(item["lists"]) == (item["status"] in ("listed", "review")), item["sdk_id"]
+        assert bool(item["review"]) == (item["status"] == "review"), item["sdk_id"]
+
+
+def test_a_gleif_exception_is_not_a_company_in_the_chain() -> None:
+    sdk = _with_facts(
+        _fact(FactField.OWNER, "Example Inc."),
+        _fact(FactField.COUNTRY_INCORPORATION, "US", scope="Example Inc."),
+        _fact(FactField.ULTIMATE_PARENT, "None reported (GLEIF: NON_CONSOLIDATING)",
+              scope="Example Inc.", source_type=SourceType.LEI_REGISTRY),
+    )  # fmt: skip
+    out = OriginReport().build(scan_result([sdk]), context())
+    item = _sdks(out.data)["example"]
+    assert item["status"] == "parent_unknown"
+    rule = next(r for r in item["rules"] if r["rule"] == "ultimate_parent_hq")
+    assert rule["status"] == "no_entity" and rule["entities"] == []
+    pseudo = [e for e in item["entities"] if e["gleif_exception"]]
+    assert [(e["roles"], e["other_roles"]) for e in pseudo] == [([], [])]
+    assert [e["gleif_exception"] for e in item["owner_chain"]] == [None, "NON_CONSOLIDATING"]
+    assert "GLEIF names none; its reporting exception" in "\n".join(out.markdown)
 
 
 def test_history_dates_as_of_and_last_seen() -> None:
@@ -243,6 +325,12 @@ def test_hong_kong_is_not_called_off_the_padfa_list() -> None:
     text = "\n".join(out.markdown)
     assert "on the DOJ 28 CFR 202.601 list" in text
     assert "does not name Hong Kong or Macau separately" in text
+    assert _sdks(out.data)["example"]["status"] == "listed"  # the DOJ list names Hong Kong
+    # With PADFA alone the list's text does not settle Hong Kong: "review", not "not listed".
+    item = _sdks(build_data(scan_result([sdk]), context(lists=("padfa",))))["example"]
+    assert item["status"] == "review" and item["lists"] == ["padfa"]
+    assert [(r["reason"], r["country"]) for r in item["review"]] == [("unnamed_region", "HK")]
+    assert "does not name Hong Kong or Macau separately" in item["review"][0]["text"]
 
 
 def test_ownership_tests_state_both_percentages_and_the_carve_outs() -> None:
@@ -330,6 +418,7 @@ def test_wording_has_no_labels() -> None:
         own = own.replace(form, "")
     own = own.replace("controlled by a foreign adversary", "")  # PADFA's defined term, quoted
     own = own.replace("foreign adversary countries", "").replace("foreign-adversary-control", "")
+    own = own.replace("Chinese Military-Industrial Complex Companies List", "")  # OFAC's list name
     assert not FORBIDDEN.search(own), FORBIDDEN.findall(own)
     assert "Not legal advice" in out.data["limits"]
     assert "**on the DOJ 28 CFR 202.601 list and PADFA list**" in text

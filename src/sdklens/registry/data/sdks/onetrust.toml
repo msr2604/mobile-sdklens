@@ -1,0 +1,171 @@
+id = "onetrust"
+name = "OneTrust CMP SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.onetrust.cmp:native-sdk 202611.1.0.0 (Maven Central); pod OneTrust-CMP-XCFramework 202611.1.0.0
+[signals]
+android_packages = ["com.onetrust.otpublishers"]
+ios_frameworks = ["OTPublishersHeadlessSDK"]
+lockfile_names = ["maven:com.onetrust.cmp:native-sdk", "pod:OneTrust-CMP-XCFramework"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "OT Technology, Inc."
+statement = "OneTrust's Master Terms of Service name OT Technology, Inc. as the contracting entity for customers in North America (excluding Canada) and South America."
+scope = "North America (excluding Canada) and South America"
+entity_id = "984500C87A071IDDXE79"
+note = "Current OneTrust Master Terms of Service PDF (Last Updated March 31, 2025) linked from https://legal.onetrust.com/ ; text read with pdftotext, table cells joined with single spaces in the quote."
+source_url = "https://onetrust.pactsafe.io/versions/6aea2cc51b1a84d7421d1d93.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "OneTrust Technology Ltd."
+statement = "OneTrust's Master Terms of Service name OneTrust Technology Ltd., 82 St John Street, London, as the contracting entity for customers in the UK, Guernsey and Jersey."
+scope = "UK, Guernsey and Jersey"
+entity_id = "984500F4FE79FE407C73"
+note = "Current OneTrust Master Terms of Service PDF (Last Updated March 31, 2025) linked from https://legal.onetrust.com/ ; text read with pdftotext, table cells joined with single spaces in the quote."
+source_url = "https://onetrust.pactsafe.io/versions/6aea2cc51b1a84d7421d1d93.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "OT Technology Spain S.L.U."
+statement = "OneTrust's Master Terms of Service name OT Technology Spain S.L.U., Madrid, as the contracting entity for customers in Europe, the Middle East and Africa outside the UK, Guernsey and Jersey."
+scope = "Europe, Middle East and Africa (except UK, Guernsey, Jersey)"
+entity_id = "98450053E7AB79690738"
+note = "Current OneTrust Master Terms of Service PDF (Last Updated March 31, 2025) linked from https://legal.onetrust.com/ ; text read with pdftotext, table cells joined with single spaces in the quote."
+source_url = "https://onetrust.pactsafe.io/versions/6aea2cc51b1a84d7421d1d93.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "OneTrust LLC"
+statement = "OneTrust's Master Terms of Service carry a copyright notice for OneTrust LLC."
+entity_id = "onetrust-llc"
+note = "Current OneTrust Master Terms of Service PDF (Last Updated March 31, 2025) linked from https://legal.onetrust.com/ ; text read with pdftotext, table cells joined with single spaces in the quote."
+source_url = "https://onetrust.pactsafe.io/versions/6aea2cc51b1a84d7421d1d93.pdf"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "984500C87A071IDDXE79"
+statement = "GLEIF lists LEI 984500C87A071IDDXE79 for OT TECHNOLOGY, INC., jurisdiction US-DE, headquarters WILMINGTON, US, registration status ISSUED."
+scope = "OT Technology, Inc."
+entity_id = "984500C87A071IDDXE79"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/984500C87A071IDDXE79"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-22
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "OT Technology, Inc. is registered in jurisdiction US-DE per its GLEIF record."
+scope = "OT Technology, Inc."
+entity_id = "984500C87A071IDDXE79"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500C87A071IDDXE79"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-22
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists OT Technology, Inc.'s headquarters address in WILMINGTON, US."
+scope = "OT Technology, Inc."
+entity_id = "984500C87A071IDDXE79"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500C87A071IDDXE79"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-22
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "984500F4FE79FE407C73"
+statement = "GLEIF lists LEI 984500F4FE79FE407C73 for ONETRUST TECHNOLOGY LIMITED, jurisdiction GB, headquarters London, GB, registration status ISSUED."
+scope = "OneTrust Technology Ltd."
+entity_id = "984500F4FE79FE407C73"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/984500F4FE79FE407C73"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-22
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "OneTrust Technology Ltd. is registered in jurisdiction GB per its GLEIF record."
+scope = "OneTrust Technology Ltd."
+entity_id = "984500F4FE79FE407C73"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500F4FE79FE407C73"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-22
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "GB"
+statement = "GLEIF lists OneTrust Technology Ltd.'s headquarters address in London, GB."
+scope = "OneTrust Technology Ltd."
+entity_id = "984500F4FE79FE407C73"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500F4FE79FE407C73"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-01-22
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "98450053E7AB79690738"
+statement = "GLEIF lists LEI 98450053E7AB79690738 for OT TECHNOLOGY SPAIN SL, jurisdiction ES, headquarters MADRID, ES, registration status ISSUED."
+scope = "OT Technology Spain S.L.U."
+entity_id = "98450053E7AB79690738"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/98450053E7AB79690738"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-17
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "ES"
+statement = "OT Technology Spain S.L.U. is registered in jurisdiction ES per its GLEIF record."
+scope = "OT Technology Spain S.L.U."
+entity_id = "98450053E7AB79690738"
+source_url = "https://api.gleif.org/api/v1/lei-records/98450053E7AB79690738"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-17
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "ES"
+statement = "GLEIF lists OT Technology Spain S.L.U.'s headquarters address in MADRID, ES."
+scope = "OT Technology Spain S.L.U."
+entity_id = "98450053E7AB79690738"
+source_url = "https://api.gleif.org/api/v1/lei-records/98450053E7AB79690738"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-11-17
+confidence = "high"

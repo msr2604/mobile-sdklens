@@ -21,18 +21,24 @@ from sdklens.registry.schema import (
     COUNTRY_FIELDS,
     LOCKFILE_ECOSYSTEMS,
     SIGNAL_FIELDS,
+    CitationKind,
     ControlType,
     FactConfidence,
     FactField,
     Hosting,
     LeiStatus,
+    LinkBasis,
+    ListAuthority,
     Platform,
     SourceType,
+    scheme_problem,
+    scheme_regex,
 )
 
 STALE_AFTER_DAYS = 365
 COUNTRIES_FILE = "countries.toml"
 INFO_FILE = "registry.toml"
+PARTY_LISTS_FILE = "us_lists.toml"  # optional: US government lists that name companies
 SDKS_DIR = "sdks"
 
 # ObjC class prefixes shorter than this collide easily with app or other library classes.
@@ -44,11 +50,11 @@ MIN_OBJC_PREFIX = 4
 GENERIC_FRAMEWORK_WORDS: frozenset[str] = frozenset(
     {
         "ads", "amplitude", "analytics", "app", "auth", "branch", "bridge", "bugs", "cache",
-        "clarity", "client", "config", "core", "crash", "data", "events", "feed", "glean",
-        "heap", "kit", "location", "log", "logger", "logs", "maps", "messaging", "metrics",
-        "monitor", "network", "networking", "notifications", "payments", "purchases", "push",
-        "segment", "sentry", "session", "share", "signal", "singular", "storage", "sync",
-        "tracker", "tracking", "trace", "ui", "user", "utils",
+        "clarity", "client", "config", "consentviewcontroller", "core", "crash", "data", "events",
+        "feed", "glean", "heap", "kit", "location", "log", "logger", "logs", "maps", "messaging",
+        "metrics", "monitor", "network", "networking", "notifications", "payments", "purchases",
+        "push", "segment", "sentry", "session", "share", "signal", "singular", "storage",
+        "supportsdk", "sync", "trace", "tracker", "tracking", "ui", "user", "utils",
     }
 )  # fmt: skip
 
@@ -56,6 +62,23 @@ _ID = re.compile(r"^[a-z0-9][a-z0-9_]*$")
 _COUNTRY_CODE = re.compile(r"^[A-Z]{2}$")
 _LEI = re.compile(r"^[0-9A-Z]{18}[0-9]{2}$")
 _ENTITY_SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+GLEIF_HOST = "api.gleif.org"  # where every lei_registry fact must be read from
+# The source types a high-confidence fact may rest on: a regulator, registry or government
+# record. A vendor's own page is medium at most; news and "other" sources are low.
+HIGH_SOURCES = frozenset(
+    {SourceType.OFFICIAL_FILING.value, SourceType.LEI_REGISTRY.value, SourceType.GOVERNMENT.value}
+)
+LOW_ONLY_SOURCES = frozenset({SourceType.NEWS.value, SourceType.OTHER.value})
+CHAIN_FIELDS = frozenset(
+    {FactField.OWNER.value, FactField.PARENT.value, FactField.ULTIMATE_PARENT.value}
+)
+
+
+def lei_checksum_ok(lei: str) -> bool:
+    """ISO 17442: the 20 characters, letters read as 10 to 35, leave remainder 1 mod 97."""
+    return int("".join(str(int(c, 36)) for c in lei)) % 97 == 1
+
+
 _VERSION = re.compile(r"^\d{4}\.\d{1,2}\.\d+$")
 _BUNDLE_ID = re.compile(r"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+\.?$")
 _MAVEN_PART = re.compile(r"^[A-Za-z0-9_.-]+$")
@@ -63,6 +86,10 @@ _PUB_NAME = re.compile(r"^[a-z0-9_]+$")
 _NPM_NAME = re.compile(r"^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$")
 _POD_NAME = re.compile(r"^[A-Za-z0-9_.+-]+(/[A-Za-z0-9_.+-]+)*$")
 _SPM_NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
+# Apple's SKAdNetwork identifier: lower-case letters and digits, then ".skadnetwork"
+_SKADNETWORK_ID = re.compile(r"^[a-z0-9]{6,20}\.skadnetwork$")
+_PLIST_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{2,79}$")
+_SCHEME_FIELDS = ("ios_url_schemes", "ios_query_schemes")
 
 _SDK_KEYS = {
     "id",
@@ -116,6 +143,29 @@ _LIST_KEYS = {
     "source_type",
     "retrieved",
     "confidence",
+}
+
+
+_PARTY_LIST_KEYS = {
+    "id", "name", "short_name", "authority", "legal_basis", "about", "source_url",
+    "source_type", "retrieved", "as_of", "note",
+}  # fmt: skip
+_ENTRY_KEYS = {
+    "id", "lists", "listed_name", "source_url", "retrieved", "aliases", "addresses",
+    "identifiers", "listed_under", "citation", "record_id", "programs", "listed_on", "as_of",
+    "note",
+}  # fmt: skip
+_CITATION_KEYS = {"kind", "cite", "date", "url", "document"}
+_LINK_KEYS = {"entry", "entity_ids", "basis", "statement", "source_urls", "retrieved"}
+_FR_CITE = re.compile(r"^\d{1,3} FR \d{1,6}$")  # 84 FR 22961
+_FR_DOCUMENT = re.compile(r"^\d{4}-\d{4,6}$")  # 2019-10616
+_FCC_CITE = re.compile(r"^(DA|FCC) \d{2}-\d{1,5}$")  # DA 26-870
+_OFAC_RECORD = re.compile(r"^\d+$")
+_OFAC_PROGRAM = re.compile(r"^[A-Z0-9][A-Z0-9-]*$")  # RUSSIA-EO14024
+# What each publisher's entries must cite.
+CITATION_FOR: dict[ListAuthority, CitationKind] = {
+    ListAuthority.BIS: CitationKind.FEDERAL_REGISTER,
+    ListAuthority.FCC: CitationKind.FCC_PUBLIC_NOTICE,
 }
 
 
@@ -387,6 +437,43 @@ def _provenance_keys(
         out.error(file, f"{where}: 'reviewed' and 'reviewed_by' go together")
 
 
+def _source_rules(
+    file: str,
+    where: str,
+    fact: dict[str, Any],
+    field: str | None,
+    value: str | None,
+    out: _Collector,
+) -> None:
+    """Rules that tie a fact's confidence to its kind of source, and LEI check digits. They
+    cannot show that a source supports a fact (a person must read it); they stop the cheap
+    mistakes: a blog cited as high confidence, an LEI record read from somewhere else, a
+    mistyped LEI."""
+    source, confidence = fact.get("source_type"), fact.get("confidence")
+    if confidence == FactConfidence.HIGH and source not in HIGH_SOURCES and source is not None:
+        out.error(
+            file,
+            f"{where}: confidence 'high' needs a source_type of {sorted(HIGH_SOURCES)}, not "
+            f"{source!r}",
+        )
+    if source in LOW_ONLY_SOURCES and confidence not in (None, FactConfidence.LOW):
+        out.error(file, f"{where}: a {source!r} source can only give confidence 'low'")
+    url = fact.get("source_url")
+    if (
+        source == SourceType.LEI_REGISTRY
+        and isinstance(url, str)
+        and urlparse(url).hostname != GLEIF_HOST
+    ):
+        out.error(
+            file,
+            f"{where}: a lei_registry fact must cite the GLEIF record (https://{GLEIF_HOST}/...)",
+        )
+    for key, text in (("value", value if field == FactField.LEI else None),
+                      ("entity_id", fact.get("entity_id"))):  # fmt: skip
+        if isinstance(text, str) and _LEI.match(text) and not lei_checksum_ok(text):
+            out.error(file, f"{where}: {key} {text!r} is not a valid LEI (check digits fail)")
+
+
 def _lockfile_name(name: str) -> str | None:
     """Why no lockfile index can match `name`, or None if it is well formed."""
     ecosystem, sep, rest = name.partition(":")
@@ -495,6 +582,13 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
             total += len(values)
         if total == 0:
             out.error(file, "[signals] is empty: an SDK needs at least one detection signal")
+        for package in _strings(signals.get("android_packages")):
+            if "." not in package.strip("."):
+                out.error(
+                    file,
+                    f"signals.android_packages entry {package!r} is a single segment and would "
+                    "match unrelated code; use the SDK's own package (com.vendor.sdk)",
+                )
         for name in _strings(signals.get("lockfile_names")):
             problem = _lockfile_name(name)
             if problem is not None:
@@ -506,6 +600,25 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
                     f"signals.ios_bundle_ids entry {bundle_id!r} must be a reverse-DNS bundle id "
                     "or prefix (io.vendor.Sdk, or io.vendor. for every id under it)",
                 )
+        for skan_id in _strings(signals.get("skadnetwork_ids")):
+            if not _SKADNETWORK_ID.match(skan_id):
+                out.error(
+                    file,
+                    f"signals.skadnetwork_ids entry {skan_id!r} must be an SKAdNetwork identifier "
+                    "in lower case (abcd123456.skadnetwork)",
+                )
+        for key in _strings(signals.get("ios_plist_keys")):
+            if not _PLIST_KEY.match(key):
+                out.error(
+                    file,
+                    f"signals.ios_plist_keys entry {key!r} must be an Info.plist key "
+                    "(letters, digits, _ . -; 3 to 80 characters)",
+                )
+        for scheme_field in _SCHEME_FIELDS:
+            for pattern in _strings(signals.get(scheme_field)):
+                problem = scheme_problem(pattern)
+                if problem is not None:
+                    out.error(file, f"signals.{scheme_field} entry {pattern!r} {problem}")
 
     for index, setting in enumerate(_tables(file, "settings", data.get("settings"), out)):
         where = f"settings[{index}]"
@@ -543,6 +656,7 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
         out.choice(file, where, fact, "confidence", {c.value for c in FactConfidence})
         out.retrieved(file, where, fact)
         _optional_fact_keys(file, where, fact, field, fact_ids, out)
+        _source_rules(file, where, fact, field, value, out)
         if field in (FactField.OWNER, FactField.PUBLISHER):
             has_owner = True
         if (
@@ -647,6 +761,7 @@ def _cross_sdk(
                     "signals.ios_bundle_ids so a match can require them; until then a match on the "
                     "name alone is reported as possible (low)",
                 )
+    _scheme_overlaps(sdks, claims)
     used: set[tuple[str, str]] = set()
     for key, owners in sorted(claims.items()):
         ids = {sdk_id for sdk_id, _ in owners}
@@ -675,8 +790,340 @@ def _cross_sdk(
             out.warning(INFO_FILE, f"short_objc_prefix_ok {sdk_id} {prefix!r} is not in use")
 
 
+def _scheme_overlaps(
+    sdks: dict[str, tuple[str, dict[str, Any]]],
+    claims: dict[tuple[str, str], list[tuple[str, str]]],
+) -> None:
+    """Adds a claim when one SDK's URL scheme pattern matches a scheme another SDK's pattern
+    stands for (`fb{digits}` and `fb123`), so the shared-value check reports it like any
+    other value two SDKs claim. A pattern's sample is its literal text plus `1`, which every
+    placeholder accepts."""
+    for field in _SCHEME_FIELDS:
+        patterns: list[tuple[str, str, str]] = []  # (sdk id, file, pattern)
+        for sdk_id, (file, data) in sdks.items():
+            signals = data.get("signals")
+            if isinstance(signals, dict):
+                patterns += [
+                    (sdk_id, file, p)
+                    for p in _strings(signals.get(field))
+                    if scheme_problem(p) is None
+                ]
+        for sdk_a, _, pattern in patterns:
+            regex = scheme_regex(pattern)
+            for sdk_b, file_b, other in patterns:
+                if sdk_a == sdk_b or other == pattern:
+                    continue
+                sample = other[: other.index("{")] + "1" if "{" in other else other
+                if regex.match(sample):
+                    key = (field, _normalized(field, pattern))
+                    owners = claims.setdefault(key, [])
+                    if (sdk_b, file_b) not in owners:
+                        owners.append((sdk_b, file_b))
+
+
+def _counting(fact: dict[str, Any]) -> bool:
+    """As sdklens.core.ownership.counts: current, not low confidence, not news."""
+    return (
+        "valid_to" not in fact
+        and fact.get("confidence") != FactConfidence.LOW
+        and fact.get("source_type") != SourceType.NEWS
+    )
+
+
+def _entity_countries(sdks: dict[str, tuple[str, dict[str, Any]]], out: _Collector) -> None:
+    """One company, one answer: a company (by entity_id) that is owner, parent or ultimate
+    parent in several SDK files must have the same counting country facts in each. Otherwise
+    two SDKs of one company get different statuses."""
+    country_fields = {f.value for f in COUNTRY_FIELDS}
+    seen: dict[str, dict[str, set[tuple[str, str]]]] = {}  # entity -> file -> {(field, code)}
+    for _, (file, data) in sdks.items():
+        facts = [f for f in data.get("facts") or [] if isinstance(f, dict)]
+        for fact in facts:
+            entity = fact.get("entity_id")
+            if isinstance(entity, str) and fact.get("field") in CHAIN_FIELDS and _counting(fact):
+                seen.setdefault(entity, {}).setdefault(file, set())
+        for fact in facts:
+            entity, field, value = fact.get("entity_id"), fact.get("field"), fact.get("value")
+            if (
+                isinstance(entity, str)
+                and file in seen.get(entity, {})
+                and field in country_fields
+                and isinstance(value, str)
+                and _counting(fact)
+            ):
+                seen[entity][file].add((str(field), value))
+    for entity, files in sorted(seen.items()):
+        if len({frozenset(v) for v in files.values()}) < 2:
+            continue
+        parts = []
+        for file, pairs in sorted(files.items()):
+            shown = ", ".join(f"{f.removeprefix('country_')} {c}" for f, c in sorted(pairs))
+            parts.append(f"{Path(file).stem}: {shown or 'none'}")
+        out.error(
+            ", ".join(sorted(files)),
+            f"company {entity!r} has different country facts in different SDK files "
+            f"({'; '.join(parts)}); give every file the same country_incorporation and "
+            "country_hq facts for it, each with entity_id",
+        )
+
+
+def _entity_ids(sdks: dict[str, tuple[str, dict[str, Any]]]) -> set[str]:
+    """Every entity_id an SDK file's facts use."""
+    out: set[str] = set()
+    for _, data in sdks.values():
+        facts = data.get("facts")
+        if isinstance(facts, list):
+            out |= {f["entity_id"] for f in facts if isinstance(f, dict)
+                    and isinstance(f.get("entity_id"), str)}  # fmt: skip
+    return out
+
+
+def _text_list(
+    file: str, where: str, table: dict[str, Any], key: str, out: _Collector
+) -> list[str]:
+    """An optional list of distinct non-empty strings."""
+    if key not in table:
+        return []
+    value = table[key]
+    if (
+        not isinstance(value, list)
+        or not value
+        or not all(isinstance(v, str) and v.strip() for v in value)
+        or len(set(value)) != len(value)
+    ):
+        out.error(file, f"{where}: '{key}' must be a non-empty list of distinct strings")
+        return []
+    return value
+
+
+def _not_after(
+    file: str, where: str, table: dict[str, Any], key: str, out: _Collector
+) -> date | None:
+    """An optional date that is not after `retrieved` (the source cannot describe a later day)."""
+    if key not in table:
+        return None
+    value = out.day(file, where, table, key)
+    retrieved = table.get("retrieved")
+    if value is not None and isinstance(retrieved, date) and value > retrieved:
+        out.error(file, f"{where}: '{key}' {value} is after 'retrieved' {retrieved}")
+    return value
+
+
+def _party_list_tables(
+    file: str, data: dict[str, Any], out: _Collector
+) -> dict[str, ListAuthority | None]:
+    """Checks the [[list]] tables and returns each list id with its authority."""
+    lists: dict[str, ListAuthority | None] = {}
+    for entry in _tables(file, "list", data.get("list"), out):
+        list_id = out.text(file, "list", entry, "id") or "?"
+        where = f"list {list_id}"
+        out.unknown_keys(file, where, entry, _PARTY_LIST_KEYS)
+        if list_id != "?" and not _ID.match(list_id):
+            out.error(file, f"{where}: id must be lower case letters, digits and _")
+        if list_id in lists:
+            out.error(file, f"{where}: duplicate id")
+        for key in ("name", "short_name", "legal_basis", "about"):
+            out.text(file, where, entry, key)
+        if "note" in entry:
+            out.text(file, where, entry, "note")
+        out.url(file, where, entry, "source_url")
+        out.choice(file, where, entry, "source_type", {t.value for t in SourceType})
+        out.retrieved(file, where, entry)
+        _not_after(file, where, entry, "as_of", out)
+        authority = out.choice(file, where, entry, "authority", {a.value for a in ListAuthority})
+        lists[list_id] = ListAuthority(authority) if authority else None
+    return lists
+
+
+def _citation(
+    file: str, where: str, citation: dict[str, Any], retrieved: object, out: _Collector
+) -> str | None:
+    """Checks one [[entry.citation]] and returns its kind."""
+    out.unknown_keys(file, where, citation, _CITATION_KEYS)
+    kind = out.choice(file, where, citation, "kind", {k.value for k in CitationKind})
+    cite = out.text(file, where, citation, "cite")
+    out.url(file, where, citation, "url")
+    published = out.day(file, where, citation, "date")
+    if published is not None and isinstance(retrieved, date) and published > retrieved:
+        out.error(file, f"{where}: 'date' {published} is after 'retrieved' {retrieved}")
+    if kind == CitationKind.FEDERAL_REGISTER:
+        if cite is not None and not _FR_CITE.match(cite):
+            out.error(file, f"{where}: 'cite' {cite!r} must look like '84 FR 22961'")
+        document = out.text(file, where, citation, "document")
+        if document is not None and not _FR_DOCUMENT.match(document):
+            out.error(
+                file, f"{where}: 'document' {document!r} must be an FR doc number (2019-10616)"
+            )
+        host = urlparse(str(citation.get("url", ""))).netloc
+        if host and not host.endswith(("federalregister.gov", "govinfo.gov")):
+            out.error(
+                file,
+                f"{where}: a Federal Register citation must link to federalregister.gov or "
+                "govinfo.gov",
+            )
+    elif kind == CitationKind.FCC_PUBLIC_NOTICE:
+        if cite is not None and not _FCC_CITE.match(cite):
+            out.error(file, f"{where}: 'cite' {cite!r} must look like 'DA 26-870'")
+        if "document" in citation:
+            out.error(file, f"{where}: 'document' is only for Federal Register citations")
+    return kind
+
+
+def _party_entry(
+    file: str, entry: dict[str, Any], lists: dict[str, ListAuthority | None], out: _Collector
+) -> str | None:
+    """Checks one [[entry]] and returns its id."""
+    entry_id = out.text(file, "entry", entry, "id")
+    where = f"entry {entry_id or '?'}"
+    out.unknown_keys(file, where, entry, _ENTRY_KEYS)
+    if entry_id is not None and not _ID.match(entry_id):
+        out.error(file, f"{where}: id must be lower case letters, digits and _")
+    out.text(file, where, entry, "listed_name")
+    out.url(file, where, entry, "source_url")
+    out.retrieved(file, where, entry)
+    _not_after(file, where, entry, "as_of", out)
+    _not_after(file, where, entry, "listed_on", out)
+    for key in ("aliases", "addresses", "identifiers"):
+        _text_list(file, where, entry, key, out)
+    for key in ("listed_under", "note"):
+        if key in entry:
+            out.text(file, where, entry, key)
+    named = entry.get("lists")
+    if not isinstance(named, list) or not named or len(set(map(str, named))) != len(named):
+        out.error(file, f"{where}: 'lists' must be a non-empty list of distinct list ids")
+        named = []
+    authorities = set()
+    for list_id in named:
+        if list_id not in lists:
+            out.error(file, f"{where}: list {list_id!r} is not defined in [[list]]")
+        elif lists[list_id] is not None:
+            authorities.add(lists[list_id])
+    if len(authorities) > 1:
+        out.error(file, f"{where}: names lists of different publishers; write one entry each")
+    authority = next(iter(authorities)) if len(authorities) == 1 else None
+    kinds = [
+        _citation(file, f"{where} citation[{i}]", c, entry.get("retrieved"), out)
+        for i, c in enumerate(_tables(file, "entry.citation", entry.get("citation"), out))
+    ]
+    needed = CITATION_FOR.get(authority) if authority else None
+    if needed is not None and needed.value not in kinds:
+        out.error(file, f"{where}: a {authority} list entry needs a {needed.value} citation")
+    if authority is ListAuthority.OFAC:
+        record = out.text(file, where, entry, "record_id")
+        if record is not None and not _OFAC_RECORD.match(record):
+            out.error(file, f"{where}: 'record_id' must be OFAC's record number (digits)")
+        programs = _text_list(file, where, entry, "programs", out)
+        if not programs:
+            out.error(file, f"{where}: an OFAC entry needs 'programs' (its programme tags)")
+        for program in programs:
+            if not _OFAC_PROGRAM.match(program):
+                out.error(
+                    file, f"{where}: programme tag {program!r} must be upper case (RUSSIA-EO14024)"
+                )
+    elif authority is not None:
+        for key in ("record_id", "programs"):
+            if key in entry:
+                out.error(file, f"{where}: '{key}' is only for OFAC entries")
+    return entry_id
+
+
+# What a link's basis needs the entry to publish: the identifier or address it compares.
+BASIS_NEEDS = {
+    LinkBasis.IDENTIFIER: "identifiers",
+    LinkBasis.NAME_AND_ADDRESS: "addresses",
+    LinkBasis.NAME_AND_CITY: "addresses",
+}
+
+
+def _party_links(
+    file: str,
+    data: dict[str, Any],
+    entries: dict[str, dict[str, Any]],
+    entity_ids: set[str],
+    out: _Collector,
+) -> set[str]:
+    """Checks the [[link]] tables and returns the ids of the entries they link."""
+    linked: set[str] = set()
+    seen: set[tuple[str, str]] = set()
+    for index, link in enumerate(_tables(file, "link", data.get("link"), out)):
+        where = f"link[{index}]"
+        out.unknown_keys(file, where, link, _LINK_KEYS)
+        entry = out.text(file, where, link, "entry")
+        if entry is not None and entry not in entries:
+            out.error(file, f"{where}: entry {entry!r} is not defined in [[entry]]")
+        elif entry is not None:
+            linked.add(entry)
+        basis = out.choice(file, where, link, "basis", {b.value for b in LinkBasis})
+        if basis and entry in entries:
+            needs = BASIS_NEEDS[LinkBasis(basis)]
+            if not entries[entry].get(needs):
+                out.error(
+                    file,
+                    f"{where}: basis {basis!r} compares the entry's {needs}, but entry "
+                    f"{entry!r} gives none",
+                )
+        # A link without its own reasons and sources is never allowed: no name matching.
+        out.text(file, where, link, "statement")
+        urls = link.get("source_urls")
+        if not isinstance(urls, list) or not urls:
+            out.error(file, f"{where}: 'source_urls' must be a non-empty list of https URLs")
+        else:
+            for url in urls:
+                parsed = urlparse(url) if isinstance(url, str) else None
+                if parsed is None or parsed.scheme != "https" or not parsed.netloc:
+                    out.error(file, f"{where}: source URL {url!r} must be an https URL")
+        out.retrieved(file, where, link)
+        ids = link.get("entity_ids")
+        if not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids):
+            out.error(
+                file, f"{where}: 'entity_ids' must be a non-empty list of registry entity_ids"
+            )
+            continue
+        for entity in ids:
+            if entity not in entity_ids:
+                out.error(
+                    file,
+                    f"{where}: entity_id {entity!r} is not used by any SDK fact; a link must "
+                    "point at a company the registry records",
+                )
+            if entry is not None:
+                if (entry, entity) in seen:
+                    out.error(file, f"{where}: {entity!r} is linked to {entry!r} twice")
+                seen.add((entry, entity))
+    return linked
+
+
+def _party_lists(root: Path, entity_ids: set[str], out: _Collector) -> None:
+    """Checks us_lists.toml, if there is one."""
+    path = root / PARTY_LISTS_FILE
+    if not path.is_file():
+        return
+    data = _read(path, out)
+    if data is None:
+        return
+    file = PARTY_LISTS_FILE
+    out.unknown_keys(file, "top level", data, {"list", "entry", "link"})
+    lists = _party_list_tables(file, data, out)
+    entries: dict[str, dict[str, Any]] = {}
+    for entry in _tables(file, "entry", data.get("entry"), out):
+        entry_id = _party_entry(file, entry, lists, out)
+        if entry_id is None:
+            continue
+        if entry_id in entries:
+            out.error(file, f"entry {entry_id}: duplicate id")
+        entries[entry_id] = entry
+    linked = _party_links(file, data, entries, entity_ids, out)
+    for entry_id in sorted(set(entries) - linked):
+        out.error(
+            file,
+            f"entry {entry_id}: no [[link]] points at it; keep only entries linked to a "
+            "registry company",
+        )
+
+
 def validate(root: Path, today: date | None = None) -> ValidationResult:
-    """Checks the registry under `root` (registry.toml, countries.toml and sdks/*.toml)."""
+    """Checks the registry under `root` (registry.toml, countries.toml, sdks/*.toml and, if
+    present, us_lists.toml)."""
     out = _Collector(today or date.today())
     allow = _info(root, out)
     countries = _countries(root, out)
@@ -699,4 +1146,6 @@ def validate(root: Path, today: date | None = None) -> ValidationResult:
             seen[sdk_id] = path.name
             parsed[sdk_id] = (f"{SDKS_DIR}/{path.name}", data)
     _cross_sdk(parsed, allow, out)
+    _entity_countries(parsed, out)
+    _party_lists(root, _entity_ids(parsed), out)
     return ValidationResult(tuple(out.issues))

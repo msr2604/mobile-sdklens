@@ -1,0 +1,93 @@
+id = "pushe"
+name = "Pushe SDK (push notifications and analytics)"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: co.pushe.plus:core 2.6.4 and co.pushe.plus:notification 2.6.4
+# (Maven Central; AAR packages co.pushe.plus and co.pushe.plus.notification; manifest
+# co.pushe.plus.internal.PusheInitializer); POM url https://pushe.co, developer pusheco <hi@pushe.co>.
+# Pod Pushe 1.1.4 (CocoaPods trunk; vendored_frameworks Pushe.framework, homepage https://pushe.co).
+# pub pushe_flutter 2.6.1 (homepage https://pushe.co). The older co.ronash.pushe SDK was not checked.
+[signals]
+android_packages = ["co.pushe.plus"]
+android_manifest = ["co.pushe.plus.internal.PusheInitializer"]
+ios_frameworks = ["Pushe"]
+lockfile_names = [
+    "maven:co.pushe.plus:core",
+    "maven:co.pushe.plus:base",
+    "maven:co.pushe.plus:notification",
+    "maven:co.pushe.plus:analytics",
+    "maven:co.pushe.plus:datalytics",
+    "pod:Pushe",
+    "pub:pushe_flutter",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "Pushe (Pusheco)"
+statement = "The LICENSE of Pushe's pushe-flutter repository reads 'Copyright 2019 Pusheco'; the Maven POM of co.pushe.plus:core names developer 'pusheco' (hi@pushe.co) and url https://pushe.co."
+entity_id = "pusheco"
+note = "Only the brand is named; no legal company name was found. pushe.co returned HTTP 522 on 2026-12-02; docs.pushe.co (Persian) names no company."
+source_url = "https://github.com/pusheco/pushe-flutter/blob/master/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "Pushe's GitHub organisation profile (pusheco, website https://pushe.co) gives its location as 'Tehran, Iran'."
+scope = "Pushe (Pusheco)"
+entity_id = "pusheco"
+note = "A self-declared profile location, not a registered address; pushe.co was unreachable (HTTP 522) on 2026-12-02."
+source_url = "https://api.github.com/users/pusheco"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "low"
+
+[[facts]]
+field = "owner"
+value = "شرکت تجارت همراه روناش (Tejarat Hamrah Ronash)"
+statement = "An archived (2023-04-05) copy of Pushe's terms of use says the Pushe service is provided by 'شرکت تجارت همراه روناش' and (§2.1) that use of Pushe is governed by a legal agreement between the user and 'شرکت تجارت همراه روناش به شناسه ملی 14005153361 به عنوان ارائه‌دهنده این خدمات' (Tejarat Hamrah Ronash, national ID 14005153361, as the provider of the services)."
+entity_id = "tejarat-hamrah-ronash"
+valid_to = 2023-04-05
+valid_to_approx = true
+note = "From an archived copy; pushe.co was unreachable (HTTP 522) on 2026-12-02, so the current terms could not be read. valid_to is the date of the copy, not a dated change. The English name is a transliteration. The older SDK's Maven group co.ronash.pushe matches the name."
+source_url = "https://web.archive.org/web/20230405211003/http://pushe.co/terms"
+source_type = "other"
+retrieved = 2026-12-02
+as_of = 2023-04-05
+confidence = "low"
+
+[[facts]]
+field = "country_incorporation"
+value = "IR"
+statement = "The same archived (2023-04-05) Pushe terms give Tejarat Hamrah Ronash's national ID (شناسه ملی) as 14005153361, say (§11.2) the agreement is governed by the laws of the Islamic Republic of Iran ('این قرارداد تحت نظارت قوانین جمهوری اسلامی ایران است') and refer disputes to competent courts in Iran."
+scope = "شرکت تجارت همراه روناش (Tejarat Hamrah Ronash)"
+entity_id = "tejarat-hamrah-ronash"
+valid_to = 2023-04-05
+valid_to_approx = true
+note = "Inferred from an Iranian national ID and Iranian governing law in an archived copy; not checked in the Iranian company register."
+source_url = "https://web.archive.org/web/20230405211003/http://pushe.co/terms"
+source_type = "other"
+retrieved = 2026-12-02
+as_of = 2023-04-05
+confidence = "low"
+
+[[facts]]
+field = "country_hq"
+value = "IR"
+statement = "An archived (2024-01-01) copy of the pushe.co home page gives the contact address 'تهران، خیابان آفریقا، بالاتر از میرداماد، خیابان جردن کوچه آناهیتا، پلاك 23، طبقه سوم' (Tehran, Africa St, above Mirdamad, Jordan St, Anahita alley, No. 23, 3rd floor)."
+scope = "Pushe (Pusheco)"
+entity_id = "pusheco"
+valid_to = 2024-01-01
+valid_to_approx = true
+note = "A contact address from an archived copy, not a registered address. Tapsell and Metrix give addresses in the same building (Anahita alley, No. 23); no source read here states an ownership link."
+source_url = "https://web.archive.org/web/20240101200552/https://pushe.co/"
+source_type = "other"
+retrieved = 2026-12-02
+as_of = 2024-01-01
+confidence = "low"

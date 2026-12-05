@@ -18,12 +18,48 @@ def _sdks(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {s["sdk_id"]: s for s in data["sdks"]}
 
 
-def test_lists_ad_analytics_attribution_sdks_only() -> None:
+def test_first_group_is_ad_analytics_attribution_sdks() -> None:
     data = build_data(scan_result(["google_mobile_ads", "firebase_analytics", "jpush"]), context())
     sdks = _sdks(data)
-    assert set(sdks) == {"google_mobile_ads", "firebase_analytics"}  # push is not listed
+    assert set(sdks) == {"google_mobile_ads", "firebase_analytics"}  # push: see other_sdks
     assert sdks["google_mobile_ads"]["reasons"] == ["registry category: ads"]
     assert sdks["google_mobile_ads"]["confidence"] == "medium"
+
+
+def test_every_other_registry_sdk_is_listed_too() -> None:
+    """A push or crash SDK is code from another company too: it is listed, in its own group,
+    and the report never says that it collects anything."""
+    result = scan_result(["google_mobile_ads", "jpush", "sentry"])
+    out = KidsReport().build(result, context())
+    other = {s["sdk_id"]: s for s in out.data["other_sdks"]}
+    assert set(other) == {"jpush", "sentry"}
+    assert other["jpush"]["reasons"] == ["other SDK from the registry (category: push)"]
+    assert set(other["jpush"]) == set(_sdks(out.data)["google_mobile_ads"])  # the same shape
+    summary = out.data["summary"]
+    assert summary["sdks"] == 1 and summary["other_sdks"] == 2
+    # the settings counts and the SARIF results stay those of the first group
+    first = _sdks(out.data)["google_mobile_ads"]["settings"]
+    assert summary["settings"] == len(first)
+    assert {r.properties["sdk_id"] for r in out.results} <= {"google_mobile_ads"}
+    text = "\n".join(out.markdown)
+    assert "2 other SDK(s) from the registry (categories: crash, push)" in text
+    assert "Other SDKs from the registry found in the app: " in text
+    assert "JPush" in text and "(push; found)" in text
+    assert "sdklens does not see what they collect or send" in text
+    note = out.data["other_sdks_note"]
+    assert not re.search(r"\b(collects|receives|sends|shares|tracks)\b", note)
+
+
+def test_only_other_sdks_still_shows_the_rule_context() -> None:
+    """A push SDK alone: listed, with the COPPA context, never "nothing found"."""
+    out = KidsReport().build(scan_result(["jpush"]), context())
+    assert out.data["sdks"] == [] and out.data["summary"]["other_sdks"] == 1
+    assert out.data["rules_not_shown"] is None
+    text = "\n".join(out.markdown)
+    assert "none of the registry's ad, analytics, attribution or tracking SDKs was found" in text
+    assert "1 other SDK(s) from the registry (categories: push)" in text
+    assert "312.5(a)(2)" in text and "COPPA context is not shown" not in text
+    assert out.results == ()
 
 
 def test_sdk_with_tracking_privacy_manifest_is_listed() -> None:
@@ -144,19 +180,31 @@ def test_context_and_citations() -> None:
     assert "targeted advertising" not in json.dumps(out.data)  # not in the rule's text
     assert rules["coppa_internal_operations"]["citation"] == "16 CFR 312.5(c)(7)"
     assert all(r["source_url"].startswith("https://www.ecfr.gov/") for r in rules.values())
-    assert all(r["retrieved"] == "2026-12-02" for r in rules.values())
+    assert all(r["retrieved"] == "2026-12-03" for r in rules.values())
+    definitions = rules["coppa_definitions"]
+    assert definitions["citation"] == "16 CFR 312.2"
+    assert "under the age of 13" in definitions["text"]
+    assert "support for its internal operations" in definitions["text"]
+    assert "A third party is any person other than" in definitions["text"]
+    # "third party" is a defined term: the report does not decide who is one
+    assert "whether a company is a 'third party' under COPPA" in out.data["scope_note"]
     text = "\n".join(out.markdown)
     assert text.startswith("## Kids report")
+    assert "third parties and" not in text.split("\n")[0]
     assert "separate verifiable parental consent" in text
+    assert "read 2026-12-03)" in text  # each rule line gives the day it was read
     assert "child-safety" not in text.lower()
 
 
 def test_rule_context_only_when_an_sdk_is_listed() -> None:
-    out = KidsReport().build(scan_result(["sentry"]), context())
-    assert out.data["sdks"] == []
+    out = KidsReport().build(scan_result([]), context())
+    assert out.data["sdks"] == [] and out.data["other_sdks"] == []
     text = "\n".join(out.markdown)
     assert "COPPA context is not shown" in text
+    assert "SDKs that are not in the registry are not reported" in text
     assert "312.5" not in text
+    hidden = KidsReport().build(scan_result([]), context(hidden=["jpush"]))
+    assert "1 SDK(s) below it are hidden" in hidden.data["rules_not_shown"]
 
 
 def test_sarif_unsafe_and_missing_settings() -> None:
@@ -168,12 +216,37 @@ def test_sarif_unsafe_and_missing_settings() -> None:
     by_rule: dict[str, list[str]] = {}
     for r in out.results:
         by_rule.setdefault(r.rule_id, []).append(r.level)
-    assert by_rule["sdklens/kids/setting-differs"] == [WARNING]
+    # a general data-collection switch says nothing about children: a note, not a warning
+    assert by_rule["sdklens/kids/setting-differs"] == [NOTE]
     assert set(by_rule["sdklens/kids/setting-not-found"]) == {NOTE}
     assert set(by_rule) == {"sdklens/kids/setting-differs", "sdklens/kids/setting-not-found"}
     assert all(r.level in (NOTE, WARNING) for r in out.results)
     assert all("not legal advice" in r.message for r in out.results)
     assert not any(re.search(r"\b(un)?safe\b", r.message) for r in out.results)
+
+
+def test_sarif_warning_only_for_a_child_directed_setting() -> None:
+    sdk = registry().sdk("google_mobile_ads")
+    flag = Setting(
+        name="Child-directed flag",
+        platform=sdk.settings[0].platform,
+        where="manifest meta-data",
+        key="child_flag",
+        safe_value="true",
+        doc_url="https://example.com/docs/coppa",
+        purpose="child_directed",
+    )
+    result = scan_result(
+        [dataclasses.replace(sdk, settings=(flag,))],
+        settings={"child_flag": SettingStatus.NOT_SAFE},
+    )
+    out = KidsReport().build(result, context())
+    assert [(r.rule_id, r.level) for r in out.results] == [
+        ("sdklens/kids/setting-differs", WARNING)
+    ]
+    summary = out.data["summary"]
+    assert summary["child_directed_settings"] == summary["child_directed_checked"] == 1
+    assert "1 in the registry for these SDKs, 1 of them checked in the build" in out.markdown[2]
 
 
 def test_hidden_count() -> None:

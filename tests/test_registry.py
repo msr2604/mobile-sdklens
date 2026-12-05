@@ -24,6 +24,7 @@ from sdklens.registry.schema import (
     Registry,
     SourceType,
 )
+from sdklens.registry.validator import lei_checksum_ok
 
 TODAY = date(2026, 12, 1)
 
@@ -200,10 +201,10 @@ confidence = "high"
 
 [[facts]]
 field = "lei"
-value = "5493000000000000XX00"
+value = "5493000000000000XX93"
 statement = "GLEIF lists this LEI for Example Ads Inc., status LAPSED."
 lei_status = "lapsed"
-source_url = "https://api.gleif.org/api/v1/lei-records/5493000000000000XX00"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493000000000000XX93"
 source_type = "lei_registry"
 retrieved = 2026-11-01
 confidence = "high"
@@ -387,7 +388,7 @@ def test_repo_registry_records_disagreement_control_and_history() -> None:
     huawei = registry.sdk("huawei_hms_core").facts
     assert any(f.id == "gleif_no_parent" and f.conflicts_with for f in huawei)
     nebius = [f for f in registry.sdk("yandex_mobile_ads").facts if "Nebius" in f.value]
-    assert nebius and all(f.historical and f.valid_to == date(2024, 7, 15) for f in nebius)
+    assert nebius and all(f.historical and f.valid_to == date(2024, 5, 17) for f in nebius)
     lapsed = [f for f in registry.sdk("facebook_sdk").facts if f.lei_status is LeiStatus.LAPSED]
     assert [f.value for f in lapsed] == ["635400IRYI5QC7GUYI75"]
 
@@ -743,7 +744,7 @@ def test_bad_provenance_keys_are_errors(
 
 def test_lei_entity_id_must_be_the_lei(tmp_path: Path) -> None:
     text = RICH_SDK.replace(
-        'lei_status = "lapsed"', 'lei_status = "lapsed"\nentity_id = "5493000000000000YY00"'
+        'lei_status = "lapsed"', 'lei_status = "lapsed"\nentity_id = "5493000000000000YY81"'
     )
     assert any(
         "must be the LEI itself" in m for m in messages(make_registry(tmp_path, {"e": text}))
@@ -758,7 +759,7 @@ value = "CN"
 statement = "GLEIF gives a headquarters address in China."
 lei_status = "lapsed"
 as_of = 2022-03-01
-source_url = "https://api.gleif.org/api/v1/lei-records/5493000000000000XX00"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493000000000000XX93"
 source_type = "lei_registry"
 retrieved = 2026-11-01
 confidence = "high"
@@ -790,3 +791,116 @@ def test_repo_registry_has_identity_and_hosting() -> None:
         p.startswith("com.google.android.gms.measurement") for p in signals.android_packages
     )
     assert "cn.jiguang" not in registry.sdk("jpush").signals.android_packages
+
+
+# --- rules against cheap mistakes and tampering ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        # A vendor page (or any site called one) cannot carry a high-confidence fact.
+        (
+            lambda t: t.replace('confidence = "medium"', 'confidence = "high"'),
+            "confidence 'high' needs a source_type",
+        ),
+        (
+            lambda t: t.replace('source_type = "vendor_site"', 'source_type = "news"'),
+            "a 'news' source can only give confidence 'low'",
+        ),
+        (
+            lambda t: t.replace('source_type = "vendor_site"', 'source_type = "other"'),
+            "a 'other' source can only give confidence 'low'",
+        ),
+        (
+            lambda t: t.replace('source_type = "official_filing"', 'source_type = "lei_registry"'),
+            "must cite the GLEIF record",
+        ),
+        (
+            lambda t: t.replace('["com.example.ads"]', '["com"]'),
+            "is a single segment",
+        ),
+    ],
+)  # fmt: skip
+def test_source_and_signal_rules(
+    tmp_path: Path, change: Callable[[str], str], expected: str
+) -> None:
+    found = messages(make_registry(tmp_path, {"example_ads": change(GOOD_SDK)}))
+    assert any(expected in m for m in found), found
+
+
+def test_lei_check_digits(tmp_path: Path) -> None:
+    assert lei_checksum_ok("5493006MHB84DD0ZWV18")  # Alphabet Inc., from GLEIF
+    assert not lei_checksum_ok("5493006MHB84DD0ZWV19")
+    lei = """
+[[facts]]
+field = "lei"
+value = "5493006MHB84DD0ZWV19"
+statement = "GLEIF lists this LEI for Example Ads Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records/5493006MHB84DD0ZWV19"
+source_type = "lei_registry"
+retrieved = 2026-11-01
+confidence = "high"
+"""
+    found = messages(make_registry(tmp_path / "a", {"example_ads": GOOD_SDK + lei}))
+    assert any("value '5493006MHB84DD0ZWV19' is not a valid LEI" in m for m in found), found
+    tagged = GOOD_SDK.replace(
+        'confidence = "medium"', 'entity_id = "5493006MHB84DD0ZWV19"\nconfidence = "medium"'
+    )
+    found = messages(make_registry(tmp_path / "b", {"example_ads": tagged}))
+    assert any("entity_id '5493006MHB84DD0ZWV19' is not a valid LEI" in m for m in found), found
+    good = (GOOD_SDK + lei).replace("ZWV19", "ZWV18")
+    assert messages(make_registry(tmp_path / "c", {"example_ads": good})) == []
+
+
+def _company_sdk(sdk_id: str, country_facts: str) -> str:
+    return f"""\
+id = "{sdk_id}"
+name = "{sdk_id}"
+category = "ads"
+platforms = ["android"]
+
+[signals]
+android_packages = ["com.example.{sdk_id}"]
+
+[[facts]]
+field = "owner"
+value = "Example Holdings Inc."
+entity_id = "example-holdings"
+statement = "The terms name Example Holdings Inc."
+source_url = "https://example.com/terms"
+source_type = "vendor_site"
+retrieved = 2026-11-01
+confidence = "medium"
+{country_facts}"""
+
+
+def _country(field: str, code: str, extra: str = "") -> str:
+    return f"""
+[[facts]]
+field = "{field}"
+value = "{code}"
+entity_id = "example-holdings"
+statement = "A filing gives this country for Example Holdings Inc."
+source_url = "https://example.gov/filing/1"
+source_type = "official_filing"
+retrieved = 2026-11-01
+confidence = "high"
+{extra}"""
+
+
+def test_one_company_has_the_same_countries_in_every_file(tmp_path: Path) -> None:
+    us = _country("country_incorporation", "US")
+    same = {"one": _company_sdk("one", us), "two": _company_sdk("two", us)}
+    assert messages(make_registry(tmp_path / "same", same)) == []
+    # A country missing in one file, or flipped in one file, is an error naming both files.
+    for name, other in (("missing", ""), ("flipped", _country("country_incorporation", "CN"))):
+        sdks = {"one": _company_sdk("one", us), "two": _company_sdk("two", other)}
+        result = validate(make_registry(tmp_path / name, sdks), TODAY)
+        errors = [str(i) for i in result.errors]
+        assert len(errors) == 1 and "different country facts" in errors[0], errors
+        assert "sdks/one.toml, sdks/two.toml" in errors[0]
+    # History and low-confidence facts do not count, as in the reports.
+    old = _country("country_hq", "CN", "valid_to = 2020-01-01")
+    sdks = {"one": _company_sdk("one", us), "two": _company_sdk("two", us + old)}
+    assert messages(make_registry(tmp_path / "history", sdks)) == []

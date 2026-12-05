@@ -3,7 +3,8 @@ reach.
 
 Platforms, frameworks, inputs and reports talk to each other only through this package. The
 registry's record types that a finding carries (`Sdk`, `Fact`, `Country`, `CountryList`,
-`ControlType`, `FactField`) are part of this package's interface: they are re-exported here,
+`ControlType`, `FactField`, and the party-list records `PartyList`, `PartyListEntry`,
+`PartyListLink`, `ListCitation`) are part of this package's interface: they are re-exported here,
 and reports use them through `sdklens.core`, never by importing `sdklens.registry`.
 """
 
@@ -27,11 +28,13 @@ from sdklens.core.app import (
     UnsupportedInputError,
 )
 from sdklens.core.confidence import (
+    CONFIG_KINDS,
     STRONG_KINDS,
     WEAK_KINDS,
     confidence_of,
     make_finding,
     origins_of,
+    set_up_only,
     signal_counts,
     sources_of,
 )
@@ -55,6 +58,7 @@ from sdklens.core.framework import (
 from sdklens.core.matcher import match
 from sdklens.core.ownership import Fact, Ownership, ownership
 from sdklens.core.packages import PackageIndex, PackageName, package_index, parse_package_name
+from sdklens.core.party_lists import PartyListMatch, party_list_matches
 from sdklens.core.reporting import (
     CONFIDENCE_ORDER,
     NOTE,
@@ -70,6 +74,7 @@ from sdklens.core.reporting import (
 from sdklens.core.result import (
     LIMITS,
     PLATFORM_UNKNOWN,
+    AdNetworkClue,
     AgeSignalCheck,
     DeclaredPrivacy,
     PackageRoot,
@@ -79,7 +84,20 @@ from sdklens.core.result import (
     SettingStatus,
 )
 from sdklens.core.run import InputFile, RunInfo
-from sdklens.registry.schema import ControlType, Country, CountryList, FactField, Sdk
+from sdklens.registry.schema import (
+    CitationKind,
+    ControlType,
+    Country,
+    CountryList,
+    FactField,
+    LinkBasis,
+    ListAuthority,
+    ListCitation,
+    PartyList,
+    PartyListEntry,
+    PartyListLink,
+    Sdk,
+)
 
 PLATFORM_AGE_APIS: tuple[PlatformAgeApi, ...] = age_data().platform_apis
 
@@ -115,6 +133,15 @@ __all__ = [
     "ControlType",
     "Country",
     "CountryList",
+    "CitationKind",
+    "LinkBasis",
+    "ListAuthority",
+    "ListCitation",
+    "PartyList",
+    "PartyListEntry",
+    "PartyListLink",
+    "PartyListMatch",
+    "party_list_matches",
     "FactField",
     "Report",
     "ReportContext",
@@ -128,8 +155,11 @@ __all__ = [
     "LIMITS",
     "PLATFORM_AGE_APIS",
     "REFERENCE",
+    "CONFIG_KINDS",
     "STRONG_KINDS",
     "WEAK_KINDS",
+    "AdNetworkClue",
+    "set_up_only",
     "AccessedApi",
     "AgeSignalCheck",
     "AppIdentity",

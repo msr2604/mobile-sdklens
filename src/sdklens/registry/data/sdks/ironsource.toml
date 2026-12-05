@@ -40,6 +40,13 @@ lockfile_names = [
     "npm:ironsource-mediation",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Row 'LevelPlay' and the Info.plist example in
+# https://docs.unity.com/en-us/grow/levelplay/sdk/ios/add-skadnetwork-ids-manually. Not Unity Ads'
+# ID (unity_ads).
+skadnetwork_ids = ["su67r6k2v3.skadnetwork"]
+
 [[settings]]
 name = "Child-directed user (COPPA), SDK 9.4.0+"
 platform = "android"
@@ -71,6 +78,7 @@ doc_url = "https://docs.unity.com/en-us/grow/levelplay/sdk/android/regulation-ad
 field = "owner"
 value = "Unity Technologies SF"
 statement = "Unity's Monetization Services Terms, which list the LevelPlay Mediation Platform and Unity LevelPlay among the covered products, name Unity Technologies SF as the contracting entity."
+entity_id = "unity-technologies-sf"
 note = "The terms say certain services may be provided by other Unity affiliates."
 source_url = "https://unity.com/legal/monetization-services-terms-of-service"
 source_type = "vendor_site"
@@ -110,18 +118,19 @@ statement = "GLEIF lists LEI 254900BWEN02WCAXQV35 for Ironsource Ltd, jurisdicti
 scope = "ironSource Ltd."
 entity_id = "254900BWEN02WCAXQV35"
 lei_status = "lapsed"
-note = "The lapsed record still shows ironSource's pre-merger parent data; it was not used for parent facts."
+note = "The lapsed record still shows ironSource's pre-merger parent data; it was not used for parent facts. Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2024-02-08 and it was last updated on 2024-02-09."
 source_url = "https://api.gleif.org/api/v1/lei-records/254900BWEN02WCAXQV35"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2024-02-09
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
 value = "US"
 statement = "Unity's Monetization Services Terms state Unity Technologies SF is organized under the laws of California, USA."
 scope = "Unity Technologies SF (California)"
+entity_id = "unity-technologies-sf"
 source_url = "https://unity.com/legal/monetization-services-terms-of-service"
 source_type = "vendor_site"
 retrieved = 2026-12-01
@@ -154,10 +163,22 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "Unity Software Inc."
-statement = "GLEIF reports no parent for UNITY SOFTWARE INC., with reporting exception NATURAL_PERSONS for direct and ultimate parent."
+statement = "GLEIF names no parent for UNITY SOFTWARE INC.: the company reports the exception NATURAL_PERSONS for its direct and ultimate parent."
 entity_id = "549300D1ESJMGNQNG432"
-note = "GLEIF reports no company above Unity Software Inc."
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300D1ESJMGNQNG432/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-01-06
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Unity Software Inc. is registered in Delaware (US-DE) per GLEIF and SEC EDGAR."
+scope = "Unity Software Inc., ultimate parent (Delaware)"
+entity_id = "549300D1ESJMGNQNG432"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300D1ESJMGNQNG432"
 source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-01-06

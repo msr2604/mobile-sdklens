@@ -11,6 +11,7 @@ installed wheel read the same files:
 src/sdklens/registry/data/
   registry.toml       # version, build date, validator allow-lists
   countries.toml      # countries, and the legal lists that name some of them
+  us_lists.toml       # US government lists that name companies, and reviewed links to them
   sdks/<id>.toml      # one file per SDK
 ```
 
@@ -34,7 +35,7 @@ It exits with 1 if there are errors. Warnings ask for a re-check but do not fail
 `registry.toml` holds `version` (`YYYY.MM.N`, for example `2026.12.1`; raise it when the data
 changes in a release) and `built` (the day that version was cut). The loader also computes a
 **content hash**: SHA-256 over `"<relative path> NUL <sha256 of the file>"` lines for
-`registry.toml`, `countries.toml` and every `sdks/*.toml`, in path order, with CRLF read as LF.
+`registry.toml`, `countries.toml`, `us_lists.toml` and every `sdks/*.toml`, in path order, with CRLF read as LF.
 The same files give the same hash on any OS. Scans print all three (`Registry.version`,
 `Registry.built`, `Registry.content_hash`), so a report says which registry it used.
 
@@ -65,6 +66,11 @@ ios_objc_prefixes = ["EXAAd"]                    # Objective-C class name prefix
 ios_bundle_ids = ["com.example.ads."]            # the vendor frameworks' CFBundleIdentifier
 lockfile_names = ["maven:com.example:ads", "pod:ExampleAds", "spm:example-ads",
                   "pub:example_ads", "npm:example-ads"]   # ecosystem, a colon, the name
+# Info.plist clues (iOS): show the app is set up for the SDK, not that its code is there
+skadnetwork_ids = ["abcd123456.skadnetwork"]     # the network's own SKAdNetwork ID(s)
+ios_plist_keys = ["ExampleAdsAppID"]             # setup keys the vendor's guide adds
+ios_url_schemes = ["exads{digits}"]              # CFBundleURLSchemes patterns
+ios_query_schemes = ["exadsapi"]                 # LSApplicationQueriesSchemes patterns
 
 [[settings]]                        # optional; documented settings of the SDK
 name = "Automatic event logging"
@@ -225,6 +231,40 @@ framework-name match whose bundle id is not one of them is weak evidence (a firs
 can have the same name). Frameworks that CocoaPods builds get `org.cocoapods.<Name>` and are not
 vendor-specific, so they cannot confirm a match either way.
 
+### Info.plist clues
+
+`skadnetwork_ids`, `ios_plist_keys`, `ios_url_schemes` and `ios_query_schemes` are read from the
+app's own Info.plist, which App Store encryption leaves readable. They show that the app is
+**set up for** an SDK, not that the SDK's code is in it: the app maker writes them, and they can
+outlive the dependency. sdklens never counts them as an independent source, so they never raise
+a finding that code supports; an SDK known only from them is low confidence ("possible, set up
+only"); and an SKAdNetwork ID never makes a finding at all (it is listed under "ad networks the
+app is set up for"). See `src/sdklens/core/confidence.py`.
+
+What to list, from **primary sources only** (the vendor's own developer docs, its own published
+`skadnetworkids.json`, or its official repository; not third-party aggregated SKAdNetwork lists),
+with the source URL and the day it was read in a comment above the fields:
+
+- `skadnetwork_ids`: only the network's **own** ID(s), in lower case. Many vendors ask apps to
+  list dozens of partner IDs too; list only the one the vendor labels as its own. One ID belongs
+  to one SDK: when two registry SDKs really share one (an acquired network still using the
+  same ID), allow it in `registry.toml` `[[shared_signal_ok]]` with the reason.
+- `ios_plist_keys`: top-level keys the vendor's setup guide tells the app to add to set the SDK
+  up (app ids, client keys: `GADApplicationIdentifier`, `FacebookAppID`), as written (keys are
+  case-sensitive). Not opt-out switches; those belong in `[[settings]]`. sdklens never keeps the
+  key's value.
+- `ios_url_schemes` and `ios_query_schemes`: patterns in lower case (schemes are compared
+  without regard to case). A pattern is literal text (`a-z`, `0-9`, `.`, `+`, `-`, starting
+  with a letter), optionally ending in **one** placeholder: `{digits}`, `{hex}`, `{alnum}` or
+  `{any}` (letters, digits, `.`, `+`, `-`), each one or more characters, with at least two
+  literal characters before it (`fb{digits}` for `fb<app id>`). Patterns are anchored at both
+  ends. Regular expressions are not accepted, so no pattern can backtrack badly. Leave out
+  queries any app may make for its own reasons (`twitter`, `snapchat`, `weixin`) and schemes
+  two vendors use (TikTok's `snssdk*` are Douyin's too).
+
+Resource bundles an SDK ships (`GoogleMobileAdsResources.bundle`) are not clues: they are the
+SDK's own files and stay `ios_bundles` (strong evidence).
+
 ## Rules the validator checks
 
 Errors:
@@ -246,12 +286,19 @@ Errors:
 - `lockfile_names` must be a form some index can match: `maven:` needs a group and an artifact
   (or `:*`); pub and npm names are lower case; pod and spm names have no spaces or `owner/`.
 - `ios_bundle_ids` are reverse-DNS ids or prefixes.
+- `skadnetwork_ids` are lower-case SKAdNetwork ids (`abcd123456.skadnetwork`); `ios_plist_keys`
+  are plain key names; `ios_url_schemes` and `ios_query_schemes` follow the pattern form in
+  "Info.plist clues" (anything else, such as a regular expression, is an error). A scheme
+  pattern that matches another SDK's pattern (`fb{digits}` and `fb123`) counts as a value two
+  SDKs claim.
 - `hosting` has non-empty, known `modes`, a statement, an https source and a date.
 - `registry.toml`, when present, has a `YYYY.MM.N` version and a `built` date not in the future.
 
+- `us_lists.toml`, when present: see "us_lists.toml" below for its checks.
+
 Warnings:
 
-- A fact, list or hosting entry read more than 12 months ago: re-check it and update `retrieved`.
+- A fact, list, list entry, list link or hosting entry read more than 12 months ago: re-check it and update `retrieved`.
 - An Objective-C prefix shorter than 4 characters, unless `registry.toml` lists it in
   `[[short_objc_prefix_ok]]` with a reason that cites real vendor class names and says no
   collision was found. Prefer a longer class stem (`LPMBannerAdView`, not `LPM`).
@@ -269,7 +316,8 @@ Fact confidence follows REQUIREMENTS.md section 7:
   whose record is current (issued, or updated within the last 12 months).
 - **medium**: the company's own site, including an audited annual report published only on the
   issuer's site (an unlisted company's report is `vendor_site`, not `official_filing`); a
-  lapsed GLEIF record last updated more than 12 months ago; a negative GLEIF search (`lei =
+  lapsed GLEIF record that was last updated, or was due for renewal, more than 12 months
+  ago; a negative GLEIF search (`lei =
   "not found"`), because a search depends on spelling and script.
 - **low**: news or other secondary sources.
 
@@ -310,12 +358,21 @@ Do not copy data from share-alike or non-commercial datasets.
 
 ## Review
 
-Each fact may record who checked it against its source (`reviewed_by`) and when (`reviewed`).
-**Two-person rule:** a fact that names CN, HK, MO or RU (or another country on a list in
-`countries.toml`), and every high-confidence fact, needs two reviewers, neither of them its
-author, before a release that will be cited publicly. Write their names in `reviewed_by` only
-after they have checked; never fill it in advance. Reviews older than 12 months count as
-missing. (Most facts have no reviewers yet; the field is being filled in.)
+**How the facts were gathered.** The maintainer collected the facts with the help of AI
+research tools. Each fact was read from the source it cites on the `retrieved` date and written
+as one checkable statement. The validator checks form (a source link, a date, the kind of
+source a confidence level needs, LEI check digits, the same countries for one company in
+every file); it cannot check that a source supports a statement.
+
+**Review status today: no fact has been checked by a second person.** Each fact may record
+who checked it against its source (`reviewed_by`) and when (`reviewed`); at present the field
+is empty on every fact. Treat a fact as a sourced lead: open its link before you rely on it,
+and tell us if it is wrong ([CORRECTIONS.md](../CORRECTIONS.md)).
+
+**Goal: a two-person rule.** A fact that names a country on a list in `countries.toml`, every
+high-confidence fact and every US-list link should be checked by two people, neither of them
+its author. Write names in `reviewed_by` only after the check; never fill it in advance.
+Reviews older than 12 months count as missing.
 
 ## countries.toml
 
@@ -326,3 +383,62 @@ fact uses it. Being listed here says nothing about any legal list.
 a `note`, a `citation` (the legal reference), and the same `source_url`, `source_type`,
 `retrieved` and `confidence` fields as a fact. The DOJ list (28 CFR 202.601) and the PADFA list
 are kept apart because they differ.
+
+## us_lists.toml
+
+US government lists that name companies: the Commerce Entity List (15 CFR Part 744,
+Supplement No. 4), the FCC Covered List (47 CFR 1.50002), the OFAC SDN List and OFAC's non-SDN
+lists (31 CFR Chapter V). They are kept apart from the country lists in `countries.toml`, and
+reports show them in their own section; they never change an SDK's owner-country status.
+
+The file holds three kinds of table:
+
+- `[[list]]`: one per list. `id`, `name`, `short_name` (used in report sentences),
+  `authority` (`bis`, `fcc` or `ofac`), `legal_basis`, `about` (what the list is, in plain
+  words), `source_url`, `source_type`, `retrieved`, and optional `as_of` (the list version read)
+  and `note`.
+- `[[entry]]`: one listed party, **only when a link points at it**; never copy a whole list.
+  `id`, `lists` (one or more list ids from the same publisher), `listed_name` (exactly as
+  published), `source_url` (where the entry's text was read: eCFR, the OFAC record, the FCC
+  notice) and `retrieved`. Optional: `aliases`, `addresses`, `identifiers` (registration
+  numbers, tax IDs, LEIs the entry gives), `listed_under` (the country heading), `as_of`,
+  `listed_on` (a listing date the source gives) and `note`. An Entity List entry needs at least
+  one `[[entry.citation]]` with `kind = "federal_register"`, `cite` (`84 FR 22961`, the rule's
+  first page; the eCFR table cites the page of the entry, which may be later: say so in `note`), `date`, `document` (the FR document number, `2019-10616`) and a
+  federalregister.gov or govinfo.gov `url`. An FCC entry needs a `fcc_public_notice` citation
+  (`DA 26-870`). An OFAC entry needs `record_id` (OFAC's record number) and `programs` (its
+  programme tags, `RUSSIA-EO14024`).
+- `[[link]]`: the hand-written statement that registry companies are the listed party.
+  `entry`, `entity_ids` (every registry `entity_id` used for that company), `basis`,
+  `statement`, `source_urls` and `retrieved`.
+
+### How to add a list link
+
+1. Find the company in the registry and its `entity_id` (add one to its facts if they have
+   none). Only owners, parents, ultimate parents, data controllers and publishers are checked.
+2. Find the listed party in the list's own primary source: the current eCFR Supplement No. 4
+   and the Federal Register rule that added it; the FCC's Covered List or its latest public
+   notice; OFAC's [Sanctions List Search](https://sanctionssearch.ofac.treas.gov/) record or its
+   published files.
+3. Show they are the same company, with sources for both sides, and pick the `basis`:
+   - `identifier`: the entry gives a registration number, tax ID or LEI that the company's own
+     record (GLEIF or a filing) also gives. The strongest basis;
+   - `name_and_address`: the listed name and a listed street address match the company's
+     published name and registered address;
+   - `name_and_city`: the listed name is the company's full legal name and the list gives only a
+     city, which matches the company's published address.
+4. **Never link on a similar name.** If the address or identifier differs, or the entry could
+   be a parent, subsidiary or namesake, do not link; say so in a `note` on the SDK fact if it
+   helps readers. A wrong link claims that a company is on a government list: that is worse
+   than a missing one.
+5. Write the `statement` as checkable facts: what the entry says, what the company's source
+   says, and why they match. Then run `sdklens registry validate`.
+
+The validator errors on: a missing required field or unknown key; an entry no link points at;
+a link with no `statement` or `source_urls`, or to an `entity_id` no SDK fact uses; a list id
+that is not defined; an entry on lists of different publishers; a malformed Federal Register
+cite or document number, FCC notice number or OFAC record number or programme tag; a missing
+citation, record number or programme tag; a link whose `basis` compares something the entry
+does not give (`identifier` needs the entry's `identifiers`, `name_and_address` and
+`name_and_city` its `addresses`); dates after `retrieved`. It warns when a list, entry
+or link was read more than 12 months ago.

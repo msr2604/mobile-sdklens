@@ -29,6 +29,13 @@ lockfile_names = [
     "pod:Fyber_Marketplace_SDK",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'Fyber' in Digital Turbine's own list
+# https://github.com/DigitalTurbine/SKAdNetworks/blob/master/docs/index.json (linked from its iOS
+# integration guide). AdColony's ID there is listed under adcolony.
+skadnetwork_ids = ["9g2aggbj52.skadnetwork"]
+
 [[settings]]
 name = "Current user is a child (DT Exchange)"
 platform = "android"
@@ -103,11 +110,12 @@ statement = "GLEIF lists LEI 894500D5B6A8E1W0VL50 for Fyber N.V., jurisdiction N
 scope = "Fyber N.V."
 entity_id = "894500D5B6A8E1W0VL50"
 lei_status = "lapsed"
+note = "Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2024-02-24 and it was last updated on 2026-11-01."
 source_url = "https://api.gleif.org/api/v1/lei-records/894500D5B6A8E1W0VL50"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2026-11-01
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "lei"
@@ -125,9 +133,9 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "Digital Turbine, Inc."
-statement = "GLEIF reports no parent for DIGITAL TURBINE, INC., with reporting exception NON_CONSOLIDATING for direct and ultimate parent."
+statement = "GLEIF names no parent for DIGITAL TURBINE, INC.: the company reports the exception NON_CONSOLIDATING for its direct and ultimate parent."
 entity_id = "549300D0WZR1VI2QGB24"
-note = "GLEIF reports no company that consolidates Digital Turbine, Inc."
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300D0WZR1VI2QGB24/direct-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
@@ -176,8 +184,9 @@ statement = "Fyber N.V. is registered in the Netherlands (jurisdiction NL) per i
 scope = "Fyber N.V. (Netherlands)"
 entity_id = "894500D5B6A8E1W0VL50"
 lei_status = "lapsed"
+note = "Medium, not high: GLEIF shows this record as LAPSED; its renewal was due on 2024-02-24 and it was last updated on 2026-11-01."
 source_url = "https://api.gleif.org/api/v1/lei-records/894500D5B6A8E1W0VL50"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2026-11-01
-confidence = "high"
+confidence = "medium"

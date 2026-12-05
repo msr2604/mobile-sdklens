@@ -27,15 +27,20 @@ You do not need to be a lawyer or use legal language.
 | Step | Goal |
 |---|---|
 | We acknowledge your request | within 5 business days |
-| While we check, the fact gets a note saying a correction request is under review | within 2 business days of acknowledging |
 | We reply with the sources we checked and our decision | within 30 days |
 
-If the sources support the correction, we change or remove the fact and record the change in
-the [changelog](CHANGELOG.md). If they do not, we explain why, with sources. You can reply with
-more information at any time.
+If the sources support the correction, we change or remove the fact in the repository and
+record the change in the [changelog](CHANGELOG.md). The change reaches people who installed
+sdklens with the next release; reports made with an older release keep the old fact, and
+every report states the registry version it used. If the sources do not support the
+correction, we explain why, with sources. You can reply with more information at any time.
 
-These are goals, not guarantees: sdklens is maintained by volunteers. We will tell you if a
+These are goals, not guarantees: sdklens has one volunteer maintainer. We will tell you if a
 request will take longer.
+
+The registry's facts were gathered from the sources they cite and have not yet been checked
+by a second person (see "Review" in the [registry guide](registry/README.md)), so mistakes
+are possible. We would rather hear about one than leave it in.
 
 ## What we will not do
 

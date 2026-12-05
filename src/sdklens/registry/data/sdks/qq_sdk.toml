@@ -13,6 +13,29 @@ ios_frameworks = ["TencentOpenAPI"]
 ios_bundles = ["TencentOpenApi_IOS_Bundle.bundle"]
 ios_objc_prefixes = ["TencentOAuth"]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# From 4.1 (1) URL Scheme (tencent + app id; QQ + the app id in 8 hex digits) and (2)
+# LSApplicationQueriesSchemes of
+# https://wiki.connect.qq.com/ios_sdk%e7%8e%af%e5%a2%83%e6%90%ad%e5%bb%ba/. Left out: mqq, mqzone
+# and tim, which any app may ask for.
+ios_url_schemes = ["tencent{digits}", "qq{hex}"]
+ios_query_schemes = [
+    "mqqapi",
+    "mqqopensdkapiv2",
+    "mqqopensdknopasteboard",
+    "mqqopensdknopasteboardios16",
+    "mqqopensdkssologin",
+    "mqqgamebindinggroup",
+    "mqqopensdkavatar",
+    "mqqopensdkfriend",
+    "mqqopensdklaunchminiapp",
+    "mqqthirdappgroup",
+    "mqqopensdkminiapp",
+    "tencentapi.qq.reqcontent",
+    "tencentapi.qzone.reqcontent",
+]
+
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
 
@@ -32,9 +55,9 @@ value = "Tencent Technology (Shenzhen) Company Limited (腾讯科技（深圳）
 statement = "Tencent's 2025 Annual Report (Note 1) says Tencent Technology, a wholly foreign owned enterprise in the PRC, controls Tencent Computer through a series of contractual arrangements ('Structure Contracts')."
 scope = "Shenzhen Tencent Computer Systems Company Limited"
 control_type = "contractual_vie"
-source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
@@ -45,9 +68,9 @@ statement = "Tencent's 2025 Annual Report (Note 48) lists Tencent Computer as a 
 scope = "Shenzhen Tencent Computer Systems Company Limited"
 entity_id = "254900N4SLUMW4XUYY11"
 control_type = "contractual_vie"
-source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
@@ -58,9 +81,9 @@ statement = "Tencent Holdings Limited's 2025 Annual Report (HKEX stock code 700)
 entity_id = "254900N4SLUMW4XUYY11"
 control_type = "contractual_vie"
 note = "Tencent Holdings Limited is a Cayman Islands company. Its control of Tencent Computer is by contracts, not shares."
-source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
@@ -70,9 +93,9 @@ value = "54.29% of registered capital"
 statement = "Tencent's 2025 Annual Report lists the registered owners of Tencent Computer as at 2025-12-31 as Ma Huateng 54.29%, Zhang Zhidong 22.85%, Xu Chenye 11.43% and Chen Yidan 11.43%."
 scope = "Ma Huateng, in Shenzhen Tencent Computer Systems Company Limited"
 note = "Legal registered capital of the operating entity, held by individuals; Tencent Holdings holds no equity in it and controls it by contract."
-source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
@@ -82,9 +105,9 @@ value = "CN"
 statement = "Tencent's 2025 Annual Report (Note 48) lists Tencent Computer as 'Established in the PRC, limited liability company'."
 scope = "Shenzhen Tencent Computer Systems Company Limited (operating entity)"
 entity_id = "3003003GL29VJ4WRJJ64"
-source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
@@ -107,9 +130,9 @@ value = "KY"
 statement = "Tencent's 2025 Annual Report (Note 1) says the Company was incorporated in the Cayman Islands with limited liability, with its registered office in Grand Cayman."
 scope = "Tencent Holdings Limited (holding company)"
 entity_id = "254900N4SLUMW4XUYY11"
-source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
@@ -121,9 +144,9 @@ statement = "Tencent's 2025 Annual Report gives the 'Tencent Group Head Office' 
 scope = "Tencent Holdings Limited"
 entity_id = "254900N4SLUMW4XUYY11"
 note = "The same report also gives a principal place of business in Hong Kong (Three Pacific Place, Wanchai); the two addresses serve different roles. The company states more than one office; this is not a disagreement between sources."
-source_url = "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf"
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
 source_type = "official_filing"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 
@@ -163,6 +186,6 @@ entity_id = "3003003GL29VJ4WRJJ64"
 lei_status = "lapsed"
 source_url = "https://api.gleif.org/api/v1/lei-records/3003003GL29VJ4WRJJ64"
 source_type = "lei_registry"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2022-12-27
-confidence = "high"
+confidence = "medium"

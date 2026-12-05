@@ -1,10 +1,15 @@
 # Data for the kids report: which SDKs it lists, which data-reach categories it shows, and the
 # rule it cites. Data, not code: every citation has its source and the day it was read. The
-# rule text was checked on 2026-12-02 against 16 CFR 312.3 and 312.5 (eCFR, up to date as of
-# 2026-11-30) and the final rule's DATES section (90 FR 16918, 2025-04-22).
+# rule text was checked on 2026-12-03 against 16 CFR 312.2, 312.3 and 312.5 (eCFR, up to date
+# as of 2026-12-02; part 312 last amended 2025-06-23) and the final rule's DATES section
+# (90 FR 16918, 2025-04-22: effective June 23, 2025; "regulated entities have until April 22,
+# 2026 to comply", except for some duties of safe harbor programs under 312.11).
 
-# Registry categories the report lists. SDKs whose own iOS privacy manifest says
-# NSPrivacyTracking = true are listed too, whatever their category.
+# Registry categories of the report's first group (`sdks`): the SDKs whose main job is ads,
+# analytics or attribution. SDKs whose own iOS privacy manifest says NSPrivacyTracking = true
+# are in that group too, whatever their category. Every other registry SDK found is listed
+# as well (`other_sdks`), without settings counts: the rule's consent requirement for
+# disclosure is not limited to advertising SDKs.
 categories = ["ads", "analytics", "attribution"]
 
 # Data-reach categories (src/sdklens/core/data/data_reach.toml) the report counts as relevant.
@@ -18,28 +23,39 @@ reach = [
     "advertising_id",
 ]
 
-scope_note = "This report lists third parties and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children or whether any rule applies to it."
+scope_note = "This report lists SDKs from other companies and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children, whether a company is a 'third party' under COPPA, or whether any rule applies to your app."
 
-# Printed in place of the rules when the report lists no SDK.
-not_shown = "The COPPA context is not shown: no ad, analytics, attribution or tracking SDK from the registry was found."
+# Said with the list of the other registry SDKs found (push, crash reports, sign-in, payments
+# and so on). It must not say that any of them collects anything: a scan cannot see that.
+other_sdks_note = "These SDKs are not ad, analytics or attribution SDKs, but they are code from other companies in the app. sdklens does not see what they collect or send. Check each vendor's documentation for the data its SDK can receive (for example device identifiers, IP address or location), and whether that is a disclosure under the rule text below."
+
+# Printed in place of the rules when the report lists no SDK at all.
+not_shown = "The COPPA context is not shown: this scan found no SDK from the registry. SDKs that are not in the registry are not reported."
 
 [[rule]]
 id = "coppa_applicability"
 text = "COPPA's rule binds operators of websites or online services directed to children, and operators with actual knowledge that they collect or maintain personal information from a child."
 citation = "16 CFR 312.3"
 source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.3"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 
 [[rule]]
 id = "coppa_separate_consent"
 text = "For such operators, the amended rule (effective 2025-06-23; compliance required by 2026-04-22) says an operator must give the parent the option to consent to the collection and use of the child's personal information without consenting to its disclosure to third parties, unless the disclosure is integral to the website or online service, and must obtain separate verifiable parental consent to such disclosure."
 citation = "16 CFR 312.5(a)(2); 90 FR 16918"
 source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 
 [[rule]]
 id = "coppa_internal_operations"
 text = "No consent is needed where an operator collects a persistent identifier and no other personal information, and uses it only to support the internal operations of the website or online service (with notice under 312.4(d)(3))."
 citation = "16 CFR 312.5(c)(7)"
 source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
+
+[[rule]]
+id = "coppa_definitions"
+text = "In the rule, a child is an individual under the age of 13. Personal information includes a persistent identifier that can be used to recognize a user over time and across different websites or online services, such as an IP address or a unique device identifier. A third party is any person other than (1) an operator of the website or online service, and (2) a person who provides support for its internal operations and does not use or disclose the information for any other purpose."
+citation = "16 CFR 312.2"
+source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.2"
+retrieved = 2026-12-03

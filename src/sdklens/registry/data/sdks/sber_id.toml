@@ -1,0 +1,71 @@
+id = "sber_id"
+name = "Sber ID SDK"
+category = "auth"
+platforms = ["android"]
+
+# Signals checked 2026-12-02 against: io.github.sberid:SberIdSDK 4.2.3 (Maven Central; all classes under sberid.sdk); newer docs name io.github.sid-sdk:SIDSDK
+[signals]
+android_packages = ["sberid.sdk"]
+android_manifest = ["sberid.sdk.auth.view.activity.WebViewActivity"]
+lockfile_names = ["maven:io.github.sberid:SberIdSDK", "maven:io.github.sid-sdk:SIDSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+statement = "The Sber ID Android SDK is licensed under the 'Sber Public License at-nc-sa v.2', a licence agreement whose copyright holder is ПАО «Сбербанк России», ул. Вавилова, 19, Moscow."
+entity_id = "549300WE6TAF5EEWQS81"
+note = "Linked as the licence of Maven artifact io.github.sberid:SberIdSDK (POM). The licence calls itself a 'лицензионный договор' and says rights belong to Сбербанк. If you prefer, record as publisher (copyright line)."
+source_url = "https://raw.githubusercontent.com/SberID/android-sdk/master/LICENSE.txt"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+statement = "The Sber ID developer documentation footer reads '© 1997–2026 ПАО Сбербанк.' with Sberbank's banking licence."
+entity_id = "549300WE6TAF5EEWQS81"
+source_url = "https://developers.sber.ru/docs/ru/sberid/sdk/androidsdk/connection"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300WE6TAF5EEWQS81"
+statement = "GLEIF lists LEI 549300WE6TAF5EEWQS81 for Публичное акционерное общество \"Сбербанк России\", jurisdiction RU, headquarters Москва, RU, registration status ISSUED."
+scope = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+entity_id = "549300WE6TAF5EEWQS81"
+note = "GLEIF reports parent reporting exception NO_KNOWN_PERSON (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WE6TAF5EEWQS81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-11
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "ПАО Сбербанк (Sberbank of Russia PJSC) is registered in jurisdiction RU per its GLEIF record."
+scope = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+entity_id = "549300WE6TAF5EEWQS81"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WE6TAF5EEWQS81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-11
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "RU"
+statement = "GLEIF lists ПАО Сбербанк (Sberbank of Russia PJSC)'s headquarters address in Москва, RU."
+scope = "ПАО Сбербанк (Sberbank of Russia PJSC)"
+entity_id = "549300WE6TAF5EEWQS81"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300WE6TAF5EEWQS81"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-06-11
+confidence = "high"

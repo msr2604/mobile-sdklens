@@ -1,0 +1,62 @@
+id = "webengage"
+name = "WebEngage SDK"
+category = "push"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.webengage:android-sdk 5.2.1 (Maven Central); pod WebEngage 7.1.0
+[signals]
+android_packages = ["com.webengage.sdk"]
+android_manifest = ["com.webengage.sdk.android.WebEngageReceiver"]
+ios_frameworks = ["WebEngage"]
+lockfile_names = ["maven:com.webengage:android-sdk", "pod:WebEngage"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Webklipper Technologies Private Limited"
+statement = "WebEngage's Privacy Policy is issued by Webklipper Technologies Private Limited and its subsidiaries, trading as WebEngage."
+entity_id = "984500F1C54EAC91U119"
+note = "Page body is JS-rendered; read via a rendering browser. The policy covers WebEngage acting as a data controller; no SDK-specific terms found."
+source_url = "https://webengage.com/legal/privacy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "984500F1C54EAC91U119"
+statement = "GLEIF lists LEI 984500F1C54EAC91U119 for WEBKLIPPER TECHNOLOGIES PRIVATE LIMITED, jurisdiction IN, headquarters Mumbai, IN, registration status ISSUED."
+scope = "Webklipper Technologies Private Limited"
+entity_id = "984500F1C54EAC91U119"
+note = "GLEIF reports parent reporting exception NO_KNOWN_PERSON (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/984500F1C54EAC91U119"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-27
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IN"
+statement = "Webklipper Technologies Private Limited is registered in jurisdiction IN per its GLEIF record."
+scope = "Webklipper Technologies Private Limited"
+entity_id = "984500F1C54EAC91U119"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500F1C54EAC91U119"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-27
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IN"
+statement = "GLEIF lists Webklipper Technologies Private Limited's headquarters address in Mumbai, IN."
+scope = "Webklipper Technologies Private Limited"
+entity_id = "984500F1C54EAC91U119"
+source_url = "https://api.gleif.org/api/v1/lei-records/984500F1C54EAC91U119"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-03-27
+confidence = "high"

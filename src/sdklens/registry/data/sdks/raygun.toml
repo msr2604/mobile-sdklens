@@ -1,0 +1,35 @@
+id = "raygun"
+name = "Raygun SDK"
+category = "crash"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.raygun:raygun4android 7.0.0-beta1 (Maven Central); pods raygun4apple 2.1.6 and Raygun4iOS 2.4.1
+[signals]
+android_packages = ["com.raygun.raygun4android"]
+ios_frameworks = ["Raygun4iOS"]
+lockfile_names = ["maven:com.raygun:raygun4android", "pod:raygun4apple", "pod:Raygun4iOS"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Raygun Limited"
+statement = "Raygun's Terms of Service define Raygun as Raygun Limited (NZ company number 1899673) and are governed by New Zealand law."
+entity_id = "raygun-limited"
+source_url = "https://raygun.com/terms"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "NZ"
+statement = "Raygun's Terms of Service define Raygun as 'Raygun Limited (NZ Company number 1899673)' and are governed by the laws of New Zealand."
+scope = "Raygun Limited"
+entity_id = "raygun-limited"
+note = "The company's own statement in its terms; the New Zealand Companies Office register was not checked."
+source_url = "https://raygun.com/terms"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+confidence = "medium"

@@ -67,15 +67,15 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "Content Square (Contentsquare)"
-statement = "GLEIF reports no parent for CONTENT SQUARE, with reporting exception NATURAL_PERSONS for direct and ultimate parent."
+statement = "GLEIF names no parent for CONTENT SQUARE: the company reports the exception NATURAL_PERSONS for its direct and ultimate parent."
 scope = "Content Square (France)"
 entity_id = "894500GEMYP8TVC1H032"
-note = "GLEIF reports no consolidating parent entity for Content Square."
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it. Medium, not high: no filing was read that confirms it."
 source_url = "https://api.gleif.org/api/v1/lei-records/894500GEMYP8TVC1H032/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2025-12-18
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"

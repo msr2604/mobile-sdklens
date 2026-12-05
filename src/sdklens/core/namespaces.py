@@ -9,6 +9,9 @@ from functools import cache
 from importlib import resources
 
 MAX_SEGMENT_OBFUSCATED = 2  # R8 and ProGuard rename packages to "a", "b.c", "o8"...
+# Platform namespaces and registry package prefixes are a few segments long (eight at most
+# today), so nothing deeper than this can match one.
+MAX_PREFIX_SEGMENTS = 32
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,9 +35,18 @@ def is_under(name: str, prefix: str) -> bool:
 
 
 def prefixes(name: str) -> list[str]:
-    """Every dotted prefix of `name`, longest first: a.b.c -> [a.b.c, a.b, a]."""
-    parts = name.split(".")
-    return [".".join(parts[:n]) for n in range(len(parts), 0, -1)]
+    """The dotted prefixes of `name`, longest first: a.b.c -> [a.b.c, a.b, a]. At most
+    MAX_PREFIX_SEGMENTS segments deep: a DEX file can hold names thousands of segments deep,
+    and listing every prefix of those takes time that grows with the square of the depth."""
+    ends = []
+    at = -1
+    for _ in range(MAX_PREFIX_SEGMENTS):
+        at = name.find(".", at + 1)
+        if at < 0:
+            ends.append(len(name))
+            break
+        ends.append(at)
+    return [name[:end] for end in reversed(ends)]
 
 
 def is_platform(package: str) -> bool:

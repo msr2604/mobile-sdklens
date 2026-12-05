@@ -9,7 +9,7 @@ permissions. JPush is there so the reports show an SDK with a country on a chose
 | File | What it is |
 |---|---|
 | [example-weather.md](example-weather.md) | Markdown, for people: summary and next steps, SDK table, details, rule context |
-| [example-weather.json](example-weather.json) | JSON, for tools ([schema version 2](../output-schema.md)) |
+| [example-weather.json](example-weather.json) | JSON, for tools ([schema version 3](../output-schema.md)) |
 | [example-weather.sarif](example-weather.sarif) | SARIF 2.1.0, for code-scanning tools |
 
 All three come from one command:
@@ -18,6 +18,6 @@ All three come from one command:
 sdklens scan example-weather.apk --format markdown,json,sarif -o example-weather.json
 ```
 
-They were made with sdklens 0.1.0 and registry 2026.12.1 (see the `run` object in the JSON).
+They were made with sdklens 0.1.0 and registry 2026.12.4 (see the `run` object in the JSON).
 Ownership facts and wording change as the registry and the reports improve, so regenerate them
 before relying on any detail. Not legal advice; evidence for review.

@@ -20,6 +20,11 @@ lockfile_names = [
     "pod:InMobiSDK",
 ]
 
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-02.
+# Entry entity_name 'InMobi' in the vendor's own list https://www.inmobi.com/skadnetworkids.json.
+skadnetwork_ids = ["wzmmz9fp6w.skadnetwork"]
+
 [[settings]]
 name = "Age-restricted (child-directed) requests"
 platform = "android"

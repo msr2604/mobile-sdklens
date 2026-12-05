@@ -1,0 +1,36 @@
+id = "uxcam"
+name = "UXCam SDK"
+category = "analytics"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: com.uxcam:uxcam 3.13.0 (Maven Central); pod UXCam 3.12.0
+[signals]
+android_packages = ["com.uxcam"]
+android_manifest = ["com.uxcam.service.UploadService"]
+ios_frameworks = ["UXCam"]
+lockfile_names = ["maven:com.uxcam:uxcam", "pod:UXCam"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "UXCam Inc."
+statement = "UXCam's Terms and Conditions state that UXCam Inc. provides the UXCam software development kit."
+entity_id = "uxcam-inc"
+source_url = "https://help.uxcam.com/en/articles/10222767-terms-and-conditions"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "data_controller"
+value = "UXCam GmbH"
+statement = "UXCam's privacy policy says 'UXCam' refers to UXCam Inc, a Delaware company, and its affiliate UXCam GmbH, a German company."
+scope = "German affiliate named in the privacy policy"
+entity_id = "uxcam-gmbh"
+note = "Named as an affiliate covered by 'we' in the privacy policy; role not stated beyond that."
+source_url = "https://uxcam.com/privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"

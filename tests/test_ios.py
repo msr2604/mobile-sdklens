@@ -262,8 +262,12 @@ def test_encrypted_app_still_finds_sdks(encrypted_ipa: Path) -> None:
     assert set(found) == {"facebook_sdk", "google_mobile_ads"}
     assert found["facebook_sdk"].version == "17.0.0"
     gma_kinds = {s.kind for s in found["google_mobile_ads"].evidence}
-    assert gma_kinds == {K.FRAMEWORK_BUNDLE}  # its resource bundle only: no class names
+    # its resource bundle (no class names) and its Info.plist setup key, which is not a second
+    # source: the level stays MEDIUM
+    assert gma_kinds == {K.FRAMEWORK_BUNDLE, K.PLIST_KEY}
     assert found["google_mobile_ads"].confidence is Confidence.MEDIUM
+    assert found["google_mobile_ads"].sources == ("ios:GoogleMobileAdsResources.bundle",)
+    assert not found["google_mobile_ads"].set_up_only
 
 
 def _ios_sdk(**signals: tuple[str, ...]) -> Sdk:
@@ -317,6 +321,45 @@ def test_objc_prefix_needs_a_word_boundary(tmp_path: Path) -> None:
                 macho(classnames=["Gadget"])}), registry).findings == ()  # fmt: skip
 
 
+def test_a_pod_built_as_a_framework_by_cocoapods_is_found(tmp_path: Path) -> None:
+    def amplitude(bundle_id: str) -> dict[str, bytes]:
+        fw = "Frameworks/AmplitudeSwift.framework"
+        return {
+            "Info.plist": plist(info()),
+            "Example": macho(dylibs=["@rpath/AmplitudeSwift.framework/AmplitudeSwift"]),
+            f"{fw}/Info.plist": framework_info(bundle_id, "1.9.2", "AmplitudeSwift"),
+            f"{fw}/AmplitudeSwift": macho(classnames=["_TtC14AmplitudeSwift9Amplitude"]),
+        }
+
+    # the vendor's own id, and the id CocoaPods gives the pod when the app builds it
+    for bundle_id in ("com.amplitude.Amplitude-Swift", "org.cocoapods.AmplitudeSwift"):
+        app = write_app(tmp_path / f"{bundle_id}.app", amplitude(bundle_id))
+        (finding,) = scan(app).findings
+        assert (finding.sdk_id, finding.version) == ("amplitude", "1.9.2"), bundle_id
+        assert finding.confidence is Confidence.MEDIUM
+    # someone else's framework of that name is still not the SDK
+    other = write_app(tmp_path / "Other.app", amplitude("org.other.AmplitudeSwift"))
+    assert scan(other).findings == ()
+
+
+def test_own_classes_named_like_an_sdk_are_only_possible(tmp_path: Path) -> None:
+    names = ["AppDelegate", "AmplitudeMeterView", "SentryModeCameraView", "GADGETController"]
+    files = {
+        "Info.plist": plist(info()),
+        "Example": macho(classnames=names),
+        # the same code compiled into a widget is not a second source
+        "PlugIns/Widget.appex/Info.plist": plist(
+            info(CFBundleIdentifier="com.example.app.widget", CFBundleExecutable="Widget")
+        ),
+        "PlugIns/Widget.appex/Widget": macho(classnames=names),
+    }
+    result = scan(write_ipa(tmp_path / "Example.ipa", files))
+    assert {f.sdk_id for f in result.findings} == {"amplitude", "sentry", "google_mobile_ads"}
+    for finding in result.findings:
+        assert finding.confidence is Confidence.LOW, finding.sdk_id
+        assert finding.sources == ("ios:binary:Example",)
+
+
 def test_resource_bundle_naming_conventions(tmp_path: Path) -> None:
     registry = Registry(sdks=(_ios_sdk(ios_frameworks=("Kit",)),), countries=(), country_lists=())
     for name, matched in [
@@ -360,6 +403,36 @@ def test_broken_parts_are_listed_not_fatal(tmp_path: Path) -> None:
     assert "unreadable privacy manifest" in text
     bad = next(s for s in app.signals if s.value == "Bad")
     assert bad.detail == "no readable Info.plist, with a privacy manifest"
+
+
+def test_class_names_that_cannot_be_read_are_listed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A binary that has a class list but no class-name section under the usual name: the
+    # statically linked SDKs in it cannot be seen, and the scan says so.
+    binary = macho(classnames=["AppDelegate", "JPUSHService"])
+    renamed = binary.replace(b"__objc_classname", b"__objc_classlist")
+    assert renamed != binary
+    files = {"Info.plist": plist(info()), "Example": renamed}
+    app = extract(write_app(tmp_path / "Renamed.app", files))
+    assert app.objc_classes == ()
+    assert any("Example: defines classes, but has no readable" in u for u in app.unreadable)
+    plain = extract(write_app(tmp_path / "Plain.app", {**files, "Example": binary}))
+    assert plain.unreadable == ()
+
+    # Class names past a limit are not read silently either.
+    monkeypatch.setattr("sdklens.platforms.ios.extract.MAX_CLASS_NAMES_TOTAL", 2)
+    files = {
+        "Info.plist": plist(info()),
+        "Example": macho(classnames=["AppDelegate", "SceneDelegate", "JPUSHService"]),
+    }
+    app = extract(write_app(tmp_path / "Many.app", files))
+    assert len(app.objc_classes) == 2
+    assert any("Objective-C class names; the rest were not kept" in u for u in app.unreadable)
+    monkeypatch.setattr("sdklens.platforms.ios.macho.MAX_CLASS_NAMES", 2)
+    monkeypatch.setattr("sdklens.platforms.ios.extract.MAX_CLASS_NAMES", 2)
+    app = extract(write_app(tmp_path / "Many.app", files))
+    assert any("Example: more than 2 class names" in u for u in app.unreadable)
 
 
 def test_simulator_build_without_arm64(tmp_path: Path) -> None:

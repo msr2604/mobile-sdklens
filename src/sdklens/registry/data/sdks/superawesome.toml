@@ -1,0 +1,81 @@
+id = "superawesome"
+name = "SuperAwesome SDK (AwesomeAds)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: tv.superawesome.sdk.publisher:superawesome 10.4.0 and superawesome-base (aa-sdk S3 repo); pod SuperAwesome 9.4.0
+[signals]
+android_packages = ["tv.superawesome"]
+android_manifest = ["tv.superawesome.sdk.publisher.SAVideoActivity"]
+lockfile_names = [
+    "maven:tv.superawesome.sdk.publisher:superawesome",
+    "maven:tv.superawesome.sdk.publisher:superawesome-base",
+    "pod:SuperAwesome",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "SuperAwesome Trading Limited"
+statement = "SuperAwesome's AwesomeAds Privacy Policy is issued by SuperAwesome Trading Limited, company no. 03885555, 167-169 Great Portland Street, London."
+entity_id = "213800MIMBGP3G13MZ25"
+source_url = "https://www.superawesome.com/privacy-hub/awesomeads-privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Superawesome Anchor Holdings Ltd"
+statement = "Companies House lists Superawesome Anchor Holdings Ltd (no. 15334099) as the person with significant control of SuperAwesome Trading Limited, holding 75% or more of shares, notified 17 January 2024."
+scope = "SuperAwesome Trading Limited"
+entity_id = "superawesome-anchor-holdings-ltd"
+control_type = "equity"
+valid_from = 2024-01-17
+note = "Nature of control: 'Ownership of shares – 75% or more'. Previous PSC Superawesome Limited ceased 2024-01-17. Superawesome Anchor Holdings Ltd's own PSC page states the company believes there is no registrable person or relevant legal entity (notified 2023-12-07)."
+source_url = "https://find-and-update.company-information.service.gov.uk/company/03885555/persons-with-significant-control"
+source_type = "government"
+retrieved = 2026-12-02
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "213800MIMBGP3G13MZ25"
+statement = "GLEIF lists LEI 213800MIMBGP3G13MZ25 for SUPERAWESOME TRADING LIMITED, jurisdiction GB, headquarters LONDON, GB, registration status LAPSED."
+scope = "SuperAwesome Trading Limited"
+entity_id = "213800MIMBGP3G13MZ25"
+lei_status = "lapsed"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/213800MIMBGP3G13MZ25"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-26
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "SuperAwesome Trading Limited is registered in jurisdiction GB per its GLEIF record."
+scope = "SuperAwesome Trading Limited"
+entity_id = "213800MIMBGP3G13MZ25"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/213800MIMBGP3G13MZ25"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-26
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "GB"
+statement = "GLEIF lists SuperAwesome Trading Limited's headquarters address in LONDON, GB."
+scope = "SuperAwesome Trading Limited"
+entity_id = "213800MIMBGP3G13MZ25"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/213800MIMBGP3G13MZ25"
+source_type = "lei_registry"
+retrieved = 2026-12-02
+as_of = 2026-10-26
+confidence = "high"

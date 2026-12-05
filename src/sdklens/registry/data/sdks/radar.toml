@@ -1,0 +1,24 @@
+id = "radar"
+name = "Radar SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-02 against: io.radar:sdk 5.0.0 (Maven Central); pod RadarSDK 3.25.1
+[signals]
+android_packages = ["io.radar.sdk"]
+android_manifest = ["io.radar.sdk.RadarLocationReceiver"]
+ios_frameworks = ["RadarSDK"]
+lockfile_names = ["maven:io.radar:sdk", "pod:RadarSDK"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Radar Labs, Inc."
+statement = "Radar's Terms of Use set out the terms under which Radar Labs, Inc. licenses its proprietary SDK."
+entity_id = "radar-labs-inc"
+source_url = "https://radar.com/terms"
+source_type = "vendor_site"
+retrieved = 2026-12-02
+confidence = "medium"
