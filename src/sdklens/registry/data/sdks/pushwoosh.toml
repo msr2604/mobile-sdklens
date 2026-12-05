@@ -88,14 +88,14 @@ confidence = "low"
 
 [[facts]]
 id = "hq_ru_krebs"
-field = "country_hq"
+field = "country_incorporation"
 value = "RU"
-statement = "KrebsOnSecurity reported on 2022-11-28 that a Pushwoosh company was incorporated in Novosibirsk, Russia, in 2016."
+statement = "KrebsOnSecurity wrote on 2022-11-28: 'Pushwoosh was incorporated in Novosibirsk, Russia in 2016.'"
 scope = "The Novosibirsk company, as reported by KrebsOnSecurity in 2022"
 conflicts_with = ["inc_us_vendor"]
-note = "Describes 2022 reporting; not re-checked since. The same article quotes Pushwoosh saying Pushwoosh Inc. was never owned by a company registered in Russia."
+note = "Describes 2022 reporting; the facts were not re-checked since. The article does not give the company's legal name. The same article quotes Pushwoosh saying Pushwoosh Inc. was never owned by a company registered in Russia."
 source_url = "https://krebsonsecurity.com/2022/11/u-s-govt-apps-bundled-russian-code-with-ties-to-mobile-malware-developer/"
 source_type = "news"
-retrieved = 2026-12-01
+retrieved = 2026-12-03
 as_of = 2022-11-28
 confidence = "low"

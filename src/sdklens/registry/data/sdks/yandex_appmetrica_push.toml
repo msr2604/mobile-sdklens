@@ -67,7 +67,7 @@ source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "ownership_percent"
@@ -79,7 +79,7 @@ source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "ultimate_parent"
@@ -87,12 +87,12 @@ value = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
 statement = "MKPAO Yandex's 2025 IFRS statements say it was formed in December 2023 under Russian law, is registered in Kaliningrad, and has had shares trading on the Moscow Exchange (YDEX) since July 2024."
 entity_id = "yandex-mkpao"
 control_type = "equity"
-note = "Top of the consolidated group. The report names no controlling party."
+note = "Top of the consolidated group. The report names no controlling party. It says the charter limits any holder (alone or with related persons) to no more than 10% of the ordinary shares without the consent of the holder of the type-A preferred share."
 source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
@@ -119,3 +119,95 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-10-02
 confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "MKPAO Yandex's 2025 IFRS statements (Note 1) say the company was established in December 2023 under the law of the Russian Federation and is registered at Solnechny bulvar 3, Kaliningrad."
+scope = "МКПАО «ЯНДЕКС» (IPJSC Yandex)"
+entity_id = "yandex-mkpao"
+note = "Kaliningrad is the registered address. The same note says the group works mainly in the Russian Federation."
+source_url = "https://yastatic.net/s3/ir-docs/prospectus/financials/YANDEX_IFRS_REPORT_FY2025.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2025-12-31
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "YANDEX LLC (ООО «ЯНДЕКС»)"
+statement = "The AppMetrica Push SDK's README says its push campaigns are set up and tracked in the AppMetrica web interface. The Terms of Use of Yandex Metrica and AppMetrica (dated 2026-08-07) are an offer of YANDEX, LLC."
+scope = "AppMetrica push campaigns, where no regional section of the terms applies"
+entity_id = "253400QS6NB20B1EVG74"
+note = "The terms cover the AppMetrica service and do not name the Push SDK; the README is at https://github.com/appmetrica/push-sdk-android."
+source_url = "https://yandex.com/legal/metrica_termsofuse/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-08-07
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Air Smart Advertising Solutions FZ-LLC"
+statement = "The Terms of Use of Yandex Metrica and AppMetrica (dated 2026-08-07) say that where the GDPR, Swiss or UK data protection law, the CCPA or COPPA applies to the personal data processed, the contract for the service is with Air Smart Advertising Solutions FZ-LLC."
+scope = "AppMetrica push campaigns, where GDPR (EU/EEA), UK or Swiss data protection law, CCPA or COPPA applies"
+entity_id = "984500AFHF1P8NB0E045"
+note = "The terms give no country or parent for this company. GLEIF lists it in Dubai, United Arab Emirates (see the country fact). The terms cover the AppMetrica service and do not name the Push SDK; the README is at https://github.com/appmetrica/push-sdk-android."
+source_url = "https://yandex.com/legal/metrica_termsofuse/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-08-07
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Büyük Reklam Çözümleri Limited Şirketi"
+statement = "The Terms of Use of Yandex Metrica and AppMetrica (dated 2026-08-07) say the agreement with users that are Turkish legal entities or residents of Turkey is concluded with Büyük Reklam Çözümleri Limited Şirketi, Şişli, Istanbul."
+scope = "AppMetrica push campaigns, users that are Turkish legal entities or residents of Turkey"
+entity_id = "buyuk-reklam-cozumleri"
+note = "No LEI found in GLEIF and no source found that names its parent. The terms cover the AppMetrica service and do not name the Push SDK; the README is at https://github.com/appmetrica/push-sdk-android."
+source_url = "https://yandex.com/legal/metrica_termsofuse/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-08-07
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "AE"
+statement = "GLEIF lists Air Smart Advertising Solutions FZ-LLC (LEI 984500AFHF1P8NB0E045, status LAPSED) with jurisdiction AE, Dubai."
+scope = "Air Smart Advertising Solutions FZ-LLC"
+entity_id = "984500AFHF1P8NB0E045"
+lei_status = "lapsed"
+note = "The record was last updated 2023-11-02, so this is medium, not high."
+source_url = "https://api.gleif.org/api/v1/lei-records/984500AFHF1P8NB0E045"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2023-11-02
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "TR"
+statement = "The Yandex ID terms of use (published 29.10.2026) call Büyük Reklam Çözümleri Limited Şirketi a legal entity created and operating under the law of the Republic of Turkey (registration number 477257-5)."
+scope = "Büyük Reklam Çözümleri Limited Şirketi"
+entity_id = "buyuk-reklam-cozumleri"
+note = "The company's own group terms; not checked in the Turkish trade register."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-10-29
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "TR"
+statement = "The Terms of Use of Yandex Metrica and AppMetrica (dated 2026-08-07) give Büyük Reklam Çözümleri Limited Şirketi's address as Esentepe Mah. Ali Kaya Sk. Focus Levent No: 3, Şişli / İstanbul."
+scope = "Büyük Reklam Çözümleri Limited Şirketi"
+entity_id = "buyuk-reklam-cozumleri"
+note = "An address in the terms, not a stated headquarters."
+source_url = "https://yandex.com/legal/metrica_termsofuse/en/"
+source_type = "vendor_site"
+retrieved = 2026-12-03
+as_of = 2026-08-07
+confidence = "medium"
