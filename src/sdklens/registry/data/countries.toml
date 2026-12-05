@@ -119,6 +119,46 @@ name = "South Korea"
 code = "EE"
 name = "Estonia"
 
+[[country]]
+code = "DK"
+name = "Denmark"
+
+[[country]]
+code = "CA"
+name = "Canada"
+
+[[country]]
+code = "CH"
+name = "Switzerland"
+
+[[country]]
+code = "AU"
+name = "Australia"
+
+[[country]]
+code = "BE"
+name = "Belgium"
+
+[[country]]
+code = "FI"
+name = "Finland"
+
+[[country]]
+code = "NO"
+name = "Norway"
+
+[[country]]
+code = "IT"
+name = "Italy"
+
+[[country]]
+code = "PL"
+name = "Poland"
+
+[[country]]
+code = "AT"
+name = "Austria"
+
 [[list]]
 id = "doj_28cfr202_601"
 name = "Countries of concern under the DOJ Data Security Program (28 CFR 202.601)"

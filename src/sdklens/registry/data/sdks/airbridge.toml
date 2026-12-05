@@ -35,3 +35,16 @@ source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2026-10-21
 confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "KR"
+statement = "Airbridge's Privacy Policy gives AB180 Inc.'s address as 19th and 20th floors, 419 Teheran-ro, Gangnam-gu, Seoul, with Korean business registration number 550-88-00196."
+scope = "AB180 Inc."
+entity_id = "ab180-inc"
+note = "The address is given in Korean on the page. The Terms of Service (effective 19 May 2025) are governed by the laws of the Republic of Korea and give the same business registration number. No source read states the country of incorporation in words."
+source_url = "https://www.airbridge.io/en/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+as_of = 2026-10-21
+confidence = "medium"

@@ -291,14 +291,14 @@ dependency the app ships (runtime or transitive, not removed by the F-Droid reci
 | | Count |
 |---|---|
 | Apps | 31 (13 native, 6 Flutter, 6 React Native, 2 KMP, 2 Capacitor, 2 Cordova) |
-| Findings | 6, all MEDIUM, in 5 apps: sentry 2, matomo 1, countly 1, acra 2 |
-| Found and declared | 6 |
+| Findings | 4, all MEDIUM, in 3 apps: sentry 2, matomo 1, countly 1 |
+| Found and declared | 4 |
 | Found but not declared (false positives) | **0** |
 | Declared in another flavour or removed by F-Droid, correctly absent | 8 (sentry 1, firebase_analytics 2, firebase_crashlytics 2, revenuecat 1, google_mobile_ads 1, google_ump 1) |
 | Declared and shipped, not found | 2, see below |
 
-Precision on this corpus: 6/6 = 1.00 [0.61, 1.00]. The interval is wide because there are only
-6 true positives; it is a check that sdklens does not invent SDKs in ordinary apps (15 of the
+Precision on this corpus: 4/4 = 1.00 [0.51, 1.00]. The interval is wide because there are only
+4 true positives; it is a check that sdklens does not invent SDKs in ordinary apps (15 of the
 31 have more than 40% of their classes renamed by R8), not a precision estimate for commercial
 SDKs.
 
@@ -460,7 +460,7 @@ and Facebook and OneSignal were HIGH.
   links, no classes in the main executable.
 - **Server-side settings are unseen.** sdklens reads what is in the app. Which SDK features are
   on, and what data is sent, can be decided by the vendor's server.
-- **54 SDKs, one version each.** The registry has 234 SDKs; only these 54 have benchmark apps. Of the 77
+- **54 SDKs, one version each.** The registry has 228 SDKs; only these 54 have benchmark apps. Of the 77
   SDKs the benchmark was planned for, the other 23 are not on public Maven repositories (Baidu Mobile Ads, Sigmob, Kuaishou, TalkingData, ShareSDK, Xiaomi, OPPO, vivo
   and QQ SDKs ship as vendor downloads), or were too large (Yandex MapKit), or are KMP-only.
   Version accuracy is measured on one version per SDK.

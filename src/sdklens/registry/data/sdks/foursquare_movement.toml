@@ -23,3 +23,28 @@ source_url = "https://foursquare.com/legal/terms/developermasterterms/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SEC EDGAR lists Foursquare Labs, Inc.'s state of incorporation as Delaware."
+scope = "Foursquare Labs, Inc. (Delaware)"
+entity_id = "foursquare-labs-inc"
+note = "EDGAR record for CIK 0001470908; latest filing a Form D of 25 April 2025."
+source_url = "https://data.sec.gov/submissions/CIK0001470908.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+as_of = 2025-04-25
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "SEC EDGAR lists Foursquare Labs, Inc.'s business address as 50 West 23rd Street, 8th Floor, New York, NY."
+scope = "Foursquare Labs, Inc."
+entity_id = "foursquare-labs-inc"
+source_url = "https://data.sec.gov/submissions/CIK0001470908.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+as_of = 2025-04-25
+confidence = "high"
