@@ -21,3 +21,29 @@ source_url = "https://sendbird.com/terms-of-service"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SEC EDGAR lists SendBird, Inc. (CIK 1724032, formerly Smile Family, Inc.) with state of incorporation CA."
+scope = "Sendbird, Inc."
+entity_id = "sendbird-inc"
+as_of = 2021-04-08
+note = "EDGAR company record of a Form D filer; latest filing a Form D of 2021-04-08."
+source_url = "https://data.sec.gov/submissions/CIK0001724032.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "SEC EDGAR lists SendBird, Inc.'s business address as 400 1st Avenue, San Mateo, CA."
+scope = "Sendbird, Inc."
+entity_id = "sendbird-inc"
+as_of = 2021-04-08
+note = "Address as of its latest Form D (2021-04-08); may be out of date."
+source_url = "https://data.sec.gov/submissions/CIK0001724032.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+confidence = "medium"
