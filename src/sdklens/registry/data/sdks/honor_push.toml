@@ -24,3 +24,16 @@ source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2024-12-20
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Honor's 关于荣耀账号与隐私的声明 (updated 2026-08-01) gives 深圳荣耀软件技术有限公司's registered seat (注册地) as 深圳市福田区梅林街道梅都社区中康路136号深圳新一代产业园1栋32层-34层 (Shenzhen, China)."
+scope = "深圳荣耀软件技术有限公司 (Shenzhen Honor Software Technology Co., Ltd.)"
+entity_id = "shenzhen-honor-software-technology-co-ltd"
+as_of = 2026-08-01
+note = "From Honor's account privacy statement, not the Push SDK statement (which gives no address). Not checked in the national enterprise credit register."
+source_url = "https://agreement.itsec.honor.com/asm/agrFile/getHtmlFile?agrNo=2010028&country=cn&branchId=2&langCode=zh-cn"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

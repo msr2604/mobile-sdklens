@@ -75,3 +75,29 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-11-07
 confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SEC EDGAR lists SourcePoint Technologies, Inc. (CIK 1646716) with state of incorporation DE."
+scope = "Sourcepoint Technologies, Inc."
+entity_id = "sourcepoint-technologies-inc"
+as_of = 2020-03-12
+note = "EDGAR company record of a Form D filer; latest filing a Form D of 2020-03-12."
+source_url = "https://data.sec.gov/submissions/CIK0001646716.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "SEC EDGAR lists SourcePoint Technologies, Inc.'s business address in Seattle, WA."
+scope = "Sourcepoint Technologies, Inc."
+entity_id = "sourcepoint-technologies-inc"
+as_of = 2020-03-12
+note = "Address as of its latest Form D (2020-03-12); may be out of date."
+source_url = "https://data.sec.gov/submissions/CIK0001646716.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+confidence = "medium"
