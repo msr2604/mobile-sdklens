@@ -332,7 +332,7 @@ def test_repo_registry_clues_are_valid_and_unique() -> None:
         for s in registry.sdks
         if s.signals.ios_plist_keys or s.signals.ios_url_schemes or s.signals.ios_query_schemes
     ]
-    assert len(with_clues) >= 15
+    assert len(with_clues) >= 14
     assert all(Platform.IOS in s.platforms for s in registry.sdks if s.id in with_clues)
 
 

@@ -12,7 +12,7 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.5 (234 SDKs, 1,631 facts).
+Registry 2026.12.6 (228 SDKs, 1,694 facts).
 
 ### Added
 
@@ -97,6 +97,10 @@ Registry 2026.12.5 (234 SDKs, 1,631 facts).
   records are `medium`; four signals that caused wrong findings removed or narrowed
   (Firebase Remote Config, Firebase Performance, Google Maps for React Native, CleverTap's
   ad ID setting).
+
+- **Registry 2026.12.6:** owners or countries from primary sources for 30 SDKs that had
+  none (filings, GLEIF, company registers, the vendors' own terms). Six SDKs whose owner no
+  primary source names were removed: ACRA, Najva, Onfido, Parse, Pushe and Twitter Kit.
 
 ### Fixed
 
