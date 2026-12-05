@@ -399,7 +399,7 @@ def test_report_json_lists_and_matches() -> None:
     sdks = _by_id(data)
     assert [c["id"] for c in data["us_lists"]] == [p.id for p in registry().party_lists]
     assert data["us_lists_note"] == US_LISTS_NOTE
-    assert data["summary"]["us_lists"] == 5
+    assert data["summary"]["us_lists"] == 4
     assert sdks["google_mobile_ads"]["us_lists"] == []
     tbank = sdks["tbank_sdk"]["us_lists"][0]
     assert tbank["role"] == "publisher" and tbank["lists"] == ["ofac_sdn"]
@@ -415,18 +415,21 @@ def test_report_json_lists_and_matches() -> None:
         "appears on the Commerce Entity List as 'Huawei Software Technologies Co., Ltd.' "
         "(84 FR 22961, 2019-05-21)."
     )
-    assert sdks["yookassa"]["us_lists"][0]["text"].startswith(
-        "The owner's parent, ПАО Сбербанк (Sberbank of Russia PJSC), as parent of Yandex.Money "
-        "(now ЮMoney, ООО НКО «ЮМани»), appears on the OFAC SDN List and the OFAC non-SDN "
-        "Consolidated Sanctions List as 'PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA' "
-        "(OFAC record 17018;"
-    )
+    # a parent recorded only as history (last seen in 2020) gives no match
+    assert sdks["yookassa"]["us_lists"] == []
 
 
 def test_role_scope_and_sources_are_shown() -> None:
     """A role given only for a region (or, for a parent, for one company) is said so, with
     the source and date the role rests on."""
-    data = build_data(scan_result(("huawei_hms_core", "yookassa", "sber_id")), context())
+    made = _sdk(
+        _fact(FactField.OWNER, "Child Co", "child-co"),
+        _fact(
+            FactField.PARENT, "ПАО Сбербанк (Sberbank of Russia PJSC)", "549300WE6TAF5EEWQS81",
+            scope="Child Co", source_url="https://www.sec.gov/filing", as_of=date(2020, 3, 31),
+        ),
+    )  # fmt: skip
+    data = build_data(scan_result(("huawei_hms_core", made, "sber_id")), context())
     sdks = _by_id(data)
     owner = sdks["huawei_hms_core"]["us_lists"][0]
     assert owner["role_scope"] == "Chinese-mainland accounts"
@@ -435,14 +438,18 @@ def test_role_scope_and_sources_are_shown() -> None:
         "appears on the Commerce Entity List"
     )
     assert owner["role_sources"][0]["source_url"].startswith("https://developer.huawei.com/")
-    parent = sdks["yookassa"]["us_lists"][0]
-    assert ", as parent of Yandex.Money" in parent["text"]
+    parent = sdks["x"]["us_lists"][0]
+    assert parent["text"].startswith(
+        "The owner's parent, ПАО Сбербанк (Sberbank of Russia PJSC), as parent of Child Co, "
+        "appears on the OFAC SDN List and the OFAC non-SDN Consolidated Sanctions List as "
+        "'PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA' (OFAC record 17018;"
+    )
     assert parent["role_sources"][0]["as_of"] == "2020-03-31"
     sber = sdks["sber_id"]["us_lists"][0]
     assert sber["role_scope"] is None
     assert sber["text"].startswith("The owner, ПАО Сбербанк (Sberbank of Russia PJSC), appears")
     later = replace(context(), today=date(2026, 12, 2))
-    text = "\n".join(OriginReport().build(scan_result(("yookassa",)), later).markdown)
+    text = "\n".join(OriginReport().build(scan_result((made,)), later).markdown)
     assert "Its role in this SDK rests on: [sec.gov]" in text
     assert "(as of 2020-03-31, **more than 12 months before this scan**)" in text
 
@@ -482,7 +489,7 @@ def test_report_sarif_has_a_separate_rule() -> None:
     assert RULE_US_LIST in out.rules
     results = [r for r in out.results if r.rule_id == RULE_US_LIST.id]
     assert {r.properties["sdk_id"] for r in results} == {
-        "huawei_push", "tbank_sdk", "sber_id", "yookassa", "iflytek_msc"
+        "huawei_push", "tbank_sdk", "sber_id", "iflytek_msc"
     }  # fmt: skip
     assert all(r.level == "note" for r in results)
     assert all(r.message.endswith("Evidence for review, not legal advice.") for r in results)

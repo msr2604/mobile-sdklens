@@ -58,27 +58,11 @@ value = "V Kontakte LLC (ООО «В Контакте»)"
 statement = "The VK ID Android SDK's MIT LICENSE reads 'Copyright © 2023 V Kontakte LLC'."
 valid_to = 2025-12-31
 valid_to_approx = true
-note = "Former operator. MKPAO VK's 2025 IFRS statements (Note 10) say ООО «В Контакте» was merged into ООО «ВК» by 31 December 2025 (no exact date given). The MyTracker license page still says VK ID is provided by V Kontakte LLC (OGRN 1079847035179, St. Petersburg)."
+note = "Former operator. MKPAO VK's 2025 IFRS statements (Note 10) say ООО «В Контакте», listed there as a 100%-owned subsidiary of the group at 31 Dec 2024, was merged into ООО «ВК» by 31 December 2025 (no exact date given). ООО «ВК» is its successor, not its parent. The MyTracker license page still says VK ID is provided by V Kontakte LLC (OGRN 1079847035179, St. Petersburg)."
 source_url = "https://github.com/VKCOM/vkid-android-sdk/blob/master/LICENSE"
 source_type = "vendor_site"
 retrieved = 2026-12-01
 confidence = "medium"
-
-[[facts]]
-field = "parent"
-value = "ООО «ВК» (VK LLC)"
-statement = "Note 10 of MKPAO VK's 2025 IFRS statements says that, as at 31 December 2025, ООО «В Контакте» was reorganised by merger into ООО «ВК»."
-scope = "ООО «В Контакте» (V Kontakte LLC)"
-entity_id = "vk-llc"
-control_type = "equity"
-valid_to = 2025-12-31
-valid_to_approx = true
-note = "Before the merger the same note lists ООО «В Контакте» as a 100%-owned subsidiary at 31 Dec 2024."
-source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovoj-otchet-vk-2025_JRDh4pd.pdf"
-source_type = "official_filing"
-retrieved = 2026-12-01
-as_of = 2025-12-31
-confidence = "high"
 
 [[facts]]
 field = "parent"
@@ -92,7 +76,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "ownership_percent"
@@ -104,7 +88,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "parent"
@@ -117,7 +101,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "ultimate_parent"
@@ -129,7 +113,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
@@ -141,7 +125,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
@@ -187,7 +171,7 @@ source_url = "https://corp.vkcdn.ru/media_s3/corp-site-prod/files/edinyij-godovo
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "lei"

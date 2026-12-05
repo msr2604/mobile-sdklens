@@ -88,8 +88,8 @@ confidence = "medium"
 [[facts]]
 field = "country_incorporation"
 value = "RU"
-statement = "GLEIF lists jurisdiction RU for both АО \"ТБанк\" (Moscow) and МКПАО \"Т-Технологии\" (Vladivostok)."
-scope = "АО «ТБанк» and МКПАО «Т-Технологии»"
+statement = "GLEIF lists jurisdiction RU for АО \"ТБанк\" (registration 1027739642281, Moscow)."
+scope = "АО «ТБанк»"
 entity_id = "2534000KL0PLD6KG7T76"
 note = "Copied from tbank_sdk (read there 2026-12-01)."
 source_url = "https://api.gleif.org/api/v1/lei-records/2534000KL0PLD6KG7T76"
@@ -110,3 +110,17 @@ source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-09-08
 confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "RU"
+statement = "GLEIF lists МКПАО \"Т-Технологии\" (LEI 549300XQRN9MR54V1W18, status LAPSED) with jurisdiction RU, registration 1242500004383, Russky Island, Vladivostok."
+scope = "МКПАО «Т-Технологии»"
+entity_id = "549300XQRN9MR54V1W18"
+lei_status = "lapsed"
+note = "Medium, not high: the record is LAPSED and was last updated more than 12 months ago (2025-10-02)."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300XQRN9MR54V1W18"
+source_type = "lei_registry"
+retrieved = 2026-12-03
+as_of = 2025-10-02
+confidence = "medium"

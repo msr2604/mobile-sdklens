@@ -14,11 +14,12 @@ authority = "bis"
 name = "Entity List (Commerce Department, Bureau of Industry and Security)"
 short_name = "Commerce Entity List"
 legal_basis = "15 CFR Part 744, Supplement No. 4"
-about = "A list of foreign companies, organisations and people for which exporting, re-exporting or transferring (in-country) items subject to the US Export Administration Regulations to them needs a licence from the Commerce Department's Bureau of Industry and Security; each entry states the licence requirement and the review policy for applications. The requirement concerns items going to the listed party. It does not by itself forbid buying from the party or using its products. Entries are added and changed by rules published in the Federal Register."
+about = "A list of foreign companies, organisations and people for which exporting, re-exporting or transferring (in-country) items subject to the US Export Administration Regulations to them needs a licence from the Commerce Department's Bureau of Industry and Security; each entry states the licence requirement and the review policy for applications. The requirement concerns items going to the listed party. It does not by itself forbid buying from the party or using its products. Entries are added and changed by rules published in the Federal Register. A BIS interim final rule of 2025-09-30 (the Affiliates Rule) would apply Entity List restrictions to any entity owned 50 percent or more by one or more listed entities. That rule is suspended: it was stayed on 2025-11-10 and the suspension now runs through 2027-01-10. While it is suspended, a company that is not itself on the list is not covered just because a listed party owns it. sdklens does not apply that rule."
 source_url = "https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-744/appendix-Supplement%20No.%204%20to%20Part%20744"
 source_type = "government"
 retrieved = 2026-12-02
 as_of = 2026-12-01
+note = "Affiliates Rule: 90 FR 47201 (https://www.federalregister.gov/d/2025-19001), stayed at 90 FR 50857; the suspension was extended through 2027-01-10 by 91 FR 70789 (https://www.federalregister.gov/d/2026-22793). Both read 2026-12-03. Check again after 2027-01-10."
 
 [[list]]
 id = "fcc_covered_list"
@@ -26,12 +27,12 @@ authority = "fcc"
 name = "Covered List (Federal Communications Commission)"
 short_name = "FCC Covered List"
 legal_basis = "Secure and Trusted Communications Networks Act of 2019 (47 U.S.C. 1601); 47 CFR 1.50002"
-about = "A list of communications equipment and services that US national security agencies have determined pose an unacceptable risk to US national security or to the security and safety of US persons. It names equipment and services (often by the company that makes or provides them), not companies as such. FCC rules tie limits to it, for example on using FCC-administered Universal Service Fund support for listed equipment or services and on FCC authorisation of listed equipment. The FCC publishes updates in public notices."
+about = "A list of communications equipment and services that US national security agencies have determined pose an unacceptable risk to US national security or to the security and safety of US persons. Its entries name equipment and services, not companies as such: some by who produces or provides them (for example 'Telecommunications equipment produced or provided by Huawei Technologies Company'), some by class (for example routers produced in a foreign country). The list says a named producer or provider includes its subsidiaries and affiliates. FCC rules tie limits to it, for example on using FCC-administered Universal Service Fund support for listed equipment or services and on FCC authorisation of listed equipment. The FCC publishes updates in public notices. sdklens has not matched any registry company against this list yet, so it shows no Covered List match for any SDK, including SDKs from companies the list names. No match here does not mean a company is absent from the list."
 source_url = "https://docs.fcc.gov/public/attachments/DA-26-870A1.pdf"
 source_type = "government"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-08-20
-note = "Read in Appendix A of FCC public notice DA 26-870 (Covered List updated August 20, 2026). The FCC keeps the current list at https://www.fcc.gov/supplychain/coveredlist, which refused automated reads on 2026-12-02. No registry company is linked to a Covered List entry yet."
+note = "Read in Appendix A of FCC public notice DA 26-870 (Covered List updated August 20, 2026). The FCC keeps the current list at https://www.fcc.gov/supplychain/coveredlist, which refused automated reads on 2026-12-03. No registry company is linked to a Covered List entry: the entries give a producer's name without an address or registration number, so identity cannot be shown the way the links below require."
 
 [[list]]
 id = "ofac_sdn"
@@ -51,11 +52,12 @@ authority = "ofac"
 name = "Non-SDN Consolidated Sanctions List (Treasury, OFAC)"
 short_name = "OFAC non-SDN Consolidated Sanctions List"
 legal_basis = "31 CFR Chapter V"
-about = "OFAC's sanctions lists other than the SDN List, published together. Their restrictions are narrower than blocking and differ by list, as each entry's programme tags show. Two appear here. The Non-SDN Chinese Military-Industrial Complex Companies List (NS-CMIC List; tag CMIC-EO13959, under Executive Order 13959 as amended by Executive Order 14032) restricts US persons from buying or selling publicly traded securities of the listed companies (and securities derived from or designed to give exposure to them); it does not block property or bar other dealings. The Sectoral Sanctions Identifications List (tag UKRAINE-EO13662) restricts dealings in certain new debt or equity of the listed companies, as the directive named in each entry describes."
+about = "OFAC's sanctions lists other than the SDN List, published together. Their restrictions are narrower than blocking and differ by list, as each entry's programme tags show. Two appear here. The Non-SDN Chinese Military-Industrial Complex Companies List (NS-CMIC List; tag CMIC-EO13959, under Executive Order 13959 as amended by Executive Order 14032) restricts US persons from buying or selling publicly traded securities of the listed companies (and securities derived from or designed to give exposure to them); it does not block property or bar other dealings. The Sectoral Sanctions Identifications List (tag UKRAINE-EO13662) names companies in sectors of Russia's economy that OFAC has made subject to a directive under Executive Order 13662. What is restricted depends on the directive each entry names: Directive 1, for example, covers dealings in certain new debt or new equity of the company, and Directive 4 covers providing goods, services or technology for certain deepwater, Arctic offshore or shale oil projects. A record can also carry directive listings under Executive Order 14024."
 source_url = "https://sanctionssearch.ofac.treas.gov/"
 source_type = "government"
 retrieved = 2026-12-02
 as_of = 2026-11-04
+note = "Directive 1 (as amended 2017-09-29, https://ofac.treasury.gov/media/8696/download?inline) and Directive 4 (as amended 2017-10-31, https://ofac.treasury.gov/media/8716/download?inline) under Executive Order 13662, read 2026-12-03."
 
 # --- Commerce Entity List ------------------------------------------------------------------
 
@@ -142,9 +144,9 @@ addresses = ["19 ul. Vavilova, Moscow 117312, Russia"]
 identifiers = ["Registration Number 1027700132195 (Russia)", "Tax ID No. 7707083893 (Russia)", "SWIFT/BIC SABRRUMM"]
 record_id = "17018"
 programs = ["RUSSIA-EO14024", "UKRAINE-EO13662"]
-note = "OFAC's search service shows this record on both the SDN List and the non-SDN lists. The record gives directive listing dates (EO 14024 Directives 2 and 3: 2022-02-24); it does not state the day the entry was added to the SDN List. The record also lists offices in Beijing, New Delhi and Mumbai; only the Moscow address is copied here."
+note = "OFAC's search service shows this record on both the SDN List and the non-SDN lists. The record gives directive listing dates (EO 14024 Directives 2 and 3: 2022-02-24) and says 'Executive Order 13662 Directive Determination - Subject to Directive 1'; it does not state the day the entry was added to the SDN List. The record also lists offices in Beijing, New Delhi and Mumbai; only the Moscow address is copied here."
 source_url = "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17018"
-retrieved = 2026-12-02
+retrieved = 2026-12-03
 as_of = 2026-12-02
 
 [[entry]]
@@ -237,9 +239,9 @@ retrieved = 2026-12-02
 
 [[link]]
 entry = "ofac_sberbank"
-entity_ids = ["549300WE6TAF5EEWQS81", "sberbank-of-russia-pjsc"]
+entity_ids = ["549300WE6TAF5EEWQS81"]
 basis = "identifier"
-statement = "The OFAC record gives Registration Number 1027700132195 and the address 19 ul. Vavilova, Moscow. GLEIF record 549300WE6TAF5EEWQS81 is for Публичное акционерное общество \"Сбербанк России\" (other names: Sberbank of Russia, ПАО Сбербанк), registered as 1027700132195, legal address улица Вавилова, дом 19, Moscow. The registry id sberbank-of-russia-pjsc (yookassa) names the same bank, ПАО Сбербанк."
+statement = "The OFAC record gives Registration Number 1027700132195 and the address 19 ul. Vavilova, Moscow. GLEIF record 549300WE6TAF5EEWQS81 is for Публичное акционерное общество \"Сбербанк России\" (other names: Sberbank of Russia, ПАО Сбербанк), registered as 1027700132195, legal address улица Вавилова, дом 19, Moscow."
 source_urls = ["https://api.gleif.org/api/v1/lei-records/549300WE6TAF5EEWQS81"]
 retrieved = 2026-12-02
 
