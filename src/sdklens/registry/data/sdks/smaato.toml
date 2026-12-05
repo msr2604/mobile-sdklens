@@ -36,3 +36,26 @@ source_url = "https://www.smaato.com/privacy/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Smaato's imprint says the website is published by Smaato, Inc., registered with the California Secretary of State under number 2797865."
+scope = "Smaato, Inc."
+entity_id = "smaato-inc"
+note = "Not checked in the California business register."
+source_url = "https://www.smaato.com/imprint/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Smaato's imprint gives Smaato, Inc.'s address as 60 Madison Avenue, 8th floor, New York, NY 10010, United States."
+scope = "Smaato, Inc."
+entity_id = "smaato-inc"
+source_url = "https://www.smaato.com/imprint/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"

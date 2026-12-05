@@ -34,3 +34,29 @@ source_url = "https://uxcam.com/privacy-policy/"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SEC EDGAR lists UXCAM INC. (CIK 1876402) with state of incorporation DE."
+scope = "UXCam Inc."
+entity_id = "uxcam-inc"
+as_of = 2021-08-02
+note = "EDGAR company record of a Form D filer; latest filing a Form D of 2021-08-02. UXCam's privacy policy also calls UXCam Inc a Delaware company."
+source_url = "https://data.sec.gov/submissions/CIK0001876402.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "SEC EDGAR lists UXCAM INC.'s business address as 6250 Cypress Avenue, El Cerrito, CA."
+scope = "UXCam Inc."
+entity_id = "uxcam-inc"
+as_of = 2021-08-02
+note = "Address as of its latest Form D (2021-08-02); may be out of date."
+source_url = "https://data.sec.gov/submissions/CIK0001876402.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+confidence = "medium"

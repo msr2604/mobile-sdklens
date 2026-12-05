@@ -22,3 +22,29 @@ source_url = "https://www.kidoz.net/privacy-policy"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CA"
+statement = "SEC EDGAR lists KIDOZ INC. (CIK 1318482, formerly Shoal Games Ltd. and Bingo.com Ltd.) with state of incorporation 'Canada (Federal Level)'."
+scope = "Kidoz Inc."
+entity_id = "kidoz-inc"
+as_of = 2026-12-02
+note = "Kidoz files 20-F and 6-K reports with the SEC; latest 6-K dated 2026-12-02."
+source_url = "https://data.sec.gov/submissions/CIK0001318482.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CA"
+statement = "SEC EDGAR lists KIDOZ INC.'s business address as Pacific Business Centre, 701 West Georgia Street, Suite 1500, Vancouver, British Columbia, Canada."
+scope = "Kidoz Inc."
+entity_id = "kidoz-inc"
+as_of = 2026-12-02
+note = "Kidoz's privacy policy gives the same Vancouver address."
+source_url = "https://data.sec.gov/submissions/CIK0001318482.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+confidence = "high"

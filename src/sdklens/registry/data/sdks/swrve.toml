@@ -16,23 +16,95 @@ lockfile_names = ["maven:com.swrve.sdk.android:swrve-firebase", "pod:SwrveSDK"]
 [[facts]]
 field = "owner"
 value = "Swrve New Media Inc."
-statement = "Swrve's Terms of Use (hosted by MessageGears) say that within North America the Swrve Service is made available by Swrve New Media Inc., a Delaware corporation, San Francisco."
+statement = "Swrve's Terms of Use (hosted by MessageGears) say that within North America the Swrve Service is made available by Swrve New Media Inc., a Delaware corporation with offices at 75 Broadway, Suite 202, San Francisco, CA 94111, USA."
 scope = "North America"
 entity_id = "swrve-new-media-inc"
 note = "Read via a rendering browser (curl gets 403). swrve.com redirects to messagegears.com/swrve/."
 source_url = "https://messagegears.com/terms-of-use-swrve/"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-04
 confidence = "medium"
 
 [[facts]]
 field = "owner"
-value = "New Game Technologies Limited"
-statement = "Swrve's Terms of Use say that for the UK and outside North America the Swrve Service is provided by New Game Technologies Limited t/a Swrve New Media UK (UK registered office in London; Irish registered office in Dublin)."
-scope = "UK and customers outside North America"
-entity_id = "new-game-technologies-limited"
-note = "The terms describe the entity once as organized under UK law (London) and once under Irish law (Dublin); there may be two companies with the same name."
+value = "New Game Technologies Limited (United Kingdom)"
+statement = "Swrve's Terms of Use say that for UK customers the Swrve Service is made available by New Game Technologies Limited t/a Swrve New Media UK, a company organized under the laws of the United Kingdom with registered offices at Mercham House, 25-27 The Burroughs, London NW4 4AR."
+scope = "UK customers"
+entity_id = "new-game-technologies-limited-uk"
+note = "Read via a rendering browser (curl gets 403). The terms name a UK company and an Irish company with the same name; each is recorded separately."
 source_url = "https://messagegears.com/terms-of-use-swrve/"
 source_type = "vendor_site"
-retrieved = 2026-12-02
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "New Game Technologies Limited (Ireland)"
+statement = "Swrve's Terms of Use say that outside North America and the UK the Swrve Service is provided by New Game Technologies Limited t/a Swrve New Media UK, a company organized under the laws of Ireland with registered offices at 13 Adelaide Road, Saint Peter's, Dublin, D02 P950, Ireland."
+scope = "Customers outside North America and the UK"
+entity_id = "new-game-technologies-limited-ie"
+note = "Read via a rendering browser (curl gets 403). Not checked in the Irish company register (CRO)."
+source_url = "https://messagegears.com/terms-of-use-swrve/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Swrve's Terms of Use describe Swrve New Media Inc. as a Delaware corporation."
+scope = "Swrve New Media Inc."
+entity_id = "swrve-new-media-inc"
+note = "Read via a rendering browser (curl gets 403)."
+source_url = "https://messagegears.com/terms-of-use-swrve/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Swrve's Terms of Use give Swrve New Media Inc.'s offices as 75 Broadway, Suite 202, San Francisco, CA 94111, USA."
+scope = "Swrve New Media Inc."
+entity_id = "swrve-new-media-inc"
+note = "Read via a rendering browser (curl gets 403)."
+source_url = "https://messagegears.com/terms-of-use-swrve/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "Companies House lists NEW GAME TECHNOLOGIES LIMITED (company number 09796504) as an active private limited company incorporated on 26 September 2015, registered office 167-169 Great Portland Street, London."
+scope = "New Game Technologies Limited (United Kingdom)"
+entity_id = "new-game-technologies-limited-uk"
+note = "Matched by name only: Swrve's terms give a different London address (Mercham House, The Burroughs) and no company number. The company's secretary has a Dublin correspondence address."
+source_url = "https://find-and-update.company-information.service.gov.uk/company/09796504"
+source_type = "government"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "Swrve's Terms of Use describe the New Game Technologies Limited that serves customers outside North America and the UK as a company organized under the laws of Ireland, registered offices 13 Adelaide Road, Dublin."
+scope = "New Game Technologies Limited (Ireland)"
+entity_id = "new-game-technologies-limited-ie"
+note = "Read via a rendering browser (curl gets 403). Not checked in the Irish company register (CRO)."
+source_url = "https://messagegears.com/terms-of-use-swrve/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "IE"
+statement = "Swrve's Terms of Use give the Irish New Game Technologies Limited's registered offices as 13 Adelaide Road, Saint Peter's, Dublin, D02 P950, Ireland."
+scope = "New Game Technologies Limited (Ireland)"
+entity_id = "new-game-technologies-limited-ie"
+note = "A registered office, which may differ from where the company is run."
+source_url = "https://messagegears.com/terms-of-use-swrve/"
+source_type = "vendor_site"
+retrieved = 2026-12-04
 confidence = "medium"
