@@ -23,3 +23,29 @@ source_url = "https://www.conviva.ai/privacy-policy"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SEC EDGAR lists Conviva Inc's state of incorporation as Delaware."
+scope = "Conviva Inc. (Delaware)"
+entity_id = "conviva-inc"
+note = "EDGAR record for CIK 0001371636 (formerly Rinera Networks Inc); its latest filing is a Form D of 14 February 2012."
+source_url = "https://data.sec.gov/submissions/CIK0001371636.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+as_of = 2012-02-14
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Conviva's privacy policy (last updated 6 January 2026) gives Conviva Inc.'s address as 989 East Hillsdale Boulevard, Suite 400, Foster City, CA 94404, USA."
+scope = "Conviva Inc."
+entity_id = "conviva-inc"
+note = "The policy does not call this address the headquarters; it is the only company address given."
+source_url = "https://www.conviva.ai/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-04
+as_of = 2026-01-06
+confidence = "medium"

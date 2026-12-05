@@ -21,3 +21,16 @@ source_url = "https://www.mapbox.com/legal/tos"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SEC EDGAR lists MapBox, Inc.'s state of incorporation as Delaware."
+scope = "Mapbox, Inc. (Delaware)"
+entity_id = "mapbox-inc"
+note = "EDGAR record for CIK 0001589263; latest filing a Form D of 18 June 2015, with a business address at 1714 14th Street NW, Washington, DC."
+source_url = "https://data.sec.gov/submissions/CIK0001589263.json"
+source_type = "official_filing"
+retrieved = 2026-12-04
+as_of = 2015-06-18
+confidence = "high"

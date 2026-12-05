@@ -30,3 +30,28 @@ source_type = "vendor_site"
 retrieved = 2026-12-02
 as_of = 2026-06-16
 confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "AE"
+statement = "Affle MEA FZ-LLC's audited financial statements for the year ended 31 March 2026 say it was incorporated and domiciled in Dubai, United Arab Emirates, on 1 April 2019 under licence number 95853, with its registered office at Unit G-01, DIC Building 15, Dubai."
+scope = "Affle MEA FZ LLC"
+entity_id = "affle-mea-fz-llc"
+note = "Note 1 of the statements also says the company is wholly owned by Affle International Pte Ltd, Singapore. Published on the parent group's investor site."
+source_url = "https://affle.com/hubfs/affle-investor-relation/financial-details/fy2026/subsidiary-financials/Affle-MEA-FZ-LLC-AMEA.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-04
+as_of = 2026-03-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "AE"
+statement = "Affle MEA FZ-LLC's audited financial statements for the year ended 31 March 2026 say it is domiciled in Dubai, United Arab Emirates, with its registered office in Dubai."
+scope = "Affle MEA FZ LLC"
+entity_id = "affle-mea-fz-llc"
+source_url = "https://affle.com/hubfs/affle-investor-relation/financial-details/fy2026/subsidiary-financials/Affle-MEA-FZ-LLC-AMEA.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-04
+as_of = 2026-03-31
+confidence = "high"

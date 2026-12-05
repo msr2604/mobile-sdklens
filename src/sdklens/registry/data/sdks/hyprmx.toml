@@ -92,3 +92,29 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-09-11
 confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "A supplemental indenture dated 2 December 2022, filed by Advantage Solutions Inc. as Exhibit 4.4 to its 10-K of 3 March 2026, names HyprMX Mobile LLC as a Delaware limited liability company and a new guarantor."
+scope = "HyprMX Mobile LLC (Delaware)"
+entity_id = "hyprmx-mobile-llc"
+note = "Filed by HyprMX's former group owner, before the 2024 sale of Jun Group to Verve."
+source_url = "https://www.sec.gov/Archives/edgar/data/1776661/000119312526088543/adv-ex4_4.htm"
+source_type = "official_filing"
+retrieved = 2026-12-04
+as_of = 2022-12-02
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Advantage Solutions Inc.'s list of subsidiaries (Exhibit 21.1 to its 10-K filed 1 March 2024) lists Jun Group Productions, LLC with jurisdiction Delaware."
+scope = "Jun Group Productions, LLC (Delaware)"
+entity_id = "jun-group-productions-llc"
+note = "Filed by Jun Group's former group owner, before the 2024 sale to Verve."
+source_url = "https://www.sec.gov/Archives/edgar/data/1776661/000095017024023841/adv-ex21_1.htm"
+source_type = "official_filing"
+retrieved = 2026-12-04
+as_of = 2024-03-01
+confidence = "high"
