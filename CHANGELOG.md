@@ -12,7 +12,33 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.6 (228 SDKs, 1,694 facts).
+Registry 2026.12.7 (228 SDKs, 1,690 facts).
+
+### Security
+
+- `sdklens batch` passes app paths after `--` and as absolute paths, so a file named like an
+  option (for example `--config=x.apk`) can no longer change how the batch scans.
+- `sdklens scan` no longer reads a `sdklens.toml` that sits inside a folder being scanned
+  (for example `sdklens scan .` in an untrusted project). Pass `--config` to use one.
+- Markdown output breaks up bare URLs (`https\://`, `www\.`) in app-controlled text, so GitHub
+  does not turn them into links. The GitHub Action's job summary now uses the same escaping.
+- An app's DEX entries are capped by count whether or not they can be read.
+- The release workflow pins `build` and `twine`; CI jobs have time limits. The benchmark's
+  Maven resolver accepts only plain coordinates from downloaded POMs.
+
+### Changed
+
+- **Registry 2026.12.7:** facts sourced only to news reports or to enforcement cases against
+  app makers were replaced or removed. Kochava's owner and countries now come from the Idaho
+  Secretary of State's business record. One SDK's former buyer is described by role, not by
+  name. A US-list link no longer cites an expired certificate.
+- The GitHub Action's job summary always says the results are evidence for review, not legal
+  advice.
+- Documentation: a shorter README organised by audience, with diagrams; new pages
+  [How it works](docs/how-it-works.md) and [Why it matters](docs/why.md); a "pick your path"
+  [documentation index](docs/index.md); short summaries and diagrams at the top of the longer
+  pages. The design notes moved to [docs/design.md](docs/design.md) and the plan to a short
+  [roadmap](docs/roadmap.md). The licence of the non-registry data files is stated.
 
 ### Added
 

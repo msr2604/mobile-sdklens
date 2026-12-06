@@ -1,4 +1,15 @@
-# Detection accuracy
+# 📊 Detection accuracy
+
+> **In short** (registry 2026.12.5, measured 2026-12-04)
+>
+> | Test set | Precision | Recall |
+> |---|---|---|
+> | 54 SDKs in plain synthetic Android apps | **100%** (54/54) | **100%** (54/54) |
+> | Same SDKs after R8 shrinking | **100%** (51/51) | **94%** (51/54) |
+> | 31 real F-Droid apps (false-positive control) | **100%** (4/4; 0 false positives) | 4 of 5 shipped SDKs |
+>
+> Synthetic apps are not real apps, and the intervals below are indicative. Every limit is at
+> the [end of this page](#limits-of-these-numbers).
 
 How often sdklens finds the SDKs that are really in an app, and how often it names SDKs that
 are not. Measured on 2026-12-04 with registry 2026.12.5.

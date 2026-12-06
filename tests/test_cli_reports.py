@@ -27,7 +27,7 @@ def _demo(folder: Path) -> Path:
     classes = [
         "com.google.android.gms.ads.MobileAds",
         "cn.jpush.android.api.JPushInterface",
-        "com.pushwoosh.Pushwoosh",
+        "com.chartboost.sdk.Chartboost",
         "com.example.app.App",
     ]
     return apk(folder / "demo.apk", tree, {"classes.dex": dex(classes)})
@@ -62,7 +62,10 @@ def test_default_runs_both_reports(app: Path, capsys: pytest.CaptureFixture[str]
         "possible": 0,
         "us_lists": 0,
     }
-    assert [s["sdk_id"] for s in doc["reports"]["kids"]["sdks"]] == ["google_mobile_ads"]
+    assert [s["sdk_id"] for s in doc["reports"]["kids"]["sdks"]] == [
+        "chartboost",
+        "google_mobile_ads",
+    ]
 
 
 def test_reports_flag_picks_one(app: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -97,7 +100,7 @@ def test_min_confidence_hides_but_counts(app: Path, capsys: pytest.CaptureFixtur
     assert doc["display"] == {
         "min_confidence": "high",
         "hidden_findings": 3,
-        "hidden_sdk_ids": ["google_mobile_ads", "jpush", "pushwoosh"],
+        "hidden_sdk_ids": ["chartboost", "google_mobile_ads", "jpush"],
     }
     assert doc["reports"]["origin"]["hidden_below_min_confidence"] == 3
     assert doc["run"]["findings"] == 3  # the manifest counts what was found, before hiding
@@ -109,7 +112,7 @@ def test_min_confidence_hides_but_counts(app: Path, capsys: pytest.CaptureFixtur
     assert "No SDK at or above `high` confidence; 3 lower-confidence SDK(s) hidden" in text
     assert [
         f["sdk_id"] for f in _json(capsys, str(app), "--min-confidence", "medium")["findings"]
-    ] == ["google_mobile_ads", "jpush", "pushwoosh"]
+    ] == ["chartboost", "google_mobile_ads", "jpush"]
 
 
 def test_country_lists_flag(app: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -142,11 +145,11 @@ def test_sarif(app: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert all(r["helpUri"] and r["help"]["text"] for r in driver["rules"])
     # M7: nothing for an SDK whose recorded countries are on no list (AdMob)
     origin = [r for r in results if r["ruleId"].startswith("sdklens/origin/")]
-    assert {r["properties"]["sdk_id"] for r in origin} == {"jpush", "pushwoosh"}
+    assert {r["properties"]["sdk_id"] for r in origin} == {"jpush", "chartboost"}
     listed = next(r for r in origin if r["properties"]["sdk_id"] == "jpush")
     assert listed["ruleId"] == "sdklens/origin/country-list-match"
     assert listed["level"] == "note"
-    disputed = next(r for r in origin if r["properties"]["sdk_id"] == "pushwoosh")
+    disputed = next(r for r in origin if r["properties"]["sdk_id"] == "chartboost")
     assert disputed["ruleId"] == "sdklens/origin/sources-disagree"
     # no result just for listing an SDK in the kids report
     assert not any(r["ruleId"] == "sdklens/kids/third-party-sdk" for r in results)

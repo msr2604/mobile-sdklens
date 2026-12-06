@@ -1,6 +1,6 @@
-# Contributing to sdklens
+# 🤝 Contributing to sdklens
 
-Thank you for helping. There are four common kinds of contribution:
+Thank you for helping! There are four common kinds of contribution:
 
 | You want to | Start here |
 |---|---|
@@ -46,15 +46,18 @@ Add a test with every change in behaviour; for a parser change, add one for malf
 sdklens is split into modules with small interfaces. `tests/test_architecture.py` reads every
 import and fails the build if a module reaches where it should not:
 
+```mermaid
+flowchart LR
+    cli --> reports & platforms & frameworks & inputs & core
+    reports --> core
+    platforms --> core
+    frameworks --> core
+    inputs --> core
+    core --> registry
 ```
-cli         -> anything
-reports.*   -> core
-platforms.* -> core        (platforms never import each other)
-frameworks.*-> core        (frameworks never import platforms)
-inputs.*    -> core
-core        -> registry
-registry    -> nothing else in sdklens
-```
+
+Platforms never import each other, frameworks never import platforms, and `registry` imports
+nothing else in sdklens.
 
 - `platforms/` (android, ios) open an app and turn its files into signals.
 - `frameworks/` (flutter, react_native, hybrid) find extra signals inside a platform app,

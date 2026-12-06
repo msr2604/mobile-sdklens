@@ -379,7 +379,8 @@ def _scan(args: argparse.Namespace) -> int:
     started_at = runinfo.iso(runinfo.utc_now())
     table = reports()
     try:
-        options = resolve(vars(args), list(table), Path.cwd())
+        inputs = [*args.paths, *([args.source] if getattr(args, "source", None) else [])]
+        options = resolve(vars(args), list(table), Path.cwd(), inputs)
         _announce(options)
         registry = load(options.registry or default_root())
     except (ConfigError, RegistryError) as e:

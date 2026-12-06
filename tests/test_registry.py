@@ -370,8 +370,8 @@ def test_repo_registry_seed() -> None:
         "pushwoosh",
         "yandex_mobile_ads",
         "huawei_hms_core",
-        "google_ads_identifier",  # phase 1: keeps the ad-ID library apart from AdMob
-        "google_play_age_signals",  # phase 1: the platform age-signal API
+        "google_ads_identifier",  # keeps the ad-ID library apart from AdMob
+        "google_play_age_signals",  # the platform age-signal API
     }
     for sdk in registry.sdks:
         assert not sdk.owner_unknown, sdk.id
@@ -382,8 +382,8 @@ def test_repo_registry_records_disagreement_control_and_history() -> None:
     registry = load()
     jpush_parents = [f for f in registry.sdk("jpush").facts if f.field is FactField.PARENT]
     assert {f.control_type for f in jpush_parents} == {ControlType.CONTRACTUAL_VIE}
-    pushwoosh = [f for f in registry.sdk("pushwoosh").facts if f.conflicts_with]
-    assert {f.value for f in pushwoosh} == {"US", "RU"}
+    chartboost = [f for f in registry.sdk("chartboost").facts if f.conflicts_with]
+    assert {f.source_type.value for f in chartboost} == {"news", "official_filing"}
     huawei = registry.sdk("huawei_hms_core").facts
     assert any(f.id == "gleif_no_parent" and f.conflicts_with for f in huawei)
     nebius = [f for f in registry.sdk("yandex_mobile_ads").facts if "Nebius" in f.value]

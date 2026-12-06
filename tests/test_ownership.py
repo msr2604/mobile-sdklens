@@ -5,11 +5,9 @@ from sdklens.registry import load
 
 
 def test_disagreeing_sources_are_flagged_and_both_kept() -> None:
-    owned = ownership(load().sdk("pushwoosh"))
+    owned = ownership(load().sdk("chartboost"))
     assert owned.sources_disagree
-    assert owned.disputed == {"inc_us_vendor", "hq_ru_reuters", "hq_ru_krebs"}
-    assert owned.countries == ("US", "RU")
-    assert owned.owners == ("Pushwoosh Inc.", "Pushwoosh, Inc. and its group of companies")
+    assert owned.disputed == {"parent_loopme", "parent_ttwo_ex21"}
 
 
 def test_history_is_kept_but_not_counted_as_current() -> None:

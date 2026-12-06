@@ -1,4 +1,19 @@
-# Frequently asked questions
+# ❓ Frequently asked questions
+
+- [What does sdklens do, and what does it not do?](#what-does-sdklens-do-and-what-does-it-not-do)
+- [Why does it say "can reach" and not "sends"?](#why-does-it-say-can-reach-and-not-sends)
+- [How does confidence work?](#how-does-confidence-work)
+- [Why is the version "unknown"?](#why-is-the-version-unknown)
+- [It found nothing, or it missed an SDK. Why?](#it-found-nothing-or-it-missed-an-sdk-why)
+- [What about iOS apps from the App Store?](#what-about-ios-apps-from-the-app-store)
+- [Is this legal advice? Does a finding mean my app breaks the law?](#is-this-legal-advice-does-a-finding-mean-my-app-breaks-the-law)
+- [US government lists](#us-government-lists)
+- [Where do the ownership facts come from?](#where-do-the-ownership-facts-come-from)
+- [Why is a group I think of as based in country X not shown with country X?](#why-is-a-group-i-think-of-as-based-in-country-x-not-shown-with-country-x)
+- [How do I dispute a fact?](#how-do-i-dispute-a-fact)
+- [Can I scan apps I did not build?](#can-i-scan-apps-i-did-not-build)
+- [Is any data uploaded?](#is-any-data-uploaded)
+- [Under what licence can I use the registry data?](#under-what-licence-can-i-use-the-registry-data)
 
 ## What does sdklens do, and what does it not do?
 
@@ -7,7 +22,7 @@ sourced facts about who owns it. It also shows the data the app can reach and th
 that matter for children's data.
 
 It does not run the app, watch network traffic, judge whether a law applies to you, detect
-malware, or decrypt anything. See [index.md](index.md#what-it-does-not-do).
+malware, or decrypt anything. See [the overview](index.md#what-it-does--and-does-not-do-).
 
 ## Why does it say "can reach" and not "sends"?
 
