@@ -48,20 +48,21 @@ In CI, use the GitHub Action:
 
 ## 🔎 What you get
 
-An excerpt from the report on a small synthetic test app ([full examples](docs/examples/)):
+<p align="center">
+  <img src="docs/assets/demo.svg" width="820" alt="sdklens scans a test app and writes a report listing three SDKs, their owners, countries and status">
+</p>
 
-```text
-## SDKs
+For each SDK, the report shows:
 
-| SDK | Category | Detection | Owner (owner's countries) | Owner-chain country status | Settings |
-|---|---|---|---|---|---|
-| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | found (medium) | Google LLC (US) | no listed country recorded | 2 in code or not visible |
-| JPush (Jiguang push SDK) (`jpush`) | push | found (medium) | 深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.) (CN); Aurora Mobile Limited (CN, KY) | on a chosen list | none documented in the registry |
-| Sentry SDK (`sentry`) | crash | found (medium) | Functional Software, Inc. (US) | parent not recorded | 2 checked (2 differ), 3 not found |
-```
+| | |
+|---|---|
+| 🔍 **Evidence** | The class, manifest entry or file that matched, with a confidence level |
+| 🏢 **Owner chain** | Owner, parent and ultimate parent, with their countries |
+| 🔗 **Sources** | A link and the date each fact was read |
+| 🧒 **Kids settings** | Documented settings, and whether the build uses the more protective value |
 
-Every finding shows its **evidence** and a **confidence** level. Every owner and country fact is
-printed with its **source link** and the **day it was read**.
+See the full reports for this synthetic test app: [Markdown](docs/examples/example-weather.md) ·
+[JSON](docs/examples/example-weather.json) · [SARIF](docs/examples/example-weather.sarif).
 
 ## ✅ What it reads
 
