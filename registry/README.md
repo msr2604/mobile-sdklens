@@ -1,4 +1,18 @@
-# The sdklens registry
+# 📚 The sdklens registry
+
+> **In short:** one TOML file per SDK says how to spot it, which settings matter and who owns
+> it. Every ownership fact is one checkable sentence with a source link, a source type, the day
+> it was read and a confidence level. A validator in CI enforces the rules below.
+
+```mermaid
+flowchart LR
+    SRC["🔗 Primary source<br/>filing · GLEIF · vendor terms"] --> F["📝 Fact<br/>one sentence + source + date"]
+    F --> V{"✅ Validator<br/>(CI)"}
+    V -->|ok| R["📚 Registry release"]
+    R --> REP["📄 Every report prints<br/>the fact with its source"]
+    REP -.wrong or stale?.-> C["✉️ Corrections"]
+    C -.-> SRC
+```
 
 The registry is data, not code. It tells sdklens how to spot each SDK in an app, which settings
 matter, who owns it, and where it can send data. Every ownership fact has a source link and the

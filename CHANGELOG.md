@@ -34,8 +34,11 @@ Registry 2026.12.7 (228 SDKs, 1,690 facts).
   name. A US-list link no longer cites an expired certificate.
 - The GitHub Action's job summary always says the results are evidence for review, not legal
   advice.
-- Documentation: the design notes moved to [docs/design.md](docs/design.md) and the plan to a
-  short [roadmap](docs/roadmap.md). The licence of the non-registry data files is stated.
+- Documentation: a shorter README organised by audience, with diagrams; new pages
+  [How it works](docs/how-it-works.md) and [Why it matters](docs/why.md); a "pick your path"
+  [documentation index](docs/index.md); short summaries and diagrams at the top of the longer
+  pages. The design notes moved to [docs/design.md](docs/design.md) and the plan to a short
+  [roadmap](docs/roadmap.md). The licence of the non-registry data files is stated.
 
 ### Added
 

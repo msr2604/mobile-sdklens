@@ -1,4 +1,4 @@
-# Corrections
+# 📝 Corrections
 
 The sdklens registry states facts about companies: who publishes an SDK, its parent
 companies, and the countries named for them. Each fact links to its source. If you think a fact
@@ -24,6 +24,15 @@ Please include:
 You do not need to be a lawyer or use legal language.
 
 ## What happens next
+
+```mermaid
+flowchart LR
+    A["✉️ You ask<br/>(public issue or private report)"] --> B["👀 We acknowledge<br/>within 5 business days"]
+    B --> C["🔗 We check the sources"]
+    C -->|supported| D["✏️ Fact changed or removed<br/>+ changelog entry"]
+    C -->|not supported| E["💬 We explain why,<br/>with sources"]
+    D & E --> F["Reply within 30 days"]
+```
 
 | Step | Goal |
 |---|---|
