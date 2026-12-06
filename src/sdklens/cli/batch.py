@@ -249,12 +249,13 @@ def _start(batch: _Batch, app: App) -> _Running:
         "-m",
         "sdklens",
         "scan",
-        *(str(p) for p in app.paths),
         "--format",
         "json",
         "-o",
-        str(target),
+        str(target.absolute()),
         *batch.scan_args,
+        "--",  # app paths come from file names: never read them as options
+        *(str(p.absolute()) for p in app.paths),
     ]
     stderr_path = work / f"{app.name}.stderr"
     stderr = stderr_path.open("wb")

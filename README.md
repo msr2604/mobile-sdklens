@@ -44,23 +44,14 @@ whether a rule applies to your app. **It is not legal advice.**
 
 ## Install
 
-sdklens needs Python 3.12 or newer. It is not on PyPI yet: it will be after the first release
-(`v0.1.0`). Until then, install it from a clone of this repository:
+sdklens needs Python 3.12 or newer.
 
 ```sh
-git clone https://github.com/msr2604/mobile-sdklens
-cd mobile-sdklens
-pip install .             # or: pipx install .   or: uv tool install .
+pipx install git+https://github.com/msr2604/mobile-sdklens   # or: pip install / uv tool install
 ```
 
-After the first release on PyPI (not published yet):
-
-```sh
-pipx install sdklens      # or: pip install sdklens   or: uv tool install sdklens
-```
-
-`pip install git+https://github.com/msr2604/mobile-sdklens` works only once the repository is
-public.
+Once `v0.1.0` is on PyPI, `pipx install sdklens` will work too. To work on sdklens itself,
+see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 It depends on [readytoship](https://pypi.org/project/readytoship/) (same author, Apache-2.0),
 which opens APK and IPA files. Everything else is the Python standard library.
@@ -115,7 +106,7 @@ needs a second, independent source such as the project's lock files.
 |---|---|---|
 | Android APK, split APKs, App Bundle | DEX class names, manifest components and `<meta-data>`, permissions, `<queries>`, native libraries, library version files | Good. Code renamed by R8/ProGuard can be missed |
 | iOS `.ipa` / `.app` (your own build) | Embedded frameworks and their `Info.plist`, privacy manifests, Objective-C class names, linked libraries, entitlements, usage descriptions, and the app's Info.plist clues (setup keys, URL schemes, SKAdNetwork IDs) | Good for unencrypted builds |
-| iOS app downloaded from the App Store | Same, but the encrypted main binary is skipped and reported as unreadable. Info.plist clues still show which SDKs the app is *set up for* (low confidence) | Partial. sdklens never decrypts |
+| iOS App Store build you have the right to analyse | Same, but the encrypted main binary is skipped and reported as unreadable. Info.plist clues still show which SDKs the app is *set up for* (low confidence) | Partial. sdklens never decrypts |
 | Flutter (inside Android or iOS) | `package:` URIs in the Dart snapshot, the generated plugin registrant, plugin frameworks | Partial. `--obfuscate` hides package names |
 | React Native (inside Android or iOS) | Module paths in plain JS bundles; the string table of Hermes bytecode (versions 59 to 96) | Basic. Release bundles keep few module paths |
 | Capacitor and Cordova | Their plugin lists (plain files in the app) | Good for plugins; web code is not analysed |
@@ -217,6 +208,7 @@ names are trademarks of their owners and are used only to identify the SDKs.
 - [Source and lock files](docs/source.md) and [building from source safely](docs/source-builds.md)
 - [JSON output schema](docs/output-schema.md)
 - [Example reports](docs/examples/)
+- [Design](docs/design.md) and [roadmap](docs/roadmap.md)
 - [Changelog](CHANGELOG.md)
 
 ## Contributing
@@ -228,8 +220,11 @@ Bug reports, detection problems, new SDKs and fact corrections are all welcome. 
 ## Licence
 
 - Code: [Apache-2.0](LICENSE). Keep the [NOTICE](NOTICE) file in copies and derived works.
-- Registry data (`src/sdklens/registry/data/`): [CC-BY-4.0](LICENSE-DATA). Short quotations from third-party
-  documents remain their owners' and are included to identify and verify facts.
+- Registry data (`src/sdklens/registry/data/`): [CC-BY-4.0](LICENSE-DATA). Short quotations
+  from third-party documents remain their owners' and are included to identify and verify
+  facts.
+- Other data files that ship with the code (`src/sdklens/core/data/`,
+  `src/sdklens/reports/*/data/`) are part of the code: Apache-2.0.
 
 ## How to cite
 

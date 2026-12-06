@@ -23,8 +23,8 @@ class InputKind(StrEnum):
     APK = "apk"  # one Android APK
     APK_SET = "apk_set"  # a base APK and its split APKs (several files, or a folder of them)
     AAB = "aab"  # an Android App Bundle
-    IPA = "ipa"  # an iOS app archive (phase 2)
-    IOS_APP = "ios_app"  # an iOS .app folder (phase 2)
+    IPA = "ipa"  # an iOS app archive
+    IOS_APP = "ios_app"  # an iOS .app folder
     SOURCE = "source"  # a project's source folder: dependency files only, nothing built
 
 

@@ -37,29 +37,31 @@ doc_url = "https://support.kochava.com/sdk-integration/android-sdk-integration/a
 [[facts]]
 field = "owner"
 value = "Kochava Inc."
-statement = "The FTC's Second Amended Complaint (D. Idaho, No. 2:22-cv-00377, filed 2024-07-15) names Kochava Inc. as a Delaware corporation with its principal place of business at 201 Church Street, Sandpoint, Idaho."
-note = "A court filing by the FTC, not a vendor statement that Kochava Inc. publishes the SDK; Kochava's own privacy page names only 'Kochava'."
-source_url = "https://www.ftc.gov/system/files/ftc_gov/pdf/86-SecondAmendedComplaint.pdf"
-source_type = "government"
-retrieved = 2026-12-01
+statement = "The Idaho Secretary of State's business record 0000617182 lists KOCHAVA INC., a foreign business corporation formed in Delaware, with its principal address at 201 Church Street, Sandpoint, Idaho, status Active-Good Standing."
+note = "Search the registry for 'Kochava' to open record 0000617182. The record does not itself say that Kochava Inc. publishes the SDK; Kochava's own privacy page names only 'Kochava'."
+source_url = "https://sosbiz.idaho.gov/search/business"
+source_type = "official_filing"
+retrieved = 2026-12-05
 confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
 value = "US"
-statement = "The FTC's Second Amended Complaint (filed 2024-07-15) states Kochava Inc. is a Delaware corporation."
+statement = "The Idaho Secretary of State's business record 0000617182 says KOCHAVA INC. was formed in Delaware."
 scope = "Kochava Inc. (Delaware)"
-source_url = "https://www.ftc.gov/system/files/ftc_gov/pdf/86-SecondAmendedComplaint.pdf"
-source_type = "government"
-retrieved = 2026-12-01
-confidence = "medium"
+note = "Search the registry for 'Kochava' to open record 0000617182."
+source_url = "https://sosbiz.idaho.gov/search/business"
+source_type = "official_filing"
+retrieved = 2026-12-05
+confidence = "high"
 
 [[facts]]
 field = "country_hq"
 value = "US"
-statement = "The FTC's Second Amended Complaint (filed 2024-07-15) gives Kochava Inc.'s principal place of business as Sandpoint, Idaho."
+statement = "The Idaho Secretary of State's business record 0000617182 gives KOCHAVA INC.'s principal address as 201 Church Street, Sandpoint, Idaho."
 scope = "Kochava Inc."
-source_url = "https://www.ftc.gov/system/files/ftc_gov/pdf/86-SecondAmendedComplaint.pdf"
-source_type = "government"
-retrieved = 2026-12-01
-confidence = "medium"
+note = "Search the registry for 'Kochava' to open record 0000617182."
+source_url = "https://sosbiz.idaho.gov/search/business"
+source_type = "official_filing"
+retrieved = 2026-12-05
+confidence = "high"

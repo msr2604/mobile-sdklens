@@ -1,6 +1,6 @@
-# sdklens requirements
+# Design
 
-Status: draft, 2026-12-01; updated 2026-12-02.
+Why sdklens exists, what it does and does not do, and how it is built. For what changed in each release, see the [changelog](../CHANGELOG.md).
 
 ## 1. The problem
 
@@ -23,7 +23,7 @@ receive an app's data, or on what an app discloses to third parties:
   to disclose a child's personal information to third parties, unless the disclosure is
   integral to the service (16 CFR 312.5(a)(2)). Some uses of persistent identifiers for
   internal operations need no consent (312.5(c)(7)).
-- **FTC cases involving SDKs**, for example *US v. Apitor* (2025; the complaint alleged the app
+- **FTC cases involving SDKs**, for example *US v. Apitor* (2025; the [complaint](https://www.ftc.gov/system/files/ftc_gov/pdf/Apitor-Complaint.pdf) alleged the app
   let the JPush SDK collect children's precise location) and *US v. Easy Healthcare* (Premom,
   2023; the [complaint](https://www.ftc.gov/system/files/ftc_gov/pdf/2023186easyhealthcarecomplaint.pdf)
   alleged that the app shared users' health information with Google and AppsFlyer; that it
@@ -164,7 +164,7 @@ cli/         command line and config
 - Boundaries are checked by an automatic test (an AST import check like readytoship's
   `tests/test_architecture.py`) that runs in CI.
 - Each module has its own tests and could later move to its own package.
-- Reading app containers reuses **readytoship** (Apache-2.0, pinned `~=0.5`). Gaps are filled
+- Reading app containers reuses **readytoship** (Apache-2.0, a tested version range in `pyproject.toml`). Gaps are filled
   in sdklens or sent upstream as small changes. Known gaps: DEX reading (sdklens), manifest
   `<meta-data>`, framework `Info.plist`, Mach-O load commands and encryption info.
 
@@ -187,12 +187,12 @@ The registry is a separate, versioned dataset in this repo.
 - A registered address is not proof of control. Where address and control differ, record both.
 - Country lists are data, not code: DOJ 28 CFR 202.601 and PADFA's list are kept separately,
   because they differ.
-- Data licence: CC-BY-4.0 (LICENSE-DATA). Code licence: Apache-2.0. No data is copied from
+- Data licence: CC-BY-4.0 ([LICENSE-DATA](../LICENSE-DATA)). Code licence: Apache-2.0. No data is copied from
   share-alike or non-commercial sources (Exodus, Ghostery TrackerDB, DuckDuckGo Tracker Radar,
   OpenCorporates). They may be used only to cross-check.
 - A validator runs in CI: every fact has a source and date, and facts older than 12 months are
   flagged for re-check.
-- A public corrections process (CORRECTIONS.md): anyone, including SDK owners, can dispute a
+- A public corrections process ([CORRECTIONS.md](../CORRECTIONS.md)): anyone, including SDK owners, can dispute a
   fact, publicly or privately; disputes are answered with sources.
 
 ## 11. Calibration before any public claim
@@ -205,7 +205,7 @@ The registry is a separate, versioned dataset in this repo.
 - Publish the accuracy table with each release. No public claim about detection quality without
   it.
 
-## 12. MVP
+## 12. First release scope
 
 - Input A only: Android APK/AAB and iOS IPA (unencrypted parts).
 - Registry of 50–100 SDKs: the most common ad, analytics, attribution and push SDKs, plus SDKs
@@ -217,7 +217,7 @@ The registry is a separate, versioned dataset in this repo.
 - Both reports, thin versions. JSON + Markdown output.
 - Confidence and evidence on every finding.
 
-After MVP, in order: lock-file input and A-vs-B comparison; SARIF and a GitHub Action; React
+After that, in order (all now built): lock-file input and A-vs-B comparison; SARIF and a GitHub Action; React
 Native and Flutter modules; sandboxed source builds.
 
 ## 13. Risks
