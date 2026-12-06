@@ -56,8 +56,8 @@ issue), and wrong registry facts (see [CORRECTIONS.md](CORRECTIONS.md)).
 
 A `sdklens.toml` config file can replace the registry and point sdklens at other files
 ([docs/configuration.md](docs/configuration.md)), so whoever can change it can change the
-results. sdklens never reads a config file next to the scanned app, but it does read
-`sdklens.toml` in the folder it is run from.
+results. sdklens never reads a config file next to the scanned app or inside a scanned
+folder, but it does read `sdklens.toml` in the folder it is run from otherwise.
 
 - The GitHub Action reads no config file from the workspace unless the workflow names one with
   the `config` input ([docs/github-action.md](docs/github-action.md)). On a pull request the

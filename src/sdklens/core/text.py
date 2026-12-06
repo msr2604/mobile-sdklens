@@ -42,6 +42,8 @@ _JSON_UNSAFE = re.compile(r"[\x7f-\x9f\u061c\u200e\u200f\u202a-\u202e\u2066-\u20
 _NEWLINES = re.compile(r"[\t\n\r\u2028\u2029]+")
 # ASCII punctuation with a meaning in CommonMark or GitHub Markdown inline text.
 _MD_SPECIAL = re.compile(r"([\\`*_\[\]<>|~&!#{}])")
+# GitHub autolinks bare URLs: escape the `:` of `scheme://` and the `.` after `www`.
+_AUTOLINK = re.compile(r"(?<=[A-Za-z]):(?=//)|(?<=\bwww)\.", re.I)
 
 
 def _escape(match: re.Match[str]) -> str:
@@ -54,8 +56,9 @@ def visible(text: object) -> str:
 
 
 def md(text: object) -> str:
-    """Text that renders as itself in Markdown: no headings, links, HTML or emphasis."""
-    return _MD_SPECIAL.sub(r"\\\1", visible(text))
+    """Text that renders as itself in Markdown: no headings, links, HTML or emphasis. Bare
+    URLs are broken up (`https\\://`, `www\\.`) so GitHub does not turn them into links."""
+    return _AUTOLINK.sub(lambda m: "\\" + m.group(0), _MD_SPECIAL.sub(r"\\\1", visible(text)))
 
 
 def code(text: object) -> str:

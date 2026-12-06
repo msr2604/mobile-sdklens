@@ -127,6 +127,7 @@ runs:
       run: |
         "$RUNNER_TEMP/sdklens-venv/bin/python" - <<'PY'
         import json, os, re, sys
+        from sdklens.core.text import md  # app-controlled text: no links, HTML or markup
 
         def command_text(text):
             """Text that is safe after `::error::`. GitHub reads stdout a line at a time and
@@ -154,13 +155,18 @@ runs:
         for r in coverage:
             text = r.get("message", {}).get("text", "")
             print(f"::notice::{command_text(text)}")
-            summary += [f"> {' '.join(str(text).split())}", ""]
+            summary += [f"> {md(' '.join(str(text).split()))}", ""]
         if not coverage:
             summary += [
                 "> Few or no results do not show that an app has no third-party SDKs: SDKs "
                 "that are not in the sdklens registry are not reported.",
                 "",
             ]
+        summary += [
+            "> Evidence for review, not legal advice. sdklens does not decide whether any rule "
+            "applies to an app.",
+            "",
+        ]
         if os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
                 out.write("\n".join(summary) + "\n")

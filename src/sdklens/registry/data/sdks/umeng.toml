@@ -40,18 +40,6 @@ confidence = "medium"
 [[facts]]
 field = "ultimate_parent"
 value = "Alibaba Group Holding Limited"
-statement = "As alleged in the FTC's complaint against Easy Healthcare (Premom), para. 33, Umeng is 'a Chinese mobile app analytics provider owned by the Chinese technology conglomerate Alibaba.'"
-entity_id = "5493001NTNQJDH60PM02"
-note = "An allegation in a case against an app maker, not against Umeng. The complaint says 'Alibaba' and names no legal entity; the value uses the legal name from Alibaba's 20-F (next fact)."
-source_url = "https://www.ftc.gov/system/files/ftc_gov/pdf/2023186easyhealthcarecomplaint.pdf"
-source_type = "government"
-retrieved = 2026-12-01
-as_of = 2023-05-17
-confidence = "medium"
-
-[[facts]]
-field = "ultimate_parent"
-value = "Alibaba Group Holding Limited"
 statement = "Alibaba's FY2026 Form 20-F (filed 2026-05-20) describes an executive who founded Umeng, 'a provider of mobile app analytics solutions for developers which we acquired.'"
 entity_id = "5493001NTNQJDH60PM02"
 note = "The filing says Alibaba acquired Umeng but names no subsidiary. The chain of companies between them was not found."

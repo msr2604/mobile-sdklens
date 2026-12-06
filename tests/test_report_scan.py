@@ -21,7 +21,7 @@ from sdklens.reports.origin import OriginReport
 from sdklens.reports.scan import render_json, render_markdown, to_dict
 
 ESC = "\x1b"
-# The security review's repro (reviews/repro/gen_inject_apk.py): Markdown, HTML, newlines
+# A security review's reproducer: Markdown, HTML, newlines
 # and ANSI/OSC escapes in a native library name, a version file and manifest values.
 EVIL = (
     f"x`\n\n# INJECTED HEADING\n[click](javascript:alert(1)) <img src=x onerror=alert(1)> "
@@ -108,14 +108,14 @@ def test_injected_json_and_sarif_are_escaped(
 
 def test_executive_summary_and_next_steps() -> None:
     text = _markdown(
-        ("jpush", "pushwoosh", "google_mobile_ads", "sentry"),
+        ("jpush", "chartboost", "google_mobile_ads", "sentry"),
         permissions=["android.permission.ACCESS_FINE_LOCATION"],
     )
     summary = text[text.index("## Summary") : text.index("## SDKs")]
     bullets = [line for line in summary.split("\n") if line.startswith("- **")]
     assert 3 <= len(bullets) <= 6
     assert "- **SDKs:** 4 from the registry: 4 found, 0 possible" in summary
-    assert "By category: ads 1, crash 1, push 2" in summary
+    assert "By category: ads 2, crash 1, push 1" in summary
     assert "1 with a country on a chosen list" in summary
     assert "2 parent not recorded" in summary
     assert "sources disagree for 1" in summary

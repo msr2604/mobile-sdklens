@@ -10,7 +10,7 @@ Choose either channel:
 
 - **Public:** open a [registry correction](https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml)
   issue.
-- **Private:** email the maintainer at [msr2604@gmail.com](mailto:msr2604@gmail.com). Use this
+- **Private:** email the maintainer at [GitHub private report](https://github.com/msr2604/mobile-sdklens/security/advisories/new). Use this
   if you prefer the request not to be public, or if you represent the company concerned.
 
 Please include:

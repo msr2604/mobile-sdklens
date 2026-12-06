@@ -310,7 +310,7 @@ Warnings:
 
 ## Confidence
 
-Fact confidence follows REQUIREMENTS.md section 7:
+Fact confidence follows docs/design.md section 7:
 
 - **high**: a regulator filing (SEC, HKEX, CNINFO and the like), or a registry such as GLEIF
   whose record is current (issued, or updated within the last 12 months).

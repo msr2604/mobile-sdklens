@@ -1,4 +1,4 @@
-"""Hostile inputs (reviews/security_adversarial.md): each must finish fast, with a clean exit
+"""Hostile inputs from security reviews: each must finish fast, with a clean exit
 code and no traceback. The inputs are the review's reproducers, scaled so each test runs well
 under a second; before the fixes they took seconds to days, or crashed."""
 
@@ -401,3 +401,65 @@ def test_text_helpers_never_leave_a_surrogate() -> None:
     assert json_loads('{"\\ud800": ["\\udfff"]}') == {"�": ["�"]}
     for text in (visible("a\ud800b"), json_safe("a\ud800b"), terminal_safe("a\ud800b\n")):
         text.encode("utf-8")
+
+
+# --- later review: config inside the scanned folder, batch file names, links, DEX count -----
+
+
+def test_config_inside_the_scanned_folder_is_not_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "secret.txt").write_text(
+        "releaseRuntimeClasspath - x\n+--- com.secret.internal:leaked-artifact:9.9.9\n"
+    )
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "package.json").write_text('{"dependencies": {"left-pad": "1"}}')
+    (project / "sdklens.toml").write_text('gradle_deps = "../secret.txt"\n')
+    monkeypatch.chdir(project)
+    assert main(["scan", ".", "--reports", ""]) == 0
+    out = capsys.readouterr()
+    assert "leaked-artifact" not in out.out and "using config" not in out.err
+
+
+def test_batch_file_names_are_never_options(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "secret.txt").write_text(
+        "releaseRuntimeClasspath - x\n+--- com.secret.internal:leaked-artifact:9.9.9\n"
+    )
+    apps = tmp_path / "apps"
+    apps.mkdir()
+    apk(apps / "real.apk", manifest_tree(), {"classes.dex": dex(["com.example.app.Main"])})
+    (apps / "--config=c.apk").write_bytes(b"")
+    (apps / "c.apk").write_text('gradle_deps = "../secret.txt"\n')
+    out = tmp_path / "out"
+    monkeypatch.chdir(apps)
+    main(["batch", ".", "--out", str(out)])
+    written = "".join(p.read_text(errors="replace") for p in out.rglob("*.json"))
+    assert "leaked-artifact" not in written
+
+
+def test_markdown_text_has_no_bare_links() -> None:
+    from sdklens.core.text import md
+
+    text = md('<a href="https://evil.example/x">fix</a> see www.evil.example')
+    assert "https://" not in text and "www.evil" not in text
+    assert "\\<a" in text  # escaped, so it shows as text
+
+
+def test_dex_entries_are_capped_even_when_unreadable(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from sdklens.platforms.android import extract
+
+    many = extract.MAX_DEX_FILES + 50
+    path = apk(tmp_path / "many.apk", manifest_tree(), {"classes.dex": dex(["com.example.A"])})
+    with zipfile.ZipFile(path, "a") as zf:
+        for i in range(2, many):
+            zf.writestr(f"classes{i}.dex", b"not a dex file")
+    with budget(5.0):
+        assert main(["scan", str(path), "--reports", ""]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    assert sum("DEX files" in u for u in doc["unreadable"]) == 1
+    assert len(doc["unreadable"]) <= extract.MAX_DEX_FILES + 5

@@ -72,15 +72,31 @@ def split_list(text: str) -> list[str]:
     return [part.strip() for part in text.split(",") if part.strip()]
 
 
-def find_config(explicit: Path | None, cwd: Path) -> Path | None:
-    """`--config`, else `sdklens.toml` in the current folder, else none. Never a file next to
-    the scanned input."""
+def _inside_input(cwd: Path, inputs: Sequence[Path]) -> bool:
+    """True when the current folder is a scanned folder or inside one."""
+    here = cwd.resolve()
+    for item in inputs:
+        try:
+            folder = item.resolve()
+        except OSError:
+            continue
+        if folder.is_dir() and (here == folder or folder in here.parents):
+            return True
+    return False
+
+
+def find_config(explicit: Path | None, cwd: Path, inputs: Sequence[Path] = ()) -> Path | None:
+    """`--config`, else `sdklens.toml` in the current folder, else none. Never a file inside
+    a folder being scanned: `sdklens scan .` in a project does not read the project's own
+    `sdklens.toml` unless `--config` names it."""
     if explicit is not None:
         if not explicit.is_file():
             raise ConfigError(f"config file not found (or not a regular file): {explicit}")
         return explicit
     candidate = cwd / CONFIG_NAME
-    return candidate if candidate.is_file() else None
+    if not candidate.is_file() or _inside_input(cwd, inputs):
+        return None
+    return candidate
 
 
 def _string_list(path: Path, key: str, value: Any) -> list[str]:
@@ -167,9 +183,11 @@ def resolve(
     flags: Mapping[str, Any],
     report_names: Sequence[str],
     cwd: Path,
+    inputs: Sequence[Path] = (),
 ) -> Options:
-    """Flags (None when not given) win over the config file, which wins over defaults."""
-    config_path = find_config(flags.get("config"), cwd)
+    """Flags (None when not given) win over the config file, which wins over defaults.
+    `inputs` are the paths being scanned (see `find_config`)."""
+    config_path = find_config(flags.get("config"), cwd, inputs)
     config: dict[str, Any] = {}
     digest = None
     if config_path is not None:

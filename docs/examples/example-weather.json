@@ -765,7 +765,7 @@
             "counts": true,
             "conflicts_with": [],
             "disputed": false,
-            "note": "The 20-F names the service ('Our push notification service, JPush'); the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact.",
+            "note": "The 20-F names the service ('Our push notification service, JPush'); the operating entity is Hexun Huagu, a VIE (see the parent facts).",
             "source_url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
             "source_type": "official_filing",
             "retrieved": "2026-12-02",
@@ -1941,7 +1941,7 @@
               "entity_id": "aurora-mobile",
               "gleif_exception": null,
               "control_type": null,
-              "note": "The 20-F names the service ('Our push notification service, JPush'); the operating entity is Hexun Huagu, a VIE (see the parent facts). Separately, as alleged in the complaint against the app maker Apitor (N.D. Cal. 3:25-cv-07363, 2025, para. 18), JPush is offered by Jiguang (also known as Aurora Mobile Ltd.); that is an allegation in a case against an app maker, not an ownership record, and is not a source for this fact.",
+              "note": "The 20-F names the service ('Our push notification service, JPush'); the operating entity is Hexun Huagu, a VIE (see the parent facts).",
               "disputed": false,
               "sources": [
                 {
@@ -2657,10 +2657,10 @@
     "sdklens_version": "0.1.0",
     "python_version": "3.13.18",
     "platform": "Darwin arm64",
-    "readytoship_version": "0.5.2",
+    "readytoship_version": "0.6.2",
     "registry_path": "(built in)",
-    "registry_version": "2026.12.6",
-    "registry_content_hash": "sha256:6d2f7050a0d97cf89ace03df3373ded7168cc7054e3dedd74f237d7912629d79",
+    "registry_version": "2026.12.7",
+    "registry_content_hash": "sha256:e6ec52fd131c0dc5c7925c114304b45ab87cc2d8a80546a2866a82c3a6eb50c4",
     "registry_sdks": 228,
     "config_path": null,
     "config_sha256": null,
@@ -2669,12 +2669,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1227,
-        "sha256": "2add79b93611940d98e2ee1bf8250341b3557d41272664623a3101e2bc2f9b1f"
+        "sha256": "79ecbdbacb71b5495778b7a2bfbbd301f6f2e3e81518e9ca606c878c54a4dda9"
       }
     ],
-    "started_at": "2026-12-05T05:31:16Z",
-    "duration_seconds": 0.201,
-    "peak_rss_bytes": 42647552,
+    "started_at": "2026-12-06T01:46:54Z",
+    "duration_seconds": 0.207,
+    "peak_rss_bytes": 41549824,
     "status": "complete",
     "findings": 3,
     "unreadable": 0
