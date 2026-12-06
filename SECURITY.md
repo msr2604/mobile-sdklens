@@ -1,4 +1,4 @@
-# Security policy
+# 🔐 Security policy
 
 ## Supported versions
 
@@ -39,6 +39,9 @@ In scope: a crafted input that makes sdklens write outside its output path, exec
 files it was not given, hang, or use unbounded memory or disk; and anything in the GitHub Action
 (`action.yml`) or the release workflow that could leak tokens or run untrusted code.
 
+The same private form also takes private registry corrections (title starting "Correction:",
+see [CORRECTIONS.md](CORRECTIONS.md)) and conduct reports (title starting "Conduct:").
+
 Out of scope: wrong or missing findings (please open a
 [detection problem](https://github.com/msr2604/mobile-sdklens/issues/new?template=detection.yml)
 issue), and wrong registry facts (see [CORRECTIONS.md](CORRECTIONS.md)).
@@ -56,8 +59,8 @@ issue), and wrong registry facts (see [CORRECTIONS.md](CORRECTIONS.md)).
 
 A `sdklens.toml` config file can replace the registry and point sdklens at other files
 ([docs/configuration.md](docs/configuration.md)), so whoever can change it can change the
-results. sdklens never reads a config file next to the scanned app, but it does read
-`sdklens.toml` in the folder it is run from.
+results. sdklens never reads a config file next to the scanned app or inside a scanned
+folder, but it does read `sdklens.toml` in the folder it is run from otherwise.
 
 - The GitHub Action reads no config file from the workspace unless the workflow names one with
   the `config` input ([docs/github-action.md](docs/github-action.md)). On a pull request the

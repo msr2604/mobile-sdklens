@@ -1,4 +1,4 @@
-"""The module boundaries, enforced. See REQUIREMENTS.md section 9.
+"""The module boundaries, enforced. See docs/design.md section 9.
 
 Each module may import only the modules listed for it:
 

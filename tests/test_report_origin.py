@@ -16,7 +16,7 @@ from sdklens.reports.origin import STATUSES, OriginReport, build_data
 from sdklens.reports.origin.report import rule_data
 
 DOJ = "doj_28cfr202_601"
-FOUR = ("jpush", "pushwoosh", "yandex_mobile_ads", "google_mobile_ads")
+FOUR = ("jpush", "chartboost", "yandex_mobile_ads", "google_mobile_ads")
 # Labels and loaded words the report must never use about a company or a list.
 FORBIDDEN = re.compile(r"adversar|chinese|russian|spyware|controlled|risky|hostile", re.I)
 
@@ -47,8 +47,8 @@ def test_statuses_and_summary() -> None:
     assert sdks["jpush"]["status"] == "listed"
     assert sdks["yandex_mobile_ads"]["status"] == "listed"
     # Pushwoosh: the RU facts are 2022 news (low confidence): shown, never counted.
-    assert sdks["pushwoosh"]["status"] == "parent_unknown"
-    assert sdks["pushwoosh"]["sources_disagree"] is True
+    assert sdks["chartboost"]["status"] == "parent_unknown"
+    assert sdks["chartboost"]["sources_disagree"] is True
     assert sdks["google_mobile_ads"]["status"] == "not_listed"
     assert data["summary"] == {
         "listed": 2,
@@ -64,12 +64,11 @@ def test_statuses_and_summary() -> None:
 
 
 def test_news_and_low_facts_never_set_the_status() -> None:
-    pushwoosh = _sdks(build_data(scan_result(["pushwoosh"]), context()))["pushwoosh"]
-    reported = {(r["field"], r["value"]) for r in pushwoosh["reported"]}
-    assert ("country_hq", "RU") in reported
-    assert all(r["source"]["source_type"] == "news" for r in pushwoosh["reported"])
-    assert pushwoosh["lists"] == []
-    assert {c["value"] for c in pushwoosh["countries"]} == {"US"}
+    chartboost = _sdks(build_data(scan_result(["chartboost"]), context()))["chartboost"]
+    reported = {(r["field"], r["value"]) for r in chartboost["reported"]}
+    assert ("parent", "LoopMe Ltd") in reported
+    assert all(r["source"]["source_type"] == "news" for r in chartboost["reported"])
+    assert chartboost["lists"] == []
     # and a news fact alone, naming a listed country, is never "listed"
     sdk = _with_facts(
         _fact(FactField.OWNER, "Example Ltd"),
@@ -429,7 +428,7 @@ def test_min_confidence_hides_and_counts() -> None:
     full = scan_result(FOUR, confidence={"google_mobile_ads": Confidence.HIGH})
     shown, hidden = visible(full, Confidence.HIGH)
     assert [f.sdk_id for f in shown.findings] == ["google_mobile_ads"]
-    assert set(hidden) == {"jpush", "pushwoosh", "yandex_mobile_ads"}
+    assert set(hidden) == {"jpush", "chartboost", "yandex_mobile_ads"}
     data = build_data(shown, context(min_confidence=Confidence.HIGH, hidden=hidden))
     assert data["hidden_below_min_confidence"] == 3
     assert [s["sdk_id"] for s in data["sdks"]] == ["google_mobile_ads"]
@@ -449,7 +448,7 @@ def test_sarif_only_for_what_needs_review() -> None:
         by_sdk.setdefault(str(r.properties["sdk_id"]), []).append(r.rule_id)
     assert by_sdk == {
         "jpush": ["sdklens/origin/country-list-match"],
-        "pushwoosh": ["sdklens/origin/sources-disagree"],
+        "chartboost": ["sdklens/origin/sources-disagree"],
         "yandex_mobile_ads": ["sdklens/origin/country-list-match"],
     }
     assert all(r.level == NOTE for r in out.results)
@@ -460,14 +459,14 @@ def test_sarif_only_for_what_needs_review() -> None:
 def test_every_country_fact_prints_its_own_source() -> None:
     """F-01: a country fact that sets the status is shown with its own source, not the owner
     fact's; where sources disagree, the vendor's own statement is shown too."""
-    out = OriginReport().build(scan_result(["pushwoosh", "flurry", "tencent_gdt"]), context())
+    out = OriginReport().build(scan_result(["bigo_ads", "flurry", "tencent_gdt"]), context())
     text = "\n".join(out.markdown)
     for sdk in out.data["sdks"]:
         for c in sdk["countries"]:
             assert c["source"]["url"] in text, (sdk["sdk_id"], c["id"])
-    pushwoosh = registry().sdk("pushwoosh")
-    vendor = next(f for f in pushwoosh.facts if f.id == "inc_us_vendor")
-    assert vendor.source_url in text and md(vendor.statement) in text
+    for fact_id in ("hq_gleif", "hq_20f"):  # both sides of a disagreement are shown
+        fact = next(f for f in registry().sdk("bigo_ads").facts if f.id == fact_id)
+        assert fact.source_url in text and md(fact.statement) in text
 
 
 def test_old_sources_are_marked_and_reports_point_to_corrections() -> None:

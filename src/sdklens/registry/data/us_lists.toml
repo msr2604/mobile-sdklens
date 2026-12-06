@@ -219,11 +219,8 @@ retrieved = 2026-12-02
 entry = "bis_huawei_software_technologies"
 entity_ids = ["huawei-software-technologies-co-ltd"]
 basis = "name_and_city"
-statement = "The Entity List names 'Huawei Software Technologies Co., Ltd., Nanjing, Jiangsu, China' (one of the 68 non-US Huawei affiliates added by 84 FR 22961). Huawei's Statement About HUAWEI Developers and Privacy (published 2026-11-13) names Huawei Software Technologies Co., Ltd., 'a Huawei subsidiary incorporated in the People's Republic of China', as contracting entity and data controller for Chinese-mainland accounts, at No. 101, Software Road, Yuhuatai District, Nanjing. A BSI ISO/IEC 27701 certificate published on huawei.com (PM 719801; valid 2022-01-22 to 2025-01-21, so expired) was held by 华为软件技术有限公司 / Huawei Software Technologies Co., Ltd., registration address No. 101 Ruanjian (Software) Avenue, Yuhuatai District, Nanjing, for HUAWEI Mobile Services including HMS Core, Push, Analytics Kit, IAP and ADS. Same full legal name, same city. The company has no LEI (GLEIF search, 2026-12-02), so no registration number was compared."
-source_urls = [
-    "https://consumer-img.huawei.com/content/dam/huawei-cbg-site/latam/latin/mkt/privacy/certification/PM-719801.pdf",
-    "https://developer.huawei.com/consumer/en/devservice/term",
-]
+statement = "The Entity List names 'Huawei Software Technologies Co., Ltd., Nanjing, Jiangsu, China' (one of the 68 non-US Huawei affiliates added by 84 FR 22961). Huawei's Statement About HUAWEI Developers and Privacy (published 2026-11-13) names Huawei Software Technologies Co., Ltd., 'a Huawei subsidiary incorporated in the People's Republic of China', as contracting entity and data controller for Chinese-mainland accounts, at No. 101, Software Road, Yuhuatai District, Nanjing. Same full legal name, same city; the link relies on this statement alone. The company has no LEI (GLEIF search, 2026-12-02), so no registration number was compared."
+source_urls = ["https://developer.huawei.com/consumer/en/devservice/term"]
 retrieved = 2026-12-02
 
 [[link]]

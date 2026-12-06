@@ -120,6 +120,7 @@ class _Scan:
     unreadable: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     dex_files: int = 0
+    dex_attempts: int = 0  # every DEX entry tried, read or not: caps the work per app
     package_chars: int = 0  # of the names in `packages`
     version_files: int = 0
     version_files_skipped: int = 0  # past MAX_VERSION_FILES
@@ -284,8 +285,12 @@ def _manifest(
 
 
 def _dex(zf: zipfile.ZipFile, info: zipfile.ZipInfo, where: str, scan: _Scan) -> None:
-    if scan.dex_files >= MAX_DEX_FILES:
-        scan.unreadable.append(f"{where}: more than {MAX_DEX_FILES} DEX files; not read")
+    scan.dex_attempts += 1
+    if scan.dex_attempts > MAX_DEX_FILES:
+        if scan.dex_attempts == MAX_DEX_FILES + 1:  # say it once, not once per entry
+            scan.unreadable.append(
+                f"{where}: more than {MAX_DEX_FILES} DEX files; the rest not read"
+            )
         return
     data = _read(zf, info, MAX_DEX)
     if data is None:
