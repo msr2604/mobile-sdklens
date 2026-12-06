@@ -36,7 +36,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement by a private email to the maintainer at [GitHub private report](https://github.com/msr2604/mobile-sdklens/security/advisories/new). All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement through a [private report](https://github.com/msr2604/mobile-sdklens/security/advisories/new) on GitHub whose title starts with "Conduct:". Only the reporter and the maintainers can see it. All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 
