@@ -1,4 +1,21 @@
-# Using sdklens in CI
+# ⚙️ Using sdklens in CI
+
+> **In short:** add one step after your build. sdklens scans the app, uploads SARIF to GitHub
+> code scanning, and writes a short job summary. It can fail the job if you ask it to.
+
+```mermaid
+sequenceDiagram
+    participant GH as GitHub Actions
+    participant B as Your build step
+    participant S as sdklens action
+    participant CS as Code scanning
+    GH->>B: run ./gradlew assembleRelease
+    B-->>S: app-release.apk
+    S->>S: scan (no network, no workspace config)
+    S->>CS: upload SARIF
+    S-->>GH: job summary + outputs (results count)
+    Note over S,GH: fail-on can be none (default), note, warning or error
+```
 
 ## GitHub Action
 

@@ -1,4 +1,8 @@
-# Design
+# 🏗️ Design
+
+> **In short:** sdklens lists the SDKs in a mobile app and links each to sourced owner facts.
+> It is static, local, evidence-first and never legal advice. This page records the problem,
+> goals, non-goals, users, architecture and risks behind those choices.
 
 Why sdklens exists, what it does and does not do, and how it is built. For what changed in each release, see the [changelog](../CHANGELOG.md).
 
@@ -145,15 +149,18 @@ report, and are checked against apps where the true answer is known (section 11)
 
 Strict modules with small, written-down interfaces. No module reaches into another's internals.
 
+```mermaid
+flowchart TB
+    CLI["cli<br/>command line and config"] --> REP["reports<br/>origin · kids · scan"]
+    REP --> CORE["core<br/>evidence · matcher · confidence · data reach"]
+    PLAT["platforms<br/>android · ios"] --> CORE
+    FW["frameworks<br/>flutter · react_native · hybrid"] --> CORE
+    IN["inputs<br/>binary · source"] --> CORE
+    CORE --> REG[("registry<br/>schema · loader · validator · data")]
 ```
-inputs/      binary (A), source (B: lockfiles, sandboxed build)
-platforms/   android, ios           # open the app, extract signals
-frameworks/  flutter, react_native, hybrid (Capacitor, Cordova)  # inside a platform app (later: unity, kmp, maui)
-core/        evidence model, matcher, confidence, data-reach
-registry/    schema, loader, validator, the data
-reports/     origin, kids           # later: more
-cli/         command line and config
-```
+
+Arrows point from a module to what it may import. The test in `tests/test_architecture.py`
+fails the build on any other import.
 
 - Platforms and frameworks are two layers. A Flutter or React Native app is still an Android or
   iOS app on the outside. The platform module opens it; the framework module finds extra SDK
