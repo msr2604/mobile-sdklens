@@ -39,6 +39,9 @@ In scope: a crafted input that makes sdklens write outside its output path, exec
 files it was not given, hang, or use unbounded memory or disk; and anything in the GitHub Action
 (`action.yml`) or the release workflow that could leak tokens or run untrusted code.
 
+The same private form also takes private registry corrections (title starting "Correction:",
+see [CORRECTIONS.md](CORRECTIONS.md)) and conduct reports (title starting "Conduct:").
+
 Out of scope: wrong or missing findings (please open a
 [detection problem](https://github.com/msr2604/mobile-sdklens/issues/new?template=detection.yml)
 issue), and wrong registry facts (see [CORRECTIONS.md](CORRECTIONS.md)).
