@@ -25,15 +25,6 @@ flowchart LR
     O & K --> F["JSON · Markdown · SARIF"]
 ```
 
-## 👥 Who it is for
-
-| You are | sdklens helps you | Start with |
-|---|---|---|
-| 📱 **App developer** | Know exactly what ships in your build, and catch SDK settings that collect more than you meant | [Quick start](#-quick-start) |
-| ⚖️ **Privacy or compliance reviewer** | Get sourced owner and country facts for each SDK, ready for due diligence | [Why it matters](docs/why.md) |
-| 🏛️ **Security team** (government, health, education) | Check apps you build, buy or approve, in CI, with SARIF in code scanning | [GitHub Action](docs/github-action.md) |
-| 🎓 **Researcher** | Measure SDK use with a repeatable, sourced, open method | [How it works](docs/how-it-works.md) · [Accuracy](docs/accuracy.md) |
-
 ## 🚀 Quick start
 
 Needs Python 3.12 or newer.
