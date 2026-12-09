@@ -8,6 +8,8 @@ platforms = ["android", "ios"]
 android_packages = ["com.google.firebase.messaging"]
 android_manifest = ["com.google.firebase.messaging.FirebaseMessagingService"]
 ios_frameworks = ["FirebaseMessaging"]
+# SwiftPM resource bundle of the firebase-ios-sdk package ("<package>_<target>.bundle").
+ios_bundles = ["Firebase_FirebaseMessaging.bundle"]
 lockfile_names = [
     "maven:com.google.firebase:firebase-messaging",
     "pod:FirebaseMessaging",

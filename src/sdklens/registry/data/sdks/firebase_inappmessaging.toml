@@ -7,6 +7,8 @@ platforms = ["android", "ios"]
 [signals]
 android_packages = ["com.google.firebase.inappmessaging"]
 ios_frameworks = ["FirebaseInAppMessaging"]
+# SwiftPM resource bundle of the firebase-ios-sdk package ("<package>_<target>.bundle").
+ios_bundles = ["Firebase_FirebaseInAppMessaging_iOS.bundle"]
 lockfile_names = [
     "maven:com.google.firebase:firebase-inappmessaging",
     "maven:com.google.firebase:firebase-inappmessaging-display",
