@@ -12,7 +12,19 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.7 (228 SDKs, 1,690 facts).
+Registry 2026.12.8 (231 SDKs, 1,725 facts).
+
+### Added
+
+- React Native: Hermes bytecode versions 97 to 100 are read (12-byte function headers, checked
+  against the Hermes commits that set each version). Before, apps built with recent React
+  Native listed their bundle as unreadable.
+- Registry: Google ML Kit, Google Sign-In and Google Ads On-Device Conversion (iOS; installed by
+  default with Google Analytics for Firebase).
+- Registry: SwiftPM resource bundle names for Firebase Crashlytics, Remote Config, Messaging and
+  In-App Messaging, so iOS apps built with SwiftPM match them even when the binary is encrypted.
+- Registry: GLEIF's parent reporting exceptions for Sentry, Intercom, Moloco and Iterable as
+  parent facts, so reports say why no parent is named.
 
 ### Security
 

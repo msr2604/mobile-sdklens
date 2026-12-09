@@ -74,3 +74,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-10-27
 confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Parent has no LEI (GLEIF: NO_LEI)"
+statement = "GLEIF reports reporting exception NO_LEI for the direct accounting-consolidation parent of INTERCOM R&D UNLIMITED COMPANY."
+scope = "Intercom R&D Unlimited Company"
+entity_id = "6354007ABVFAJABTVQ84"
+source_url = "https://api.gleif.org/api/v1/lei-records/6354007ABVFAJABTVQ84/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-09
+as_of = 2026-10-27
+confidence = "high"

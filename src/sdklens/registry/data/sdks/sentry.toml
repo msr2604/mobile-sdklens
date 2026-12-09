@@ -139,3 +139,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-01-12
 confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "No parent disclosed (GLEIF: NON_PUBLIC)"
+statement = "GLEIF reports reporting exception NON_PUBLIC for the direct accounting-consolidation parent of FUNCTIONAL SOFTWARE, INC.."
+scope = "Functional Software, Inc."
+entity_id = "254900HAQRSOM0F0QT50"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-09
+as_of = 2026-01-12
+confidence = "high"

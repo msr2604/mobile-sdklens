@@ -60,3 +60,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-08-05
 confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "No consolidating parent reported (GLEIF: NON_CONSOLIDATING)"
+statement = "GLEIF reports reporting exception NON_CONSOLIDATING for the direct accounting-consolidation parent of MOLOCO, INC.."
+scope = "Moloco, Inc."
+entity_id = "254900ICBTIR3S7AD685"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900ICBTIR3S7AD685/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-09
+as_of = 2026-08-05
+confidence = "high"
