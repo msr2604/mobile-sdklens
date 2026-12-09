@@ -16,6 +16,8 @@ android_manifest = [
     "com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar",
 ]
 ios_frameworks = ["FirebaseRemoteConfig"]
+# SwiftPM resource bundle of the firebase-ios-sdk package ("<package>_<target>.bundle").
+ios_bundles = ["Firebase_FirebaseRemoteConfig.bundle"]
 lockfile_names = [
     "maven:com.google.firebase:firebase-config",
     "pod:FirebaseRemoteConfig",

@@ -10,8 +10,8 @@ history of BytecodeVersion.h on the main branch):
   fileLength, globalCodeIndex, functionCount, stringKindCount, identifierCount, stringCount,
   overflowStringCount and stringStorageSize (always at offsets 32 to 60). Later fields and the
   padding differ between versions; this reader does not need them.
-- After the header, in order, each aligned to 4 bytes: function headers (16 bytes each:
-  `SmallFuncHeader`, four 32-bit words with the flags in the last), string kinds (4 bytes
+- After the header, in order, each aligned to 4 bytes: function headers (`SmallFuncHeader`:
+  16 bytes up to version 96; 12 bytes, three 32-bit words, from version 97), string kinds (4 bytes
   each), identifier hashes or translations (4 bytes each), the small string table (4 bytes
   each: isUTF16 in bit 0, offset in bits 1-23, length in bits 24-31), the overflow string
   table (8 bytes each: offset, length; used when a small entry's length is 255), then the
@@ -21,9 +21,11 @@ history of BytecodeVersion.h on the main branch):
   can add up to more bytes than the storage holds, and a crafted file can point every entry
   at the whole storage. The reader therefore also caps the bytes of all strings together.
 
-Bytecode versions 97 and 98 shrank the function header, and version 99 changed the header's
-fields and padding; those, and any version not listed here, are refused as unsupported rather
-than read with a guessed layout.
+Versions 97 to 100 were checked against the commits that set them (16b5ada827, c00cc57595,
+42235b8d91 and defe64b07e on facebook/hermes): the function header is 12 bytes, version 99
+added a header field after stringStorageSize and took 4 bytes of padding, so the header is
+still 128 bytes with the same fields at offsets 32 to 60, and the sections keep their order.
+Any version not listed here is refused as unsupported rather than read with a guessed layout.
 """
 
 from __future__ import annotations
@@ -34,8 +36,10 @@ from typing import IO
 
 MAGIC = 0x1F1903C103BC1FC6
 HEADER_SIZE = 128
-FUNCTION_HEADER_SIZE = 16
-SUPPORTED_VERSIONS = frozenset({59, 62, 71, 74, 76, 83, 84, 85, 86, 87, 88, 89, 90, 96})
+SUPPORTED_VERSIONS = frozenset(
+    {59, 62, 71, 74, 76, 83, 84, 85, 86, 87, 88, 89, 90, 96, 97, 98, 99, 100}
+)
+SMALL_FUNCTION_HEADER_FROM = 97  # function headers are 12 bytes from this version, 16 before
 MAX_STRING_TABLE = 64 << 20  # bytes from the start of the file to the end of string storage
 MAX_STRINGS = 4_000_000
 MAX_DECODED = 64 << 20  # bytes of all strings together; no real bundle comes near this
@@ -104,7 +108,8 @@ def _layout(header: bytes, file_size: int) -> _Layout:
         )
     if strings > MAX_STRINGS:
         raise HermesError(f"more than {MAX_STRINGS} strings")
-    offset = _align(HEADER_SIZE + functions * FUNCTION_HEADER_SIZE)
+    func_size = 12 if version >= SMALL_FUNCTION_HEADER_FROM else 16
+    offset = _align(HEADER_SIZE + functions * func_size)
     offset = _align(offset + string_kinds * 4)
     small = _align(offset + identifiers * 4)
     overflow = _align(small + strings * 4)

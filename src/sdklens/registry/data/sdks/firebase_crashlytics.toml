@@ -19,6 +19,8 @@ android_native_libs = [
 ]
 android_version_files = ["com.crashlytics.sdk.android.crashlytics.properties"]
 ios_frameworks = ["FirebaseCrashlytics", "Crashlytics"]
+# SwiftPM resource bundle of the firebase-ios-sdk package ("<package>_<target>.bundle").
+ios_bundles = ["Firebase_FirebaseCrashlytics.bundle"]
 ios_objc_prefixes = ["FIRCrashlytics"]
 lockfile_names = [
     "maven:com.google.firebase:firebase-crashlytics",

@@ -21,7 +21,8 @@ def hermes(
     file_length: int | None = None,
 ) -> bytes:
     """A Hermes bytecode file with the header and string table layout of BytecodeFileFormat.h
-    (versions 59 to 96): a 128-byte header, function headers (16 bytes each), string kinds and
+    (versions 59 to 100): a 128-byte header, function headers (16 bytes each up to version 96,
+    12 from version 97), string kinds and
     identifier hashes (4 bytes each), the small string table, the overflow table, the storage.
     Strings with a non-Latin-1 character are stored as UTF-16; strings of 255 or more units go
     through the overflow table. A few code bytes follow, as in a real file."""
@@ -39,7 +40,8 @@ def hermes(
             overflow.append((offset, length))
         else:
             small.append(int(utf16) | (offset << 1) | (length << 24))
-    body = b"\0" * (16 * functions) + b"\0" * (4 * string_kinds) + b"\0" * (4 * identifiers)
+    func_size = 12 if version >= 97 else 16
+    body = b"\0" * (func_size * functions) + b"\0" * (4 * string_kinds) + b"\0" * (4 * identifiers)
     body += b"".join(struct.pack("<I", e) for e in small)
     body += b"".join(struct.pack("<II", o, n) for o, n in overflow)
     body += storage
