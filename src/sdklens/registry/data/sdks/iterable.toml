@@ -74,3 +74,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2025-10-07
 confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Parent has no LEI (GLEIF: NO_LEI)"
+statement = "GLEIF reports reporting exception NO_LEI for the direct accounting-consolidation parent of ITERABLE, INC.."
+scope = "Iterable, Inc."
+entity_id = "254900SD9GJ81VW2B016"
+source_url = "https://api.gleif.org/api/v1/lei-records/254900SD9GJ81VW2B016/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-09
+as_of = 2025-10-07
+confidence = "high"

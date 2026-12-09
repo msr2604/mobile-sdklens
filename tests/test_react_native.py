@@ -31,7 +31,7 @@ def _app(packages: tuple[str, ...] = ()) -> AppSignals:
 # --- Hermes reader ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("version", [62, 96])
+@pytest.mark.parametrize("version", [62, 96, 97, 98, 99, 100])
 def test_hermes_string_table(version: int) -> None:
     long = "x" * 300  # through the overflow table
     strings = ["$$typeof", "Animated", "café", "☃ snow", long, ""]
@@ -43,9 +43,9 @@ def test_hermes_string_table(version: int) -> None:
 
 
 def test_hermes_unsupported_version_fails_closed() -> None:
-    data = hermes(["a"], version=99)
-    assert 99 not in SUPPORTED_VERSIONS
-    with pytest.raises(UnsupportedHermesVersion, match="unsupported Hermes bytecode version 99"):
+    data = hermes(["a"], version=101)
+    assert 101 not in SUPPORTED_VERSIONS
+    with pytest.raises(UnsupportedHermesVersion, match="unsupported Hermes bytecode version 101"):
         read_strings(io.BytesIO(data), len(data))
 
 
@@ -159,11 +159,11 @@ def test_hermes_bundle() -> None:
 
 
 def test_unsupported_hermes_is_unreadable_not_a_crash() -> None:
-    files = MemoryFiles({"main.jsbundle": hermes(["node_modules/x/y"], version=98)})
+    files = MemoryFiles({"main.jsbundle": hermes(["node_modules/x/y"], version=101)})
     result = ReactNativeAnalyzer().analyze(_app(), files)
     assert result.packages == ()
     assert result.unreadable == (
-        "main.jsbundle: unreadable: unsupported Hermes bytecode version 98; its strings were "
+        "main.jsbundle: unreadable: unsupported Hermes bytecode version 101; its strings were "
         "not read",
     )
 
