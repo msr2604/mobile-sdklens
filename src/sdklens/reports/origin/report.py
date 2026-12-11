@@ -13,6 +13,7 @@ whether a rule applies, whether a threshold is met, or whether a company is a co
 
 from __future__ import annotations
 
+import re
 import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -71,7 +72,7 @@ STATUS_TEXT = {
 SHORT_STATUS = {
     LISTED: "on a chosen list",
     REVIEW: "listed country in records: review",
-    NOT_LISTED: "no listed country recorded",
+    NOT_LISTED: "no listed country recorded (not a clearance)",
     PARENT_UNKNOWN: "parent not recorded",
     OWNER_UNKNOWN: "owner not recorded",
 }
@@ -234,6 +235,48 @@ def _source(fact: Fact, today: date | None) -> dict[str, Any]:
         # The source was last read more than 12 months before this scan.
         "stale": today is not None and (today - fact.retrieved).days > STALE_AFTER_DAYS,
     }
+
+
+_PERCENT = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*%")
+DOJ_LIST = "doj_28cfr202_601"
+_DATA_DEAL_CATEGORIES = ("ads", "attribution")  # SDKs whose business is usually the data
+
+
+def _percent(value: str) -> float | None:
+    """The first percentage in an ownership fact's value ("20.17% of issued shares" -> 20.17;
+    a bare "100" -> 100.0), or None when it states none."""
+    found = _PERCENT.search(value)
+    text = found.group(1) if found else value.strip()
+    try:
+        number = float(text)
+    except ValueError:
+        return None
+    return number if 0 <= number <= 100 else None
+
+
+def _stakes(facts: Sequence[Fact], context: ReportContext) -> list[dict[str, Any]]:
+    """Current ownership stakes that count and are at or above the percentage of a chosen
+    list's ownership test (20 percent for PADFA, 50% for the DOJ rule). Shown as recorded:
+    nothing is added up, and who the holder is stays a question for the reader."""
+    chosen = {c.id for c in context.country_lists}
+    tests = [t for t in rule_data()["ownership_test"] if t["list"] in chosen]
+    out = []
+    for fact in facts:
+        if fact.field is not FactField.OWNERSHIP_PERCENT or not counts(fact):
+            continue
+        percent = _percent(fact.value)
+        met = [t["list"] for t in tests if percent is not None and percent >= t["percent"]]
+        if met:
+            out.append(
+                {
+                    "percent": percent,
+                    "value": fact.value,
+                    "scope": fact.scope,
+                    "at_or_above": met,
+                    "source": _source(fact, context.today),
+                }
+            )
+    return out
 
 
 def _disputed(fact: Fact, owned: Ownership) -> bool:
@@ -502,6 +545,14 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
         if known
         else [],
         "owner_chain": _chain(owned, context.today) if known else [],
+        # The owner's recorded country (incorporation or headquarters) is not only the US.
+        "owner_outside_us": any(
+            c["code"] != "US"
+            for r in rules
+            if r["rule"].startswith("owner_")
+            for c in r["countries"]
+        ),
+        "stakes": _stakes(facts, context),
         "countries": countries,
         "reported": reported,
         "other_entities": others,
@@ -713,6 +764,47 @@ def _country_list(c: CountryList) -> dict[str, Any]:
     }
 
 
+def _questions(
+    sdks: Sequence[dict[str, Any]], data: dict[str, Any], chosen: set[str]
+) -> list[dict[str, Any]]:
+    """The questions that go with what this scan found, each with the SDKs it is about. They
+    are questions for counsel and vendors: the report never answers them."""
+
+    def on_doj(sdk: dict[str, Any]) -> bool:
+        return sdk["status"] in (LISTED, REVIEW) and DOJ_LIST in sdk["lists"]
+
+    about = {
+        "listed": [s for s in sdks if on_doj(s)],
+        "foreign_owner": [
+            s for s in sdks if s["category"] in _DATA_DEAL_CATEGORIES and s["owner_outside_us"]
+        ],
+        "vendor": [
+            s
+            for s in sdks
+            if on_doj(s) and s["category"] not in (*_DATA_DEAL_CATEGORIES, "payments")
+        ],
+        "payments": [s for s in sdks if on_doj(s) and s["category"] == "payments"],
+        "stake": [s for s in sdks if s["stakes"]],
+    }
+    out = []
+    for q in data["question"]:
+        found = about.get(q["when"], [])
+        if not found or (q["when"] != "stake" and DOJ_LIST not in chosen):
+            continue
+        out.append(
+            {
+                "when": q["when"],
+                "sdks": [s["sdk_id"] for s in found],
+                "names": [s["name"] for s in found],
+                "text": q["text"],
+                "citation": q["citation"],
+                "source_url": q["source_url"],
+                "retrieved": q["retrieved"].isoformat(),
+            }
+        )
+    return out
+
+
 def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
     sdks = [_sdk(item, context) for item in result.findings]
     chosen = {c.id for c in context.country_lists}
@@ -754,7 +846,11 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
                 s["status"] == REVIEW and s["detection"] == "possible" for s in sdks
             ),
             "us_lists": sum(bool(s["us_lists"]) for s in sdks),
+            "owner_outside_us": sum(s["owner_outside_us"] for s in sdks),
+            "stakes": sum(bool(s["stakes"]) for s in sdks),
         },
+        "questions": _questions(sdks, data, chosen),
+        "stake_note": data["stake_note"],
         "sdks": sdks,
         "doj_context": doj,
         "doj_not_shown": None
@@ -997,6 +1093,10 @@ def _fact_md(entry: dict[str, Any], label: str, statement: bool = False) -> str:
     return line
 
 
+def _list_label(data: dict[str, Any], list_id: str) -> str:
+    return next((c["label"] for c in data["country_lists"] if c["id"] == list_id), list_id)
+
+
 def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
     """The ownership lines of one SDK, for the scan's per-SDK details."""
     set_up = (
@@ -1025,6 +1125,19 @@ def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
             f"{r['text']}."
         )
     out += _chain_md(sdk, data) or ["- Owner chain: no current owner fact that counts."]
+    labels = {t["list"]: f"{t['percent']}%" for t in data["ownership_tests"]}
+    for stake in sdk["stakes"]:
+        marks = " and ".join(
+            f"the {md(_list_label(data, i))}'s {labels.get(i, '')} figure"
+            for i in stake["at_or_above"]
+        )
+        out.append(
+            f"- Recorded stake to check: {md(stake['value'])}"
+            + (f" ({md(stake['scope'])})" if stake["scope"] else "")
+            + f". It is at or above {marks}. Source: {source_md(stake['source'])}."
+        )
+    if sdk["stakes"]:
+        out.append(f"  - {data['stake_note']}")
     out.append(f"- Countries by rule: {_rules_md(sdk)}.")
     chain = {e["entity"] for e in sdk["owner_chain"]}
     outside = [c for c in sdk["countries"] if c["entity"] not in chain]
@@ -1147,9 +1260,24 @@ def context_markdown(data: dict[str, Any]) -> list[str]:
     else:
         out.append("- No country list was chosen, so no country is checked against a list.")
     out += [f"- {data['rule_set']['text']}", ""]
-    if (data["summary"][LISTED] or data["summary"][REVIEW]) and data["ownership_tests"]:
+    s = data["summary"]
+    if (s[LISTED] or s[REVIEW] or s["stakes"]) and data["ownership_tests"]:
         out += [f"- {t['text']}" for t in data["ownership_tests"]]
         out += [f"- {data['determination_note']}", ""]
+    if data["questions"]:
+        out += [
+            "### Questions to ask",
+            "",
+            "For your counsel and your vendors. They follow from what the scan found; they are "
+            "not findings, and sdklens does not answer them.",
+            "",
+        ]
+        out += [
+            f"- **{', '.join(md(n) for n in q['names'])}:** {q['text']} "
+            f"({md(q['citation'])}, {link(q['source_url'])}, read {q['retrieved']})"
+            for q in data["questions"]
+        ]
+        out.append("")
     if data["doj_context"]:
         out += _doj_md(data["doj_context"])
     elif data["doj_not_shown"]:

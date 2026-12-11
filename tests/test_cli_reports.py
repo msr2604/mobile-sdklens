@@ -63,6 +63,8 @@ def test_default_runs_both_reports(app: Path, capsys: pytest.CaptureFixture[str]
         "listed_possible": 0,
         "review_possible": 0,
         "us_lists": 0,
+        "owner_outside_us": 2,
+        "stakes": 1,
     }
     assert [s["sdk_id"] for s in doc["reports"]["kids"]["sdks"]] == [
         "chartboost",

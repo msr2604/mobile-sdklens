@@ -134,11 +134,12 @@ def test_two_sdk_report_is_short_and_has_no_duplicate_sections() -> None:
         ("google_mobile_ads", "sentry"),
         permissions=["android.permission.ACCESS_FINE_LOCATION"],
     )
-    assert len(text.splitlines()) <= 120, len(text.splitlines())
+    assert len(text.splitlines()) <= 125, len(text.splitlines())
     for once in ("## What the app can reach", "Age-signal APIs", "**Fact confidence**"):
         assert text.count(once) <= 1
     assert '"Bulk" means more than' not in text  # no SDK on the DOJ list
-    assert "The DOJ data rule section is not shown" in text
+    assert "the DOJ thresholds are not shown here" in text
+    assert "not a finding that the DOJ rule does not apply" in text and "202.302" in text
     assert text.startswith("# sdklens scan: com.example.app\n\n> **Not legal advice; evidence")
     assert text.count("Not legal advice") == 1
 
