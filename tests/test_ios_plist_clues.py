@@ -384,6 +384,29 @@ def test_cli_reports_label_set_up_only(store_ipa: Path, capsys: pytest.CaptureFi
     assert doc["reports"]["kids"]["summary"]["sdks_set_up_only"] == 2
 
 
+def test_listed_owner_known_only_by_clues_is_counted_apart(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # A URL scheme for QQ login says the app is set up for the SDK, not that its code is in the
+    # app. The owner's status is still "listed", so the counts say how many rest on that.
+    files = {
+        "Info.plist": plist(info(CFBundleURLTypes=[{"CFBundleURLSchemes": ["tencent1105957434"]}])),
+        "Example": macho(classnames=["AppDelegate"], encrypted=True),
+    }
+    path = write_ipa(tmp_path / "Clue.ipa", files)
+    assert main(["scan", str(path)]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    origin = doc["reports"]["origin"]
+    qq = next(s for s in origin["sdks"] if s["sdk_id"] == "qq_sdk")
+    assert (qq["status"], qq["detection"], qq["set_up_only"]) == ("listed", "possible", True)
+    assert origin["summary"]["listed"] == 1 and origin["summary"]["listed_possible"] == 1
+    assert main(["scan", str(path), "--format", "markdown"]) == 0
+    text = capsys.readouterr().out
+    assert "1 with a country on a chosen list (1 of them possible only" in text
+    assert "Confirm it is there before you review its ownership" in text
+    assert "Review the ownership records of" not in text
+
+
 def test_kids_sarif_is_a_note_for_a_set_up_only_sdk(tmp_path: Path) -> None:
     sdk = Sdk(
         id="vendor_ads",

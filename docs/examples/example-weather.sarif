@@ -182,22 +182,22 @@
           "platform": "Darwin arm64",
           "readytoship_version": "0.6.2",
           "registry_path": "(built in)",
-          "registry_version": "2026.12.7",
-          "registry_content_hash": "sha256:e6ec52fd131c0dc5c7925c114304b45ab87cc2d8a80546a2866a82c3a6eb50c4",
-          "registry_sdks": 228,
+          "registry_version": "2026.12.8",
+          "registry_content_hash": "sha256:fe638f06680f1226da8ca61047613cc7c3a95bd093f299be2784f037279edfb7",
+          "registry_sdks": 231,
           "config_path": null,
           "config_sha256": null,
           "inputs": [
             {
               "name": "example-weather.apk",
               "kind": "file",
-              "size": 1227,
-              "sha256": "79ecbdbacb71b5495778b7a2bfbbd301f6f2e3e81518e9ca606c878c54a4dda9"
+              "size": 1212,
+              "sha256": "df1d33eacefba092692017e66c1b01d872d3e0ef3b6751f9cd5caa76f95a59c0"
             }
           ],
-          "started_at": "2026-12-06T01:46:54Z",
-          "duration_seconds": 0.207,
-          "peak_rss_bytes": 41549824,
+          "started_at": "2026-12-11T05:18:49Z",
+          "duration_seconds": 0.189,
+          "peak_rss_bytes": 41762816,
           "status": "complete",
           "findings": 3,
           "unreadable": 0

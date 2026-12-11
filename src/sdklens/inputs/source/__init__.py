@@ -11,7 +11,7 @@ project is executed or imported.
 - iOS: `Podfile.lock`, `Package.resolved` (v1-v3), `Cartfile.resolved`.
 - Flutter: `pubspec.lock`, `pubspec.yaml`.
 - JavaScript: `package.json`, `package-lock.json` / `npm-shrinkwrap.json`, `yarn.lock`,
-  `pnpm-lock.yaml`; Cordova `config.xml` and plugins' `plugin.xml`.
+  `pnpm-lock.yaml`.
 
 Folders such as node_modules, build, Pods and .gradle are skipped (files.SKIP_DIRS). Every file
 has a size cap; a file that cannot be read is listed in `unreadable` and the rest go on.
@@ -19,7 +19,6 @@ has a size cap; a file that cannot be read is listed in `unreadable` and the res
 
 from __future__ import annotations
 
-import dataclasses
 import json
 import tomllib
 from collections import Counter, defaultdict
@@ -32,7 +31,6 @@ from sdklens.core.source import (
     CodeQuery,
     Dependency,
     Ecosystem,
-    Scope,
     SourceFile,
     SourceSignals,
 )
@@ -254,7 +252,6 @@ def _read_js(reader: _Reader, found: ProjectFiles) -> str | None:
     for rel in found.dependency:
         by_dir[rel.parent][rel.name] = rel
     top_name: str | None = None
-    plugins: list[tuple[Path, str | None, list[Dependency]]] = []
     for folder in sorted(by_dir):
         names = by_dir[folder]
         info: js.PackageJson | None = None
@@ -289,38 +286,6 @@ def _read_js(reader: _Reader, found: ProjectFiles) -> str | None:
                 reader.add(rel.as_posix(), lock, parser(text, rel.as_posix(), info))
             except _ERRORS as e:
                 reader.bad(rel.as_posix(), lock, e)
-        if "config.xml" in names:
-            rel = names["config.xml"]
-            text = reader.text(rel)
-            if text is not None:
-                try:
-                    deps = js.parse_config_xml(text, rel.as_posix())
-                except _ERRORS as e:
-                    reader.bad(rel.as_posix(), "config.xml", e)
-                    deps = []
-                if deps:
-                    reader.add(rel.as_posix(), "config.xml", deps)
-        if "plugin.xml" in names:
-            rel = names["plugin.xml"]
-            text = reader.text(rel)
-            if text is not None:
-                try:
-                    pid = js.plugin_id(text)
-                    plugin_deps = js.parse_plugin_xml(text, rel.as_posix())
-                except _ERRORS as e:
-                    reader.bad(rel.as_posix(), "plugin.xml", e)
-                else:
-                    plugins.append((rel, pid, plugin_deps))
-    # A Cordova plugin kept in the repository ships only when the app installs it: its id is
-    # in package.json (dependencies or cordova.plugins) or config.xml.
-    installed = {d.name for d in reader.deps if d.ecosystem is Ecosystem.NPM}
-    for rel, pid, deps in plugins:
-        if installed and pid and pid not in installed:
-            deps = [
-                dataclasses.replace(d, scope=Scope.UNREFERENCED, how=f"{d.how} (not installed)")
-                for d in deps
-            ]
-        reader.add(rel.as_posix(), "plugin.xml", deps)
     return top_name
 
 

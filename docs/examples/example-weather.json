@@ -3,7 +3,7 @@
   "tool": {
     "name": "sdklens",
     "version": "0.1.0",
-    "registry_sdks": 228
+    "registry_sdks": 231
   },
   "app": {
     "platform": "android",
@@ -41,6 +41,8 @@
       "owner_unknown": 0,
       "sources_disagree": 0,
       "possible": 0,
+      "listed_possible": 0,
+      "review_possible": 0,
       "us_lists": 0
     },
     "kids": {
@@ -49,6 +51,8 @@
       "sdks_set_up_only": 0,
       "sdks_without_documented_settings": 0,
       "other_sdks": 2,
+      "other_settings_checked": 2,
+      "other_settings_differ": 1,
       "settings": 2,
       "child_directed_settings": 2,
       "child_directed_checked": 0,
@@ -1012,6 +1016,30 @@
             "source_type": "lei_registry",
             "retrieved": "2026-12-01",
             "confidence": "high"
+          },
+          {
+            "id": null,
+            "field": "parent",
+            "value": "No parent disclosed (GLEIF: NON_PUBLIC)",
+            "statement": "GLEIF reports reporting exception NON_PUBLIC for the direct accounting-consolidation parent of FUNCTIONAL SOFTWARE, INC..",
+            "scope": "Functional Software, Inc.",
+            "entity_id": "254900HAQRSOM0F0QT50",
+            "entity_key": "254900HAQRSOM0F0QT50",
+            "control_type": null,
+            "lei_status": null,
+            "valid_from": null,
+            "valid_to": null,
+            "valid_to_approx": false,
+            "as_of": "2026-01-12",
+            "historical": false,
+            "counts": true,
+            "conflicts_with": [],
+            "disputed": false,
+            "note": null,
+            "source_url": "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50/direct-parent-reporting-exception",
+            "source_type": "lei_registry",
+            "retrieved": "2026-12-09",
+            "confidence": "high"
           }
         ]
       },
@@ -1036,13 +1064,13 @@
           "kind": "meta_data",
           "value": "io.sentry.auto-init",
           "location": "AndroidManifest.xml <application>",
-          "detail": "\"false\" (text, not a boolean)"
+          "detail": "false"
         },
         {
           "kind": "meta_data",
           "value": "io.sentry.send-default-pii",
           "location": "AndroidManifest.xml <application>",
-          "detail": "\"true\" (text, not a boolean)"
+          "detail": "true"
         }
       ]
     }
@@ -1087,7 +1115,7 @@
       "status": "differs_from_documented_value",
       "status_text": "setting found; value differs from the more protective value per the vendor's docs",
       "purpose": "privacy",
-      "value": "\"true\" (text, not a boolean)",
+      "value": "true",
       "documented_value": "false",
       "default_value": null,
       "location": "AndroidManifest.xml <application>",
@@ -1114,10 +1142,10 @@
       "name": "Automatic SDK initialization",
       "where": "manifest meta-data in <application>",
       "key": "io.sentry.auto-init",
-      "status": "differs_from_documented_value",
-      "status_text": "setting found; value differs from the more protective value per the vendor's docs",
+      "status": "at_documented_value",
+      "status_text": "setting found, at the more protective value per the vendor's docs",
       "purpose": "privacy",
-      "value": "\"false\" (text, not a boolean)",
+      "value": "false",
       "documented_value": "false",
       "default_value": null,
       "location": "AndroidManifest.xml <application>",
@@ -1401,6 +1429,8 @@
         "owner_unknown": 0,
         "sources_disagree": 0,
         "possible": 0,
+        "listed_possible": 0,
+        "review_possible": 0,
         "us_lists": 0
       },
       "sdks": [
@@ -2250,6 +2280,27 @@
                   "stale": false
                 }
               ]
+            },
+            {
+              "role": "parent",
+              "value": "No parent disclosed (GLEIF: NON_PUBLIC)",
+              "scope": "Functional Software, Inc.",
+              "entity": "Functional Software, Inc.",
+              "entity_id": "254900HAQRSOM0F0QT50",
+              "gleif_exception": "NON_PUBLIC",
+              "control_type": null,
+              "note": null,
+              "disputed": false,
+              "sources": [
+                {
+                  "url": "https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50/direct-parent-reporting-exception",
+                  "source_type": "lei_registry",
+                  "retrieved": "2026-12-09",
+                  "as_of": "2026-01-12",
+                  "confidence": "high",
+                  "stale": false
+                }
+              ]
             }
           ],
           "countries": [
@@ -2433,6 +2484,8 @@
         "sdks_set_up_only": 0,
         "sdks_without_documented_settings": 0,
         "other_sdks": 2,
+        "other_settings_checked": 2,
+        "other_settings_differ": 1,
         "settings": 2,
         "child_directed_settings": 2,
         "child_directed_checked": 0,
@@ -2526,7 +2579,7 @@
               "status": "differs_from_documented_value",
               "status_text": "setting found; value differs from the more protective value per the vendor's docs",
               "purpose": "privacy",
-              "value": "\"true\" (text, not a boolean)",
+              "value": "true",
               "documented_value": "false",
               "default_value": null,
               "location": "AndroidManifest.xml <application>",
@@ -2551,10 +2604,10 @@
               "name": "Automatic SDK initialization",
               "key": "io.sentry.auto-init",
               "where": "manifest meta-data in <application>",
-              "status": "differs_from_documented_value",
-              "status_text": "setting found; value differs from the more protective value per the vendor's docs",
+              "status": "at_documented_value",
+              "status_text": "setting found, at the more protective value per the vendor's docs",
               "purpose": "privacy",
-              "value": "\"false\" (text, not a boolean)",
+              "value": "false",
               "documented_value": "false",
               "default_value": null,
               "location": "AndroidManifest.xml <application>",
@@ -2659,22 +2712,22 @@
     "platform": "Darwin arm64",
     "readytoship_version": "0.6.2",
     "registry_path": "(built in)",
-    "registry_version": "2026.12.7",
-    "registry_content_hash": "sha256:e6ec52fd131c0dc5c7925c114304b45ab87cc2d8a80546a2866a82c3a6eb50c4",
-    "registry_sdks": 228,
+    "registry_version": "2026.12.8",
+    "registry_content_hash": "sha256:fe638f06680f1226da8ca61047613cc7c3a95bd093f299be2784f037279edfb7",
+    "registry_sdks": 231,
     "config_path": null,
     "config_sha256": null,
     "inputs": [
       {
         "name": "example-weather.apk",
         "kind": "file",
-        "size": 1227,
-        "sha256": "79ecbdbacb71b5495778b7a2bfbbd301f6f2e3e81518e9ca606c878c54a4dda9"
+        "size": 1212,
+        "sha256": "df1d33eacefba092692017e66c1b01d872d3e0ef3b6751f9cd5caa76f95a59c0"
       }
     ],
-    "started_at": "2026-12-06T01:46:54Z",
-    "duration_seconds": 0.207,
-    "peak_rss_bytes": 41549824,
+    "started_at": "2026-12-11T05:18:49Z",
+    "duration_seconds": 0.189,
+    "peak_rss_bytes": 41762816,
     "status": "complete",
     "findings": 3,
     "unreadable": 0

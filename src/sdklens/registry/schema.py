@@ -135,15 +135,6 @@ SIGNAL_FIELDS: tuple[str, ...] = (
     "ios_query_schemes",
 )
 
-# Signal fields that show only how the app is set up (its Info.plist), not that the SDK's
-# code is in it. sdklens.core.confidence treats them as configuration clues.
-CONFIG_SIGNAL_FIELDS: tuple[str, ...] = (
-    "skadnetwork_ids",
-    "ios_plist_keys",
-    "ios_url_schemes",
-    "ios_query_schemes",
-)
-
 
 @dataclass(frozen=True, slots=True)
 class Signals:

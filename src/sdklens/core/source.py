@@ -23,7 +23,7 @@ class Ecosystem(StrEnum):
     POD = "pod"  # CocoaPods; name is the pod's root name (Firebase, not Firebase/Analytics)
     SPM = "spm"  # Swift Package Manager; name is the package identity (lower case)
     PUB = "pub"  # Dart / Flutter
-    NPM = "npm"  # JavaScript (React Native, Capacitor, Cordova)
+    NPM = "npm"  # JavaScript (React Native)
     CARTHAGE = "carthage"  # name is owner/repo; matched with the registry's spm: names
 
 

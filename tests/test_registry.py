@@ -158,6 +158,9 @@ def test_bad_sdk_file_is_an_error(
     root = make_registry(tmp_path, {"example_ads": change(GOOD_SDK)})
     found = messages(root)
     assert any(expected in m for m in found), found
+    if expected == "in the future":  # an editing check only: a slow clock must not stop a scan
+        assert load(root, TODAY).sdks
+        return
     with pytest.raises(RegistryError):
         load(root, TODAY)
 
@@ -903,3 +906,15 @@ def test_one_company_has_the_same_countries_in_every_file(tmp_path: Path) -> Non
     old = _country("country_hq", "CN", "valid_to = 2020-01-01")
     sdks = {"one": _company_sdk("one", us), "two": _company_sdk("two", us + old)}
     assert messages(make_registry(tmp_path / "history", sdks)) == []
+
+
+def test_a_clock_behind_the_registry_does_not_stop_a_scan() -> None:
+    # Loading for a scan on a computer whose date is before the registry's own dates works;
+    # `sdklens registry validate` still reports those dates as errors.
+    from sdklens.registry.loader import default_root, load
+    from sdklens.registry.validator import validate
+
+    early = date(2020, 1, 1)
+    assert load(today=early).sdks
+    assert not validate(default_root(), early).ok
+    assert validate(default_root(), early, future_dates=False).ok

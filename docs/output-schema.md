@@ -130,7 +130,7 @@ Version 2 renames and removes fields, so it is a new version. Changes from versi
 | `limits` | string | The limits of the scan, in plain words. Every output carries it |
 | `display` | object | `min_confidence` (the `--min-confidence` level), `hidden_findings` (how many SDKs found were left out of `findings` and the reports because their confidence is lower) and `hidden_sdk_ids` |
 | `reports` | object | One object per report chosen with `--reports`: `origin` and `kids`, described below. Empty when no report is chosen |
-| `frameworks` | list | Cross-platform frameworks found (React Native, Flutter, Capacitor, Cordova) and the npm or pub packages seen in their files; see below. Empty for a fully native app |
+| `frameworks` | list | Cross-platform frameworks found (React Native, Flutter) and the npm or pub packages seen in their files; see below. Empty for a fully native app |
 | `source` | object or null | The project's dependency files and the SDKs they declare, with `--source` or `--gradle-deps`; `null` otherwise. See below |
 | `comparison` | object or null | The app and its source side by side, when both were given; `null` otherwise. See below |
 | `run` | object or null | The run manifest: what produced this result; see below. `null` only for results built in code |
@@ -324,7 +324,7 @@ it declares.
 From framework files (any platform):
 
 - `npm_package`: an npm package named exactly by a structured source: a `node_modules/<name>/`
-  module path in a React Native bundle, or a Capacitor or Cordova plugin list. Strong.
+  module path in a React Native bundle. Strong.
 - `pub_package`: a pub package named exactly: a `package:<name>/` URI in the Dart snapshot,
   the plugin registrant's "Error registering plugin <name>, <class>" string (Android), or a
   plugin framework named after the package (iOS). Strong.
@@ -453,20 +453,20 @@ bundle are found by the platform's evidence, and the framework adds its packages
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | `react_native`, `flutter`, `capacitor` or `cordova` |
+| `id` | string | `react_native` or `flutter` |
 | `name` | string | For people: `React Native` |
-| `version` | string or null | The framework's version when the app states it: React Native from `ReactNativeVersion` in older plain bundles, Cordova from `cordova.js` (`PLATFORM_VERSION_BUILD_LABEL`, the cordova-android or cordova-ios version). `null` when not visible (Flutter does not store its own version) |
+| `version` | string or null | The framework's version when the app states it: React Native from `ReactNativeVersion` in older plain bundles. `null` when not visible (Flutter does not store its own version) |
 | `version_source` | string or null | The file the version was read from |
-| `details` | object | Other facts, strings only. React Native: `bundle` (where), `bundle_format` (`hermes` or `plain_js`), `hermes_bytecode_version`, `strings` (how many in the Hermes string table). Cordova: `platform_version_from` (where `version` was read: `cordova.js PLATFORM_VERSION_BUILD_LABEL`). Flutter: `snapshot` (the Dart AOT snapshot read), `dart_version` (the Dart version string in libflutter.so or Flutter.framework, for example `3.13.7 (stable)`). Capacitor: `config` |
+| `details` | object | Other facts, strings only. React Native: `bundle` (where), `bundle_format` (`hermes` or `plain_js`), `hermes_bytecode_version`, `strings` (how many in the Hermes string table). Flutter: `snapshot` (the Dart AOT snapshot read), `dart_version` (the Dart version string in libflutter.so or Flutter.framework, for example `3.13.7 (stable)`) |
 | `packages` | list | npm or pub packages seen; see below |
 
 Each package:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `ecosystem` | string | `npm` or `pub` (Cordova plugin ids are given as `npm`) |
+| `ecosystem` | string | `npm` or `pub` |
 | `name` | string | The package name |
-| `version` | string or null | When the source states it (Cordova's plugin metadata) |
+| `version` | string or null | When the source states it |
 | `role` | string | `dependency` (third-party), `framework` (the framework itself: `flutter`, `react-native`, `@react-native/...`), `app` (the Dart package holding `main.dart`), `generated` (`flutter_gen`) |
 | `strength` | string | `strong` when some evidence names the package exactly (`npm_package`, `pub_package`); `weak` when it was seen only inside other strings |
 | `sdk_id` | string or null | The registry SDK whose `npm:` or `pub:` lockfile name this package is; `null` when none (or the role is not `dependency`) |
@@ -476,7 +476,7 @@ Each package:
 What is not visible: release React Native bundles drop most module paths, so npm packages are
 found mostly through asset paths and error messages, and many are missed. Hermes files are
 read for bytecode versions whose layout was checked against Hermes' source (59, 62, 71, 74,
-76, 83 to 90, 96); others are listed in `unreadable` as unsupported. A Flutter app built with
+76, 83 to 90, 96 to 100); others are listed in `unreadable` as unsupported. A Flutter app built with
 `--obfuscate` hides `package:` URIs: the notes say "Dart package names not visible (possibly
 obfuscated)" rather than "none".
 
@@ -625,8 +625,7 @@ block of a build file).
 
 `scope` is one of `runtime`, `transitive` (both ship: `ships` is `true`), `test`, `debug`, `dev`,
 `build` (compileOnly, kapt, ksp, annotationProcessor, classpath, build-logic folders), `bom`
-(`platform(...)`), `unreferenced` (a version catalog entry no build file read uses, or a Cordova
-plugin kept in the repository that the app does not install) or `other_platform` (a Kotlin
+(`platform(...)`), `unreferenced` (a version catalog entry no build file read uses) or `other_platform` (a Kotlin
 Multiplatform source set for a target other than Android and iOS).
 
 When an app is scanned too, the SDKs found in both get the source's evidence items added to
@@ -715,7 +714,7 @@ has errors.
 apps found, an unreadable list), 3 when at least one app failed (see `errors.jsonl`). Each app's
 JSON in `apps/` is this document; `findings.csv` and `findings.jsonl` have one row per (app,
 SDK): `app`, `input`, `sha256`, `app_id`, `platform`, `sdk_id`, `sdk_name`, `category`,
-`version`, `confidence`, `independent_sources` (a count), `signal_kinds`, `countries` (from
+`version`, `confidence`, `set_up_only`, `independent_sources` (a count), `signal_kinds`, `countries` (from
 `findings[].ownership.countries`); `apps.csv` has `app`, `input`, `sha256`, `app_id`,
 `platform`, `status`, `findings`, `unreadable`, `exit_code`, `duration_seconds`,
 `peak_rss_bytes`.

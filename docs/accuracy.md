@@ -101,7 +101,7 @@ Recall after R8 by the share of classes R8 renamed in the app:
 
 This 1.000 is measured on synthetic apps that contain little besides the SDKs the registry
 chose, plus 11 negative and decoy apps. It is not a real-world precision. For false positives in
-real apps, see the F-Droid control below (6/6, [0.61, 1.00]).
+real apps, see the F-Droid control below.
 
 Every finding in a binary-only Android scan is MEDIUM: by design (`core/confidence.py`) all
 Android binary evidence is one origin, so HIGH needs a second, independent origin such as a lock
@@ -328,21 +328,19 @@ privately, not into this document.
 
 ### Framework package recovery (same corpus)
 
-Packages that sdklens names from Flutter, React Native, Capacitor and Cordova files, compared
-with the app's declared dependencies and lock files.
+Packages that sdklens names from Flutter and React Native files, compared with the app's
+declared dependencies and lock files. (The 4 Capacitor and Cordova apps in the corpus still get
+their native SDKs scanned, but sdklens no longer reads their plugin lists.)
 
 | Framework (apps) | Packages named: strong / weak | Strong ones in declared or lock files | Weak ones in declared or lock files | Recall of declared runtime packages |
 |---|---|---|---|---|
 | Flutter (6) | 501 / 0 | 501/501 | - | 222/247 = 0.90 |
 | React Native (6) | 16 / 33 | 16/16 | 29/33 | 37/245 = 0.15 |
-| Capacitor (2) | 10 / 0 | 10/10 | - | 10/53 = 0.19 |
-| Cordova (2) | 30 / 0 | 30/30 | - | 30/110 = 0.27 |
 | KMP (2) | 0 | - | - | - |
 
-What a named package is, is always right when the evidence is strong (557/557). Recall is high
+What a named package is, is always right when the evidence is strong (517/517). Recall is high
 for Flutter (the Dart snapshot keeps `package:` URIs) and low for React Native (release bundles
-drop module paths). For Capacitor and Cordova the declared runtime list also holds plain
-JavaScript libraries that leave no plugin record, so recall there understates plugin recall.
+drop module paths).
 
 ## iOS: bundle-structure test (not a linking test)
 
@@ -471,7 +469,7 @@ and Facebook and OneSignal were HIGH.
   links, no classes in the main executable.
 - **Server-side settings are unseen.** sdklens reads what is in the app. Which SDK features are
   on, and what data is sent, can be decided by the vendor's server.
-- **54 SDKs, one version each.** The registry has 228 SDKs; only these 54 have benchmark apps. Of the 77
+- **54 SDKs, one version each.** The registry has 231 SDKs; only these 54 have benchmark apps. Of the 77
   SDKs the benchmark was planned for, the other 23 are not on public Maven repositories (Baidu Mobile Ads, Sigmob, Kuaishou, TalkingData, ShareSDK, Xiaomi, OPPO, vivo
   and QQ SDKs ship as vendor downloads), or were too large (Yandex MapKit), or are KMP-only.
   Version accuracy is measured on one version per SDK.

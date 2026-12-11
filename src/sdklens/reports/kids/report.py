@@ -145,6 +145,7 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
     settings = [setting for s in sdks for setting in s["settings"]]
     statuses = [setting["status"] for setting in settings]
     child = [s["status"] for s in settings if s["purpose"] == CHILD_DIRECTED]
+    other_statuses = [setting["status"] for s in other for setting in s["settings"]]
     return {
         "scope_note": data["scope_note"],
         "limits": LIMITS,
@@ -156,6 +157,9 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
             "sdks_set_up_only": sum(s["set_up_only"] for s in sdks),
             "sdks_without_documented_settings": sum(not s["documented_settings"] for s in sdks),
             "other_sdks": len(other),
+            # Settings of the other SDKs: listed in the report, kept out of the counts below.
+            "other_settings_checked": sum(s in CHECKED for s in other_statuses),
+            "other_settings_differ": other_statuses.count(DIFFERS),
             "settings": len(statuses),
             # Settings the vendor documents for children or COPPA, and how many of them the
             # build shows; the counts below cover these and general data-collection switches.
