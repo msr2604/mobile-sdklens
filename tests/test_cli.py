@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -376,9 +377,25 @@ def test_manifest_settings_are_read_the_way_android_reads_them(
     assert settings["firebase_analytics_collection_enabled"] == ("at_documented_value", "false")
     assert settings["google_analytics_adid_collection_enabled"] == (
         "differs_from_documented_value",
-        '"FALSE" (text, not a boolean)',
+        '"FALSE" (text, not a boolean: the SDK may not read it as false)',
     )
     assert settings["firebase_analytics_collection_deactivated"] == ("not_found", None)
+
+
+def test_scan_to_a_file_prints_a_short_summary(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    app = _app(tmp_path)
+    assert main(["scan", str(app), "-o", str(tmp_path / "r.json")]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "SDK(s) found" in captured.err and "Report written: r.json" in captured.err
+    assert "not legal advice" in captured.err
+    assert main(["scan", str(app), "-o", str(tmp_path / "r.json"), "--quiet"]) == 0
+    assert capsys.readouterr().err == ""
+    # to stdout: the report only, so it can be piped
+    assert main(["scan", str(app)]) == 0
+    assert "SDK(s) found" not in capsys.readouterr().err
 
 
 # --- the GitHub Action (action.yml) ---------------------------------------------------------
@@ -415,6 +432,30 @@ def test_action_never_scans_without_an_explicit_config() -> None:
     assert "SDKLENS_CONFIG: ${{ inputs.config }}" in scan
     assert 'config="$RUNNER_TEMP/sdklens-no-config.toml"' in scan
     assert '--config "$config"' in scan
+
+
+def test_action_python_never_imports_from_the_workspace(tmp_path: Path) -> None:
+    # Composite steps run in the workspace, which a pull request controls. Without -I, Python
+    # puts that folder first on its import path for `-m` and for a script read from stdin.
+    text = ACTION.read_text(encoding="utf-8")
+    calls = [
+        line.strip()
+        for line in text.splitlines()
+        if re.search(r"(^|[/\s\"])python\"? ", line) and not line.strip().startswith("#")
+    ]
+    assert len(calls) == 3
+    assert all(re.search(r"python\"? -I ", line) for line in calls), calls
+    # and -I does what the action relies on, for both forms it uses
+    (tmp_path / "json.py").write_text("raise SystemExit('imported from the workspace')\n")
+    (tmp_path / "venv.py").write_text("raise SystemExit('imported from the workspace')\n")
+    for args, stdin in (
+        (["-I", "-"], "import json\nprint(json.dumps(1))\n"),
+        (["-I", "-m", "venv", "--help"], None),
+    ):
+        done = subprocess.run(
+            [sys.executable, *args], input=stdin, cwd=tmp_path, capture_output=True, text=True
+        )
+        assert done.returncode == 0 and "workspace" not in done.stderr, done.stderr
 
 
 def test_action_check_step_escapes_workflow_commands(tmp_path: Path) -> None:

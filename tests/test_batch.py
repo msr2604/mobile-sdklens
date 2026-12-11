@@ -133,3 +133,32 @@ def test_batch_summary_names_the_registry_and_resume_rescans_on_change(
     assert "another registry" in capsys.readouterr().err
     summary = json.loads((out / "batch.json").read_text())
     assert (summary["skipped_already_done"], summary["scanned"]) == (1, 2)
+
+
+def test_csv_cells_that_look_like_formulas_are_made_text(tmp_path: Path) -> None:
+    # The app id and other cells come from the scanned app. A spreadsheet runs a cell that starts
+    # with = + - or @ as a formula, so the CSV files quote them; the JSON Lines file does not.
+    folder = tmp_path / "apps"
+    folder.mkdir()
+    apk(
+        folder / "a.apk",
+        manifest_tree(package="=1+1"),
+        {"classes.dex": dex(["com.google.android.gms.ads.MobileAds"])},
+    )
+    out = tmp_path / "out"
+    assert main(["batch", str(folder), "--out", str(out)]) == 0
+    (app,) = _rows(out / "apps.csv")
+    (finding,) = _rows(out / "findings.csv")
+    assert app["app_id"] == "'=1+1" and finding["app_id"] == "'=1+1"
+    (raw,) = [json.loads(line) for line in (out / "findings.jsonl").read_text().splitlines()]
+    assert raw["app_id"] == "=1+1"
+
+
+def test_apps_with_colliding_names_keep_separate_results(tmp_path: Path) -> None:
+    # "a-2.apk" must not share a result file with the second app named "a".
+    folder = tmp_path / "apps"
+    folder.mkdir()
+    for name in ("a-2.apk", "a.apk", "a.aab"):
+        (folder / name).write_bytes(b"x")
+    names = [app.name for app in find_apps(folder)]
+    assert len(set(names)) == 3, names

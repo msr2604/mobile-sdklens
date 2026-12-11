@@ -180,10 +180,7 @@ _SCOPE_TEXT = {
     Scope.DEV: "a development dependency (devDependencies, dev_dependencies)",
     Scope.BUILD: "a build-time dependency (compileOnly, kapt, ksp, classpath)",
     Scope.BOM: "a bill of materials (BOM), which sets versions only",
-    Scope.UNREFERENCED: (
-        "an unused entry (a version catalog entry no build file read refers to, or a Cordova "
-        "plugin kept in the repository that the app does not install)"
-    ),
+    Scope.UNREFERENCED: "an unused entry (a version catalog entry no build file read refers to)",
     Scope.OTHER_PLATFORM: "a dependency of a Kotlin Multiplatform source set for another target",
 }
 

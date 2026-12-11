@@ -172,14 +172,32 @@ def _name(path: Path) -> str:
 
 
 def _unique(apps: Sequence[tuple[Path, ...]]) -> list[App]:
-    seen: dict[str, int] = {}
+    used: set[str] = set()
     out = []
     for paths in apps:
-        base = _name(paths[0])
-        count = seen.get(base, 0) + 1
-        seen[base] = count
-        out.append(App(base if count == 1 else f"{base}-{count}", paths))
+        base = name = _name(paths[0])
+        count = 1
+        while name in used:  # also when another file is itself named "<base>-2"
+            count += 1
+            name = f"{base}-{count}"
+        used.add(name)
+        out.append(App(name, paths))
     return out
+
+
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_row(row: dict[str, Any]) -> dict[str, Any]:
+    """The row with text cells a spreadsheet would run as a formula made plain text.
+
+    App ids, versions and names come from the scanned apps. Excel, Sheets and LibreOffice treat
+    a cell that starts with = + - or @ as a formula, so such a cell gets a leading apostrophe.
+    The JSON Lines file keeps the values as they are."""
+    return {
+        key: f"'{value}" if isinstance(value, str) and value.startswith(_FORMULA_START) else value
+        for key, value in row.items()
+    }
 
 
 def _from_folder(folder: Path) -> list[tuple[Path, ...]]:
@@ -249,6 +267,7 @@ def _start(batch: _Batch, app: App) -> _Running:
         "-m",
         "sdklens",
         "scan",
+        "--quiet",
         "--format",
         "json",
         "-o",
@@ -413,13 +432,13 @@ def _tables(batch: _Batch, apps: Sequence[App]) -> tuple[int, int]:
             if doc is not None and isinstance(doc.get("run"), dict):
                 scanned += 1
                 for row in _finding_rows(app, doc):
-                    findings_csv.writerow(row)
+                    findings_csv.writerow(_csv_row(row))
                     jsonl.write(json.dumps(row, ensure_ascii=False) + "\n")
-                apps_csv.writerow(_app_row(app, doc, None))
+                apps_csv.writerow(_csv_row(_app_row(app, doc, None)))
                 continue
             failed += 1
             status = outcome.status if outcome else "not_run"
-            apps_csv.writerow(_app_row(app, None, outcome))
+            apps_csv.writerow(_csv_row(_app_row(app, None, outcome)))
             record = {
                 "app": app.name,
                 "paths": [str(p) for p in app.paths],

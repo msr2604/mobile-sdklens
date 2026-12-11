@@ -43,7 +43,6 @@ ALLOWED: dict[str, set[str]] = {
     "frameworks": {"core"},
     "frameworks.flutter": {"frameworks.flutter", "core"},
     "frameworks.react_native": {"frameworks.react_native", "core"},
-    "frameworks.hybrid": {"frameworks.hybrid", "core"},
     "inputs": {"core"},
     "inputs.binary": {"inputs.binary", "core"},
     "inputs.source": {"inputs.source", "core"},

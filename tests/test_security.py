@@ -20,7 +20,6 @@ from helpers import apk, axml, dex, manifest_tree
 from ios_helpers import info, kids_game, write_ipa
 from sdklens.cli import main
 from sdklens.core import namespaces
-from sdklens.frameworks.hybrid import analyze as hybrid
 from sdklens.inputs.binary import detect
 from sdklens.inputs.source import dart, gradle, js, read, tree, yamlish
 
@@ -52,14 +51,6 @@ CASES: dict[str, Callable[[], object]] = {
     # M2
     "gradle_blank_lines": lambda: gradle.variables("\n" * N, {}),
     "gradle_unclosed_string": lambda: gradle.strip_comments('"' + "a\\" * (N // 2)),
-    "config_xml_plugin": lambda: js.parse_config_xml("<plugin " * (N // 8), "c"),
-    "plugin_xml_platform": lambda: js.parse_plugin_xml('<platform name="a">' * (N // 19), "p"),
-    "plugin_xml_framework": lambda: js.parse_plugin_xml(
-        '<platform name="android">' + "<framework " * (N // 11), "p"
-    ),
-    "xml_comment": lambda: js.parse_config_xml("<!--" * (N // 4), "c"),
-    "xml_attribute_word": lambda: js.parse_config_xml("<plugin " + "a" * N, "c"),
-    "cordova_metadata": lambda: hybrid.metadata("module.exports.metadata={" * (N // 25)),
     "gradle_tree_markers": lambda: tree.parse_tree(
         "releaseRuntimeClasspath - x\n+--- a:b:1" + " " * N + "x\n", "t"
     ),
@@ -93,26 +84,6 @@ def test_gradle_still_reads_after_the_rewrite() -> None:
         ("com.a:b", "build.gradle:2", False),
         ("c.d:e", "build.gradle:5", True),
         ("t:t", "build.gradle:7", False),
-    ]
-
-
-def test_xml_parsers_still_read() -> None:
-    config = '<!-- <plugin name="hidden" /> -->\n<plugin name="cordova-plugin-x" spec="^1.0"/>'
-    (plugin,) = js.parse_config_xml(config, "config.xml")
-    assert (plugin.name, plugin.version, plugin.location) == (
-        "cordova-plugin-x",
-        "^1.0",
-        "config.xml:2",
-    )
-    xml = (
-        '<plugin id="p">\n<platform name="android">\n<framework src="g.h:i:3" />\n</platform>\n'
-        '<platform name="ios">\n<framework src="x.y:z:1" />\n<pod name="Pod" spec="2" />\n'
-        "</platform>\n</plugin>"
-    )
-    assert js.plugin_id(xml) == "p"
-    assert [(d.name, d.location) for d in js.parse_plugin_xml(xml, "plugin.xml")] == [
-        ("g.h:i", "plugin.xml:3"),
-        ("Pod", "plugin.xml:7"),
     ]
 
 
@@ -374,27 +345,6 @@ def test_lone_surrogate_in_package_json(
     capsys.readouterr()
 
 
-@pytest.mark.parametrize("fmt", ["json", "markdown", "sarif"])
-def test_lone_surrogate_in_capacitor_plugins(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], fmt: str
-) -> None:
-    plugins = b'[{"pkg": "\\ud800cap", "classpath": "com.example.\\udfffPlugin"}]'
-    path = apk(
-        tmp_path / "cap.apk",
-        manifest_tree(),
-        {
-            "classes.dex": dex(["com.example.app.Main"]),
-            "assets/capacitor.config.json": b"{}",
-            "assets/capacitor.plugins.json": plugins,
-        },
-    )
-    assert main(["scan", str(path), "--format", fmt]) == 0
-    text = capsys.readouterr().out
-    text.encode("utf-8")  # no lone surrogate left
-    if fmt == "json":
-        assert "�cap" in json.dumps(json.loads(text), ensure_ascii=False)
-
-
 def test_text_helpers_never_leave_a_surrogate() -> None:
     from sdklens.core.text import json_loads, json_safe, terminal_safe, visible
 
@@ -463,3 +413,35 @@ def test_dex_entries_are_capped_even_when_unreadable(
     doc = json.loads(capsys.readouterr().out)
     assert sum("DEX files" in u for u in doc["unreadable"]) == 1
     assert len(doc["unreadable"]) <= extract.MAX_DEX_FILES + 5
+
+
+def test_manifest_packed_with_fake_string_pools_is_refused_fast(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Each 8-byte chunk says it is a string pool; its "string count" is read from the next
+    # chunk's bytes (about 3.6 million). Read as given, every chunk costs millions of numbers:
+    # a 130 KB app took 25 s and 1.9 GB before the check on the pool's own chunk.
+    import struct
+
+    from sdklens.platforms.android.manifest import string_pool_problem
+
+    total, chunks = 16 << 20, 300
+    data = bytearray(total)
+    body = struct.pack("<HHI", 1, 0x38, 8) * chunks
+    struct.pack_into("<HHI", data, 0, 3, 8, 8 + len(body))
+    data[8 : 8 + len(body)] = body
+    data[-120_000:] = os.urandom(120_000)  # keeps the zip ratio under the bomb guard
+    assert "does not fit its chunk" in (string_pool_problem(bytes(data)) or "")
+    path = tmp_path / "pools.apk"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("AndroidManifest.xml", bytes(data))
+        zf.writestr("classes.dex", dex(["com.example.A"]))
+    with budget(5.0):
+        assert main(["scan", str(path)]) != 0
+    assert "unreadable manifest" in capsys.readouterr().err
+    # a pool that claims more offsets than its chunk holds is refused too
+    pool = struct.pack("<HHIIIIII", 1, 28, 28, 5_000_000, 0, 0, 28, 0)
+    lying = struct.pack("<HHI", 3, 8, 8 + 28) + pool
+    assert "more than it holds" in (string_pool_problem(lying) or "")
+    # and a manifest a build tool writes passes
+    assert string_pool_problem(axml(manifest_tree())) is None

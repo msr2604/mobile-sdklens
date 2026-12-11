@@ -1,4 +1,4 @@
-"""The framework interface in core, its wiring, the Capacitor and Cordova analyzers, and the
+"""The framework interface in core, its wiring, and the
 Android file access the analyzers use."""
 
 from __future__ import annotations
@@ -28,7 +28,6 @@ from sdklens.core import (
     match,
     scan_file,
 )
-from sdklens.frameworks.hybrid import CapacitorAnalyzer, CordovaAnalyzer
 from sdklens.inputs import binary
 from sdklens.platforms.android import AndroidExtractor
 from sdklens.platforms.android.files import open_files
@@ -142,76 +141,6 @@ class _Broken:
 def test_a_failing_analyzer_is_unreadable_not_a_crash() -> None:
     (result,) = analyze_frameworks(_app(), MemoryFiles({}), [_Broken()])
     assert result.unreadable == ("broken files: unreadable (OSError: disk on fire)",)
-
-
-# --- Capacitor and Cordova -----------------------------------------------------------------------
-
-CAPACITOR_PLUGINS = json.dumps(
-    [
-        {"pkg": "@capacitor/app", "classpath": "com.capacitorjs.plugins.app.AppPlugin"},
-        {"pkg": "capacitor-secure-storage", "classpath": "io.example.SecureStoragePlugin"},
-        {"no": "pkg"},
-    ]
-).encode()
-
-CORDOVA_PLUGINS = b"""cordova.define('cordova/plugin_list', function(require, exports, module) {
-  module.exports = [
-    {"id": "cordova-plugin-device.device", "file": "plugins/cordova-plugin-device/www/device.js",
-     "pluginId": "cordova-plugin-device", "clobbers": ["device"]},
-    {"id": "cordova-plugin-file.File", "file": "plugins/cordova-plugin-file/www/File.js",
-     "pluginId": "cordova-plugin-file"}
-  ];
-  module.exports.metadata = {
-    "cordova-plugin-device": "2.1.0",
-    "cordova-plugin-file": "8.1.3",
-    "cordova-plugin-whitelist": "1.3.5"
-  };
-});
-"""
-
-
-def test_capacitor_android() -> None:
-    files = MemoryFiles(
-        {
-            "assets/capacitor.config.json": b"{}",
-            "assets/capacitor.plugins.json": CAPACITOR_PLUGINS,
-            "assets/public/cordova.js": b"",
-            "assets/public/cordova_plugins.js": b"module.exports = [];",
-        }
-    )
-    assert CapacitorAnalyzer().detect(_app(), files)
-    assert not CordovaAnalyzer().detect(_app(), files)  # Capacitor's cordova.js is a shim
-    result = CapacitorAnalyzer().analyze(_app(), files)
-    assert [(p.name, p.strong) for p in result.packages] == [
-        ("@capacitor/app", True),
-        ("capacitor-secure-storage", True),
-    ]
-    assert "AppPlugin" in (result.packages[0].evidence[0].detail or "")
-
-
-def test_cordova_ios_plugins_and_version() -> None:
-    files = MemoryFiles(
-        {
-            "www/cordova.js": b"var PLATFORM_VERSION_BUILD_LABEL = '7.1.0';",
-            "www/cordova_plugins.js": CORDOVA_PLUGINS,
-        }
-    )
-    analyzer = CordovaAnalyzer()
-    assert analyzer.detect(_app(), files)
-    result = analyzer.analyze(_app(), files)
-    assert (result.version, result.version_source) == ("7.1.0", "www/cordova.js")
-    assert [(p.name, p.version) for p in result.packages] == [
-        ("cordova-plugin-device", "2.1.0"),
-        ("cordova-plugin-file", "8.1.3"),
-        ("cordova-plugin-whitelist", "1.3.5"),
-    ]
-
-
-def test_capacitor_bad_json_is_unreadable() -> None:
-    files = MemoryFiles({"assets/capacitor.plugins.json": b"[{"})
-    result = CapacitorAnalyzer().analyze(_app(), files)
-    assert result.packages == ()
-    assert "not valid JSON" in result.unreadable[0]
 
 
 # --- Android file access -----------------------------------------------------------------------

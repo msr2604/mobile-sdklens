@@ -8,15 +8,11 @@ registry's record types that a finding carries (`Sdk`, `Fact`, `Country`, `Count
 and reports use them through `sdklens.core`, never by importing `sdklens.registry`.
 """
 
-from sdklens.core.age import PlatformAgeApi, age_checks, age_data
 from sdklens.core.app import (
     REFERENCE,
-    AccessedApi,
     AppIdentity,
     AppSignals,
     CodePackage,
-    CollectedDataType,
-    Extractor,
     ExtractorTable,
     InputError,
     InputKind,
@@ -33,7 +29,6 @@ from sdklens.core.confidence import (
     WEAK_KINDS,
     confidence_of,
     make_finding,
-    origins_of,
     set_up_only,
     signal_counts,
     sources_of,
@@ -41,15 +36,12 @@ from sdklens.core.confidence import (
 from sdklens.core.data_reach import APP, BUNDLE_PREFIX, DataReach, data_reach
 from sdklens.core.evidence import Confidence, Finding, Signal, SignalKind
 from sdklens.core.framework import (
-    FILE_ERRORS,
     AppFiles,
     FileSource,
     FrameworkAnalyzer,
     FrameworkPackage,
     FrameworkResult,
     FrameworkSignals,
-    PackageLink,
-    ScanHits,
     analyze_frameworks,
     inflates_too_much,
     ratio_note,
@@ -57,10 +49,9 @@ from sdklens.core.framework import (
 )
 from sdklens.core.matcher import match
 from sdklens.core.ownership import Fact, Ownership, ownership
-from sdklens.core.packages import PackageIndex, PackageName, package_index, parse_package_name
+from sdklens.core.packages import PackageIndex, PackageName, parse_package_name
 from sdklens.core.party_lists import PartyListMatch, party_list_matches
 from sdklens.core.reporting import (
-    CONFIDENCE_ORDER,
     NOTE,
     WARNING,
     Report,
@@ -68,12 +59,10 @@ from sdklens.core.reporting import (
     ReportOutput,
     SarifResult,
     SarifRule,
-    at_least,
     visible,
 )
 from sdklens.core.result import (
     LIMITS,
-    PLATFORM_UNKNOWN,
     AdNetworkClue,
     AgeSignalCheck,
     DeclaredPrivacy,
@@ -83,63 +72,38 @@ from sdklens.core.result import (
     SettingResult,
     SettingStatus,
 )
-from sdklens.core.run import InputFile, RunInfo
+from sdklens.core.run import RunInfo
 from sdklens.registry.schema import (
-    CitationKind,
     ControlType,
-    Country,
     CountryList,
     FactField,
-    LinkBasis,
     ListAuthority,
-    ListCitation,
     PartyList,
-    PartyListEntry,
-    PartyListLink,
-    Sdk,
 )
 
-PLATFORM_AGE_APIS: tuple[PlatformAgeApi, ...] = age_data().platform_apis
-
 __all__ = [
-    "FILE_ERRORS",
     "AppFiles",
     "FileSource",
     "FrameworkAnalyzer",
     "FrameworkPackage",
     "FrameworkResult",
     "FrameworkSignals",
-    "PackageLink",
-    "ScanHits",
     "analyze_frameworks",
     "inflates_too_much",
     "ratio_note",
     "scan_file",
-    "InputFile",
-    "PLATFORM_UNKNOWN",
     "PackageIndex",
     "PackageName",
     "RunInfo",
-    "Sdk",
-    "age_checks",
-    "origins_of",
-    "package_index",
     "parse_package_name",
     "signal_counts",
     "sources_of",
-    "CONFIDENCE_ORDER",
     "NOTE",
     "WARNING",
     "ControlType",
-    "Country",
     "CountryList",
-    "CitationKind",
-    "LinkBasis",
     "ListAuthority",
-    "ListCitation",
     "PartyList",
-    "PartyListEntry",
-    "PartyListLink",
     "PartyListMatch",
     "party_list_matches",
     "FactField",
@@ -148,28 +112,23 @@ __all__ = [
     "ReportOutput",
     "SarifResult",
     "SarifRule",
-    "at_least",
     "visible",
     "APP",
     "BUNDLE_PREFIX",
     "LIMITS",
-    "PLATFORM_AGE_APIS",
     "REFERENCE",
     "CONFIG_KINDS",
     "STRONG_KINDS",
     "WEAK_KINDS",
     "AdNetworkClue",
     "set_up_only",
-    "AccessedApi",
     "AgeSignalCheck",
     "AppIdentity",
     "AppSignals",
     "CodePackage",
-    "CollectedDataType",
     "Confidence",
     "DataReach",
     "DeclaredPrivacy",
-    "Extractor",
     "ExtractorTable",
     "Fact",
     "Finding",
@@ -180,7 +139,6 @@ __all__ = [
     "Ownership",
     "PackageRoot",
     "Permission",
-    "PlatformAgeApi",
     "PrivacyManifest",
     "ScanResult",
     "SdkFinding",

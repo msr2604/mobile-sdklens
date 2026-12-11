@@ -208,9 +208,6 @@ class Ownership:
                 return item
         raise KeyError(rule_id)
 
-    def level_entities(self, level: FactField) -> tuple[str, ...]:
-        return next((r.entities for r in self.rules if r.rule.level is level), ())
-
 
 # --- names ---------------------------------------------------------------------------------
 

@@ -14,7 +14,7 @@ sequenceDiagram
     S->>S: scan (no network, no workspace config)
     S->>CS: upload SARIF
     S-->>GH: job summary + outputs (results count)
-    Note over S,GH: fail-on can be none (default), note, warning or error
+    Note over S,GH: fail-on can be none (default), note or warning
 ```
 
 ## GitHub Action
@@ -46,7 +46,7 @@ jobs:
           persist-credentials: false
       # ... build your app here, for example:
       # - run: ./gradlew assembleRelease
-      - uses: msr2604/mobile-sdklens@v0.1.0     # better: a full commit SHA
+      - uses: msr2604/mobile-sdklens@<commit-sha>   # no release tag yet: use a full commit SHA
         with:
           path: app/build/outputs/apk/release/app-release.apk
 ```

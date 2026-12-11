@@ -80,9 +80,11 @@ runs:
       env:
         SDKLENS_INSTALL: ${{ inputs.install }}
       run: |
-        python -m venv "$RUNNER_TEMP/sdklens-venv"
+        # Steps run in the workspace, which can hold a pull request's files. `-I` keeps that
+        # folder off Python's import path, so a venv.py or json.py there is never imported.
+        python -I -m venv "$RUNNER_TEMP/sdklens-venv"
         # Empty: the action's own checkout (the version pinned in `uses:`), not PyPI.
-        "$RUNNER_TEMP/sdklens-venv/bin/python" -m pip install --disable-pip-version-check --quiet "${SDKLENS_INSTALL:-$GITHUB_ACTION_PATH}"
+        "$RUNNER_TEMP/sdklens-venv/bin/python" -I -m pip install --disable-pip-version-check --quiet "${SDKLENS_INSTALL:-$GITHUB_ACTION_PATH}"
         "$RUNNER_TEMP/sdklens-venv/bin/sdklens" --version
 
     - name: Scan
@@ -125,7 +127,7 @@ runs:
         SDKLENS_FAIL_ON: ${{ inputs.fail-on }}
         SDKLENS_FAIL_ON_INCOMPLETE: ${{ inputs.fail-on-incomplete }}
       run: |
-        "$RUNNER_TEMP/sdklens-venv/bin/python" - <<'PY'
+        "$RUNNER_TEMP/sdklens-venv/bin/python" -I - <<'PY'
         import json, os, re, sys
         from sdklens.core.text import md  # app-controlled text: no links, HTML or markup
 

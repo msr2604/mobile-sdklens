@@ -2,7 +2,7 @@
 
 This is the accurate Gradle path: Gradle itself resolved every configuration, with transitive
 dependencies, conflict resolution and BOMs applied. sdklens only reads the text; the user runs
-Gradle (in a sandbox; see docs/source-builds.md). The report looks like this:
+Gradle (in a sandbox: build scripts run arbitrary code). The report looks like this:
 
     releaseRuntimeClasspath - Resolved configuration for runtime for variant: release
     +--- androidx.core:core-ktx:1.12.0
