@@ -399,13 +399,17 @@ def test_scan_to_a_file_prints_a_short_summary(
     assert main(["scan", str(app), "-o", str(tmp_path / "r.json")]) == 0
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert "SDK(s) found" in captured.err and "Report written: r.json" in captured.err
+    assert (
+        "SDK found" in captured.err
+        or "SDKs found" in captured.err
+        and "Report written: r.json" in captured.err
+    )
     assert "not legal advice" in captured.err
     assert main(["scan", str(app), "-o", str(tmp_path / "r.json"), "--quiet"]) == 0
     assert capsys.readouterr().err == ""
     # to stdout: the report only, so it can be piped
     assert main(["scan", str(app)]) == 0
-    assert "SDK(s) found" not in capsys.readouterr().err
+    assert "found" not in capsys.readouterr().err
 
 
 def test_markdown_is_short_unless_full_is_asked(

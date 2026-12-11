@@ -19,9 +19,9 @@ sdklens scan app.apk --format markdown -o report.md
 You should see a few lines like these:
 
 ```text
-sdklens: com.example.weather (android): 3 SDK(s) found
-sdklens: Owner countries: 1 SDK(s) with a country on a chosen list (JPush (Jiguang push SDK)); 0 to review; 1 owner or parent not recorded
-sdklens: Kids: 1 setting(s) differ from the more protective value in the vendor's docs
+sdklens: com.example.weather (android): 3 SDKs found
+sdklens: Owner countries: 1 SDK with a country on a chosen list (JPush (Jiguang push SDK)); 0 to review; 1 owner or parent not recorded
+sdklens: Kids: 1 setting differs from the more protective value in the vendor's docs
 sdklens: Evidence for review, not legal advice. SDKs not in the registry are not listed.
 sdklens: Report written: report.md
 ```

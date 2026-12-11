@@ -1,131 +1,89 @@
 # sdklens
 
-**Find the third-party SDKs in a mobile app, who owns them, and how they are set up.**
+**See which outside code is in a mobile app, who owns it, and what to ask about it.**
 
 [![CI](https://github.com/msr2604/mobile-sdklens/actions/workflows/ci.yml/badge.svg)](https://github.com/msr2604/mobile-sdklens/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)
 ![Data: CC--BY--4.0](https://img.shields.io/badge/data-CC--BY--4.0-lightgrey)
 
-sdklens reads an Android or iOS app on your machine or in CI. It lists the SDKs inside, links
-each one to its owner, parent company and countries from an open registry where **every fact has
-a source and a date**, and shows the settings that matter for children's data.
-🔒 Nothing is uploaded.
+Most apps include SDKs: ready-made code from other companies for ads, analytics, crash reports
+and more. sdklens reads an Android or iOS app and tells you:
 
-```mermaid
-flowchart LR
-    A["📱 Your app<br/>APK · AAB · IPA · .app"] --> S
-    L["📄 Lock files<br/>Gradle · CocoaPods · SPM · pub · npm"] -.optional.-> S
-    subgraph S["sdklens (runs locally)"]
-        direction TB
-        D["🔍 Detect SDKs<br/>with evidence + confidence"] --> M["📚 Match the open registry<br/>owners · countries · settings"]
-    end
-    S --> O["🌍 origin report<br/>owners and country lists"]
-    S --> K["🧒 kids report<br/>ad/tracking SDKs and their settings"]
-    O & K --> F["JSON · Markdown · SARIF"]
-```
+- 🔍 **which SDKs** are inside, with the evidence;
+- 🏢 **who owns** each one and in which country, with a source and a date for every fact;
+- 🧒 **which settings** matter for children's data.
 
-## 🚀 Quick start
+🔒 It runs on your machine. Nothing is uploaded, run or decrypted.
 
-Needs Python 3.12 or newer.
+<p align="center">
+  <img src="docs/assets/demo.svg" width="820" alt="sdklens scans a test app, prints a four-line summary and writes a report that names three SDKs and their owner status">
+</p>
 
-There is no release on PyPI yet, so install from this repository:
+## 🚀 Try it
+
+Needs Python 3.12 or newer. There is no PyPI release yet, so install from this repository:
 
 ```sh
 python3 -m pip install git+https://github.com/msr2604/mobile-sdklens
-
-sdklens scan app.apk --format markdown -o report.md      # a report for people, plus a short summary on screen
-sdklens scan app.ipa                                     # JSON on standard output
-sdklens scan app.aab --source ~/code/my-app              # compare the app with its lock files
-sdklens scan app.apk --format sarif -o sdklens.sarif     # for GitHub code scanning
+sdklens scan app.apk --format markdown -o report.md
 ```
 
-In CI, use the GitHub Action:
+Then open `report.md`. More in the [60-second quickstart](docs/quickstart.md).
 
-```yaml
-- uses: msr2604/mobile-sdklens@<commit-sha>   # no release tag yet: pin a full commit SHA
-  with:
-    path: app/build/outputs/apk/release/app-release.apk
-```
+## 📄 What you get
 
-## 🔎 What you get
+A short report that starts like this ([full example](docs/examples/example-weather.md)):
 
-<p align="center">
-  <img src="docs/assets/demo.svg" width="820" alt="sdklens scans a test app and writes a report listing three SDKs, their owners, countries and status">
-</p>
+> - **3 SDKs** from other companies found.
+> - 🔴 **A country in the owner's or a parent's records is on a chosen list:** JPush (CN).
+> - 🟡 **Not fully assessed (owner or parent not recorded):** Sentry SDK.
+> - 🔵 **No listed country recorded (not a clearance):** Google Mobile Ads SDK.
+> - 🧒 **Kids:** 1 ad SDK. 1 setting differs from the more protective value.
 
-For each SDK, the report shows:
+Then: what to do next, the SDKs to look at, and questions to ask, each with its rule section.
+Add `--full` for every fact and its source. JSON and SARIF are there for tools.
 
-| | |
+## 👋 Start here
+
+| You are… | Read |
 |---|---|
-| 🔍 **Evidence** | The class, manifest entry or file that matched, with a confidence level |
-| 🏢 **Owner chain** | Owner, parent and ultimate parent, with their countries |
-| 🔗 **Sources** | A link and the date each fact was read |
-| 🧒 **Kids settings** | Documented settings, and whether the build uses the more protective value |
+| 👩‍💻 A developer | [For developers](docs/for-developers.md) |
+| ⚖️ In compliance or legal | [For compliance](docs/for-compliance.md) |
+| 🎓 A researcher | [For researchers](docs/for-researchers.md) |
 
-See the full reports for this synthetic test app: [Markdown](docs/examples/example-weather.md) ·
-[JSON](docs/examples/example-weather.json) · [SARIF](docs/examples/example-weather.sarif).
-
-## ✅ What it reads
-
-| | Inputs |
-|---|---|
-| 🤖 **Android** | APK, split APKs, App Bundle (AAB) |
-| 🍎 **iOS** | `.ipa`, `.app`. App Store builds are encrypted: sdklens reads what it can and **never decrypts** |
-| 🧩 **Cross-platform** | Flutter, React Native (JS and Hermes) |
-| 📄 **Source** | Lock files and dependency trees; nothing is built or run |
-
-The registry covers **231 SDKs**. Coverage per input and the confidence rules are in
-[How it works](docs/how-it-works.md); measured precision and recall are in
-[Accuracy](docs/accuracy.md).
+All pages: [docs](docs/index.md).
 
 ## ⚖️ Why it matters
 
-Some US rules turn on **who owns** the companies that can receive an app's data, or on what an
-app **discloses to third parties**: the DOJ Data Security Program (28 CFR Part 202), the
-Protecting Americans' Data from Foreign Adversaries Act (PADFA) and the amended COPPA Rule.
-Answering them starts with knowing which SDKs are in a build and who owns them.
-[Read more, with sources →](docs/why.md)
+Three US rules make app makers answer for the companies that get their users' data: the DOJ
+Data Security Program, PADFA and the amended COPPA Rule. None of them bans an SDK by country.
+They ask **who gets what data, under which deal**. sdklens gives you the SDK list and the owner
+facts to start from. [The rules in plain words →](docs/why.md)
 
 > [!IMPORTANT]
-> sdklens gives **evidence for review, not legal advice**. It never says whether a rule applies
+> sdklens gives **evidence to review, not legal advice**. It never says whether a rule applies
 > to your app.
 
-## ⚠️ Limits
+## 🚧 Limits
 
-- **Static only:** it reads files and never runs the app.
-- **Presence, not activity:** it shows what an SDK *can* reach, not what it sends.
-- **Hidden code can be missed:** renamed (R8/ProGuard), downloaded at run time, or encrypted.
-- **Facts can go stale:** each shows its date; reports flag sources older than 12 months.
+- It reads Android (APK, AAB) and iOS (IPA) apps, including Flutter and React Native ones.
+- It knows **231 SDKs**. Code from other SDKs is listed without an owner.
+- It reads files and never runs the app, so it cannot see what data is sent.
+- iOS App Store apps are encrypted, so fewer SDKs are found there.
+- One person gathered the owner facts. No second person has checked them yet.
 
-**Acceptable use:** scan builds you have the right to analyse. Please do not publish findings
-that name a third-party app without giving its makers a chance to respond.
+More: [What a scan cannot see](docs/limits.md).
 
-## 📚 Documentation
+## 🤝 Help and credit
 
-| Topic | Page |
-|---|---|
-| Overview and all pages | [docs/index.md](docs/index.md) |
-| How it works: pipeline, inputs, reports, confidence | [docs/how-it-works.md](docs/how-it-works.md) |
-| Why it matters: the rules, with sources | [docs/why.md](docs/why.md) |
-| CI and configuration | [GitHub Action](docs/github-action.md) · [Configuration](docs/configuration.md) |
-| The registry and corrections | [Registry format](registry/README.md) · [Corrections](CORRECTIONS.md) |
-| Questions | [FAQ](docs/faq.md) |
+- Wrong fact or missing SDK? [Corrections](CORRECTIONS.md) · [Contributing](CONTRIBUTING.md)
+- Security problem? Report it privately: [SECURITY.md](SECURITY.md)
+- Please scan only apps you have the right to analyse.
 
-## 🤝 Contributing
+**Licence:** code [Apache-2.0](LICENSE) ([NOTICE](NOTICE)); registry data
+[CC-BY-4.0](LICENSE-DATA). **Citing:** use GitHub's "Cite this repository" button
+([CITATION.cff](CITATION.cff)).
 
-Bug reports, missed SDKs, new SDKs and fact corrections are all welcome: see
-[CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately
-([SECURITY.md](SECURITY.md)). This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
-
-## 📄 Licence and citation
-
-- Code: [Apache-2.0](LICENSE), with the [NOTICE](NOTICE) file. Data files shipped with the code
-  outside the registry are part of the code.
-- Registry data (`src/sdklens/registry/data/`): [CC-BY-4.0](LICENSE-DATA). Short quotations
-  from third-party documents remain their owners'.
-- Citing sdklens in research? Use GitHub's "Cite this repository" button
-  ([CITATION.cff](CITATION.cff)).
-
-sdklens is not affiliated with or endorsed by any SDK vendor or government. Product and company
-names are trademarks of their owners and are used only to identify the SDKs.
+sdklens is not affiliated with or endorsed by any SDK vendor or government. Names are used only
+to identify the SDKs.

@@ -2813,12 +2813,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1212,
-        "sha256": "bc80bc694e0496ef4a7a01d37958d9af7b730686aa0694d56787907634dbe356"
+        "sha256": "1c54fa329b1511dfe6907fa121e64bc4562de426ef24896d92a9f8e4b864af73"
       }
     ],
-    "started_at": "2026-12-11T05:57:24Z",
-    "duration_seconds": 0.471,
-    "peak_rss_bytes": 42549248,
+    "started_at": "2026-12-11T06:01:28Z",
+    "duration_seconds": 0.756,
+    "peak_rss_bytes": 43270144,
     "status": "complete",
     "findings": 3,
     "unreadable": 0
