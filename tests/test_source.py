@@ -667,41 +667,6 @@ packages:
     assert deps["@babel/core"].scope is Scope.DEV
 
 
-def test_cordova_config_and_plugin_xml() -> None:
-    config = """<?xml version='1.0' encoding='utf-8'?>
-<widget id="com.example.app" version="1.0.0" xmlns="http://www.w3.org/ns/widgets">
-    <!-- <plugin name="cordova-plugin-old" spec="1.0.0" /> -->
-    <plugin name="cordova-plugin-firebasex" spec="^16.5.0" />
-</widget>
-"""
-    deps = js.parse_config_xml(config, "config.xml")
-    assert [(d.name, d.version, d.location) for d in deps] == [
-        ("cordova-plugin-firebasex", "^16.5.0", "config.xml:4")
-    ]
-    plugin = """<?xml version="1.0" encoding="UTF-8"?>
-<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0" id="admob-plus-cordova" version="2.0.0">
-  <platform name="android">
-    <framework src="com.google.android.gms:play-services-ads:23.4.0" />
-    <!-- <framework src="com.example:old:1.0" /> -->
-    <framework src="src/android/build.gradle" custom="true" type="gradleReference" />
-  </platform>
-  <platform name="ios">
-    <podspec>
-      <pods use-frameworks="true">
-        <pod name="Google-Mobile-Ads-SDK" spec="~> 11.10.0" />
-      </pods>
-    </podspec>
-  </platform>
-</plugin>
-"""
-    assert js.plugin_id(plugin) == "admob-plus-cordova"
-    found = {(d.ecosystem, d.name, d.platform) for d in js.parse_plugin_xml(plugin, "plugin.xml")}
-    assert found == {
-        (Ecosystem.MAVEN, "com.google.android.gms:play-services-ads", "android"),
-        (Ecosystem.POD, "Google-Mobile-Ads-SDK", "ios"),
-    }
-
-
 # --- code settings -------------------------------------------------------------------------
 
 ADS_QUERY = CodeQuery(
@@ -850,21 +815,6 @@ def test_size_cap(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (tmp_path / "pubspec.yaml").write_text("name: x\ndependencies:\n  a: ^1.0.0\n")
     signals = source.read(tmp_path)
     assert signals.unreadable and "too large" in signals.unreadable[0]
-
-
-def test_uninstalled_cordova_plugin_does_not_ship(tmp_path: Path) -> None:
-    (tmp_path / "package.json").write_text(
-        json.dumps({"name": "c", "cordova": {"plugins": {"cordova-plugin-file": {}}}})
-    )
-    plugin = tmp_path / "src" / "plugins" / "admob"
-    plugin.mkdir(parents=True)
-    (plugin / "plugin.xml").write_text(
-        '<plugin id="admob-plus-cordova"><platform name="android">'
-        '<framework src="com.google.android.gms:play-services-ads:23.4.0" /></platform></plugin>'
-    )
-    deps = _by_name(list(source.read(tmp_path).dependencies))
-    assert deps["com.google.android.gms:play-services-ads"].scope is Scope.UNREFERENCED
-    assert deps["cordova-plugin-file"].scope is Scope.RUNTIME
 
 
 def test_looks_like_project(tmp_path: Path) -> None:

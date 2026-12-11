@@ -50,7 +50,7 @@ issue), and wrong registry facts (see [CORRECTIONS.md](CORRECTIONS.md)).
 
 - sdklens never runs, installs or builds the app or project it scans. If you build an app from
   source in order to scan it, build scripts can run any code: use a container or a disposable
-  machine ([docs/source-builds.md](docs/source-builds.md)).
+  machine with no keys, tokens or home folder in it.
 - Scan untrusted apps in a disposable environment with limited privileges, like any other
   untrusted file.
 - Do not upload other people's apps to issues, pull requests or advisories.

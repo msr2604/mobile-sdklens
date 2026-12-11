@@ -31,8 +31,8 @@ def main() -> None:
             ("provider", "io.sentry.android.core.SentryInitProvider"),
         ],
         app_meta={
-            "io.sentry.auto-init": "false",
-            "io.sentry.send-default-pii": "true",
+            "io.sentry.auto-init": False,
+            "io.sentry.send-default-pii": True,
             "com.google.android.gms.ads.APPLICATION_ID": "ca-app-pub-0000000000000000~0000000000",
         },
         permissions=[

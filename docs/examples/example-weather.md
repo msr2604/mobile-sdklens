@@ -9,7 +9,7 @@
 - **SDKs:** 3 from the registry: 3 found, 0 possible (weak evidence only). By category: ads 1, crash 1, push 1. Detection confidence: high 0, medium 3, low 0.
 - **Owner-chain countries** (rule set: owner, parent and ultimate parent; incorporation and headquarters; lists: DOJ 28 CFR 202.601 list, PADFA list): 1 with a country on a chosen list, 0 with a listed country elsewhere in the records (to review), 1 with no listed country recorded, 1 parent not recorded, 0 owner not recorded (the last two are not fully assessed).
 - **US government lists** (separate from owner countries; lists: Commerce Entity List, FCC Covered List, OFAC SDN List, OFAC non-SDN Consolidated Sanctions List): 0 SDK(s) with a company in their ownership records linked to an entry on a chosen list.
-- **Kids:** 1 ad, analytics, attribution or tracking SDK(s). Settings: 0 checked in the build (0 at the more protective value per the vendor's docs, 0 differ), 0 not found in the build, 2 set in code or not visible; 2 other SDK(s) from the registry: check what they collect.
+- **Kids:** 1 ad, analytics, attribution or tracking SDK(s). Settings: 0 checked in the build (0 at the more protective value per the vendor's docs, 0 differ), 0 not found in the build, 2 set in code or not visible; 2 other SDK(s) from the registry: check what they collect (their settings are not in the counts above: 2 checked, 1 differ).
 - **Unreadable parts:** none.
 
 ### Next steps
@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|
 | Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | found (medium) | Google LLC (US) | no listed country recorded | 2 in code or not visible |
 | JPush (Jiguang push SDK) (`jpush`) | push | found (medium) | 深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.) (CN); Aurora Mobile Limited (CN, KY) | on a chosen list | none documented in the registry |
-| Sentry SDK (`sentry`) | crash | found (medium) | Functional Software, Inc. (US) | parent not recorded | 2 checked (2 differ), 3 not found |
+| Sentry SDK (`sentry`) | crash | found (medium) | Functional Software, Inc. (US) | parent not recorded | 2 checked (1 differ), 3 not found |
 
 ## Details
 
@@ -72,19 +72,20 @@
 ### Sentry SDK (`sentry`)
 
 - Detection: **found**, confidence medium (independent sources: android\_library). Version: not visible in the build.
-- Evidence: class\_prefix `io.sentry` in `classes.dex` (2 classes in 2 packages); manifest\_component `io.sentry.android.core.SentryInitProvider` in `AndroidManifest.xml` (\<provider\>); meta\_data `io.sentry.auto-init` in `AndroidManifest.xml <application>` ("false" (text, not a boolean)); and 1 more (see the JSON).
+- Evidence: class\_prefix `io.sentry` in `classes.dex` (2 classes in 2 packages); manifest\_component `io.sentry.android.core.SentryInitProvider` in `AndroidManifest.xml` (\<provider\>); meta\_data `io.sentry.auto-init` in `AndroidManifest.xml <application>` (false); and 1 more (see the JSON).
 - Owner-chain country status: **owner's country is not on a chosen list; parent company or its country not recorded**.
 - Owner: Functional Software, Inc. Source: [sentry.io](<https://sentry.io/terms/>) (vendor site, read 2026-12-01, fact confidence medium); [sentry.io](<https://sentry.io/privacy/>) (vendor site, read 2026-12-01, fact confidence medium).
   - Incorporated: US (United States) (Functional Software, Inc. (Delaware)). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50>) (lei registry, read 2026-12-01, reported as of 2026-01-12, fact confidence high).
   - HQ: US (United States) (Functional Software, Inc.). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50>) (lei registry, read 2026-12-01, reported as of 2026-01-12, fact confidence high).
+- Parent: GLEIF names none; its reporting exception for Functional Software, Inc.'s parent is NON\_PUBLIC (the parent's identity is not disclosed). Source: [api.gleif.org](<https://api.gleif.org/api/v1/lei-records/254900HAQRSOM0F0QT50/direct-parent-reporting-exception>) (lei registry, read 2026-12-09, reported as of 2026-01-12, fact confidence high).
 - Countries by rule: owner incorporation US; owner HQ US; parent incorporation none recorded; parent HQ none recorded; ultimate parent incorporation none recorded; ultimate parent HQ none recorded.
 - Hosting: This SDK can send data to a server the app maker runs; the owner's country may not say where data goes. Source: [develop.sentry.dev](<https://develop.sentry.dev/self-hosted/>).
 
 | Setting | Key | Purpose | Status | Value | More protective value (vendor docs) |
 |---|---|---|---|---|---|
-| [Send default PII (deprecated; replaced by Data Collection)](<https://docs.sentry.io/platforms/android/configuration/options/#sendDefaultPii>) | `io.sentry.send-default-pii` | data collection | setting found; value differs from the more protective value per the vendor's docs | `"true" (text, not a boolean)` | `false` |
+| [Send default PII (deprecated; replaced by Data Collection)](<https://docs.sentry.io/platforms/android/configuration/options/#sendDefaultPii>) | `io.sentry.send-default-pii` | data collection | setting found; value differs from the more protective value per the vendor's docs | `true` | `false` |
 | [Data Collection: user info](<https://docs.sentry.io/platforms/android/configuration/options/#dataCollection>) | `io.sentry.data-collection.user-info` | data collection | not found in the build; unless the app sets it in code, the SDK's default applies (default not recorded) | - | `false` |
-| [Automatic SDK initialization](<https://docs.sentry.io/platforms/android/manual-setup/>) | `io.sentry.auto-init` | data collection | setting found; value differs from the more protective value per the vendor's docs. This setting turns automatic start on or off. With automatic start off, the app may still start the SDK in its own code; check the code. | `"false" (text, not a boolean)` | `false` |
+| [Automatic SDK initialization](<https://docs.sentry.io/platforms/android/manual-setup/>) | `io.sentry.auto-init` | data collection | setting found, at the more protective value per the vendor's docs. This setting turns automatic start on or off. With automatic start off, the app may still start the SDK in its own code; check the code. | `false` | `false` |
 | [Session Replay: mask all text](<https://docs.sentry.io/platforms/android/session-replay/>) | `io.sentry.session-replay.mask-all-text` | data collection | not found in the build; unless the app sets it in code, the SDK's default applies (default not recorded) | - | `true` |
 | [Session Replay: mask all images](<https://docs.sentry.io/platforms/android/session-replay/>) | `io.sentry.session-replay.mask-all-images` | data collection | not found in the build; unless the app sets it in code, the SDK's default applies (default not recorded) | - | `true` |
 
@@ -155,6 +156,6 @@ These SDKs are not ad, analytics or attribution SDKs, but they are code from oth
 
 ---
 
-sdklens 0.1.0; registry 2026.12.7 (sha256 e6ec52fd131c, 228 SDKs); scanned 2026-12-06T01:46:54Z in 0.207 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
+sdklens 0.1.0; registry 2026.12.8 (sha256 fe638f06680f, 231 SDKs); scanned 2026-12-11T05:18:49Z in 0.189 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
 
 To report a wrong or outdated fact: [CORRECTIONS.md](<https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md>), or open a [registry correction issue](<https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml>).

@@ -41,7 +41,6 @@ from sdklens.core import (
 from sdklens.core import run as runinfo
 from sdklens.core.compare import code_queries, combine, match_source, source_only
 from sdklens.frameworks.flutter import FlutterAnalyzer
-from sdklens.frameworks.hybrid import CapacitorAnalyzer, CordovaAnalyzer
 from sdklens.frameworks.react_native import ReactNativeAnalyzer
 from sdklens.inputs import binary, source
 from sdklens.platforms.android import AndroidExtractor
@@ -64,7 +63,7 @@ def extractors() -> ExtractorTable:
 
 def analyzers() -> tuple[FrameworkAnalyzer, ...]:
     """Every cross-platform framework analyzer. New frameworks register here."""
-    return (ReactNativeAnalyzer(), FlutterAnalyzer(), CapacitorAnalyzer(), CordovaAnalyzer())
+    return (ReactNativeAnalyzer(), FlutterAnalyzer())
 
 
 def reports() -> dict[str, Report]:
