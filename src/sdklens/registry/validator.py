@@ -202,8 +202,10 @@ class ValidationResult:
 
 
 class _Collector:
-    def __init__(self, today: date) -> None:
+    def __init__(self, today: date, future_dates: bool = True) -> None:
         self.today = today
+        # False when loading for a scan: the reader's clock may be behind the registry's dates.
+        self.future_dates = future_dates
         self.issues: list[Issue] = []
 
     def error(self, file: str, message: str) -> None:
@@ -253,7 +255,8 @@ class _Collector:
         if value is None:
             return
         if value > self.today:
-            self.error(file, f"{where}: 'retrieved' {value} is in the future")
+            if self.future_dates:
+                self.error(file, f"{where}: 'retrieved' {value} is in the future")
         elif (self.today - value).days > STALE_AFTER_DAYS:
             self.warning(file, f"{where}: retrieved {value}, over 12 months ago; re-check it")
 
@@ -431,7 +434,7 @@ def _provenance_keys(
             out.error(file, f"{where}: 'reviewed_by' must be a non-empty list of distinct names")
     if "reviewed" in fact:
         reviewed = out.day(file, where, fact, "reviewed")
-        if reviewed is not None and reviewed > out.today:
+        if reviewed is not None and reviewed > out.today and out.future_dates:
             out.error(file, f"{where}: 'reviewed' {reviewed} is in the future")
     if ("reviewed" in fact) != ("reviewed_by" in fact):
         out.error(file, f"{where}: 'reviewed' and 'reviewed_by' go together")
@@ -703,7 +706,7 @@ def _info(root: Path, out: _Collector) -> _Allowances:
     if version is not None and not _VERSION.match(version):
         out.error(file, f"version {version!r} must look like YYYY.MM.N (2026.12.1)")
     built = out.day(file, "top level", data, "built")
-    if built is not None and built > out.today:
+    if built is not None and built > out.today and out.future_dates:
         out.error(file, f"'built' {built} is in the future")
     shared: dict[tuple[str, str], frozenset[str]] = {}
     for index, entry in enumerate(
@@ -1121,10 +1124,14 @@ def _party_lists(root: Path, entity_ids: set[str], out: _Collector) -> None:
         )
 
 
-def validate(root: Path, today: date | None = None) -> ValidationResult:
+def validate(root: Path, today: date | None = None, future_dates: bool = True) -> ValidationResult:
     """Checks the registry under `root` (registry.toml, countries.toml, sdks/*.toml and, if
-    present, us_lists.toml)."""
-    out = _Collector(today or date.today())
+    present, us_lists.toml).
+
+    `future_dates=False` skips the "this date is in the future" errors. Those catch typos when
+    the registry is edited (`sdklens registry validate`, CI). When a scan loads the registry
+    they would only stop a computer whose clock is behind the day the registry was built."""
+    out = _Collector(today or date.today(), future_dates)
     allow = _info(root, out)
     countries = _countries(root, out)
     sdk_dir = root / SDKS_DIR

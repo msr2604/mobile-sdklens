@@ -132,24 +132,6 @@ def _raise(error: OSError) -> None:
     raise error
 
 
-def tree_hash(root: Path, pattern: str = "**/*.toml") -> str | None:
-    """A SHA-256 over the files under `root` that match `pattern`, by path and content, in
-    sorted order: the same files give the same hash on every machine."""
-    try:
-        files = sorted(p for p in root.glob(pattern) if p.is_file() and not p.is_symlink())
-    except OSError:
-        return None
-    digest = hashlib.sha256()
-    for path in files:
-        rel = path.relative_to(root).as_posix().encode()
-        digest.update(len(rel).to_bytes(4, "big") + rel)
-        try:
-            digest.update(bytes.fromhex(sha256_file(path)))
-        except OSError:
-            return None
-    return digest.hexdigest()
-
-
 def package_version(name: str) -> str | None:
     try:
         return metadata.version(name)

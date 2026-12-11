@@ -58,6 +58,8 @@ def test_statuses_and_summary() -> None:
         "owner_unknown": 0,
         "sources_disagree": 1,
         "possible": 0,
+        "listed_possible": 0,
+        "review_possible": 0,
         "us_lists": 0,
     }
     assert set(STATUSES) <= set(data["summary"])

@@ -4,12 +4,19 @@ The `origin` and `kids` reports build on the same ScanResult; their outputs are 
 sections (Markdown), `reports.<name>` objects (JSON) or results (SARIF).
 """
 
-from sdklens.reports.scan.render import SCHEMA_VERSION, render_json, render_markdown, to_dict
+from sdklens.reports.scan.render import (
+    SCHEMA_VERSION,
+    render_json,
+    render_markdown,
+    summary_lines,
+    to_dict,
+)
 from sdklens.reports.scan.sarif import SARIF_VERSION, render_sarif, to_sarif
 
 __all__ = [
     "SARIF_VERSION",
     "SCHEMA_VERSION",
+    "summary_lines",
     "render_json",
     "render_markdown",
     "render_sarif",

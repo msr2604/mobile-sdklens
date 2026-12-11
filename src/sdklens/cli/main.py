@@ -50,7 +50,7 @@ from sdklens.registry import Registry, RegistryError, default_root, load
 from sdklens.registry import command as registry_command
 from sdklens.reports.kids import KidsReport
 from sdklens.reports.origin import OriginReport
-from sdklens.reports.scan import render_json, render_markdown, render_sarif
+from sdklens.reports.scan import render_json, render_markdown, render_sarif, summary_lines
 
 OK = 0
 USAGE = 2  # wrong arguments, unsupported input, unusable registry or config
@@ -156,6 +156,12 @@ def _parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="registry folder (default: the registry that ships with sdklens)",
+    )
+    scan.add_argument(
+        "-q",
+        "--quiet",
+        action="store_true",
+        help="do not print the short summary after writing the report files",
     )
     scan.add_argument(
         "-o",
@@ -418,6 +424,11 @@ def _scan(args: argparse.Namespace) -> int:
             fmt: _render(fmt, result, outputs, options, hidden, scanned) for fmt in options.formats
         }
         _write(texts, args.output)
+        if args.output is not None and not args.quiet:
+            for line in summary_lines(result, outputs):
+                say(line)
+            names = [output_path(args.output, f, len(texts) > 1).name for f in texts]
+            say(f"Report written: {', '.join(names)}")
     except ConfigError as e:
         say(str(e))
         return USAGE

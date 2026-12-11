@@ -303,8 +303,8 @@ def test_application_meta_data_keeps_order_duplicates_and_types(tmp_path: Path) 
     assert [m.value for m in app.meta_data] == [
         "true",
         "false",
-        '"TRUE " (text, not a boolean)',
-        '"true" (text, not a boolean)',
+        '"TRUE " (text, not a boolean: the SDK may not read it as true)',
+        '"true" (text, not a boolean: the SDK may not read it as true)',
         "1",
         "abc",
     ]

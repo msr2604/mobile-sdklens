@@ -745,6 +745,14 @@ def build_data(result: ScanResult, context: ReportContext) -> dict[str, Any]:
             **{status: sum(s["status"] == status for s in sdks) for status in STATUSES},
             "sources_disagree": sum(s["sources_disagree"] for s in sdks),
             "possible": sum(s["detection"] == "possible" for s in sdks),
+            # A status is about the SDK's owner, not about how sure the scan is that the SDK
+            # is in the app. These say how many of the counts above rest on weak evidence only.
+            "listed_possible": sum(
+                s["status"] == LISTED and s["detection"] == "possible" for s in sdks
+            ),
+            "review_possible": sum(
+                s["status"] == REVIEW and s["detection"] == "possible" for s in sdks
+            ),
             "us_lists": sum(bool(s["us_lists"]) for s in sdks),
         },
         "sdks": sdks,
@@ -770,9 +778,11 @@ def _sarif(data: dict[str, Any]) -> tuple[SarifResult, ...]:
             "confidence": sdk["confidence"],
             "set_up_only": sdk["set_up_only"],
         }
-        name = sdk["name"] + (
-            f" ({SET_UP_SHORT}: the app is set up for it)" if sdk["set_up_only"] else ""
-        )
+        name = sdk["name"]
+        if sdk["set_up_only"]:
+            name += f" ({SET_UP_SHORT}: the app is set up for it)"
+        elif sdk["detection"] == "possible":
+            name += " (possible: only weak evidence that it is in the app)"
         if sdk["status"] == LISTED:
             names = ", ".join(labels.get(i, i) for i in sdk["lists"])
             out.append(

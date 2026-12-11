@@ -89,7 +89,7 @@ def meta_data_text(value: axml.Value | None) -> str | None:
         and value.kind == axml.TYPE_STRING
         and text.strip().lower() in ("true", "false")
     ):
-        return f'"{text}" (text, not a boolean)'
+        return f'"{text}" (text, not a boolean: the SDK may not read it as {text.strip().lower()})'
     return text
 
 
@@ -113,6 +113,37 @@ def _list(text: str | None) -> tuple[str, ...]:
     if not text or text == REFERENCE:
         return ()
     return tuple(part.strip() for part in text.split(",") if part.strip())
+
+
+_POOL_HEADER = 28  # ResStringPool_header: chunk header (8) + five 32-bit fields
+
+
+def string_pool_problem(data: bytes) -> str | None:
+    """Why a binary manifest's string pool cannot be what a build tool wrote, else None.
+
+    A string pool's header and its table of string offsets lie inside the pool's own chunk.
+    The reader this module uses (readytoship's `read_string_pool`) checks the declared string
+    count against the whole file only, so a manifest packed with tiny chunks marked as string
+    pools, each claiming millions of strings, makes it build millions of numbers per chunk: a
+    130 KB app then costs gigabytes and minutes. Call this first, and refuse such a manifest.
+    The walk over the chunks is the one the reader does."""
+    try:
+        kind, pos, size = struct.unpack_from("<HHI", data, 0)
+        end = min(size, len(data))
+        while pos + 8 <= end:
+            kind, header, chunk = struct.unpack_from("<HHI", data, pos)
+            if chunk < 8 or pos + chunk > end:
+                return None  # the reader stops here with its own error
+            if kind == _STRING_POOL:
+                if header < _POOL_HEADER or header > chunk:
+                    return f"the string pool at {pos} has a header that does not fit its chunk"
+                count = struct.unpack_from("<I", data, pos + 8)[0]
+                if header + 4 * count > chunk:
+                    return f"the string pool at {pos} claims {count} strings, more than it holds"
+            pos += chunk
+    except struct.error:
+        return None
+    return None
 
 
 def shadowed_attributes(data: bytes) -> list[str]:

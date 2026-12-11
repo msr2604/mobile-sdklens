@@ -53,6 +53,7 @@ from sdklens.platforms.android.manifest import (
     ManifestTree,
     read_tree,
     shadowed_attributes,
+    string_pool_problem,
 )
 
 PLATFORM = "android"
@@ -269,6 +270,9 @@ def _manifest(
     data = _read(zf, info, MAX_MANIFEST)
     if data is None:
         raise UnreadableInputError(f"{where} is larger than {MAX_MANIFEST >> 20} MiB")
+    problem = string_pool_problem(data) if parse is axml.parse else None
+    if problem:
+        raise UnreadableInputError(f"{where}: unreadable manifest ({problem})")
     try:
         root = parse(data)
     except (axml.AxmlError, bundle.ProtoError) as e:

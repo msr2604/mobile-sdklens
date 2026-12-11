@@ -463,3 +463,35 @@ def test_dex_entries_are_capped_even_when_unreadable(
     doc = json.loads(capsys.readouterr().out)
     assert sum("DEX files" in u for u in doc["unreadable"]) == 1
     assert len(doc["unreadable"]) <= extract.MAX_DEX_FILES + 5
+
+
+def test_manifest_packed_with_fake_string_pools_is_refused_fast(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Each 8-byte chunk says it is a string pool; its "string count" is read from the next
+    # chunk's bytes (about 3.6 million). Read as given, every chunk costs millions of numbers:
+    # a 130 KB app took 25 s and 1.9 GB before the check on the pool's own chunk.
+    import struct
+
+    from sdklens.platforms.android.manifest import string_pool_problem
+
+    total, chunks = 16 << 20, 300
+    data = bytearray(total)
+    body = struct.pack("<HHI", 1, 0x38, 8) * chunks
+    struct.pack_into("<HHI", data, 0, 3, 8, 8 + len(body))
+    data[8 : 8 + len(body)] = body
+    data[-120_000:] = os.urandom(120_000)  # keeps the zip ratio under the bomb guard
+    assert "does not fit its chunk" in (string_pool_problem(bytes(data)) or "")
+    path = tmp_path / "pools.apk"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("AndroidManifest.xml", bytes(data))
+        zf.writestr("classes.dex", dex(["com.example.A"]))
+    with budget(5.0):
+        assert main(["scan", str(path)]) != 0
+    assert "unreadable manifest" in capsys.readouterr().err
+    # a pool that claims more offsets than its chunk holds is refused too
+    pool = struct.pack("<HHIIIIII", 1, 28, 28, 5_000_000, 0, 0, 28, 0)
+    lying = struct.pack("<HHI", 3, 8, 8 + 28) + pool
+    assert "more than it holds" in (string_pool_problem(lying) or "")
+    # and a manifest a build tool writes passes
+    assert string_pool_problem(axml(manifest_tree())) is None

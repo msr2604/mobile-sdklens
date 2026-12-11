@@ -239,6 +239,44 @@ def _framework(item: FrameworkResult) -> dict[str, Any]:
 # --- summary and next steps (JSON `summary`, Markdown "Summary") ---------------------------
 
 
+def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[str]:
+    """A few plain lines for the terminal after a scan: what was found, and what to look at.
+    The reports hold the detail; this is only so a finished scan does not end in silence."""
+    identity = result.identity
+    name = identity.app_id or (identity.files[0] if identity.files else "the input")
+    found = [f for f in result.findings if detection(f.confidence) != POSSIBLE]
+    possible = len(result.findings) - len(found)
+    line = f"{name} ({identity.platform}): {len(found)} SDK(s) found"
+    out = [line + (f", {possible} more possible (weak evidence only)" if possible else "")]
+    origin = _report(reports, "origin")
+    if origin is not None:
+        s = origin["summary"]
+        listed = [x["name"] for x in origin["sdks"] if x["status"] == "listed"]
+        line = f"Owner countries: {s['listed']} SDK(s) with a country on a chosen list"
+        if listed:
+            line += f" ({_names(listed)})" + _weak(s["listed_possible"])
+        unknown = s["parent_unknown"] + s["owner_unknown"]
+        out.append(f"{line}; {s['review']} to review; {unknown} owner or parent not recorded")
+    kids = _report(reports, "kids")
+    if kids is not None:
+        k = kids["summary"]
+        differ = k[DIFFERS] + k.get("other_settings_differ", 0)
+        out.append(
+            f"Kids settings: {differ} differ from the more protective value in the vendor's docs"
+        )
+    if result.unreadable:
+        out.append(f"Not read: {len(result.unreadable)} part(s); SDKs only there are missing")
+    out.append("Evidence for review, not legal advice. SDKs not in the registry are not listed.")
+    return out
+
+
+def _weak(count: int) -> str:
+    """` (N of them possible only: ...)` after a count of SDKs, or nothing."""
+    if not count:
+        return ""
+    return f" ({count} of them possible only: weak evidence that the SDK is in the app)"
+
+
 def _report(reports: Sequence[ReportOutput], name: str) -> dict[str, Any] | None:
     return next((r.data for r in reports if r.name == name), None)
 
@@ -298,12 +336,27 @@ def next_steps(result: ScanResult, reports: Sequence[ReportOutput]) -> list[str]
         )
     origin = _report(reports, "origin")
     if origin:
-        listed = [s["name"] for s in origin["sdks"] if s["status"] == "listed"]
+        listed = [
+            s["name"]
+            for s in origin["sdks"]
+            if s["status"] == "listed" and s["detection"] != POSSIBLE
+        ]
         if listed:
             steps.append(
                 f"Review the ownership records of {_names(listed)} (which company, which "
                 "rule, which source) with counsel, and confirm the vendor's current corporate "
                 "structure in its contract."
+            )
+        unsure = [
+            s["name"]
+            for s in origin["sdks"]
+            if s["status"] == "listed" and s["detection"] == POSSIBLE
+        ]
+        if unsure:
+            steps.append(
+                f"{_names(unsure)}: a country in the ownership records is on a chosen list, "
+                "but the scan saw only weak evidence that the SDK is in the app. Confirm it is "
+                "there before you review its ownership."
             )
         review = [s["name"] for s in origin["sdks"] if s["status"] == "review"]
         if review:
@@ -617,8 +670,9 @@ def _summary_md(
         line = (
             f"- **Owner-chain countries** (rule set: owner, parent and ultimate parent; "
             f"incorporation and headquarters; lists: {lists}): {s['listed']} with a country on "
-            f"a chosen list, {s['review']} with a listed country elsewhere in the records (to "
-            f"review), {s['not_listed']} with no listed country recorded, "
+            f"a chosen list{_weak(s['listed_possible'])}, {s['review']} with a listed country "
+            f"elsewhere in the records (to review){_weak(s['review_possible'])}, "
+            f"{s['not_listed']} with no listed country recorded, "
             f"{s['parent_unknown']} parent not recorded, {s['owner_unknown']} owner not "
             "recorded (the last two are not fully assessed)"
         )
@@ -676,7 +730,15 @@ def _kids_other(summary: dict[str, Any]) -> str:
     other = summary.get("other_sdks") or 0
     if not other:
         return ""
-    return f"; {other} other SDK(s) from the registry: check what they collect"
+    text = f"; {other} other SDK(s) from the registry: check what they collect"
+    checked = summary.get("other_settings_checked") or 0
+    if checked:
+        # Without this the line reads "0 differ" above a table that shows a setting that differs.
+        text += (
+            f" (their settings are not in the counts above: {checked} checked, "
+            f"{summary.get('other_settings_differ') or 0} differ)"
+        )
+    return text
 
 
 def _kids_none_found(kids: dict[str, Any]) -> str:

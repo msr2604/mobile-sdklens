@@ -267,7 +267,7 @@ def load(root: Path | None = None, today: date | None = None) -> Registry:
     root = root or default_root()
     if not (root / COUNTRIES_FILE).is_file() and not (root / SDKS_DIR).is_dir():
         raise RegistryNotFoundError(root)
-    result = validate(root, today)
+    result = validate(root, today, future_dates=False)  # a slow clock must not stop a scan
     if not result.ok:
         raise RegistryError(result)
     countries_data = _toml(root / COUNTRIES_FILE)
