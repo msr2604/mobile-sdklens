@@ -672,7 +672,7 @@ def _summary_md(
             f"incorporation and headquarters; lists: {lists}): {s['listed']} with a country on "
             f"a chosen list{_weak(s['listed_possible'])}, {s['review']} with a listed country "
             f"elsewhere in the records (to review){_weak(s['review_possible'])}, "
-            f"{s['not_listed']} with no listed country recorded, "
+            f"{s['not_listed']} with no listed country recorded (not a clearance), "
             f"{s['parent_unknown']} parent not recorded, {s['owner_unknown']} owner not "
             "recorded (the last two are not fully assessed)"
         )

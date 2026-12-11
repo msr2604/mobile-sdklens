@@ -12,7 +12,7 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.8 (231 SDKs, 1,725 facts).
+Registry 2026.12.9 (231 SDKs, 1,727 facts).
 
 ### Added
 
@@ -25,6 +25,28 @@ Registry 2026.12.8 (231 SDKs, 1,725 facts).
   In-App Messaging, so iOS apps built with SwiftPM match them even when the binary is encrypted.
 - Registry: GLEIF's parent reporting exceptions for Sentry, Intercom, Moloco and Iterable as
   parent facts, so reports say why no parent is named.
+
+### Added
+
+- `origin`: recorded ownership stakes at or above a chosen list's percentage (20 percent for
+  PADFA, 50% for the DOJ rule) are shown as facts to check (`sdks[].stakes`). They are never
+  added up and never set a status.
+- `origin`: a "Questions to ask" section (`questions`) for what the scan found, each with its
+  rule section: who you contract with, data brokerage with a foreign person (28 CFR 202.302),
+  vendor agreements, the financial-services exemption, and who holds a recorded stake.
+- `kids`: rule text for notices that name third parties (16 CFR 312.4), written assurances
+  (312.8(c)) and retention (312.10).
+
+### Changed
+
+- `origin`: when no SDK has a DOJ-listed country, the report now says this is not a finding
+  that the DOJ rule does not apply, and why.
+- PADFA text gives the data-broker definition (15 U.S.C. 9901(c)(3)(A)).
+- The short status "no listed country recorded" now ends "(not a clearance)".
+- Registry: Umeng's Alibaba fact and TrustDecision's Tongdun country are `low` (reported, not
+  confirmed), so TrustDecision is now "owner not recorded". BIGO Ads' JOYY fact is `medium`.
+  ByteDance brand-page facts and the TikTok Supreme Court fact say what the source does not
+  state. Agora, Inc. has its Santa Clara headquarters on file next to Shanghai.
 
 ### Removed
 

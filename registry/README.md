@@ -363,6 +363,14 @@ Fact confidence follows docs/design.md section 7:
   against {defendant}, …". A complaint against the company itself may back an ownership fact
   only when it states the ownership and no filing by the company does; rate it `government` /
   medium.
+- **A brand is not a company.** When a source names only a brand ("X is a ByteDance platform")
+  and no legal entity, the statement says so, the fact is `medium` at most, and its `scope` is
+  the brand. A passing mention (a biography, a press release about a launch) with no chain of
+  companies to the SDK's owner is `low`: reported, not confirmed.
+- **Two addresses: offices or a dispute?** An address the company itself gives in a current
+  filing or a current LEI record is an office. Record each as its own `country_hq` fact and say
+  "two offices, not a dispute" in the note. Use `conflicts_with` only when two sources make
+  claims about the same thing at the same date that cannot both be true.
 - **Dated.** Every fact has the day it was read. Former owners stay, with `valid_to`, so the
   history is visible and never shown as current.
 - **Corrections.** If a fact is wrong or out of date, see [CORRECTIONS.md](../CORRECTIONS.md).

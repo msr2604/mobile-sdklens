@@ -40,14 +40,14 @@ confidence = "medium"
 [[facts]]
 field = "ultimate_parent"
 value = "Alibaba Group Holding Limited"
-statement = "Alibaba's FY2026 Form 20-F (filed 2026-05-20) describes an executive who founded Umeng, 'a provider of mobile app analytics solutions for developers which we acquired.'"
+statement = "Alibaba's FY2026 Form 20-F (filed 2026-05-20), in a director's biography, calls Umeng 'a provider of mobile app analytics solutions for developers which we acquired.' The filing names no Umeng company and does not say who owns the companies named in the 友盟+ privacy policy today."
 entity_id = "5493001NTNQJDH60PM02"
-note = "The filing says Alibaba acquired Umeng but names no subsidiary. The chain of companies between them was not found."
+note = "Low: a past acquisition mentioned in a biography, with no chain of companies to the SDK's owner. Reported, not confirmed."
 source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2026-03-31
-confidence = "high"
+confidence = "low"
 
 [[facts]]
 field = "lei"
