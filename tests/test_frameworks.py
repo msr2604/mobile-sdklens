@@ -234,7 +234,7 @@ def test_cli_json_and_markdown(tmp_path: Path, capsys: pytest.CaptureFixture[str
     assert kinds == {"class_prefix", "npm_package", "pub_package"}
     assert finding["confidence"] == "high"
 
-    assert main(["scan", str(path), "--format", "markdown"]) == 0
+    assert main(["scan", str(path), "--format", "markdown", "--full"]) == 0
     text = capsys.readouterr().out
     assert "### Framework: React Native" in text
     assert "### Framework: Flutter" in text

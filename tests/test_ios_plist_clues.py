@@ -372,7 +372,7 @@ def test_wording_helpers_never_claim_code() -> None:
 
 
 def test_cli_reports_label_set_up_only(store_ipa: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["scan", str(store_ipa), "--format", "markdown"]) == 0
+    assert main(["scan", str(store_ipa), "--format", "markdown", "--full"]) == 0
     text = capsys.readouterr().out
     assert "- Set up only: The app is set up for Facebook SDK and Audience Network" in text
     assert main(["scan", str(store_ipa)]) == 0
@@ -400,7 +400,7 @@ def test_listed_owner_known_only_by_clues_is_counted_apart(
     qq = next(s for s in origin["sdks"] if s["sdk_id"] == "qq_sdk")
     assert (qq["status"], qq["detection"], qq["set_up_only"]) == ("listed", "possible", True)
     assert origin["summary"]["listed"] == 1 and origin["summary"]["listed_possible"] == 1
-    assert main(["scan", str(path), "--format", "markdown"]) == 0
+    assert main(["scan", str(path), "--format", "markdown", "--full"]) == 0
     text = capsys.readouterr().out
     assert "1 with a country on a chosen list (1 of them possible only" in text
     assert "Confirm it is there before you review its ownership" in text

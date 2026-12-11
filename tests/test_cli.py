@@ -150,7 +150,9 @@ def test_scan_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_scan_markdown_to_file(tmp_path: Path) -> None:
     out = tmp_path / "report.md"
-    assert main(["scan", str(_app(tmp_path)), "--format", "markdown", "-o", str(out)]) == 0
+    assert (
+        main(["scan", str(_app(tmp_path)), "--format", "markdown", "--full", "-o", str(out)]) == 0
+    )
     text = out.read_text()
     assert text.startswith("# sdklens scan: com.example.app")
     row = "| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | found (medium) |"
@@ -339,7 +341,15 @@ def test_folder_inputs_are_hashed(tmp_path: Path, capsys: pytest.CaptureFixture[
 def test_min_confidence_high_says_what_it_hid(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    args = ["scan", str(_app(tmp_path)), "--min-confidence", "high", "--format", "markdown"]
+    args = [
+        "scan",
+        str(_app(tmp_path)),
+        "--min-confidence",
+        "high",
+        "--format",
+        "markdown",
+        "--full",
+    ]
     assert main(args) == 0
     captured = capsys.readouterr()
     assert "hid all" in captured.err
@@ -396,6 +406,27 @@ def test_scan_to_a_file_prints_a_short_summary(
     # to stdout: the report only, so it can be piped
     assert main(["scan", str(app)]) == 0
     assert "SDK(s) found" not in capsys.readouterr().err
+
+
+def test_markdown_is_short_unless_full_is_asked(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    app = _app(tmp_path)
+    assert main(["scan", str(app), "--format", "markdown"]) == 0
+    short = capsys.readouterr().out
+    assert main(["scan", str(app), "--format", "markdown", "--full"]) == 0
+    full = capsys.readouterr().out
+    assert "## In short" in short and "## In short" in full
+    assert "## Details" in full and "## Details" not in short
+    assert "## Country lists and rules" in full and "## Country lists and rules" not in short
+    assert len(short.split()) < len(full.split())
+    # JSON is the same with or without the flag
+    assert main(["scan", str(app)]) == 0
+    one = json.loads(capsys.readouterr().out)
+    assert main(["scan", str(app), "--full"]) == 0
+    two = json.loads(capsys.readouterr().out)
+    one["run"] = two["run"] = None
+    assert one == two
 
 
 # --- the GitHub Action (action.yml) ---------------------------------------------------------
