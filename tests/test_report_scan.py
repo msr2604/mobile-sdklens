@@ -74,7 +74,7 @@ def inject_apk(tmp_path: Path) -> Path:
 
 
 def test_injected_markdown_is_inert(inject_apk: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["scan", str(inject_apk), "--format", "markdown"]) == 0
+    assert main(["scan", str(inject_apk), "--format", "markdown", "--full"]) == 0
     text = capsys.readouterr().out
     assert not CONTROL.search(text), "control or direction characters reached the output"
     assert "\\u001b" in text and "\\u202e" in text  # shown, not acted on
@@ -134,7 +134,7 @@ def test_two_sdk_report_is_short_and_has_no_duplicate_sections() -> None:
         ("google_mobile_ads", "sentry"),
         permissions=["android.permission.ACCESS_FINE_LOCATION"],
     )
-    assert len(text.splitlines()) <= 125, len(text.splitlines())
+    assert len(text.splitlines()) <= 132, len(text.splitlines())
     for once in ("## What the app can reach", "Age-signal APIs", "**Fact confidence**"):
         assert text.count(once) <= 1
     assert '"Bulk" means more than' not in text  # no SDK on the DOJ list
@@ -142,6 +142,41 @@ def test_two_sdk_report_is_short_and_has_no_duplicate_sections() -> None:
     assert "not a finding that the DOJ rule does not apply" in text and "202.302" in text
     assert text.startswith("# sdklens scan: com.example.app\n\n> **Not legal advice; evidence")
     assert text.count("Not legal advice") == 1
+
+
+def test_short_report_names_the_sdks_first_and_leaves_the_rule_text_out() -> None:
+    result = scan_result(
+        ("jpush", "sentry", "google_mobile_ads", "mintegral"),
+        permissions=["android.permission.ACCESS_FINE_LOCATION"],
+    )
+    reports = _reports(result)
+    short = render_markdown(result, "test", reports, full=False)  # type: ignore[arg-type]
+    full = render_markdown(result, "test", reports)  # type: ignore[arg-type]
+    assert len(short.split()) < len(full.split()) / 3
+    head = short.split("## What to do next")[0]
+    # the first screen names every SDK under a plain status line
+    assert "## In short" in head and "**4 SDKs** from other companies found." in head
+    assert "🔴 **A country in the owner's or a parent's records is on a chosen list:**" in head
+    assert "JPush" in head and "Mintegral" in head and "Sentry" in head and "Google" in head
+    assert "(not a clearance)" in head and "not a legal answer" in head
+    assert "📊 **Recorded ownership stake to check:**" in head
+    # cards only for the SDKs that need a look; the rule text stays in the full report
+    cards = short.split("## SDKs to look at")[1].split("## What the app can reach")[0]
+    assert "### JPush" in cards and "### Mintegral" in cards and "### Google" not in cards
+    assert "## Questions to ask" in short and "28 CFR 202.211(a)" in short
+    for only_full in ('"Bulk" means more than', "## Country lists and rules", "- Evidence:"):
+        assert only_full in full and only_full not in short
+    assert "run the scan with `--full`" in short
+    # every report, short or full, opens with the same plain lines
+    assert "## In short" in full
+
+
+def test_short_report_without_findings_still_says_what_it_cannot_show() -> None:
+    result = scan_result(())
+    text = render_markdown(result, "test", _reports(result), full=False)  # type: ignore[arg-type]
+    assert "**0 SDKs** from other companies found." in text
+    assert "SDKs that are not in the registry are not listed" in text
+    assert "## SDKs to look at" not in text
 
 
 def test_no_verdict_words_in_the_report_text() -> None:

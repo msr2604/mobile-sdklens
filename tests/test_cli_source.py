@@ -81,7 +81,7 @@ def test_markdown_explains_the_comparison(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     apk = _app(tmp_path)
-    args = ["scan", str(apk), "--source", str(PROJECT), "--format", "markdown"]
+    args = ["scan", str(apk), "--source", str(PROJECT), "--format", "markdown", "--full"]
     assert main(args) == 0
     text = capsys.readouterr().out
     assert "## Source compared with the app" in text

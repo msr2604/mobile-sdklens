@@ -8,7 +8,8 @@ permissions. JPush is there so the reports show an SDK with a country on a chose
 
 | File | What it is |
 |---|---|
-| [example-weather.md](example-weather.md) | Markdown, for people: summary and next steps, SDK table, details, rule context |
+| [example-weather.md](example-weather.md) | The short report (the default), for people: what was found, what to do next, the SDKs to look at |
+| [example-weather-full.md](example-weather-full.md) | The full report (`--full`): every fact with its source, the evidence, the rule text |
 | [example-weather.json](example-weather.json) | JSON, for tools ([schema](../output-schema.md); the version is in `schema_version`) |
 | [example-weather.sarif](example-weather.sarif) | SARIF 2.1.0, for code-scanning tools |
 
