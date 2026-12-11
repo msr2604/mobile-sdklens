@@ -61,6 +61,8 @@ def test_statuses_and_summary() -> None:
         "listed_possible": 0,
         "review_possible": 0,
         "us_lists": 0,
+        "owner_outside_us": 3,
+        "stakes": 2,
     }
     assert set(STATUSES) <= set(data["summary"])
 
@@ -478,3 +480,40 @@ def test_old_sources_are_marked_and_reports_point_to_corrections() -> None:
     out = OriginReport().build(scan_result(["flurry"]), context())
     assert "last checked more than 12 months" not in "\n".join(out.markdown)
     assert out.data["corrections_url"].endswith("CORRECTIONS.md")  # the scan footer links it
+
+
+def test_recorded_stakes_and_questions_follow_the_findings() -> None:
+    # Mintegral: a 20.17% stake is on file. The report shows it against PADFA's 20 percent
+    # figure and asks who holds it; it never adds stakes up or changes the status because of one.
+    data = build_data(scan_result(("mintegral", "appsflyer", "alipay_sdk", "agora")), context())
+    sdks = _sdks(data)
+    stakes = {s["percent"]: s["at_or_above"] for s in sdks["mintegral"]["stakes"]}
+    assert stakes[20.17] == ["padfa"]
+    assert sdks["mintegral"]["status"] == "review"
+    assert sdks["appsflyer"]["stakes"] == [] and sdks["appsflyer"]["owner_outside_us"] is True
+    asked = {q["when"]: q["sdks"] for q in data["questions"]}
+    assert "mintegral" in asked["stake"] and "mintegral" in asked["listed"]
+    # an ad or attribution SDK whose owner is outside the US: the 202.302 question
+    assert set(asked["foreign_owner"]) == {"mintegral", "appsflyer"}
+    assert asked["payments"] == ["alipay_sdk"] and asked["vendor"] == ["agora"]
+    text = "\n".join(OriginReport().build(scan_result(("mintegral",)), context()).markdown)
+    assert "Recorded stake to check: 20.17% of issued shares" in text
+    assert "### Questions to ask" in text and "they are not findings" in text
+    assert "does not add stakes up" in text
+
+
+def test_no_listed_country_still_says_the_doj_rule_can_apply() -> None:
+    data = build_data(scan_result(("appsflyer", "google_mobile_ads")), context())
+    assert data["doj_context"] is None
+    assert "not a finding that the DOJ rule does not apply" in data["doj_not_shown"]
+    assert "202.302" in data["doj_not_shown"]
+    assert [q["when"] for q in data["questions"]] == ["foreign_owner"]
+    # with only the PADFA list chosen, no DOJ question is asked
+    padfa_only = build_data(scan_result(("appsflyer",)), context(lists=("padfa",)))
+    assert padfa_only["questions"] == []
+
+
+def test_padfa_text_gives_the_data_broker_definition() -> None:
+    (padfa,) = [t for t in rule_data()["ownership_test"] if t["list"] == "padfa"]
+    assert "did not collect directly from those individuals" in padfa["text"]
+    assert "9901(c)(3)(A)" in padfa["text"]

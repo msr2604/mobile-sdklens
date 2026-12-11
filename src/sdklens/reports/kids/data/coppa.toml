@@ -23,7 +23,7 @@ reach = [
     "advertising_id",
 ]
 
-scope_note = "This report lists SDKs from other companies and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children, whether a company is a 'third party' under COPPA, or whether any rule applies to your app."
+scope_note = "This report lists SDKs from other companies and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children, whether a company is a 'third party' under COPPA, or whether any rule applies to your app. A vendor's setting changes what its SDK does; it does not replace your own notices, parental consent, written assurances from the vendor or retention policy (see the rule text)."
 
 # Said with the list of the other registry SDKs found (push, crash reports, sign-in, payments
 # and so on). It must not say that any of them collects anything: a scan cannot see that.
@@ -59,3 +59,25 @@ text = "In the rule, a child is an individual under the age of 13. Personal info
 citation = "16 CFR 312.2"
 source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.2"
 retrieved = 2026-12-03
+
+# Read on 2026-12-10 (LII, 16 CFR 312.4, 312.8 and 312.10).
+[[rule]]
+id = "coppa_notice_third_parties"
+text = "The direct notice to the parent must give the identities or specific categories of the third parties the operator discloses personal information to, and the purposes of the disclosure. The online notice must give the identities and specific categories of any such third parties and the purposes, and the operator's data retention policy."
+citation = "16 CFR 312.4(c)(1)(iv), (d)(2)"
+source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4"
+retrieved = 2026-12-10
+
+[[rule]]
+id = "coppa_written_assurances"
+text = "Before allowing other operators, service providers or third parties to collect or maintain personal information from children on its behalf, or releasing children's personal information to them, the operator must take reasonable steps to determine that they can maintain its confidentiality, security and integrity, and must obtain written assurances that they will."
+citation = "16 CFR 312.8(c)"
+source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.8"
+retrieved = 2026-12-10
+
+[[rule]]
+id = "coppa_retention"
+text = "Personal information collected online from a child may be kept only as long as reasonably necessary for the purpose it was collected for, and never indefinitely. The operator must have a written data retention policy."
+citation = "16 CFR 312.10"
+source_url = "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.10"
+retrieved = 2026-12-10

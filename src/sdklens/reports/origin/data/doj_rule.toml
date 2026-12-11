@@ -5,12 +5,17 @@
 # (Title 28 and Title 16 up to date as of 2026-11-30) or the U.S. Code (LII). The sentences on
 # 28 CFR 202.205, 202.210 to 202.214, 202.256, 202.301 to 202.303 and 202.401, and on
 # 15 U.S.C. 9901, were checked again on 2026-12-03 (eCFR up to date as of 2026-12-02; part 202
-# last amended 2025-04-18).
+# last amended 2025-04-18). The data-broker definition (15 U.S.C. 9901(c)(3)(A)), 28 CFR 202.214,
+# 202.258, 202.301, 202.302, 202.401, 202.505, 202.701, 202.1001, 202.1002 and 202.1101 were read
+# on 2026-12-10 (LII), for the `not_shown` text, the PADFA test and the questions below.
 # The report never decides whether a threshold is met or whether a rule applies: it cannot see
 # transactions, counterparties or volumes.
 
 # Said under the ownership tests, every time they are shown.
 determination_note = "Percentages are shown as each source states them (equity, voting power or registered capital). They are not a covered-person or foreign-adversary-control determination; that depends on facts the registry does not hold. Consult counsel."
+
+# Said with every recorded ownership stake at or above a list's percentage.
+stake_note = "sdklens shows the stake as its source states it. It does not add stakes up, follow them through other companies, or decide where a holder is based."
 
 # How the report names each list in registry/countries.toml, by list id. These replace the
 # list's own `citation` and `note` in reports.
@@ -46,7 +51,7 @@ retrieved = 2026-12-03
 [[ownership_test]]
 list = "padfa"
 percent = 20
-text = "Under PADFA, 'controlled by a foreign adversary' covers a foreign person domiciled in, headquartered in, with its principal place of business in, or organized under the laws of a listed country; an entity in which such foreign persons directly or indirectly own at least a 20 percent stake; and a person subject to the direction or control of either (15 U.S.C. 9901(c)(2)). PADFA's prohibition applies to data brokers (9901(a)); service providers, and entities whose product or service is not the data, are excluded from that term (9901(c)(3)(B))."
+text = "Under PADFA, 'controlled by a foreign adversary' covers a foreign person domiciled in, headquartered in, with its principal place of business in, or organized under the laws of a listed country; an entity in which such foreign persons directly or indirectly own at least a 20 percent stake; and a person subject to the direction or control of either (15 U.S.C. 9901(c)(2)). PADFA's prohibition applies to data brokers (9901(a)). A data broker is an entity that, for valuable consideration, makes available data of United States individuals that it did not collect directly from those individuals, to another entity that is not acting as a service provider (9901(c)(3)(A)); so data an entity collected directly from the individuals is outside that definition. Entities whose product or service is not the data are also excluded (9901(c)(3)(B)(ii))."
 citation = "15 U.S.C. 9901(a), (c)(2), (c)(3)"
 source_url = "https://www.law.cornell.edu/uscode/text/15/9901"
 retrieved = 2026-12-02
@@ -62,7 +67,7 @@ intro = "The DOJ rule (28 CFR part 202) prohibits or restricts certain covered d
 counting = "\"Bulk\" is the rule's own definition: data meeting the amounts below at any point in the preceding 12 months, whether through a single covered data transaction or aggregated across covered data transactions involving the same U.S. person and the same foreign person or covered person (202.205)."
 cannot_know = "sdklens cannot see transactions, counterparties or volumes, so this does not say that the rule applies to your app or that a threshold is met. Consult counsel."
 # Printed in place of the whole section when no SDK found has a country on the DOJ list.
-not_shown = "The DOJ data rule section is not shown: no SDK found has a country on the DOJ list in its records (under the rules used). An SDK whose owner or parent is not recorded is not assessed, so this says nothing about it. See the JSON for the thresholds."
+not_shown = "No SDK found has a country on the DOJ list in its records (under the rules used), so the DOJ thresholds are not shown here. This is not a finding that the DOJ rule does not apply. The rule also prohibits data brokerage with any other foreign person unless the U.S. person's contract bars that person from passing the same data on to a country of concern or covered person (28 CFR 202.302). An SDK whose owner or parent is not recorded, or that is not in the registry, is not assessed. See the JSON for the thresholds."
 
 [[threshold]]
 id = "precise_geolocation"
@@ -140,3 +145,45 @@ text = "The rule prohibits data brokerage with a country of concern or covered p
 citation = "28 CFR 202.301-202.303; 202.401; part 202 subparts E and G"
 source_url = "https://www.ecfr.gov/current/title-28/chapter-I/part-202"
 retrieved = 2026-12-03
+
+# Questions the report prints for the findings a scan has. `when` names the finding:
+# - listed: an SDK whose owner chain has a country on the DOJ list;
+# - foreign_owner: an ad or attribution SDK whose recorded owner is outside the United States;
+# - vendor: an SDK with a country on the DOJ list that is not an ad, attribution or payments SDK;
+# - payments: a payments SDK with a country on the DOJ list;
+# - stake: an SDK with a recorded ownership stake at or above a list's percentage.
+# They are questions for the app maker's counsel and vendors, never findings.
+[[question]]
+when = "listed"
+text = "Which company do you contract with for this SDK? Is it organized under the laws of a country of concern, does it have its principal place of business there, or is it 50% or more owned by such persons? Is it on the DOJ Covered Persons List?"
+citation = "28 CFR 202.211(a); 202.701"
+source_url = "https://www.law.cornell.edu/cfr/text/28/202.211"
+retrieved = 2026-12-10
+
+[[question]]
+when = "foreign_owner"
+text = "Does this SDK's owner get user data through a sale, a licence of access or a similar commercial deal (data brokerage)? If the owner is a foreign person, does your contract bar it from passing the same data on to a country of concern or covered person?"
+citation = "28 CFR 202.214; 202.301; 202.302"
+source_url = "https://www.law.cornell.edu/cfr/text/28/202.302"
+retrieved = 2026-12-10
+
+[[question]]
+when = "vendor"
+text = "Does the owner provide this SDK as goods or services under an agreement with you (a vendor agreement)? If so, are the security requirements, the data compliance program, the yearly audit and the 10-year records in place?"
+citation = "28 CFR 202.258; 202.401; 202.1001; 202.1002; 202.1101"
+source_url = "https://www.law.cornell.edu/cfr/text/28/202.401"
+retrieved = 2026-12-10
+
+[[question]]
+when = "payments"
+text = "Are the data transactions ordinarily incident to and part of providing financial services? The rule exempts those."
+citation = "28 CFR 202.505"
+source_url = "https://www.law.cornell.edu/cfr/text/28/202.505"
+retrieved = 2026-12-10
+
+[[question]]
+when = "stake"
+text = "Who holds the recorded stake, and where is that holder domiciled, headquartered or organized? PADFA's test is a stake of at least 20 percent held directly or indirectly; the DOJ rule's test is 50% or more."
+citation = "15 U.S.C. 9901(c)(2)(B); 28 CFR 202.211(a)"
+source_url = "https://www.law.cornell.edu/uscode/text/15/9901"
+retrieved = 2026-12-10
