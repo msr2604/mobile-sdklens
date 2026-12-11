@@ -20,7 +20,6 @@ from helpers import apk, axml, dex, manifest_tree
 from ios_helpers import info, kids_game, write_ipa
 from sdklens.cli import main
 from sdklens.core import namespaces
-from sdklens.frameworks.hybrid import analyze as hybrid
 from sdklens.inputs.binary import detect
 from sdklens.inputs.source import dart, gradle, js, read, tree, yamlish
 
@@ -52,14 +51,6 @@ CASES: dict[str, Callable[[], object]] = {
     # M2
     "gradle_blank_lines": lambda: gradle.variables("\n" * N, {}),
     "gradle_unclosed_string": lambda: gradle.strip_comments('"' + "a\\" * (N // 2)),
-    "config_xml_plugin": lambda: js.parse_config_xml("<plugin " * (N // 8), "c"),
-    "plugin_xml_platform": lambda: js.parse_plugin_xml('<platform name="a">' * (N // 19), "p"),
-    "plugin_xml_framework": lambda: js.parse_plugin_xml(
-        '<platform name="android">' + "<framework " * (N // 11), "p"
-    ),
-    "xml_comment": lambda: js.parse_config_xml("<!--" * (N // 4), "c"),
-    "xml_attribute_word": lambda: js.parse_config_xml("<plugin " + "a" * N, "c"),
-    "cordova_metadata": lambda: hybrid.metadata("module.exports.metadata={" * (N // 25)),
     "gradle_tree_markers": lambda: tree.parse_tree(
         "releaseRuntimeClasspath - x\n+--- a:b:1" + " " * N + "x\n", "t"
     ),
@@ -93,26 +84,6 @@ def test_gradle_still_reads_after_the_rewrite() -> None:
         ("com.a:b", "build.gradle:2", False),
         ("c.d:e", "build.gradle:5", True),
         ("t:t", "build.gradle:7", False),
-    ]
-
-
-def test_xml_parsers_still_read() -> None:
-    config = '<!-- <plugin name="hidden" /> -->\n<plugin name="cordova-plugin-x" spec="^1.0"/>'
-    (plugin,) = js.parse_config_xml(config, "config.xml")
-    assert (plugin.name, plugin.version, plugin.location) == (
-        "cordova-plugin-x",
-        "^1.0",
-        "config.xml:2",
-    )
-    xml = (
-        '<plugin id="p">\n<platform name="android">\n<framework src="g.h:i:3" />\n</platform>\n'
-        '<platform name="ios">\n<framework src="x.y:z:1" />\n<pod name="Pod" spec="2" />\n'
-        "</platform>\n</plugin>"
-    )
-    assert js.plugin_id(xml) == "p"
-    assert [(d.name, d.location) for d in js.parse_plugin_xml(xml, "plugin.xml")] == [
-        ("g.h:i", "plugin.xml:3"),
-        ("Pod", "plugin.xml:7"),
     ]
 
 
@@ -372,27 +343,6 @@ def test_lone_surrogate_in_package_json(
     assert main(["scan", str(project), "--format", fmt, "-o", str(out)]) == 0
     out.read_text(encoding="utf-8")  # valid UTF-8 throughout
     capsys.readouterr()
-
-
-@pytest.mark.parametrize("fmt", ["json", "markdown", "sarif"])
-def test_lone_surrogate_in_capacitor_plugins(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], fmt: str
-) -> None:
-    plugins = b'[{"pkg": "\\ud800cap", "classpath": "com.example.\\udfffPlugin"}]'
-    path = apk(
-        tmp_path / "cap.apk",
-        manifest_tree(),
-        {
-            "classes.dex": dex(["com.example.app.Main"]),
-            "assets/capacitor.config.json": b"{}",
-            "assets/capacitor.plugins.json": plugins,
-        },
-    )
-    assert main(["scan", str(path), "--format", fmt]) == 0
-    text = capsys.readouterr().out
-    text.encode("utf-8")  # no lone surrogate left
-    if fmt == "json":
-        assert "�cap" in json.dumps(json.loads(text), ensure_ascii=False)
 
 
 def test_text_helpers_never_leave_a_surrogate() -> None:

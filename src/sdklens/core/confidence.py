@@ -39,10 +39,9 @@ Origins (`origins_of`):
 - `source`: the project's dependency files (lock files, build files, a Gradle dependency
   tree). They are read independently of the built app, but agree with each other by
   construction, so together they are one origin.
-- `framework`: a cross-platform framework's own record of its packages (a Capacitor or
-  Cordova plugin list, `package:` URIs in a Dart snapshot, Flutter's plugin registrant, npm
-  module paths in a React Native bundle). Written by the framework's tooling, apart from the
-  native library the plugin wraps.
+- `framework`: a cross-platform framework's own record of its packages (`package:` URIs in
+  a Dart snapshot, Flutter's plugin registrant, npm module paths in a React Native bundle).
+  Written by the framework's tooling, apart from the native library the plugin wraps.
 
 Levels (docs/design.md section 7):
 

@@ -262,7 +262,7 @@ def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[s
         k = kids["summary"]
         differ = k[DIFFERS] + k.get("other_settings_differ", 0)
         out.append(
-            f"Kids settings: {differ} differ from the more protective value in the vendor's docs"
+            f"Kids: {differ} setting(s) differ from the more protective value in the vendor's docs"
         )
     if result.unreadable:
         out.append(f"Not read: {len(result.unreadable)} part(s); SDKs only there are missing")

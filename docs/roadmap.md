@@ -10,14 +10,13 @@ the reasons behind the design, see [design.md](design.md).
 - **iOS:** `.ipa` and `.app`. Embedded frameworks, privacy manifests, Objective-C class names,
   linked libraries, entitlements and Info.plist clues. Encrypted parts are reported as
   unreadable, never decrypted.
-- **Cross-platform apps:** Flutter, React Native (plain JS and Hermes bytecode), Capacitor and
-  Cordova.
+- **Cross-platform apps:** Flutter, React Native (plain JS and Hermes bytecode).
 - **Source input:** lock files and dependency trees for Gradle, CocoaPods, Swift Package
   Manager, Carthage, pub and npm/yarn/pnpm, plus an app-versus-source comparison.
 - **Reports:** `origin` (owners, parent chain, countries, US country lists and US government
   lists) and `kids` (ad and tracking SDKs, child-related settings, age-signal APIs).
 - **Output:** JSON with a versioned schema, Markdown and SARIF 2.1.0; a GitHub Action.
-- **Registry:** 228 SDKs, each fact with a source, a source type, a date and a confidence
+- **Registry:** 231 SDKs, each fact with a source, a source type, a date and a confidence
   level; a validator that runs in CI.
 - **Accuracy:** measured on synthetic APKs with and without R8, F-Droid apps and iOS bundles
   ([accuracy.md](accuracy.md)).

@@ -26,6 +26,32 @@ Registry 2026.12.8 (231 SDKs, 1,725 facts).
 - Registry: GLEIF's parent reporting exceptions for Sentry, Intercom, Moloco and Iterable as
   parent facts, so reports say why no parent is named.
 
+### Removed
+
+- Capacitor and Cordova plugin lists (built apps and `config.xml` / `plugin.xml` in source). The
+  native SDKs of such apps are still found by the Android and iOS scan.
+- `contrib/android-build` and `docs/source-builds.md`.
+
+### Fixed
+
+- GitHub Action: every Python step runs with `-I`, so files in the workspace (which a pull
+  request controls) can no longer be imported in place of the standard library.
+- Android: a manifest whose string pool does not fit its own chunk is refused. A crafted 130 KB
+  app could otherwise take minutes and gigabytes to scan.
+- `sdklens batch`: CSV cells that start with `=`, `+`, `-` or `@` get a leading apostrophe, so a
+  spreadsheet does not run them as formulas. Apps whose names collide keep separate result files.
+- A computer whose clock is behind the registry's dates can scan. "Date in the future" stays an
+  error for `sdklens registry validate`.
+- Kids summary line: it now says how many settings of the other SDKs were checked and differ.
+
+### Changed
+
+- `origin` summary has `listed_possible` and `review_possible`: how many of the listed and review
+  SDKs rest on weak evidence only. The Markdown summary, next steps and SARIF messages say so.
+- `scan -o FILE` prints a short summary on standard error; `--quiet` turns it off.
+- A text `"true"` or `"false"` in Android meta-data is shown as "text, not a boolean: the SDK
+  may not read it as true".
+
 ### Security
 
 - `sdklens batch` passes app paths after `--` and as absolute paths, so a file named like an

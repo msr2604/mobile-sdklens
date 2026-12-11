@@ -29,10 +29,12 @@ flowchart LR
 
 Needs Python 3.12 or newer.
 
-```sh
-pipx install git+https://github.com/msr2604/mobile-sdklens   # `pipx install sdklens` once on PyPI
+There is no release on PyPI yet, so install from this repository:
 
-sdklens scan app.apk --format markdown -o report.md      # a report for people
+```sh
+python3 -m pip install git+https://github.com/msr2604/mobile-sdklens
+
+sdklens scan app.apk --format markdown -o report.md      # a report for people, plus a short summary on screen
 sdklens scan app.ipa                                     # JSON on standard output
 sdklens scan app.aab --source ~/code/my-app              # compare the app with its lock files
 sdklens scan app.apk --format sarif -o sdklens.sarif     # for GitHub code scanning
@@ -41,7 +43,7 @@ sdklens scan app.apk --format sarif -o sdklens.sarif     # for GitHub code scann
 In CI, use the GitHub Action:
 
 ```yaml
-- uses: msr2604/mobile-sdklens@v0.1.0      # pin a tag or a commit SHA
+- uses: msr2604/mobile-sdklens@<commit-sha>   # no release tag yet: pin a full commit SHA
   with:
     path: app/build/outputs/apk/release/app-release.apk
 ```
@@ -70,10 +72,10 @@ See the full reports for this synthetic test app: [Markdown](docs/examples/examp
 |---|---|
 | 🤖 **Android** | APK, split APKs, App Bundle (AAB) |
 | 🍎 **iOS** | `.ipa`, `.app`. App Store builds are encrypted: sdklens reads what it can and **never decrypts** |
-| 🧩 **Cross-platform** | Flutter, React Native (JS and Hermes), Capacitor, Cordova |
+| 🧩 **Cross-platform** | Flutter, React Native (JS and Hermes) |
 | 📄 **Source** | Lock files and dependency trees; nothing is built or run |
 
-The registry covers **228 SDKs**. Coverage per input and the confidence rules are in
+The registry covers **231 SDKs**. Coverage per input and the confidence rules are in
 [How it works](docs/how-it-works.md); measured precision and recall are in
 [Accuracy](docs/accuracy.md).
 

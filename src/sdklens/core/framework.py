@@ -1,5 +1,5 @@
-"""The interface for cross-platform framework analyzers (React Native, Flutter, Capacitor,
-Cordova), and the read-only file access they use.
+"""The interface for cross-platform framework analyzers (React Native, Flutter), and the
+read-only file access they use.
 
 A React Native or Flutter app is still an Android or iOS app on the outside: the platform
 extractors find the native SDKs its plugins bundle. A framework analyzer adds what only the
@@ -120,7 +120,7 @@ class FrameworkPackage:
 class FrameworkSignals:
     """What a framework analyzer saw: the framework, its version if visible, and packages."""
 
-    id: str  # react_native, flutter, capacitor, cordova
+    id: str  # react_native, flutter
     name: str  # for people: "React Native"
     version: str | None = None
     version_source: str | None = None

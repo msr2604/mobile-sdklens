@@ -154,7 +154,7 @@ flowchart TB
     CLI["cli<br/>command line and config"] --> REP["reports<br/>origin · kids · scan"]
     REP --> CORE["core<br/>evidence · matcher · confidence · data reach"]
     PLAT["platforms<br/>android · ios"] --> CORE
-    FW["frameworks<br/>flutter · react_native · hybrid"] --> CORE
+    FW["frameworks<br/>flutter · react_native"] --> CORE
     IN["inputs<br/>binary · source"] --> CORE
     CORE --> REG[("registry<br/>schema · loader · validator · data")]
 ```

@@ -21,7 +21,7 @@ flowchart LR
 | 🚀 **Scan my app** | [Quick start](../README.md#-quick-start) → [GitHub Action](github-action.md) → [Configuration](configuration.md) |
 | 🔍 **Understand a report** | [How it works](how-it-works.md) → [Example reports](examples/) → [FAQ](faq.md) |
 | ⚖️ **Use it in a compliance review** | [Why it matters](why.md) → [FAQ: is this legal advice?](faq.md#is-this-legal-advice-does-a-finding-mean-my-app-breaks-the-law) |
-| 📄 **Scan source code or lock files** | [Source and lock files](source.md) → [Building from source safely](source-builds.md) |
+| 📄 **Scan source code or lock files** | [Source and lock files](source.md) |
 | 🔧 **Read the JSON in my tools** | [JSON output schema](output-schema.md) |
 | 📊 **Judge how accurate it is** | [Detection accuracy](accuracy.md) → [Design](design.md) |
 | 📝 **Correct or add an SDK fact** | [Corrections](../CORRECTIONS.md) → [Registry format](../registry/README.md) → [Contributing](../CONTRIBUTING.md) |
@@ -31,7 +31,7 @@ flowchart LR
 
 | ✅ Does | ❌ Does not |
 |---|---|
-| Read Android and iOS apps (including Flutter, React Native, Capacitor, Cordova) and lock files | Run the app or watch its network traffic |
+| Read Android and iOS apps (including Flutter and React Native) and lock files | Run the app or watch its network traffic |
 | Give every finding its evidence and a confidence level | Decide whether a law applies, or whether an app complies (**not legal advice**) |
 | Link each SDK to sourced, dated owner and country facts | Decrypt App Store apps or bypass any protection |
 | Show what data an SDK *can* reach, and its documented settings | Say what data an SDK actually *sends* |

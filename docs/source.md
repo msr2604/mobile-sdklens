@@ -12,8 +12,11 @@ sdklens scan app.apk --source ~/code/my-app --gradle-deps deps.txt   # with the 
 ```
 
 The JSON fields (`source`, `comparison`, settings with status `in_source`) are in
-[output-schema.md](output-schema.md). To build the app from source yourself, safely, see
-[source-builds.md](source-builds.md).
+[output-schema.md](output-schema.md).
+
+> ⚠️ sdklens never builds an app. If you build one yourself to scan it, remember that build
+> scripts (Gradle, npm, CocoaPods, Xcode) can run any code. Build untrusted source only in a
+> throwaway container or VM with no keys, tokens or home folder in it.
 
 ## What is read
 
@@ -28,7 +31,6 @@ The JSON fields (`source`, `comparison`, settings with status `in_source`) are i
 | Carthage | `Cartfile.resolved` | yes |
 | Flutter / Dart | `pubspec.lock` (`direct main`, `direct dev`, `transitive`); `pubspec.yaml` | lock: yes |
 | npm | `package-lock.json` / `npm-shrinkwrap.json` (lock file versions 1-3), `yarn.lock` (classic and berry), `pnpm-lock.yaml` (5, 6, 9); `package.json` | lock: yes |
-| Cordova / Capacitor | `package.json` (and its `cordova.plugins`), `config.xml` `<plugin>`, plugins' `plugin.xml` (`<framework>` Maven entries, `<pod>` entries) | declared |
 
 Folders that are never read: `node_modules`, `build`, `Pods`, `.gradle`, `.git`, `.dart_tool`,
 `DerivedData`, `.build`, `Carthage` and similar caches. Every file has a size cap (64 MB for lock
@@ -55,8 +57,6 @@ Each dependency has a `scope`. Only `runtime` and `transitive` ones are expected
 - Lock files and Gradle reports: `*RuntimeClasspath` configurations ship, except test and debug
   ones.
 - pub: `direct dev` does not ship. npm: `devDependencies` and lock entries marked `dev` do not.
-- Cordova: a plugin kept in the repository ships only if `package.json` or `config.xml` installs
-  it.
 
 ### Gradle build files are read best effort
 
@@ -71,7 +71,7 @@ followed: every build file in the folder is read, so a module the app does not i
 counts.
 
 **The accurate path** is Gradle's own report. Run it yourself, in a sandbox (build scripts run
-arbitrary code; see [source-builds.md](source-builds.md)), and give the saved text:
+arbitrary code, so use a throwaway container), and give the saved text:
 
 ```
 ./gradlew :app:dependencies --configuration releaseRuntimeClasspath > deps.txt
