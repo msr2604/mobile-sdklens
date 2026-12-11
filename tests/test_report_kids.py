@@ -180,7 +180,14 @@ def test_context_and_citations() -> None:
     assert "targeted advertising" not in json.dumps(out.data)  # not in the rule's text
     assert rules["coppa_internal_operations"]["citation"] == "16 CFR 312.5(c)(7)"
     assert all(r["source_url"].startswith("https://www.ecfr.gov/") for r in rules.values())
-    assert all(r["retrieved"] == "2026-12-03" for r in rules.values())
+    assert {r["retrieved"] for r in rules.values()} == {"2026-12-03", "2026-12-10"}
+    # the duties an SDK list maps to: notices that name third parties, written assurances
+    # from whoever receives children's data, and a retention policy
+    assert rules["coppa_notice_third_parties"]["citation"] == "16 CFR 312.4(c)(1)(iv), (d)(2)"
+    assert "written assurances" in rules["coppa_written_assurances"]["text"]
+    assert rules["coppa_written_assurances"]["citation"] == "16 CFR 312.8(c)"
+    assert "never indefinitely" in rules["coppa_retention"]["text"]
+    assert "does not replace your own notices" in out.data["scope_note"]
     definitions = rules["coppa_definitions"]
     assert definitions["citation"] == "16 CFR 312.2"
     assert "under the age of 13" in definitions["text"]

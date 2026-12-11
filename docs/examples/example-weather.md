@@ -7,7 +7,7 @@
 ## Summary
 
 - **SDKs:** 3 from the registry: 3 found, 0 possible (weak evidence only). By category: ads 1, crash 1, push 1. Detection confidence: high 0, medium 3, low 0.
-- **Owner-chain countries** (rule set: owner, parent and ultimate parent; incorporation and headquarters; lists: DOJ 28 CFR 202.601 list, PADFA list): 1 with a country on a chosen list, 0 with a listed country elsewhere in the records (to review), 1 with no listed country recorded, 1 parent not recorded, 0 owner not recorded (the last two are not fully assessed).
+- **Owner-chain countries** (rule set: owner, parent and ultimate parent; incorporation and headquarters; lists: DOJ 28 CFR 202.601 list, PADFA list): 1 with a country on a chosen list, 0 with a listed country elsewhere in the records (to review), 1 with no listed country recorded (not a clearance), 1 parent not recorded, 0 owner not recorded (the last two are not fully assessed).
 - **US government lists** (separate from owner countries; lists: Commerce Entity List, FCC Covered List, OFAC SDN List, OFAC non-SDN Consolidated Sanctions List): 0 SDK(s) with a company in their ownership records linked to an entry on a chosen list.
 - **Kids:** 1 ad, analytics, attribution or tracking SDK(s). Settings: 0 checked in the build (0 at the more protective value per the vendor's docs, 0 differ), 0 not found in the build, 2 set in code or not visible; 2 other SDK(s) from the registry: check what they collect (their settings are not in the counts above: 2 checked, 1 differ).
 - **Unreadable parts:** none.
@@ -26,7 +26,7 @@
 
 | SDK | Category | Detection | Owner (owner's countries) | Owner-chain country status | Settings |
 |---|---|---|---|---|---|
-| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | found (medium) | Google LLC (US) | no listed country recorded | 2 in code or not visible |
+| Google Mobile Ads SDK (AdMob) (`google_mobile_ads`) | ads | found (medium) | Google LLC (US) | no listed country recorded (not a clearance) | 2 in code or not visible |
 | JPush (Jiguang push SDK) (`jpush`) | push | found (medium) | 深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.) (CN); Aurora Mobile Limited (CN, KY) | on a chosen list | none documented in the registry |
 | Sentry SDK (`sentry`) | crash | found (medium) | Functional Software, Inc. (US) | parent not recorded | 2 checked (1 differ), 3 not found |
 
@@ -65,6 +65,8 @@
 - Parent: Aurora Mobile Limited (Shenzhen Hexun Huagu; control by contracts (VIE), not shares). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-01, reported as of 2025-12-31, fact confidence high); [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231xex8d1.htm>) (official filing, read 2026-12-01, reported as of 2025-12-31, fact confidence high).
 - Ultimate parent: Aurora Mobile Limited (control by contracts (VIE), not shares). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-03, reported as of 2025-12-31, fact confidence high).
 - Ownership: 76.2% of voting power (Weidong Luo, in Aurora Mobile Limited). Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-03, reported as of 2026-02-28, fact confidence high).
+- Recorded stake to check: 76.2% of voting power (Weidong Luo, in Aurora Mobile Limited). It is at or above the DOJ 28 CFR 202.601 list's 50% figure and the PADFA list's 20% figure. Source: [sec.gov](<https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm>) (official filing, read 2026-12-03, reported as of 2026-02-28, fact confidence high).
+  - sdklens shows the stake as its source states it. It does not add stakes up, follow them through other companies, or decide where a holder is based.
 - Countries by rule: owner incorporation CN, KY; owner HQ CN; parent incorporation KY; parent HQ CN; ultimate parent incorporation KY; ultimate parent HQ CN.
 - Control by contracts (VIE) for Shenzhen Hexun Huagu: Aurora Mobile Limited controls Shenzhen Hexun Huagu through contracts, not shares. Other entities in this chain may be held by shares.
 - Settings: no documented settings in the registry for this SDK.
@@ -107,8 +109,16 @@ Data reach comes from the permissions the whole app asks for. The build merges t
 - Default rule set: a country counts when it is the country of incorporation or headquarters of the owner, a parent or the ultimate parent, from current facts that are not low confidence, not news and not disputed by another source. A listed country in a disputed fact, or recorded for a company that is not confirmed as part of the owner chain, gives the status "review" instead.
 
 - Under the DOJ rule, a covered person includes a foreign person that is an entity 50% or more owned, directly or indirectly, individually or in the aggregate, by countries of concern or covered persons, or that is organized or chartered under the laws of, or has its principal place of business in, a country of concern (28 CFR 202.211(a)(1)-(2)). An entity organized solely under the laws of the United States is a U.S. person, not a covered person under these ownership and place tests, whoever owns it (202.256; 202.211(b)(6)); the Attorney General can still designate it as a covered person (202.211(a)(5), which reaches 'any person, wherever located'). The rule also covers certain individuals (employees or contractors of such entities, and people primarily resident in a country of concern) and persons the Attorney General designates (202.211(a)(3)-(5)); sdklens does not check residence or designations.
-- Under PADFA, 'controlled by a foreign adversary' covers a foreign person domiciled in, headquartered in, with its principal place of business in, or organized under the laws of a listed country; an entity in which such foreign persons directly or indirectly own at least a 20 percent stake; and a person subject to the direction or control of either (15 U.S.C. 9901(c)(2)). PADFA's prohibition applies to data brokers (9901(a)); service providers, and entities whose product or service is not the data, are excluded from that term (9901(c)(3)(B)).
+- Under PADFA, 'controlled by a foreign adversary' covers a foreign person domiciled in, headquartered in, with its principal place of business in, or organized under the laws of a listed country; an entity in which such foreign persons directly or indirectly own at least a 20 percent stake; and a person subject to the direction or control of either (15 U.S.C. 9901(c)(2)). PADFA's prohibition applies to data brokers (9901(a)). A data broker is an entity that, for valuable consideration, makes available data of United States individuals that it did not collect directly from those individuals, to another entity that is not acting as a service provider (9901(c)(3)(A)); so data an entity collected directly from the individuals is outside that definition. Entities whose product or service is not the data are also excluded (9901(c)(3)(B)(ii)).
 - Percentages are shown as each source states them (equity, voting power or registered capital). They are not a covered-person or foreign-adversary-control determination; that depends on facts the registry does not hold. Consult counsel.
+
+### Questions to ask
+
+For your counsel and your vendors. They follow from what the scan found; they are not findings, and sdklens does not answer them.
+
+- **JPush (Jiguang push SDK):** Which company do you contract with for this SDK? Is it organized under the laws of a country of concern, does it have its principal place of business there, or is it 50% or more owned by such persons? Is it on the DOJ Covered Persons List? (28 CFR 202.211(a); 202.701, [law.cornell.edu](<https://www.law.cornell.edu/cfr/text/28/202.211>), read 2026-12-10)
+- **JPush (Jiguang push SDK):** Does the owner provide this SDK as goods or services under an agreement with you (a vendor agreement)? If so, are the security requirements, the data compliance program, the yearly audit and the 10-year records in place? (28 CFR 202.258; 202.401; 202.1001; 202.1002; 202.1101, [law.cornell.edu](<https://www.law.cornell.edu/cfr/text/28/202.401>), read 2026-12-10)
+- **JPush (Jiguang push SDK):** Who holds the recorded stake, and where is that holder domiciled, headquartered or organized? PADFA's test is a stake of at least 20 percent held directly or indirectly; the DOJ rule's test is 50% or more. (15 U.S.C. 9901(c)(2)(B); 28 CFR 202.211(a), [law.cornell.edu](<https://www.law.cornell.edu/uscode/text/15/9901>), read 2026-12-10)
 
 ### DOJ data rule: context for the SDKs with a DOJ-listed country in their records
 
@@ -137,7 +147,7 @@ The DOJ rule (28 CFR part 202) prohibits or restricts certain covered data trans
 
 ## Children's data: rule context
 
-This report lists SDKs from other companies and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children, whether a company is a 'third party' under COPPA, or whether any rule applies to your app.
+This report lists SDKs from other companies and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children, whether a company is a 'third party' under COPPA, or whether any rule applies to your app. A vendor's setting changes what its SDK does; it does not replace your own notices, parental consent, written assurances from the vendor or retention policy (see the rule text).
 
 Other SDKs from the registry found in the app: JPush (Jiguang push SDK) (push; found), Sentry SDK (crash; found).
 
@@ -147,6 +157,9 @@ These SDKs are not ad, analytics or attribution SDKs, but they are code from oth
 - For such operators, the amended rule (effective 2025-06-23; compliance required by 2026-04-22) says an operator must give the parent the option to consent to the collection and use of the child's personal information without consenting to its disclosure to third parties, unless the disclosure is integral to the website or online service, and must obtain separate verifiable parental consent to such disclosure. (16 CFR 312.5(a)(2); 90 FR 16918, [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5>), read 2026-12-03)
 - No consent is needed where an operator collects a persistent identifier and no other personal information, and uses it only to support the internal operations of the website or online service (with notice under 312.4(d)(3)). (16 CFR 312.5(c)(7), [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.5>), read 2026-12-03)
 - In the rule, a child is an individual under the age of 13. Personal information includes a persistent identifier that can be used to recognize a user over time and across different websites or online services, such as an IP address or a unique device identifier. A third party is any person other than (1) an operator of the website or online service, and (2) a person who provides support for its internal operations and does not use or disclose the information for any other purpose. (16 CFR 312.2, [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.2>), read 2026-12-03)
+- The direct notice to the parent must give the identities or specific categories of the third parties the operator discloses personal information to, and the purposes of the disclosure. The online notice must give the identities and specific categories of any such third parties and the purposes, and the operator's data retention policy. (16 CFR 312.4(c)(1)(iv), (d)(2), [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4>), read 2026-12-10)
+- Before allowing other operators, service providers or third parties to collect or maintain personal information from children on its behalf, or releasing children's personal information to them, the operator must take reasonable steps to determine that they can maintain its confidentiality, security and integrity, and must obtain written assurances that they will. (16 CFR 312.8(c), [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.8>), read 2026-12-10)
+- Personal information collected online from a child may be kept only as long as reasonably necessary for the purpose it was collected for, and never indefinitely. The operator must have a written data retention policy. (16 CFR 312.10, [ecfr.gov](<https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.10>), read 2026-12-10)
 
 ## How to read this report
 
@@ -156,6 +169,6 @@ These SDKs are not ad, analytics or attribution SDKs, but they are code from oth
 
 ---
 
-sdklens 0.1.0; registry 2026.12.8 (sha256 fe638f06680f, 231 SDKs); scanned 2026-12-11T05:18:49Z in 0.189 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
+sdklens 0.1.0; registry 2026.12.9 (sha256 d131ba903749, 231 SDKs); scanned 2026-12-11T05:38:33Z in 1.064 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
 
 To report a wrong or outdated fact: [CORRECTIONS.md](<https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md>), or open a [registry correction issue](<https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml>).

@@ -43,7 +43,9 @@
       "possible": 0,
       "listed_possible": 0,
       "review_possible": 0,
-      "us_lists": 0
+      "us_lists": 0,
+      "owner_outside_us": 1,
+      "stakes": 1
     },
     "kids": {
       "sdks": 1,
@@ -1414,7 +1416,7 @@
         {
           "list": "padfa",
           "percent": 20,
-          "text": "Under PADFA, 'controlled by a foreign adversary' covers a foreign person domiciled in, headquartered in, with its principal place of business in, or organized under the laws of a listed country; an entity in which such foreign persons directly or indirectly own at least a 20 percent stake; and a person subject to the direction or control of either (15 U.S.C. 9901(c)(2)). PADFA's prohibition applies to data brokers (9901(a)); service providers, and entities whose product or service is not the data, are excluded from that term (9901(c)(3)(B)).",
+          "text": "Under PADFA, 'controlled by a foreign adversary' covers a foreign person domiciled in, headquartered in, with its principal place of business in, or organized under the laws of a listed country; an entity in which such foreign persons directly or indirectly own at least a 20 percent stake; and a person subject to the direction or control of either (15 U.S.C. 9901(c)(2)). PADFA's prohibition applies to data brokers (9901(a)). A data broker is an entity that, for valuable consideration, makes available data of United States individuals that it did not collect directly from those individuals, to another entity that is not acting as a service provider (9901(c)(3)(A)); so data an entity collected directly from the individuals is outside that definition. Entities whose product or service is not the data are also excluded (9901(c)(3)(B)(ii)).",
           "citation": "15 U.S.C. 9901(a), (c)(2), (c)(3)",
           "source_url": "https://www.law.cornell.edu/uscode/text/15/9901",
           "retrieved": "2026-12-02"
@@ -1431,8 +1433,52 @@
         "possible": 0,
         "listed_possible": 0,
         "review_possible": 0,
-        "us_lists": 0
+        "us_lists": 0,
+        "owner_outside_us": 1,
+        "stakes": 1
       },
+      "questions": [
+        {
+          "when": "listed",
+          "sdks": [
+            "jpush"
+          ],
+          "names": [
+            "JPush (Jiguang push SDK)"
+          ],
+          "text": "Which company do you contract with for this SDK? Is it organized under the laws of a country of concern, does it have its principal place of business there, or is it 50% or more owned by such persons? Is it on the DOJ Covered Persons List?",
+          "citation": "28 CFR 202.211(a); 202.701",
+          "source_url": "https://www.law.cornell.edu/cfr/text/28/202.211",
+          "retrieved": "2026-12-10"
+        },
+        {
+          "when": "vendor",
+          "sdks": [
+            "jpush"
+          ],
+          "names": [
+            "JPush (Jiguang push SDK)"
+          ],
+          "text": "Does the owner provide this SDK as goods or services under an agreement with you (a vendor agreement)? If so, are the security requirements, the data compliance program, the yearly audit and the 10-year records in place?",
+          "citation": "28 CFR 202.258; 202.401; 202.1001; 202.1002; 202.1101",
+          "source_url": "https://www.law.cornell.edu/cfr/text/28/202.401",
+          "retrieved": "2026-12-10"
+        },
+        {
+          "when": "stake",
+          "sdks": [
+            "jpush"
+          ],
+          "names": [
+            "JPush (Jiguang push SDK)"
+          ],
+          "text": "Who holds the recorded stake, and where is that holder domiciled, headquartered or organized? PADFA's test is a stake of at least 20 percent held directly or indirectly; the DOJ rule's test is 50% or more.",
+          "citation": "15 U.S.C. 9901(c)(2)(B); 28 CFR 202.211(a)",
+          "source_url": "https://www.law.cornell.edu/uscode/text/15/9901",
+          "retrieved": "2026-12-10"
+        }
+      ],
+      "stake_note": "sdklens shows the stake as its source states it. It does not add stakes up, follow them through other companies, or decide where a holder is based.",
       "sdks": [
         {
           "sdk_id": "google_mobile_ads",
@@ -1443,7 +1489,7 @@
           "set_up_only": false,
           "status": "not_listed",
           "status_text": "no country recorded for the owner or its parents is on a chosen list",
-          "status_short": "no listed country recorded",
+          "status_short": "no listed country recorded (not a clearance)",
           "rule_set": [
             "owner_incorporation",
             "owner_hq",
@@ -1652,6 +1698,8 @@
               ]
             }
           ],
+          "owner_outside_us": false,
+          "stakes": [],
           "countries": [
             {
               "id": null,
@@ -2056,6 +2104,26 @@
               ]
             }
           ],
+          "owner_outside_us": true,
+          "stakes": [
+            {
+              "percent": 76.2,
+              "value": "76.2% of voting power",
+              "scope": "Weidong Luo, in Aurora Mobile Limited",
+              "at_or_above": [
+                "doj_28cfr202_601",
+                "padfa"
+              ],
+              "source": {
+                "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
+                "source_type": "official_filing",
+                "retrieved": "2026-12-03",
+                "as_of": "2026-02-28",
+                "confidence": "high",
+                "stale": false
+              }
+            }
+          ],
           "countries": [
             {
               "id": null,
@@ -2303,6 +2371,8 @@
               ]
             }
           ],
+          "owner_outside_us": false,
+          "stakes": [],
           "countries": [
             {
               "id": null,
@@ -2474,7 +2544,7 @@
       "doj_not_shown": null
     },
     "kids": {
-      "scope_note": "This report lists SDKs from other companies and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children, whether a company is a 'third party' under COPPA, or whether any rule applies to your app.",
+      "scope_note": "This report lists SDKs from other companies and their settings that matter for children's data: settings their vendors document for children or COPPA, and general data-collection switches, told apart in the Purpose column. It does not decide whether your app is directed to children, whether a company is a 'third party' under COPPA, or whether any rule applies to your app. A vendor's setting changes what its SDK does; it does not replace your own notices, parental consent, written assurances from the vendor or retention policy (see the rule text).",
       "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. SDKs that are not in the registry are not reported, so finding none is not a finding that the app has no third-party code. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
       "min_confidence": "low",
       "hidden_below_min_confidence": 0,
@@ -2698,6 +2768,27 @@
           "citation": "16 CFR 312.2",
           "source_url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.2",
           "retrieved": "2026-12-03"
+        },
+        {
+          "id": "coppa_notice_third_parties",
+          "text": "The direct notice to the parent must give the identities or specific categories of the third parties the operator discloses personal information to, and the purposes of the disclosure. The online notice must give the identities and specific categories of any such third parties and the purposes, and the operator's data retention policy.",
+          "citation": "16 CFR 312.4(c)(1)(iv), (d)(2)",
+          "source_url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.4",
+          "retrieved": "2026-12-10"
+        },
+        {
+          "id": "coppa_written_assurances",
+          "text": "Before allowing other operators, service providers or third parties to collect or maintain personal information from children on its behalf, or releasing children's personal information to them, the operator must take reasonable steps to determine that they can maintain its confidentiality, security and integrity, and must obtain written assurances that they will.",
+          "citation": "16 CFR 312.8(c)",
+          "source_url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.8",
+          "retrieved": "2026-12-10"
+        },
+        {
+          "id": "coppa_retention",
+          "text": "Personal information collected online from a child may be kept only as long as reasonably necessary for the purpose it was collected for, and never indefinitely. The operator must have a written data retention policy.",
+          "citation": "16 CFR 312.10",
+          "source_url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312/section-312.10",
+          "retrieved": "2026-12-10"
         }
       ],
       "rules_not_shown": null
@@ -2712,8 +2803,8 @@
     "platform": "Darwin arm64",
     "readytoship_version": "0.6.2",
     "registry_path": "(built in)",
-    "registry_version": "2026.12.8",
-    "registry_content_hash": "sha256:fe638f06680f1226da8ca61047613cc7c3a95bd093f299be2784f037279edfb7",
+    "registry_version": "2026.12.9",
+    "registry_content_hash": "sha256:d131ba9037493b0fb2b6d5f50dbb508293edcf1d760909a0858fb0fdc6370061",
     "registry_sdks": 231,
     "config_path": null,
     "config_sha256": null,
@@ -2722,12 +2813,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1212,
-        "sha256": "df1d33eacefba092692017e66c1b01d872d3e0ef3b6751f9cd5caa76f95a59c0"
+        "sha256": "3f86be18ba61404457348ea4a49f3e014337576d5dc62f52c8d468b9daaa1683"
       }
     ],
-    "started_at": "2026-12-11T05:18:49Z",
-    "duration_seconds": 0.189,
-    "peak_rss_bytes": 41762816,
+    "started_at": "2026-12-11T05:38:33Z",
+    "duration_seconds": 1.064,
+    "peak_rss_bytes": 39190528,
     "status": "complete",
     "findings": 3,
     "unreadable": 0
