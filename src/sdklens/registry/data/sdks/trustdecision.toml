@@ -51,7 +51,8 @@ source_url = "https://api.gleif.org/api/v1/lei-records/300300R04KHNFYOKJV29"
 source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2022-12-27
-confidence = "medium"
+confidence = "low"
+note = "Low: this company is linked to the SDK only by the 2022 press release above, which states no ownership."
 
 [[facts]]
 field = "lei"

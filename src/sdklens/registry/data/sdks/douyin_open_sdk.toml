@@ -38,7 +38,7 @@ confidence = "medium"
 [[facts]]
 field = "ultimate_parent"
 value = "ByteDance Ltd."
-statement = "ByteDance's Products & Services page lists Douyin among ByteDance's platforms specific to the China market."
+statement = "ByteDance's Products & Services page lists Douyin among ByteDance's platforms specific to the China market. The page names the brand ByteDance, not a legal entity."
 scope = "Douyin (抖音) brand"
 entity_id = "54930057HU24VGK3CO92"
 control_type = "unknown"
