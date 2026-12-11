@@ -110,12 +110,6 @@ def _string_list(path: Path, key: str, value: Any) -> list[str]:
 MAX_CONFIG = 1 << 20  # a config file is a few lines
 
 
-def read_config(path: Path) -> dict[str, Any]:
-    """The config file's values, checked for unknown keys and types (not yet for values)."""
-    data = _load_toml(path, _config_bytes(path))
-    return _values(path, data)
-
-
 def _config_bytes(path: Path) -> bytes:
     try:
         with path.open("rb") as handle:
