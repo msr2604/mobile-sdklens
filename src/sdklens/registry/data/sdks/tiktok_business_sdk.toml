@@ -241,7 +241,7 @@ confidence = "high"
 [[facts]]
 field = "ultimate_parent"
 value = "ByteDance Ltd."
-statement = "The US Supreme Court's opinion in TikTok Inc. v. Garland (No. 24-656, decided 2025-01-17) says 'TikTok Inc.'s ultimate parent company is ByteDance Ltd.', a privately held company that has operations in China."
+statement = "The US Supreme Court's opinion in TikTok Inc. v. Garland (No. 24-656, decided 2025-01-17) says 'TikTok Inc.'s ultimate parent company is ByteDance Ltd.', a privately held company that has operations in China. This describes January 2025; no later primary source on who owns TikTok Inc. was read."
 scope = "TikTok Inc."
 entity_id = "54930057HU24VGK3CO92"
 control_type = "equity"

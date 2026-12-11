@@ -53,7 +53,7 @@ confidence = "medium"
 [[facts]]
 field = "ultimate_parent"
 value = "JOYY Inc."
-statement = "JOYY Inc.'s 2025 Form 20-F (filed 2026-04-28) describes BIGO as its core business segment, including the advertising platform BIGO Ads, which it says it launched in 2019."
+statement = "JOYY Inc.'s 2025 Form 20-F (filed 2026-04-28) describes BIGO as its core business segment, including the advertising platform BIGO Ads, which it says it launched in 2019. The filing does not name Empathy Technology Pte. Ltd."
 scope = "BIGO Ads brand"
 entity_id = "549300N6CHVU5CQZPW24"
 control_type = "unknown"
@@ -62,7 +62,7 @@ source_url = "https://www.sec.gov/Archives/edgar/data/1530238/000110465926049917
 source_type = "official_filing"
 retrieved = 2026-12-02
 as_of = 2025-12-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "lei"

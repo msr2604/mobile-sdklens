@@ -26,7 +26,7 @@ confidence = "medium"
 [[facts]]
 field = "ultimate_parent"
 value = "ByteDance Ltd."
-statement = "ByteDance's Products & Services page says Volcano Engine is ByteDance's enterprise tech service platform in China."
+statement = "ByteDance's Products & Services page says Volcano Engine is ByteDance's enterprise tech service platform in China. The page names the brand ByteDance, not a legal entity."
 scope = "Volcano Engine brand"
 entity_id = "54930057HU24VGK3CO92"
 control_type = "unknown"
