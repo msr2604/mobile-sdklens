@@ -246,13 +246,13 @@ def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[s
     name = identity.app_id or (identity.files[0] if identity.files else "the input")
     found = [f for f in result.findings if detection(f.confidence) != POSSIBLE]
     possible = len(result.findings) - len(found)
-    line = f"{name} ({identity.platform}): {len(found)} SDK(s) found"
+    line = f"{name} ({identity.platform}): {_count(len(found), 'SDK')} found"
     out = [line + (f", {possible} more possible (weak evidence only)" if possible else "")]
     origin = _report(reports, "origin")
     if origin is not None:
         s = origin["summary"]
         listed = [x["name"] for x in origin["sdks"] if x["status"] == "listed"]
-        line = f"Owner countries: {s['listed']} SDK(s) with a country on a chosen list"
+        line = f"Owner countries: {_count(s['listed'], 'SDK')} with a country on a chosen list"
         if listed:
             line += f" ({_names(listed)})" + _weak(s["listed_possible"])
         unknown = s["parent_unknown"] + s["owner_unknown"]
@@ -262,10 +262,13 @@ def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[s
         k = kids["summary"]
         differ = k[DIFFERS] + k.get("other_settings_differ", 0)
         out.append(
-            f"Kids: {differ} setting(s) differ from the more protective value in the vendor's docs"
+            f"Kids: {_count(differ, 'setting')} {'differs' if differ == 1 else 'differ'} from the "
+            "more protective value in the vendor's docs"
         )
     if result.unreadable:
-        out.append(f"Not read: {len(result.unreadable)} part(s); SDKs only there are missing")
+        out.append(
+            f"Not read: {_count(len(result.unreadable), 'part')}; SDKs only there are missing"
+        )
     out.append("Evidence for review, not legal advice. SDKs not in the registry are not listed.")
     return out
 

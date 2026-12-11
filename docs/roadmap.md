@@ -1,7 +1,7 @@
 # Roadmap
 
 sdklens is before its first release. This page lists what is built and what comes next. For
-the reasons behind the design, see [design.md](design.md).
+the reasons behind the design, see the [design notes](design.md).
 
 ## Built
 
@@ -24,11 +24,15 @@ the reasons behind the design, see [design.md](design.md).
 ## Next: first release (0.1.0)
 
 - A second person reviews the registry facts.
-- Cross-check detection against other open tools on the same open-source apps.
+- A check on real apps: findings labelled by hand, and compared with other open tools.
+- Better iOS detection for apps from the App Store.
 - Publish to PyPI through trusted publishing and tag `v0.1.0`.
 
 ## Later
 
+- A web page per SDK in the registry, so anyone can look an SDK up.
+- An export of the SDK list and owner facts as a vendor due-diligence record.
+- Structured ownership stakes, so the 20% and 50% tests can be worked out, not only shown.
 - More frameworks: Unity, Kotlin Multiplatform and .NET MAUI.
 - More reports, for example for health-data SDKs.
 - An optional run-time module that observes real network traffic, kept separate from the

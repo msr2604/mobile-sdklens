@@ -1,38 +1,58 @@
 # 📚 sdklens documentation
 
-sdklens finds the third-party SDKs in a mobile app, links each one to its owner, parent company
-and countries from an open, sourced registry, and shows the settings that matter for
-children's data. It runs on your machine or in CI and uploads nothing.
+sdklens reads a mobile app and shows which outside code (SDKs) is inside, who owns it, and
+which settings matter for children's data. It runs on your machine and uploads nothing.
 
 ## Pick your path
 
 ```mermaid
 flowchart LR
-    S{"I want to…"}
-    S -->|"scan my app"| A["🚀 README quick start<br/>→ GitHub Action"]
-    S -->|"understand the results"| B["🔍 How it works<br/>→ FAQ"]
-    S -->|"use it for compliance"| C["⚖️ Why it matters<br/>→ Example reports"]
-    S -->|"check the accuracy"| D["📊 Accuracy<br/>→ Design"]
-    S -->|"fix or add a fact"| E["📝 Corrections<br/>→ Registry format"]
+    S{"I am…"}
+    S -->|"a developer"| A["👩‍💻 For developers"]
+    S -->|"in compliance or legal"| B["⚖️ For compliance"]
+    S -->|"a researcher"| C["🎓 For researchers"]
+    S -->|"just curious"| D["🚀 Quickstart"]
 ```
 
-| I want to… | Read |
+| Start here | |
 |---|---|
-| 🚀 **Scan my app** | [Quick start](../README.md#-quick-start) → [GitHub Action](github-action.md) → [Configuration](configuration.md) |
-| 🔍 **Understand a report** | [How it works](how-it-works.md) → [Example reports](examples/) → [FAQ](faq.md) |
-| ⚖️ **Use it in a compliance review** | [Why it matters](why.md) → [FAQ: is this legal advice?](faq.md#is-this-legal-advice-does-a-finding-mean-my-app-breaks-the-law) |
-| 📄 **Scan source code or lock files** | [Source and lock files](source.md) |
-| 🔧 **Read the JSON in my tools** | [JSON output schema](output-schema.md) |
-| 📊 **Judge how accurate it is** | [Detection accuracy](accuracy.md) → [Design](design.md) |
-| 📝 **Correct or add an SDK fact** | [Corrections](../CORRECTIONS.md) → [Registry format](../registry/README.md) → [Contributing](../CONTRIBUTING.md) |
-| 🗺️ **See what comes next** | [Roadmap](roadmap.md) → [Changelog](../CHANGELOG.md) |
+| 🚀 [Quickstart](quickstart.md) | Install, scan, read: 60 seconds |
+| 👩‍💻 [For developers](for-developers.md) | Scan your build and hand the report on |
+| ⚖️ [For compliance](for-compliance.md) | What a report can and cannot tell you, and a checklist |
+| 🎓 [For researchers](for-researchers.md) | Many apps, repeatable results, citing |
 
-## What it does ✅ and does not do ❌
+## Understand it
 
-| ✅ Does | ❌ Does not |
+| Page | What it answers |
 |---|---|
-| Read Android and iOS apps (including Flutter and React Native) and lock files | Run the app or watch its network traffic |
-| Give every finding its evidence and a confidence level | Decide whether a law applies, or whether an app complies (**not legal advice**) |
-| Link each SDK to sourced, dated owner and country facts | Decrypt App Store apps or bypass any protection |
-| Show what data an SDK *can* reach, and its documented settings | Say what data an SDK actually *sends* |
-| Write JSON, Markdown or SARIF | Detect malware, or upload anything anywhere |
+| 🔍 [How to read a report](read-a-report.md) | What do the dots and words mean? |
+| ⚖️ [Why it matters](why.md) | Which rules, and what does a finding make me ask? |
+| 🚧 [Limits](limits.md) | What can a scan not see? |
+| ⚙️ [How it works](how-it-works.md) | What does it read, and how does it decide? |
+| 📊 [Accuracy](accuracy.md) | How often is it right? |
+| 📖 [Glossary](glossary.md) | What does that word mean? |
+| ❓ [FAQ](faq.md) | Everything else |
+
+## Use it
+
+| Page | For |
+|---|---|
+| 🤖 [GitHub Action](github-action.md) | A scan on every build |
+| 📦 [Batch](batch.md) | Many apps at once |
+| 📄 [Source and lock files](source.md) | Scanning a project, not only an app |
+| 🎛️ [Configuration](configuration.md) | Every option |
+| 🔧 [JSON output](output-schema.md) | Reading results in your own tools |
+| 📝 [Example reports](examples/) | A short and a full report |
+
+## Go deeper
+
+| Page | For |
+|---|---|
+| 📚 [The registry](../registry/README.md) | How SDK and owner facts are stored and checked |
+| ✉️ [Corrections](../CORRECTIONS.md) | Reporting a wrong fact |
+| 🍎 [iOS apps from the App Store](ios-app-store.md) | Why fewer SDKs are found there |
+| 🏛️ [US government lists](us-lists.md) | The four lists that name companies |
+| 🧭 [Design notes](design.md) | Why it is built this way |
+| 🗺️ [Roadmap](roadmap.md) · [Changelog](../CHANGELOG.md) | What is built and what is next |
+
+> sdklens gives evidence to review, not legal advice.

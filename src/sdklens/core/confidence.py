@@ -43,7 +43,7 @@ Origins (`origins_of`):
   a Dart snapshot, Flutter's plugin registrant, npm module paths in a React Native bundle).
   Written by the framework's tooling, apart from the native library the plugin wraps.
 
-Levels (docs/design.md section 7):
+Levels (docs/design.md, Confidence):
 
 - HIGH: strong evidence from two or more independent origins (for example the app's classes
   and the project's lock file; or a statically linked SDK's classes in the executable and its

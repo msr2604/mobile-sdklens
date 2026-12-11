@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" width="820" height="400" role="img" aria-labelledby="t d">
   <title id="t">sdklens demo</title>
-  <desc id="d">The command sdklens scan weather.apk --format markdown -o report.md is typed. The report then lists three SDKs: Google Mobile Ads SDK, owned by Google LLC (US), no listed country; JPush, owned by Shenzhen Hexun Huagu Information Technology (CN), on a chosen list; Sentry SDK, owned by Functional Software, Inc. (US), parent not recorded.</desc>
+  <desc id="d">The command sdklens scan weather.apk --format markdown -o report.md is typed. The terminal prints: 3 SDKs found; 1 SDK with a country on a chosen list (JPush). The report then opens with In short: 3 SDKs from other companies found; a country in the records of JPush is on a chosen list (CN); Sentry SDK is not fully assessed; Google Mobile Ads SDK has no listed country recorded, which is not a clearance; one kids setting differs.</desc>
   <style>
     text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; font-variant-ligatures: none; }
     .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
@@ -36,34 +36,36 @@
   <text x="42" y="57" class="fg" clip-path="url(#c)" textLength="454" lengthAdjust="spacing">sdklens scan weather.apk --format markdown -o report.md</text>
   <rect class="cur" x="500" y="44" width="8" height="17" fill="#e6edf3"/>
 
-  <!-- report -->
+  <!-- what the terminal prints -->
   <g class="card">
-    <rect x="24" y="84" width="772" height="292" rx="8" fill="#161b22" stroke="#30363d"/>
-    <text x="44" y="114" class="info sans" font-size="15" font-weight="600">report.md</text>
-    <text x="776" y="114" text-anchor="end" class="dim sans" font-size="13">com.example.weather · synthetic test app</text>
-    <line x1="44" y1="128" x2="776" y2="128" stroke="#30363d"/>
-    <text x="44" y="152" class="dim sans" font-size="12" font-weight="600">SDK</text>
-    <text x="250" y="152" class="dim sans" font-size="12" font-weight="600">OWNER (COUNTRIES)</text>
-    <text x="560" y="152" class="dim sans" font-size="12" font-weight="600">OWNER-CHAIN STATUS</text>
+    <text x="24" y="86" class="dim" font-size="12.5">sdklens: com.example.weather (android): 3 SDKs found</text>
+    <text x="24" y="105" class="dim" font-size="12.5">sdklens: Owner countries: 1 SDK with a country on a chosen list (JPush (Jiguang push SDK))</text>
+    <text x="24" y="124" class="dim" font-size="12.5">sdklens: Report written: report.md</text>
+
+    <!-- the report -->
+    <rect x="24" y="142" width="772" height="238" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="44" y="170" class="info sans" font-size="15" font-weight="600">report.md</text>
+    <text x="126" y="170" class="fg sans" font-size="15" font-weight="600">· In short</text>
+    <text x="776" y="170" text-anchor="end" class="dim sans" font-size="13">synthetic test app</text>
+    <line x1="44" y1="182" x2="776" y2="182" stroke="#30363d"/>
 
     <g class="r1">
-      <text x="44" y="186" class="fg">Google Mobile Ads</text><text x="44" y="204" class="dim" font-size="12">ads · found (medium)</text>
-      <text x="250" y="186" class="fg">Google LLC (US)</text><text x="250" y="204" class="dim" font-size="12">parent: Alphabet Inc. (US)</text>
-      <circle cx="566" cy="181" r="5" fill="#3fb950"/><text x="580" y="186" class="ok">no listed country</text>
+      <text x="44" y="210" class="fg sans" font-size="14"><tspan font-weight="600">3 SDKs</tspan> from other companies found.</text>
     </g>
     <g class="r2">
-      <text x="44" y="240" class="fg">JPush</text><text x="44" y="258" class="dim" font-size="12">push · found (medium)</text>
-      <text x="250" y="240" class="fg">Shenzhen Hexun Huagu (CN)</text><text x="250" y="258" class="dim" font-size="12">parent: Aurora Mobile (CN, KY)</text>
-      <circle cx="566" cy="235" r="5" fill="#d29922"/><text x="580" y="240" class="warn">on a chosen list</text>
+      <circle cx="50" cy="235" r="5" fill="#f85149"/>
+      <text x="64" y="240" class="fg sans" font-size="14">A country in the owner's or a parent's records is on a chosen list: <tspan font-weight="600">JPush (CN)</tspan></text>
     </g>
     <g class="r3">
-      <text x="44" y="294" class="fg">Sentry SDK</text><text x="44" y="312" class="dim" font-size="12">crash · found (medium)</text>
-      <text x="250" y="294" class="fg">Functional Software (US)</text><text x="250" y="312" class="dim" font-size="12">2 kids settings differ</text>
-      <circle cx="566" cy="289" r="5" fill="#8b949e"/><text x="580" y="294" class="dim">parent not recorded</text>
+      <circle cx="50" cy="265" r="5" fill="#d29922"/>
+      <text x="64" y="270" class="fg sans" font-size="14">Not fully assessed (owner or parent not recorded): <tspan font-weight="600">Sentry SDK</tspan></text>
+      <circle cx="50" cy="295" r="5" fill="#58a6ff"/>
+      <text x="64" y="300" class="fg sans" font-size="14">No listed country recorded (not a clearance): <tspan font-weight="600">Google Mobile Ads SDK</tspan></text>
     </g>
     <g class="r4">
-      <line x1="44" y1="332" x2="776" y2="332" stroke="#30363d"/>
-      <text x="44" y="358" class="dim sans" font-size="13">Every fact links to its source and the day it was read · nothing uploaded</text>
+      <text x="44" y="330" class="fg sans" font-size="14">🧒 Kids: 1 ad SDK. 1 setting differs from the more protective value.</text>
+      <line x1="44" y1="346" x2="776" y2="346" stroke="#30363d"/>
+      <text x="44" y="367" class="dim sans" font-size="13">Evidence to review, not a legal answer · every fact has a source and a date · nothing uploaded</text>
     </g>
   </g>
 </svg>
