@@ -31,7 +31,7 @@ In your own code, read `schema_version` in each JSON first
 - No second person has checked the ownership facts yet.
 
 Numbers and method: [Accuracy](accuracy.md). To rebuild the test apps:
-[bench/README.md](../bench/README.md).
+the [benchmark repository](https://github.com/msr2604/mobile-sdklens-bench) (mobile-sdklens-bench).
 
 ## Licence and citing 📄
 

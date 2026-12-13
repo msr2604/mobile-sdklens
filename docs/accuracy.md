@@ -21,7 +21,7 @@ xychart-beta
 ```
 
 Measured in December 2026 with an earlier registry. Method and every table:
-[full results](accuracy-details.md). To rebuild the test apps: [bench](../bench/README.md).
+[full results](accuracy-details.md). To rebuild the test apps: [mobile-sdklens-bench](https://github.com/msr2604/mobile-sdklens-bench).
 
 ## Why this is a best case ⚠️
 

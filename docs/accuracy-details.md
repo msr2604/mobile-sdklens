@@ -18,7 +18,7 @@ are not. Measured on 2026-12-04 with registry 2026.12.5.
 
 Two ground truths are used, because neither is enough alone:
 
-1. **Synthetic Android apps** (primary, `bench/`): 177 APKs built on purpose with 54 registry
+1. **Synthetic Android apps** (primary, [mobile-sdklens-bench](https://github.com/msr2604/mobile-sdklens-bench)): 177 APKs built on purpose with 54 registry
    SDKs (ads, attribution, analytics, crash, push, payments and others) at pinned versions,
    with and without R8. The answer is known exactly. The apps are small and have no real app
    code.
@@ -26,7 +26,7 @@ Two ground truths are used, because neither is enough alone:
    commercial SDKs, so it cannot measure recall for the SDKs that matter most.
 
 A small iOS bundle-structure test is added at the end. How the apps were made, and every
-limit, is in [bench/README.md](../bench/README.md).
+limit, is in the [benchmark README](https://github.com/msr2604/mobile-sdklens-bench#readme).
 
 Intervals are Wilson 95% intervals. A "miss" is a declared SDK with no finding at any level.
 The units are not independent: the same 54 SDKs appear in the plain, r8 and r8agg variants and
@@ -36,7 +36,7 @@ app; 50/54 = 0.926 [0.82, 0.97] were found in every R8 app they were built into.
 
 ## Synthetic Android apps (54 commercial and OSS SDKs)
 
-`bench/` builds every APK without Gradle: the SDK's AAR/JAR and runtime dependencies from Maven
+The benchmark builds every APK without Gradle: the SDK's AAR/JAR and runtime dependencies from Maven
 Central, Google Maven and vendor repositories (Pangle, Mintegral, Huawei, Getui), a one-Activity
 app that calls each SDK's init method, `aapt2`, D8 or R8 9.5.34, `apksigner`. 177 APKs:
 
@@ -55,8 +55,8 @@ platform 1 each. With registry 2026.12.5, 20 of the 54 have a country on the DOJ
 of them that country is in the owner chain and sets the origin report's status (`listed` or
 `review`). For the other 2 it does not: Pushwoosh's is only in 2022 news reports at low
 confidence, and Mintegral's only in companies outside the owner chain and in history.
-These counts change as the registry changes; `bench/origin_counts.py` recomputes them from the
-same code the report uses. Exact versions are in `bench/sdks.toml`; every SDK's init call
+These counts change as the registry changes; `origin_counts.py` in the benchmark repository recomputes them from the
+same code the report uses. Exact versions are in its `sdks.toml`; every SDK's init call
 compiled against its pinned version.
 
 ### Overall
@@ -156,7 +156,7 @@ the library was packaged; whether the app uses them cannot be told from that fil
 
 Cells: found / built (confidence counts: M = MEDIUM). "Evidence kinds left after R8" lists what
 carried the finding in R8 builds. "init" is how the synthetic app calls the SDK: `snippet` means
-it runs the SDK's init code from `bench/sdks.toml`; `class-ref` would mean that code did not
+it runs the SDK's init code from `sdks.toml`; `class-ref` would mean that code did not
 compile and the app only references one SDK class (no SDK needed this). Sentry has 2 plain
 builds but 1 R8 build because its second plain build is `decoy-prefix-sentry-plain`, and the
 decoy apps are built plain only.
@@ -296,7 +296,7 @@ Exodus-style hits on negative/decoy apps: decoy-prefix-plain: Adjust, AppLovin (
 
 ## F-Droid corpus (31 FOSS apps): false-positive control
 
-`bench/fdroid_eval.py`. The corpus is 31 F-Droid packages, listed in the corpus's
+`fdroid_eval.py` (benchmark repository). The corpus is 31 F-Droid packages, listed in the corpus's
 `manifest.json`, which the script reads; this page gives totals only, not findings per named
 app. Expected SDKs are the registry SDKs whose `lockfile_names` match a
 dependency the app ships (runtime or transitive, not removed by the F-Droid recipe).
@@ -346,7 +346,7 @@ drop module paths).
 
 ## iOS: bundle-structure test (not a linking test)
 
-`bench/ios_bundles.py`. Vendor dynamic frameworks (device slice) were copied into a synthetic
+`ios_bundles.py` (benchmark repository). Vendor dynamic frameworks (device slice) were copied into a synthetic
 `.app` folder with an Info.plist and **no main executable**. Nothing was linked; statically
 linked SDKs are not tested. This measures only what sdklens reads from embedded framework
 bundles.
@@ -444,7 +444,7 @@ and Facebook and OneSignal were HIGH.
    component declared by several libraries, losing Firebase's per-library registrar meta-data
    (Crashlytics then had no manifest evidence). 71 APKs were rebuilt; all numbers above are from
    the rebuilt set.
-9. **Tooling note:** the benchmark scans with `reports = []` (`bench/scan-config.toml`)
+9. **Tooling note:** the benchmark scans with `reports = []` (`scan-config.toml`)
    because reports do not change findings.
 
 ## Limits of these numbers
