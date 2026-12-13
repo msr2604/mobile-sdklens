@@ -85,8 +85,22 @@ Registry 2026.12.9 (231 SDKs, 1,727 facts).
   `--us-lists` or `us_lists` in `sdklens.toml` (default: all). The validator checks the new
   file. JSON schema version 3 (new fields only) and a new SARIF rule,
   `sdklens/origin/us-government-list`.
+- `sdklens.api.scan()`: scan from Python and get the JSON, Markdown or SARIF back. The command
+  line is now a thin shell over it. See docs/for-developers.md.
+- A JSON Schema file for the output, `src/sdklens/reports/scan/data/output.schema.json`
+  (shipped in the package). The tests check every JSON document they make against it.
 
 ### Changed
+
+- JSON schema version 6: ownership is written once. `findings[].ownership.country_rules` and
+  `reports.origin.sdks[].entities` are removed (the origin report's `rules` and
+  `findings[].ownership.entities` hold the same data); `findings[].ownership.entities` gained
+  `gleif_exception`. See docs/reference/output-changes.md.
+- Inside the code: the origin and kids reports return typed results, and the scan output reads
+  them instead of re-reading Markdown; every readytoship import is in one adapter file
+  (`platforms/_rts.py`) and readytoship is pinned to `~=0.6.2`; Markdown escaping and shared
+  wording moved from `core` to `reports/common`, and outside `core` code imports only
+  `sdklens.core` (the architecture test fails on deeper imports).
 
 - `origin`: when no SDK has a DOJ-listed country, the report now says this is not a finding
   that the DOJ rule does not apply, and why.
@@ -168,6 +182,7 @@ Registry 2026.12.9 (231 SDKs, 1,727 facts).
 - Capacitor and Cordova plugin lists (built apps and `config.xml` / `plugin.xml` in source). The
   native SDKs of such apps are still found by the Android and iOS scan.
 - `contrib/android-build` and `docs/source-builds.md`.
+- `bench/`: the accuracy benchmark moved to its own repository, mobile-sdklens-bench.
 
 ### Security
 

@@ -9,8 +9,8 @@ from typing import Any
 
 from report_helpers import context, registry, scan_result, tracking_manifest
 from sdklens.core import NOTE, WARNING, AgeSignalCheck, Confidence, SettingStatus
-from sdklens.core.wording import setting_note
 from sdklens.registry.schema import Setting
+from sdklens.reports.common.wording import setting_note
 from sdklens.reports.kids import KidsReport, build_data
 
 

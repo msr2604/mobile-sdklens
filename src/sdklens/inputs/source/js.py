@@ -9,8 +9,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from sdklens.core.source import Dependency, Ecosystem, Scope
-from sdklens.core.text import json_loads
+from sdklens.core import Dependency, Ecosystem, Scope, json_loads
 from sdklens.inputs.source.lines import quoted_lines, yaml_keys
 from sdklens.inputs.source.yamlish import loads
 

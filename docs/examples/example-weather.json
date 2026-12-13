@@ -1,5 +1,5 @@
 {
-  "schema_version": 5,
+  "schema_version": 6,
   "tool": {
     "name": "sdklens",
     "version": "0.1.0",
@@ -120,7 +120,8 @@
             "roles": [
               "owner"
             ],
-            "other_roles": []
+            "other_roles": [],
+            "gleif_exception": null
           },
           {
             "key": "5493006MHB84DD0ZWV18",
@@ -130,69 +131,8 @@
               "parent",
               "ultimate_parent"
             ],
-            "other_roles": []
-          }
-        ],
-        "country_rules": [
-          {
-            "rule": "owner_incorporation",
-            "entities": [
-              "7ZW8QJWVPR4P1J1KQY45"
-            ],
-            "countries": [
-              "US"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "owner_hq",
-            "entities": [
-              "7ZW8QJWVPR4P1J1KQY45"
-            ],
-            "countries": [
-              "US"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "parent_incorporation",
-            "entities": [
-              "5493006MHB84DD0ZWV18"
-            ],
-            "countries": [
-              "US"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "parent_hq",
-            "entities": [
-              "5493006MHB84DD0ZWV18"
-            ],
-            "countries": [
-              "US"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "ultimate_parent_incorporation",
-            "entities": [
-              "5493006MHB84DD0ZWV18"
-            ],
-            "countries": [
-              "US"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "ultimate_parent_hq",
-            "entities": [
-              "5493006MHB84DD0ZWV18"
-            ],
-            "countries": [
-              "US"
-            ],
-            "state": "countries"
+            "other_roles": [],
+            "gleif_exception": null
           }
         ],
         "facts": [
@@ -474,7 +414,8 @@
             "roles": [
               "owner"
             ],
-            "other_roles": []
+            "other_roles": [],
+            "gleif_exception": null
           },
           {
             "key": "aurora-mobile",
@@ -485,79 +426,16 @@
               "ultimate_parent",
               "owner"
             ],
-            "other_roles": []
+            "other_roles": [],
+            "gleif_exception": null
           },
           {
             "key": "name:weidongluoinauroramobilelimited",
             "entity_id": null,
             "name": "Weidong Luo, in Aurora Mobile Limited",
             "roles": [],
-            "other_roles": []
-          }
-        ],
-        "country_rules": [
-          {
-            "rule": "owner_incorporation",
-            "entities": [
-              "hexun-huagu-shenzhen",
-              "aurora-mobile"
-            ],
-            "countries": [
-              "CN",
-              "KY"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "owner_hq",
-            "entities": [
-              "hexun-huagu-shenzhen",
-              "aurora-mobile"
-            ],
-            "countries": [
-              "CN"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "parent_incorporation",
-            "entities": [
-              "aurora-mobile"
-            ],
-            "countries": [
-              "KY"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "parent_hq",
-            "entities": [
-              "aurora-mobile"
-            ],
-            "countries": [
-              "CN"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "ultimate_parent_incorporation",
-            "entities": [
-              "aurora-mobile"
-            ],
-            "countries": [
-              "KY"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "ultimate_parent_hq",
-            "entities": [
-              "aurora-mobile"
-            ],
-            "countries": [
-              "CN"
-            ],
-            "state": "countries"
+            "other_roles": [],
+            "gleif_exception": null
           }
         ],
         "facts": [
@@ -849,53 +727,8 @@
             "roles": [
               "owner"
             ],
-            "other_roles": []
-          }
-        ],
-        "country_rules": [
-          {
-            "rule": "owner_incorporation",
-            "entities": [
-              "254900HAQRSOM0F0QT50"
-            ],
-            "countries": [
-              "US"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "owner_hq",
-            "entities": [
-              "254900HAQRSOM0F0QT50"
-            ],
-            "countries": [
-              "US"
-            ],
-            "state": "countries"
-          },
-          {
-            "rule": "parent_incorporation",
-            "entities": [],
-            "countries": [],
-            "state": "no_entity"
-          },
-          {
-            "rule": "parent_hq",
-            "entities": [],
-            "countries": [],
-            "state": "no_entity"
-          },
-          {
-            "rule": "ultimate_parent_incorporation",
-            "entities": [],
-            "countries": [],
-            "state": "no_entity"
-          },
-          {
-            "rule": "ultimate_parent_hq",
-            "entities": [],
-            "countries": [],
-            "state": "no_entity"
+            "other_roles": [],
+            "gleif_exception": null
           }
         ],
         "facts": [
@@ -1602,29 +1435,6 @@
               "status": "not_listed"
             }
           ],
-          "entities": [
-            {
-              "key": "7ZW8QJWVPR4P1J1KQY45",
-              "entity_id": "7ZW8QJWVPR4P1J1KQY45",
-              "name": "Google LLC",
-              "roles": [
-                "owner"
-              ],
-              "other_roles": [],
-              "gleif_exception": null
-            },
-            {
-              "key": "5493006MHB84DD0ZWV18",
-              "entity_id": "5493006MHB84DD0ZWV18",
-              "name": "Alphabet Inc.",
-              "roles": [
-                "parent",
-                "ultimate_parent"
-              ],
-              "other_roles": [],
-              "gleif_exception": null
-            }
-          ],
           "owner_chain": [
             {
               "role": "owner",
@@ -1957,38 +1767,6 @@
               "status": "listed"
             }
           ],
-          "entities": [
-            {
-              "key": "hexun-huagu-shenzhen",
-              "entity_id": "hexun-huagu-shenzhen",
-              "name": "深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.)",
-              "roles": [
-                "owner"
-              ],
-              "other_roles": [],
-              "gleif_exception": null
-            },
-            {
-              "key": "aurora-mobile",
-              "entity_id": "aurora-mobile",
-              "name": "Aurora Mobile Limited",
-              "roles": [
-                "parent",
-                "ultimate_parent",
-                "owner"
-              ],
-              "other_roles": [],
-              "gleif_exception": null
-            },
-            {
-              "key": "name:weidongluoinauroramobilelimited",
-              "entity_id": null,
-              "name": "Weidong Luo, in Aurora Mobile Limited",
-              "roles": [],
-              "other_roles": [],
-              "gleif_exception": null
-            }
-          ],
           "owner_chain": [
             {
               "role": "owner",
@@ -2305,18 +2083,6 @@
               "entities": [],
               "countries": [],
               "status": "no_entity"
-            }
-          ],
-          "entities": [
-            {
-              "key": "254900HAQRSOM0F0QT50",
-              "entity_id": "254900HAQRSOM0F0QT50",
-              "name": "Functional Software, Inc.",
-              "roles": [
-                "owner"
-              ],
-              "other_roles": [],
-              "gleif_exception": null
             }
           ],
           "owner_chain": [
@@ -2799,7 +2565,7 @@
   "frameworks": [],
   "run": {
     "sdklens_version": "0.1.0",
-    "python_version": "3.13.18",
+    "python_version": "3.15.3",
     "platform": "Darwin arm64",
     "readytoship_version": "0.6.2",
     "registry_path": "(built in)",
@@ -2813,12 +2579,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1212,
-        "sha256": "1c54fa329b1511dfe6907fa121e64bc4562de426ef24896d92a9f8e4b864af73"
+        "sha256": "2dab36ec01f87640f2ef9b819d41d27ae57109f198b5d9c6e7d70a75c433a8af"
       }
     ],
-    "started_at": "2026-12-11T06:01:28Z",
-    "duration_seconds": 0.756,
-    "peak_rss_bytes": 43270144,
+    "started_at": "2026-12-13T20:07:36Z",
+    "duration_seconds": 0.229,
+    "peak_rss_bytes": 48152576,
     "status": "complete",
     "findings": 3,
     "unreadable": 0

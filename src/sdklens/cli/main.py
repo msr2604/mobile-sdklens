@@ -3,74 +3,40 @@
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import os
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 from sdklens import __version__
+from sdklens.api import (
+    LIST_ALIASES,
+    US_LIST_ALIASES,
+    InputError,
+    OptionError,
+    Scan,
+    UnreadableInputError,
+    display_path,
+    reports,
+    scan,
+)
 from sdklens.cli import batch
 from sdklens.cli.config import (
     EXTENSIONS,
     FORMATS,
-    LIST_ALIASES,
     MIN_CONFIDENCE,
-    US_LIST_ALIASES,
     ConfigError,
     Options,
     resolve,
     split_list,
 )
 from sdklens.cli.messages import say
-from sdklens.core import (
-    ExtractorTable,
-    FrameworkAnalyzer,
-    InputError,
-    Report,
-    ReportContext,
-    ReportOutput,
-    RunInfo,
-    ScanResult,
-    UnreadableInputError,
-    UnsupportedInputError,
-    match,
-    visible,
-)
-from sdklens.core import run as runinfo
-from sdklens.core.compare import code_queries, combine, match_source, source_only
-from sdklens.frameworks.flutter import FlutterAnalyzer
-from sdklens.frameworks.react_native import ReactNativeAnalyzer
-from sdklens.inputs import binary, source
-from sdklens.platforms.android import AndroidExtractor
-from sdklens.platforms.ios import IosExtractor
-from sdklens.registry import Registry, RegistryError, default_root, load
+from sdklens.registry import RegistryError
 from sdklens.registry import command as registry_command
-from sdklens.reports.kids import KidsReport
-from sdklens.reports.origin import OriginReport
-from sdklens.reports.scan import render_json, render_markdown, render_sarif, summary_lines
 
 OK = 0
 USAGE = 2  # wrong arguments, unsupported input, unusable registry or config
 UNREADABLE = 3  # the app could not be read (corrupt, too large, no permission)
-
-
-def extractors() -> ExtractorTable:
-    """Every platform extractor sdklens has. New platforms register here."""
-    return ExtractorTable([AndroidExtractor(), IosExtractor()])
-
-
-def analyzers() -> tuple[FrameworkAnalyzer, ...]:
-    """Every cross-platform framework analyzer. New frameworks register here."""
-    return (ReactNativeAnalyzer(), FlutterAnalyzer())
-
-
-def reports() -> dict[str, Report]:
-    """Every report sdklens has, by the name users pass to --reports. New reports register
-    here; the core does not change."""
-    table: list[Report] = [OriginReport(), KidsReport()]
-    return {r.name: r for r in table}
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -182,58 +148,12 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _artifact(path: Path) -> str:
-    """The scanned path for SARIF: relative to the current folder when it is inside it, else
-    the file name only (never a full path)."""
-    try:
-        return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
-    except ValueError:
-        return path.name
-
-
-def _context(registry: Registry, options: Options, hidden: tuple[str, ...]) -> ReportContext:
-    known = {c.id: c for c in registry.country_lists}
-    unknown = [x for x in options.country_lists if x not in known]
-    if unknown:
-        names = sorted({*LIST_ALIASES, *known})
-        raise ConfigError(
-            f"unknown country list(s) {', '.join(unknown)}; choose from {', '.join(names)}"
-        )
-    party = {p.id: p for p in registry.party_lists}
-    wanted = list(party) if options.us_lists is None else list(options.us_lists)
-    unknown = [x for x in wanted if x not in party]
-    if unknown:
-        names = sorted({*US_LIST_ALIASES, *party})
-        raise ConfigError(
-            f"unknown US list(s) {', '.join(unknown)}; choose from {', '.join(names)}"
-        )
-    return ReportContext(
-        tool_version=__version__,
-        countries=registry.countries,
-        country_lists=tuple(known[x] for x in options.country_lists),
-        min_confidence=options.min_confidence,
-        hidden_findings=hidden,
-        today=runinfo.utc_now().date(),
-        party_lists=tuple(party[x] for x in wanted),
-        party_list_entries=registry.party_list_entries,
-        party_list_links=registry.party_list_links,
-    )
-
-
-def _render(
-    fmt: str,
-    result: ScanResult,
-    outputs: tuple[ReportOutput, ...],
-    options: Options,
-    hidden: tuple[str, ...],
-    paths: list[Path],
-    full: bool = False,
-) -> str:
+def _render(fmt: str, found: Scan, full: bool) -> str:
     if fmt == "sarif":
-        return render_sarif(result, __version__, outputs, [_artifact(p) for p in paths], hidden)
+        return found.to_sarif()
     if fmt == "json":
-        return render_json(result, __version__, outputs, options.min_confidence, hidden)
-    return render_markdown(result, __version__, outputs, options.min_confidence, hidden, full)
+        return found.to_json()
+    return found.to_markdown(full)
 
 
 def output_path(output: Path, fmt: str, several: bool) -> Path:
@@ -301,106 +221,37 @@ def _write(texts: dict[str, str], output: Path | None) -> None:
             temp.unlink(missing_ok=True)
 
 
-def _is_project(path: Path) -> bool:
-    """A folder to read as source: build files, and nothing that makes it an app folder."""
-    try:
-        if not path.is_dir() or path.suffix.lower() == ".app" or (path / "Info.plist").is_file():
-            return False
-        if any(p.suffix.lower() == ".apk" for p in path.iterdir()):
-            return False
-        return source.looks_like_project(path)
-    except OSError as e:
-        raise UnreadableInputError(f"cannot read the folder {path}: {e.strerror or e}") from e
-
-
-def _scan_all(
-    paths: list[Path], options: Options, registry: Registry
-) -> tuple[ScanResult, list[Path]]:
-    """The scan of the app, of its source, or of both compared; and the paths scanned."""
-    source_dir, gradle_deps = options.source, options.gradle_deps
-    if len(paths) == 1 and source_dir is None and _is_project(paths[0]):
-        source_dir, paths = paths[0], []
-    if not paths and source_dir is None and gradle_deps is None:
-        raise UnsupportedInputError("give an app to scan, or a project folder with --source")
-    full: ScanResult | None = None
-    if paths:
-        app, frameworks = binary.scan_app(paths, extractors(), analyzers())
-        full = match(app, registry, frameworks)
-    if source_dir is None and gradle_deps is None:
-        assert full is not None
-        return full, paths
-    signals = source.read(source_dir, gradle_deps, code_queries(registry))
-    declared = match_source(signals, registry)
-    scanned = paths or [p for p in (source_dir, gradle_deps) if p is not None]
-    if full is None:
-        return source_only(declared, registry), scanned
-    return combine(full, declared), scanned
-
-
-def _display(path: Path) -> str:
-    """A path for the run manifest: relative to the current folder when inside it, else its
-    name only (never a full path, which can name the user)."""
-    return _artifact(path)
-
-
-def _run_info(
-    result: ScanResult,
-    registry: Registry,
-    options: Options,
-    inputs: list[Path],
-    started: float,
-    started_at: str,
-) -> RunInfo:
-    if options.registry is not None:
-        registry_path: str | None = _display(options.registry)
-    else:
-        registry_path = "(built in)"
-    return RunInfo(
-        sdklens_version=__version__,
-        python_version=runinfo.python_version(),
-        platform=runinfo.host(),
-        readytoship_version=runinfo.package_version("readytoship"),
-        registry_path=registry_path,
-        registry_version=registry.version or None,
-        registry_content_hash=registry.content_hash or None,
-        registry_sdks=len(registry.sdks),
-        config_path=_display(options.config) if options.config else None,
-        config_sha256=options.config_sha256,
-        inputs=tuple(runinfo.input_file(p) for p in inputs),
-        started_at=started_at,
-        duration_seconds=round(time.monotonic() - started, 3),
-        peak_rss_bytes=runinfo.peak_rss(),
-        status=runinfo.INCOMPLETE if result.unreadable else runinfo.COMPLETE,
-        findings=len(result.findings),
-        unreadable=len(result.unreadable),
-    )
-
-
 def _announce(options: Options) -> None:
     """Says on stderr which config file was used and which files it points sdklens at, so a
     config file never changes a scan silently."""
     if options.config is None:
         return
     where = "found in the current folder" if options.config_found else "given with --config"
-    say(f"using config {_display(options.config)} ({where})")
+    say(f"using config {display_path(options.config)} ({where})")
     for key, path in options.from_config:
         say(f"config sets {key} = {path}")
 
 
 def _scan(args: argparse.Namespace) -> int:
-    started = time.monotonic()
-    started_at = runinfo.iso(runinfo.utc_now())
-    table = reports()
     try:
         inputs = [*args.paths, *([args.source] if getattr(args, "source", None) else [])]
-        options = resolve(vars(args), list(table), Path.cwd(), inputs)
+        options = resolve(vars(args), list(reports()), Path.cwd(), inputs)
         _announce(options)
-        registry = load(options.registry or default_root())
-    except (ConfigError, RegistryError) as e:
+        config = (options.config, options.config_sha256) if options.config else None
+        found = scan(
+            args.paths,
+            source=options.source,
+            gradle_deps=options.gradle_deps,
+            registry=options.registry,
+            reports=options.reports,
+            country_lists=options.country_lists,
+            us_lists=options.us_lists,
+            min_confidence=options.min_confidence,
+            config_file=config,
+        )
+    except (ConfigError, OptionError, RegistryError) as e:
         say(str(e))
         return USAGE
-    try:
-        full, scanned = _scan_all(list(args.paths), options, registry)
     except UnreadableInputError as e:
         say(str(e))
         return UNREADABLE
@@ -414,26 +265,16 @@ def _scan(args: argparse.Namespace) -> int:
     except MemoryError:
         say("the input needs more memory than this machine has; not scanned")
         return UNREADABLE
-    inputs = [*args.paths, *(p for p in (options.source, options.gradle_deps) if p is not None)]
-    full = dataclasses.replace(
-        full, run=_run_info(full, registry, options, inputs, started, started_at)
-    )
-    result, hidden = visible(full, options.min_confidence)
-    if hidden and not result.findings:
+    if found.hidden and not found.result.findings:
         say(
-            f"--min-confidence {options.min_confidence.value} hid all {len(hidden)} SDK(s) "
-            "found; the reports list none of them"
+            f"--min-confidence {options.min_confidence.value} hid all {len(found.hidden)} "
+            "SDK(s) found; the reports list none of them"
         )
     try:
-        context = _context(registry, options, hidden)
-        outputs = tuple(table[name].build(result, context) for name in options.reports)
-        texts = {
-            fmt: _render(fmt, result, outputs, options, hidden, scanned, args.full)
-            for fmt in options.formats
-        }
+        texts = {fmt: _render(fmt, found, args.full) for fmt in options.formats}
         _write(texts, args.output)
         if args.output is not None and not args.quiet:
-            for line in summary_lines(result, outputs):
+            for line in found.summary():
                 say(line)
             names = [output_path(args.output, f, len(texts) > 1).name for f in texts]
             say(f"Report written: {', '.join(names)}")

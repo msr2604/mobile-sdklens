@@ -129,7 +129,7 @@ runs:
       run: |
         "$RUNNER_TEMP/sdklens-venv/bin/python" -I - <<'PY'
         import json, os, re, sys
-        from sdklens.core.text import md  # app-controlled text: no links, HTML or markup
+        from sdklens.reports.common import md  # app-controlled text: no links, HTML or markup
 
         def command_text(text):
             """Text that is safe after `::error::`. GitHub reads stdout a line at a time and

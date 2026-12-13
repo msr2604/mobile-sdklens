@@ -10,9 +10,8 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass, field
 
-from readytoship.android.formats import axml
-
 from sdklens.core import REFERENCE, MetaData
+from sdklens.platforms._rts import axml
 
 COMPONENT_TAGS = ("activity", "activity-alias", "service", "receiver", "provider")
 VERSION_CODE_ID = "0x0101021b"  # android:versionCode, when a shrinker removed the name

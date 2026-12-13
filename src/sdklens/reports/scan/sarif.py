@@ -19,9 +19,17 @@ import urllib.parse
 from collections.abc import Sequence
 from typing import Any
 
-from sdklens.core import NOTE, WARNING, ReportOutput, SarifResult, SarifRule, ScanResult
-from sdklens.core.run import INCOMPLETE
-from sdklens.core.text import json_safe, visible
+from sdklens.core import (
+    INCOMPLETE,
+    NOTE,
+    WARNING,
+    ReportOutput,
+    SarifResult,
+    SarifRule,
+    ScanResult,
+    escape_controls,
+    json_safe,
+)
 from sdklens.reports.scan.render import run_dict
 
 INFORMATION_URI = "https://github.com/msr2604/mobile-sdklens"
@@ -63,7 +71,7 @@ def _plain(text: str) -> str:
     """Text from a scanned app for a SARIF plain-text message: one line, control characters
     made visible, and `[`, `]` and `\\` escaped so it cannot form an embedded link (SARIF
     2.1.0 3.11.6)."""
-    return re.sub(r"([\\\[\]])", r"\\\1", visible(text))
+    return re.sub(r"([\\\[\]])", r"\\\1", escape_controls(text))
 
 
 def _some(items: Sequence[str]) -> str:

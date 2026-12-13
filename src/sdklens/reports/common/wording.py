@@ -2,17 +2,15 @@
 confidence is explained. Neutral by rule: no output calls a setting or an SDK "safe",
 "unsafe" or a "violation"; a setting is at the more protective value the vendor documents,
 differs from it, was not found, or is set in code. Only a setting the vendor documents for
-children or COPPA (sdklens.core.settings.purpose_of) is called child-directed.
+children or COPPA (sdklens.core.purpose_of) is called child-directed.
 """
 
 from __future__ import annotations
 
 import re
 
-from sdklens.core.evidence import Confidence
-from sdklens.core.result import SettingResult, SettingStatus
-from sdklens.core.settings import CHILD_DIRECTED, purpose_of
-from sdklens.core.text import cell, code, link, md
+from sdklens.core import CHILD_DIRECTED, Confidence, SettingResult, SettingStatus, purpose_of
+from sdklens.reports.common.markdown import cell, code, link, md
 
 # Output ids of a setting's status (JSON `settings[].status`, `reports.kids...status`).
 AT_DOCUMENTED = "at_documented_value"

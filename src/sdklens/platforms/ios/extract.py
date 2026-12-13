@@ -23,7 +23,6 @@ commands, the symbol table and the code signature.
 from __future__ import annotations
 
 import dataclasses
-import importlib
 import plistlib
 import re
 import zipfile
@@ -33,17 +32,16 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from readytoship.core import LoadError, freeze, is_array
-from readytoship.ios.load import load as load_ios
-from readytoship.ios.model import CodeBundle, IosApp
-from readytoship.ios.model import PrivacyManifest as RtsManifest
-
 from sdklens.core import (
+    AccessedApi,
     AppIdentity,
     AppSignals,
+    CollectedDataType,
     InputKind,
     MetaData,
+    ObjcClass,
     Permission,
+    PrivacyManifest,
     Signal,
     SignalKind,
     UnreadableInputError,
@@ -51,7 +49,16 @@ from sdklens.core import (
     inflates_too_much,
     ratio_note,
 )
-from sdklens.core.app import AccessedApi, CollectedDataType, ObjcClass, PrivacyManifest
+from sdklens.platforms._rts import (
+    CodeBundle,
+    IosApp,
+    LoadError,
+    freeze,
+    is_array,
+    load_ios,
+    load_ipa_without,
+)
+from sdklens.platforms._rts import PrivacyManifest as RtsManifest
 from sdklens.platforms.ios.files import ZIP_ERRORS, AppFiles, open_app
 from sdklens.platforms.ios.macho import (
     MAX_CLASS_NAMES,
@@ -207,31 +214,12 @@ def check_size(path: Path) -> dict[str, str]:
 
 
 def _load_without(path: Path, skipped: Mapping[str, str]) -> IosApp:
-    """readytoship's reading of the .ipa at `path`, as if the `skipped` entries were not in it.
-
-    readytoship has no public option to leave files out, so this uses its zip reader with a
-    filtered listing. If its internals ever change, the app is refused as before."""
-    rts_load = importlib.import_module("readytoship.ios.load")  # the module, not load()
-    build, zip_source, app_root = (
-        getattr(rts_load, "_build", None),
-        getattr(rts_load, "_Zip", None),
-        getattr(rts_load, "_app_root", None),
-    )
-    if build is None or zip_source is None or app_root is None:
+    """readytoship's reading of the .ipa at `path`, without the `skipped` entries. If
+    readytoship's internals ever change, the app is refused as before."""
+    app = load_ipa_without(path, skipped)
+    if app is None:
         raise UnreadableInputError(f"{path.name}: {next(iter(skipped.values()))}")
-
-    try:
-        with zipfile.ZipFile(path) as zf:
-            root: str = app_root(path, [n for n in zf.namelist() if n not in skipped])
-            source = zip_source(zf, root)
-            names = [n for n in source.names() if root + n not in skipped]
-            source.names = lambda: names
-            app: IosApp = build(path, source)
-            return app
-    except LoadError:
-        raise
-    except ZIP_ERRORS as e:
-        raise LoadError(f"unreadable archive: {e}") from e
+    return app
 
 
 # --- helpers ----------------------------------------------------------------------------------
