@@ -55,6 +55,8 @@ def signal_owner(index: SignalIndex, signal: Signal) -> str | None:
         return None
     if kind is SignalKind.PLIST_KEY:
         return index.plist_keys.get(value)
+    if kind is SignalKind.TRACKING_DOMAIN:
+        return index.tracking_domain_owner(value)
     if kind in (SignalKind.URL_SCHEME, SignalKind.QUERY_SCHEME):
         return index.scheme_owner(value, kind is SignalKind.QUERY_SCHEME)
     if kind is SignalKind.SKADNETWORK_ID:

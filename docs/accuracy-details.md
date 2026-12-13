@@ -2,7 +2,7 @@
 
 The short version is in [Accuracy](accuracy.md). This page has every table and how each number was made.
 
-> **In short** (registry 2026.12.5, measured 2026-12-04)
+> **In short** (registry 2026.12.10, measured 2026-12-13)
 >
 > | Test set | Precision | Recall |
 > |---|---|---|
@@ -14,7 +14,7 @@ The short version is in [Accuracy](accuracy.md). This page has every table and h
 > the [end of this page](#limits-of-these-numbers).
 
 How often sdklens finds the SDKs that are really in an app, and how often it names SDKs that
-are not. Measured on 2026-12-04 with registry 2026.12.5.
+are not. Measured on 2026-12-13 with registry 2026.12.10 (APKs built 2026-12-04).
 
 Two ground truths are used, because neither is enough alone:
 
@@ -50,11 +50,11 @@ app that calls each SDK's init method, `aapt2`, D8 or R8 9.5.34, `apksigner`. 17
 SDKs covered, by registry category: ads 14 (AdMob, UMP, AppLovin, Unity Ads, ironSource/LevelPlay,
 Yandex Mobile Ads, myTarget, Pangle, Mintegral, Tencent GDT, Liftoff/Vungle, InMobi, Chartboost,
 DT FairBid), analytics 13, crash 8, push 7, attribution 5, payments 2, other 2, auth, social and
-platform 1 each. With registry 2026.12.5, 20 of the 54 have a country on the DOJ list (28 CFR
+platform 1 each. With registry 2026.12.10, 19 of the 54 have a country on the DOJ list (28 CFR
 202.601) somewhere in their registry facts, for any company, date, confidence or source. For 18
 of them that country is in the owner chain and sets the origin report's status (`listed` or
-`review`). For the other 2 it does not: Pushwoosh's is only in 2022 news reports at low
-confidence, and Mintegral's only in companies outside the owner chain and in history.
+`review`). For the other one it does not: Mintegral's is only in companies outside the owner
+chain and in history.
 These counts change as the registry changes; `origin_counts.py` in the benchmark repository recomputes them from the
 same code the report uses. Exact versions are in its `sdks.toml`; every SDK's init call
 compiled against its pinned version.
@@ -98,7 +98,7 @@ Recall after R8 by the share of classes R8 renamed in the app:
 | level | findings | precision [95% CI] | by variant |
 |---|---|---|---|
 | HIGH | 0 | n/a |  |
-| MEDIUM | 381 | 381/381 = 1.000 [0.99, 1.00] | plain 183, r8 173, r8agg 25 |
+| MEDIUM | 430 | 430/430 = 1.000 [0.99, 1.00] | plain 208, r8 194, r8agg 28 |
 | LOW | 0 | n/a |  |
 
 This 1.000 is measured on synthetic apps that contain little besides the SDKs the registry
@@ -107,7 +107,7 @@ real apps, see the F-Droid control below.
 
 Every finding in a binary-only Android scan is MEDIUM: by design (`core/confidence.py`) all
 Android binary evidence is one origin, so HIGH needs a second, independent origin such as a lock
-file. So the binary scans can only test that MEDIUM is precise (381/381, including the transitive
+file. So the binary scans can only test that MEDIUM is precise (430/430, including the transitive
 SDKs below), not that the levels are ordered. No LOW finding occurred.
 
 With a synthetic `gradle.lockfile` listing exactly the resolved dependencies (`evaluate.py source`):
@@ -123,8 +123,10 @@ what was built, so they confirm the levels rather than test them.
 
 ### SDKs in the build that were not declared
 
-Some SDKs bring other registry SDKs as dependencies. They are in the build, so finding them is
-correct, but they were not asked for.
+Some SDKs bring other registry SDKs as dependencies, or compile one into their own library: ad
+SDKs ship IAB Open Measurement as `com.iab.omid.library.<partner>`. The benchmark counts an SDK
+as in the build when its Maven coordinates are resolved, or when a resolved library holds 20 or
+more of its classes. Finding these is correct, but they were not asked for.
 
 | SDK | variant | found / in build |
 |---|---|---|
@@ -134,11 +136,19 @@ correct, but they were not asked for.
 | google_ads_identifier | plain | 22/22 |
 | google_ads_identifier | r8 | 22/22 |
 | google_ads_identifier | r8agg | 4/4 |
+| google_sign_in | plain | 3/3 |
+| google_sign_in | r8 | 3/3 |
 | google_ump | plain | 3/3 |
 | google_ump | r8 | 3/3 |
 | google_ump | r8agg | 1/1 |
+| iab_open_measurement | plain | 19/19 |
+| iab_open_measurement | r8 | 15/19 |
+| iab_open_measurement | r8agg | 2/3 |
 | mytracker | plain | 2/2 |
 | mytracker | r8 | 2/2 |
+| play_integrity | plain | 3/3 |
+| play_integrity | r8 | 3/3 |
+| play_integrity | r8agg | 1/1 |
 | tiktok_business_sdk | plain | 2/2 |
 | tiktok_business_sdk | r8 | 2/2 |
 | yandex_appmetrica | plain | 1/1 |
@@ -275,20 +285,14 @@ network signatures. The decoy apps were written for this test, to probe string-p
 | r8 | 119 | 110/119 = 0.924 [0.86, 0.96] | 93/119 = 0.782 [0.70, 0.85] |
 | r8agg | 16 | 15/16 = 0.938 [0.72, 0.99] | 14/16 = 0.875 [0.64, 0.97] |
 
-Exodus-style trackers named in single-SDK apps that are not the SDK in the build (APKs, all variants):
+Exodus-style trackers named in single-SDK apps that are not the SDK in the build (APKs, all
+variants). IAB Open Measurement, which Exodus names in many ad SDK apps, is no longer here: its
+code is compiled into those SDKs, so it is in the build.
 
 | SDK built | Exodus tracker reported | APKs |
 |---|---|---|
-| applovin | IAB Open Measurement | 3 |
 | bytedance_applog | Pangle | 2 |
-| digital_turbine_fyber | IAB Open Measurement | 2 |
 | google_mobile_ads | Google Firebase Analytics | 1 |
-| ironsource | IAB Open Measurement | 1 |
-| liftoff_vungle | IAB Open Measurement | 2 |
-| mintegral | IAB Open Measurement | 1 |
-| mytarget | IAB Open Measurement | 2 |
-| pangle | IAB Open Measurement | 2 |
-| unity_ads | IAB Open Measurement | 3 |
 | yandex_mobile_ads | AppMonet | 3 |
 
 Exodus-style hits on negative/decoy apps: decoy-prefix-plain: Adjust, AppLovin (MAX and SparkLabs), AppsFlyer, Bugsnag, Flurry, MixPanel, OneSignal, Sentry, myTarget, decoy-prefix-sentry-plain: Adjust, AppLovin (MAX and SparkLabs), AppsFlyer, Bugsnag, Flurry, MixPanel, OneSignal, Sentry, myTarget
@@ -353,9 +357,9 @@ bundles.
 
 | SDK (version) | Frameworks | Found | Confidence | Version reported | Evidence kinds |
 |---|---|---|---|---|---|
-| AppsFlyer (7.0.4) | AppsFlyerLib | yes | MEDIUM | 7.0.4 | framework_bundle, objc_class, swift_module |
-| Adjust (5.8.2) | AdjustSdk | yes | MEDIUM | 5.8.2 | framework_bundle, objc_class |
-| Facebook (19.0.1) | FBSDKCoreKit, FBSDKCoreKit_Basics, FBAEMKit | yes | MEDIUM | 19.0.1 | framework_bundle, linked_library, objc_class, swift_module |
+| AppsFlyer (7.0.4) | AppsFlyerLib | yes | MEDIUM | 7.0.4 | framework_bundle, objc_class, swift_module, tracking_domain |
+| Adjust (5.8.2) | AdjustSdk | yes | MEDIUM | 5.8.2 | framework_bundle, objc_class, tracking_domain |
+| Facebook (19.0.1) | FBSDKCoreKit, FBSDKCoreKit_Basics, FBAEMKit | yes | MEDIUM | 19.0.1 | framework_bundle, linked_library, objc_class, swift_module, tracking_domain |
 | Bugsnag (7.1.0) | Bugsnag | yes | MEDIUM | 7.1.0 | framework_bundle, objc_class |
 | OneSignal (5.8.1) | OneSignalCore, OneSignalFramework | yes | MEDIUM | none | framework_bundle, linked_library, objc_class, swift_module |
 

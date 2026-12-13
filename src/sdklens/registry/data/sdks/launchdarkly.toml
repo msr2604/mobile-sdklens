@@ -3,9 +3,10 @@ name = "LaunchDarkly client SDK"
 category = "other"
 platforms = ["android", "ios"]
 
-# Signals checked 2026-12-02 against: com.launchdarkly:launchdarkly-android-client-sdk 5.19.0 (Maven Central); pod LaunchDarkly 11.8.1
+# Signals checked 2026-12-02 against: com.launchdarkly:launchdarkly-android-client-sdk 5.19.0 (Maven Central); pod LaunchDarkly 11.8.1 (Swift module LaunchDarkly, checked 2026-12-13)
 [signals]
 android_packages = ["com.launchdarkly.sdk.android"]
+ios_frameworks = ["LaunchDarkly"]
 lockfile_names = ["maven:com.launchdarkly:launchdarkly-android-client-sdk", "pod:LaunchDarkly"]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.

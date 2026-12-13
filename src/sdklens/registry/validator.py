@@ -89,6 +89,8 @@ _SPM_NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
 # Apple's SKAdNetwork identifier: lower-case letters and digits, then ".skadnetwork"
 _SKADNETWORK_ID = re.compile(r"^[a-z0-9]{6,20}\.skadnetwork$")
 _PLIST_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{2,79}$")
+# A lower-case domain name with at least two labels (vendor.com), no scheme, path or wildcard
+_DOMAIN = re.compile(r"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 _SCHEME_FIELDS = ("ios_url_schemes", "ios_query_schemes")
 
 _SDK_KEYS = {
@@ -616,6 +618,13 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
                     file,
                     f"signals.ios_plist_keys entry {key!r} must be an Info.plist key "
                     "(letters, digits, _ . -; 3 to 80 characters)",
+                )
+        for domain in _strings(signals.get("ios_tracking_domains")):
+            if not _DOMAIN.match(domain):
+                out.error(
+                    file,
+                    f"signals.ios_tracking_domains entry {domain!r} must be a lower-case domain "
+                    "name (vendor.com; no scheme, path or wildcard)",
                 )
         for scheme_field in _SCHEME_FIELDS:
             for pattern in _strings(signals.get(scheme_field)):

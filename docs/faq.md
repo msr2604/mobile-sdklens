@@ -83,8 +83,9 @@ Common reasons:
 - R8 or ProGuard renamed the SDK's classes; the report says what share of classes it could not
   name;
 - the code is in a split APK you did not pass (pass the base APK and its splits, or the `.aab`);
-- a Flutter app was built with `--obfuscate`, or a React Native release bundle kept few module
-  paths;
+- a React Native release bundle kept few module paths (for a Flutter app built with
+  `--obfuscate`, or an encrypted App Store build, sdklens falls back to the app's license
+  notices, `NOTICES.Z`, which name the project's Dart packages);
 - an iOS App Store download is encrypted (next question).
 
 ## What about iOS apps from the App Store?

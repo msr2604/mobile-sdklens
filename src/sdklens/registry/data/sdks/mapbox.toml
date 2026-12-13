@@ -3,10 +3,10 @@ name = "Mapbox Maps SDK (v10 and later)"
 category = "other"
 platforms = ["android", "ios"]
 
-# Signals checked 2026-12-02 against: package com.mapbox.maps in github.com/mapbox/mapbox-maps-android (maps-sdk/src/main/java/com/mapbox/maps); pod MapboxMaps 11.34.1. com.mapbox.mapboxsdk is left out on purpose: MapLibre Android before 10.0 used that package too.
+# Signals checked 2026-12-02 against: package com.mapbox.maps in github.com/mapbox/mapbox-maps-android (maps-sdk/src/main/java/com/mapbox/maps); pod MapboxMaps 11.34.1, and its pods MapboxCoreMaps 11.34.1 and MapboxCommon 24.34.1 (Mapbox; checked 2026-12-13). com.mapbox.mapboxsdk is left out on purpose: MapLibre Android before 10.0 used that package too.
 [signals]
 android_packages = ["com.mapbox.maps"]
-ios_frameworks = ["MapboxMaps"]
+ios_frameworks = ["MapboxCommon", "MapboxCoreMaps", "MapboxMaps"]
 lockfile_names = ["maven:com.mapbox.maps:android", "maven:com.mapbox.maps:android-ndk27", "pod:MapboxMaps", "spm:mapbox-maps-ios"]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.

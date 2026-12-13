@@ -62,10 +62,13 @@ prefix (sdklens.core.ios).
 
 Configuration clues (`CONFIG_KINDS`): an iOS app's own Info.plist names SDKs it is *set up*
 for: setup keys (`GADApplicationIdentifier`, `FacebookAppID`), URL schemes (`fb<app id>`),
-`LSApplicationQueriesSchemes` entries (`fbapi`) and SKAdNetwork identifiers. App Store builds
-encrypt the code but not the Info.plist, so these are often the only clue left. But the app
-maker writes them, not the SDK: they can outlive the dependency, and an SKAdNetwork ID is often
-listed for ad networks the app reaches only through a mediation partner. So:
+`LSApplicationQueriesSchemes` entries (`fbapi`) and SKAdNetwork identifiers; and a privacy
+manifest's tracking domains (`NSPrivacyTrackingDomains`) that the registry lists as a vendor's.
+App Store builds encrypt the code but not these files, so they are often the only clue left. A
+tracking domain is in this group because the manifest that lists it can be the app's own, or a
+bundle that only declares a dependency's domains. But the app maker writes them, not the SDK:
+they can outlive the dependency, and an SKAdNetwork ID is often listed for ad networks the app
+reaches only through a mediation partner. So:
 
 - they have no origin: they never count as an independent source, and never raise a finding
   that code evidence supports (code MEDIUM plus a clue stays MEDIUM);
@@ -121,6 +124,7 @@ CONFIG_KINDS: frozenset[SignalKind] = frozenset(
         SignalKind.URL_SCHEME,
         SignalKind.QUERY_SCHEME,
         SignalKind.SKADNETWORK_ID,
+        SignalKind.TRACKING_DOMAIN,
     }
 )
 

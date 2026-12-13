@@ -3,7 +3,7 @@ name = "AMap map SDK (高德地图 SDK)"
 category = "other"
 platforms = ["android", "ios"]
 
-# Signals checked 2026-12-02 against: com.amap.api:3dmap 10.0.600 and map2d 6.0.0 (Maven Central); pod AMap3DMap 11.3.300 (MAMapKit.framework)
+# Signals checked 2026-12-02 against: com.amap.api:3dmap 10.0.600 and map2d 6.0.0 (Maven Central); pod AMap3DMap 11.3.300 (MAMapKit.framework, with MAMapKit.framework/AMap.bundle; bundle checked 2026-12-13)
 [signals]
 android_packages = [
     "com.amap.api.maps",
@@ -12,6 +12,7 @@ android_packages = [
     "com.autonavi.amap.mapcore",
 ]
 ios_frameworks = ["MAMapKit"]
+ios_bundles = ["AMap.bundle"]
 lockfile_names = ["maven:com.amap.api:3dmap", "maven:com.amap.api:map2d", "pod:AMap3DMap"]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.

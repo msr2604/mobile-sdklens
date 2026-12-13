@@ -68,7 +68,7 @@ facts to start from. [The rules in plain words →](docs/why.md)
 ## 🚧 Limits
 
 - It reads Android (APK, AAB) and iOS (IPA) apps, including Flutter and React Native ones.
-- It knows **231 SDKs**. Code from other SDKs is listed without an owner.
+- It knows **243 SDKs**. Code from other SDKs is listed without an owner.
 - It reads files and never runs the app, so it cannot see what data is sent.
 - iOS App Store apps are encrypted, so fewer SDKs are found there.
 - One person gathered the owner facts. No second person has checked them yet.

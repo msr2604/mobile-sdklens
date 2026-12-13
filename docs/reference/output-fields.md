@@ -46,7 +46,7 @@ Added in version 2. The same counts as the Markdown "Summary".
 | `owner_status` | object or null | `reports.origin.summary`, or `null` when the origin report was not chosen |
 | `kids` | object or null | `reports.kids.summary`, or `null` when the kids report was not chosen |
 | `unreadable` | integer | Parts of the app that could not be read |
-| `coverage_note` | string or null | When 10% or more of the classes are in short or unnamed packages (renamed by a shrinker), how many: SDKs inside them cannot be named |
+| `coverage_note` | string or null | Android: when 10% or more of the classes are in short or unnamed packages (renamed by a shrinker), how many: SDKs inside them cannot be named. iOS: for an App Store build (any encrypted binary), how many binaries are encrypted and what that hides |
 | `next_steps` | list of strings | Concrete review steps generated from the findings (at most 8), most specific first: get unreadable parts, confirm `possible` SDKs, review ownership records with counsel, review US government list entries with counsel, ask vendors about unrecorded owners, check settings in source, check where self-hostable SDKs send data, run a traffic test, review vendor contracts |
 
 ## `app`

@@ -1,10 +1,23 @@
 from __future__ import annotations
 
+import gzip
+import zlib
+from collections.abc import Callable
+
 import pytest
 
 from framework_helpers import MemoryFiles, snapshot
-from sdklens.core import AppIdentity, AppSignals, CodePackage, InputKind, SignalKind, framework
+from sdklens.core import (
+    AppIdentity,
+    AppSignals,
+    CodePackage,
+    InputKind,
+    PackageRole,
+    SignalKind,
+    framework,
+)
 from sdklens.frameworks.flutter import FlutterAnalyzer
+from sdklens.frameworks.flutter.analyze import FROM_NOTICES, NOTICES_DETAIL
 
 LIBAPP = "lib/arm64-v8a/libapp.so"
 LIBFLUTTER = "lib/arm64-v8a/libflutter.so"
@@ -85,7 +98,89 @@ def test_obfuscated_snapshot_says_not_visible() -> None:
     result = FlutterAnalyzer().analyze(_app(), files)
     assert result.packages == ()
     assert "Dart package names not visible" in result.notes[0]
-    assert "possibly built with --obfuscate" in result.notes[0]
+    assert "built with --obfuscate" in result.notes[0]
+
+
+SEPARATOR = "-" * 80
+
+
+def _notices(
+    *entries: tuple[list[str], str], compress: Callable[[bytes], bytes] = gzip.compress
+) -> bytes:
+    text = f"\n{SEPARATOR}\n".join("\n".join(names) + "\n\n" + body for names, body in entries)
+    return compress(text.encode())
+
+
+NOTICES_ENTRIES = (
+    (["adjust_sdk", "adjust_sdk_platform_interface"], "MIT License\n\nCopyright Adjust"),
+    (["accessibility", "skia", "abseil-cpp"], "BSD license text\nsecond line"),
+    (["Condition of use and distribution are the same than zlib :"], "text"),
+    (["flutter"], "BSD"),
+    (["mocktail"], "MIT"),
+)
+
+
+def test_obfuscated_snapshot_falls_back_to_the_license_notices() -> None:
+    files = MemoryFiles(
+        {
+            LIBAPP: snapshot("Bx.cA", "dart:core"),
+            LIBFLUTTER: b"",
+            "assets/flutter_assets/NOTICES.Z": _notices(*NOTICES_ENTRIES),
+        }
+    )
+    result = FlutterAnalyzer().analyze(_app(), files)
+    roles = {p.name: p.role for p in result.packages}
+    assert roles == {
+        "adjust_sdk": PackageRole.DEPENDENCY,
+        "adjust_sdk_platform_interface": PackageRole.DEPENDENCY,
+        "mocktail": PackageRole.DEPENDENCY,
+        "accessibility": PackageRole.FRAMEWORK,
+        "skia": PackageRole.FRAMEWORK,
+        "flutter": PackageRole.FRAMEWORK,
+    }
+    (signal,) = next(p for p in result.packages if p.name == "adjust_sdk").evidence
+    assert (signal.kind, signal.location, signal.detail) == (
+        SignalKind.PUB_PACKAGE,
+        "assets/flutter_assets/NOTICES.Z",
+        NOTICES_DETAIL,
+    )
+    assert FROM_NOTICES in result.notes[0]
+    assert result.unreadable == ()
+
+
+def test_notices_are_not_read_when_the_snapshot_names_packages() -> None:
+    files = MemoryFiles(
+        {
+            LIBAPP: snapshot("package:adjust_sdk/adjust.dart"),
+            "assets/flutter_assets/NOTICES.Z": _notices(*NOTICES_ENTRIES),
+        }
+    )
+    result = FlutterAnalyzer().analyze(_app(), files)
+    assert {p.name for p in result.packages} == {"adjust_sdk"}
+    assert result.notes == ()
+
+
+def test_encrypted_ios_app_framework_uses_zlib_notices() -> None:
+    files = MemoryFiles(
+        {
+            "Frameworks/App.framework/App": bytes(range(256)) * 64,  # ciphertext, no URIs
+            "Frameworks/App.framework/flutter_assets/NOTICES.Z": _notices(
+                *NOTICES_ENTRIES, compress=zlib.compress
+            ),
+        }
+    )
+    result = FlutterAnalyzer().analyze(_app("ios"), files)
+    assert "adjust_sdk" in {p.name for p in result.packages}
+
+
+def test_unreadable_notices_are_reported() -> None:
+    files = MemoryFiles(
+        {LIBAPP: snapshot("Bx.cA"), "assets/flutter_assets/NOTICES.Z": b"not compressed"}
+    )
+    result = FlutterAnalyzer().analyze(_app(), files)
+    assert result.packages == ()
+    assert any("NOTICES.Z: not readable" in u for u in result.unreadable)
+    assert "plugin registration only" in result.notes[0]
 
 
 def test_ios_app_framework_and_plugin_frameworks() -> None:

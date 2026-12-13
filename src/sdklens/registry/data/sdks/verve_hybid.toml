@@ -8,6 +8,8 @@ platforms = ["android", "ios"]
 android_packages = ["net.pubnative.lite.sdk"]
 android_manifest = ["net.pubnative.lite.sdk.interstitial.activity.MraidInterstitialActivity"]
 lockfile_names = ["maven:net.pubnative:hybid.sdk", "pod:HyBid"]
+# Tracking domains from github.com/pubnative/pubnative-hybid-ios-sdk PrivacyInfo.xcprivacy (server.pubnative.net), read 2026-12-13
+ios_tracking_domains = ["pubnative.net"]
 
 # Info.plist clues: the app is set up for the SDK, not proof its code is in the app
 # (registry/README.md). Vendor docs, read 2026-12-02.
