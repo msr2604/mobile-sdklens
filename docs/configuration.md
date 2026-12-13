@@ -71,4 +71,4 @@ sdklens exits with code 2 and says what is wrong when:
 A report is a module under `src/sdklens/reports/<name>/` that imports only `sdklens.core`. It
 has a `name` and a `build(result, context)` method that returns a `ReportOutput` (a JSON object,
 Markdown lines, SARIF rules and results; see `src/sdklens/core/reporting.py`). Register it in
-`reports()` in `src/sdklens/cli/main.py`. The core does not change.
+`reports()` in `src/sdklens/api.py`. The core does not change.
