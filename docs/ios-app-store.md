@@ -3,8 +3,9 @@
 Apps downloaded from the App Store are encrypted (FairPlay). sdklens never decrypts them or
 bypasses any protection. It still reads the parts that are not encrypted, such as embedded
 framework names, their `Info.plist` files and privacy manifests, and it lists what it could not
-read. For a full scan, use your own development, ad hoc or archive build, which is not
-encrypted.
+read. The report says so once at the top ("🔒 App Store build") and lists each encrypted
+binary under "Not read". For a full scan, use your own development, ad hoc or archive build,
+which is not encrypted.
 
 ### What are "Info.plist clues" and "set up only"?
 

@@ -66,9 +66,9 @@ for: setup keys (`GADApplicationIdentifier`, `FacebookAppID`), URL schemes (`fb<
 manifest's tracking domains (`NSPrivacyTrackingDomains`) that the registry lists as a vendor's.
 App Store builds encrypt the code but not these files, so they are often the only clue left. A
 tracking domain is in this group because the manifest that lists it can be the app's own, or a
-bundle that only declares a dependency's domains. But the app
-maker writes them, not the SDK: they can outlive the dependency, and an SKAdNetwork ID is often
-listed for ad networks the app reaches only through a mediation partner. So:
+bundle that only declares a dependency's domains. But the app maker writes them, not the SDK:
+they can outlive the dependency, and an SKAdNetwork ID is often listed for ad networks the app
+reaches only through a mediation partner. So:
 
 - they have no origin: they never count as an independent source, and never raise a finding
   that code evidence supports (code MEDIUM plus a clue stays MEDIUM);
