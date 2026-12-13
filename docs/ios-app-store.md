@@ -18,6 +18,11 @@ and sdklens reads them:
 - **SKAdNetwork IDs** of ad networks (`SKAdNetworkItems`), such as `cstr6suwn9.skadnetwork`
   (Google).
 
+Privacy manifests (`PrivacyInfo.xcprivacy`) are not encrypted either. Their **tracking domains**
+(`NSPrivacyTrackingDomains`) often name a vendor, such as `consent.adjust.com` (Adjust), even
+when the SDK is linked into the app's own code and leaves no framework behind. sdklens treats
+them the same way as the Info.plist clues.
+
 These show the app is **set up for** an SDK. They do not show the SDK's code is in the app: the
 app maker writes them, and they can stay after the SDK is removed. So sdklens:
 
@@ -30,7 +35,8 @@ app maker writes them, and they can stay after the SDK is removed. So sdklens:
   They appear in a separate list, "Ad networks the app is set up for", which says the network's
   SDK may not be in the app.
 
-The registry records only each network's own SKAdNetwork ID, and only setup keys and URL
-schemes that the vendor's own setup guide names, each with its source and the date it was read.
+The registry records only each network's own SKAdNetwork ID, only setup keys and URL
+schemes that the vendor's own setup guide names, and only tracking domains from the vendor's own
+privacy manifest, each with its source and the date it was read.
 Generic app queries that any app may make (`twitter`, `snapchat`, `weixin`) are left out.
 

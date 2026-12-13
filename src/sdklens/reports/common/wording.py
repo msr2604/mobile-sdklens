@@ -122,7 +122,7 @@ def detection(level: Confidence) -> str:
     return POSSIBLE if level in (Confidence.LOW, Confidence.UNKNOWN) else FOUND
 
 
-# --- Info.plist configuration clues (sdklens.core.confidence, CONFIG_KINDS) -------------------
+# --- configuration clues (sdklens.core.confidence, CONFIG_KINDS) ------------------------------
 # Every output says the app is *set up for* such an SDK, never that its code is in the app.
 
 SET_UP_SHORT = "set up only"
@@ -136,8 +136,9 @@ def detection_label(level: Confidence, set_up_only: bool) -> str:
 def set_up_text(name: str) -> str:
     """The plain sentence for an SDK known only from Info.plist clues."""
     return (
-        f"The app is set up for {name} (its Info.plist names it: a setup key, URL scheme or "
-        "app query); its code was not seen, so it may not be in the app"
+        f"The app is set up for {name} (its Info.plist or a privacy manifest names it: a setup "
+        "key, URL scheme, app query or tracking domain); its code was not seen, so it may not "
+        "be in the app"
     )
 
 
@@ -157,9 +158,10 @@ CONFIDENCE_EXPLAINED: tuple[str, ...] = (
     "strong evidence comes from two independent sources (for example the app's code and the "
     "project's lock file), medium from one source, low (shown as *possible*) when only weak "
     "hints were seen, such as a name in a string or a `<queries>` entry. *Set up only* "
-    "means the app's Info.plist names the SDK (a setup key, URL scheme or app query) but its "
-    "code was not seen: the app is set up for it, which does not show the SDK is in the app; "
-    "such clues never raise the confidence of an SDK found by its code.",
+    "means the app's Info.plist or a privacy manifest names the SDK (a setup key, URL scheme, "
+    "app query or tracking domain) but its code was not seen: the app is set up for it, which "
+    "does not show the SDK is in the app; such clues never raise the confidence of an SDK "
+    "found by its code.",
     "**Fact confidence** says how strong the source of an ownership fact is: high for a "
     "regulator filing or a current LEI record, medium for the company's own site, low for "
     "news and other secondary sources. Low-confidence and news facts are shown as reported, "

@@ -38,6 +38,8 @@ class SignalKind(StrEnum):
     PLIST_KEY = "plist_key"  # a top-level key a vendor's setup guide adds (FacebookAppID)
     URL_SCHEME = "url_scheme"  # a CFBundleURLSchemes entry (fb1234567890)
     QUERY_SCHEME = "query_scheme"  # an LSApplicationQueriesSchemes entry (fbapi)
+    # a domain in a privacy manifest's NSPrivacyTrackingDomains (app-measurement.example.com)
+    TRACKING_DOMAIN = "tracking_domain"
     # an SKAdNetworkItems identifier: often listed for ad networks the app only reaches through
     # mediation, so never a finding (ScanResult.ad_networks)
     SKADNETWORK_ID = "skadnetwork_id"

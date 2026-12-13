@@ -11,8 +11,9 @@ resource bundles. This module adds what readytoship does not read:
 - Objective-C class names from the class-name section, and Swift module names from the
   mangled Swift class names there;
 - configuration clues in the app's own Info.plist: its top-level keys, URL schemes
-  (CFBundleURLTypes), LSApplicationQueriesSchemes and SKAdNetworkItems. They say what the app
-  is set up for, not what code it holds (sdklens.core.confidence, CONFIG_KINDS).
+  (CFBundleURLTypes), LSApplicationQueriesSchemes and SKAdNetworkItems; and the tracking
+  domains in privacy manifests. They say what the app is set up for, not what code it holds
+  (sdklens.core.confidence, CONFIG_KINDS).
 
 App Store downloads are encrypted (FairPlay). sdklens never decrypts: for an encrypted binary
 it skips the class-name section (ciphertext) and says so, and still reads what encryption
@@ -544,6 +545,23 @@ def _settings(info: Mapping[str, Any]) -> tuple[MetaData, ...]:
     )
 
 
+_DOMAIN = re.compile(r"^([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)+[a-z0-9-]{2,63}$")
+
+
+def tracking_domains(values: Sequence[str]) -> list[str]:
+    """The domain names in a privacy manifest's NSPrivacyTrackingDomains, lower case, without a
+    scheme, path, port or trailing dot (manifests in the wild hold `https://consent.vendor.com`
+    and several names in one string), at most MAX_CLUES, each once."""
+    out: list[str] = []
+    for value in values:
+        for token in value.split():
+            host = token.casefold().partition("://")[2] or token.casefold()
+            host = host.split("/", 1)[0].split(":", 1)[0].rstrip(".")
+            if len(host) <= 253 and _DOMAIN.match(host):
+                out.append(host)
+    return list(dict.fromkeys(out))[:MAX_CLUES]
+
+
 def _clue_strings(value: object) -> list[str]:
     """Short, non-empty strings of a property-list array, at most MAX_CLUES."""
     items = [v.strip() for v in value if isinstance(v, str)] if is_array(value) else []
@@ -616,6 +634,12 @@ def _extract(app: IosApp, files: AppFiles, kind: InputKind, path: Path) -> AppSi
                 scan.unreadable.append(f"{m.path}: unreadable privacy manifest ({manifest.error})")
             # No separate PRIVACY_MANIFEST signal: the manifest is part of the bundle already
             # counted as a FRAMEWORK_BUNDLE, not independent evidence for the confidence level.
+            # Its tracking domains are clues (CONFIG_KINDS): they name a vendor even when the
+            # manifest is the app's own or sits in a bundle the registry does not know.
+            scan.signals += [
+                Signal(SignalKind.TRACKING_DOMAIN, d, m.path)
+                for d in tracking_domains(manifest.tracking_domains)
+            ]
     _dylib_bundles(files, scan)
     _resource_bundles(app, scan)
     clues, clue_counts = plist_clues(info)

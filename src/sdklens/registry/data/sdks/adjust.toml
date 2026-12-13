@@ -16,6 +16,8 @@ lockfile_names = [
     "pub:adjust_sdk",
     "npm:react-native-adjust",
 ]
+# Tracking domains from github.com/adjust/ios_sdk PrivacyInfo.xcprivacy (consent.*.adjust.*), read 2026-12-13
+ios_tracking_domains = ["adjust.cn", "adjust.com", "adjust.io", "adjust.net.in", "adjust.world"]
 
 [[settings]]
 name = "COPPA compliance"

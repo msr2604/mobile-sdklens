@@ -133,6 +133,7 @@ SIGNAL_FIELDS: tuple[str, ...] = (
     "ios_plist_keys",
     "ios_url_schemes",
     "ios_query_schemes",
+    "ios_tracking_domains",
 )
 
 
@@ -157,6 +158,8 @@ class Signals:
     ios_plist_keys: tuple[str, ...] = ()  # top-level keys the vendor's setup guide adds
     ios_url_schemes: tuple[str, ...] = ()  # CFBundleURLSchemes patterns (scheme_problem)
     ios_query_schemes: tuple[str, ...] = ()  # LSApplicationQueriesSchemes patterns
+    # Domains (and every subdomain) the vendor's own privacy manifest lists as tracking domains.
+    ios_tracking_domains: tuple[str, ...] = ()
 
 
 # --- URL scheme patterns ---------------------------------------------------------------------

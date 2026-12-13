@@ -42,6 +42,8 @@ lockfile_names = [
     "spm:facebook-ios-sdk",
     "npm:react-native-fbsdk-next",
 ]
+# Tracking domains from github.com/facebook/facebook-ios-sdk PrivacyInfo.xcprivacy, read 2026-12-13
+ios_tracking_domains = ["ep1.facebook.com"]
 
 # Info.plist clues: the app is set up for the SDK, not proof its code is in the app
 # (registry/README.md). Vendor docs, read 2026-12-02.
