@@ -25,14 +25,15 @@ from collections import Counter, defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 
-from sdklens.core import UnreadableInputError, UnsupportedInputError
-from sdklens.core.source import (
+from sdklens.core import (
     CodeHit,
     CodeQuery,
     Dependency,
     Ecosystem,
     SourceFile,
     SourceSignals,
+    UnreadableInputError,
+    UnsupportedInputError,
 )
 from sdklens.inputs.source import code, dart, gradle, ios, js, tree
 from sdklens.inputs.source.files import (

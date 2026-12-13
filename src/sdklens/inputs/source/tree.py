@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from sdklens.core.source import Dependency, Ecosystem, Scope
+from sdklens.core import Dependency, Ecosystem, Scope
 from sdklens.inputs.source.gradle import classify, classify_classpath, parse_coordinate
 
 HOW = "gradle dependencies output"

@@ -6,14 +6,15 @@ from __future__ import annotations
 import re
 
 from sdklens.core import (
+    NPM,
     AppFiles,
     AppSignals,
     FrameworkPackage,
     FrameworkSignals,
+    PackageRole,
     Signal,
     SignalKind,
 )
-from sdklens.core.framework import DEPENDENCY, FRAMEWORK, NPM
 from sdklens.frameworks.react_native.hermes import (
     HermesError,
     UnsupportedHermesVersion,
@@ -132,10 +133,10 @@ def _packages(names: Names, where: str) -> tuple[FrameworkPackage, ...]:
     out = []
     for name, excerpt in sorted(names.paths.items()):
         signal = Signal(SignalKind.NPM_PACKAGE, name, where, f"module path: {excerpt}")
-        role = FRAMEWORK if is_framework(name) else DEPENDENCY
+        role = PackageRole.FRAMEWORK if is_framework(name) else PackageRole.DEPENDENCY
         out.append(FrameworkPackage(NPM, name, (signal,), role=role))
     for name, excerpt in sorted(names.texts.items()):
         signal = Signal(SignalKind.STRING, name, where, f"named in a string: {excerpt}")
-        role = FRAMEWORK if is_framework(name) else DEPENDENCY
+        role = PackageRole.FRAMEWORK if is_framework(name) else PackageRole.DEPENDENCY
         out.append(FrameworkPackage(NPM, name, (signal,), role=role))
     return tuple(out)

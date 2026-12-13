@@ -8,11 +8,14 @@ registry's record types that a finding carries (`Sdk`, `Fact`, `Country`, `Count
 and reports use them through `sdklens.core`, never by importing `sdklens.registry`.
 """
 
+from sdklens.core import run
 from sdklens.core.app import (
     REFERENCE,
+    AccessedApi,
     AppIdentity,
     AppSignals,
     CodePackage,
+    CollectedDataType,
     ExtractorTable,
     InputError,
     InputKind,
@@ -22,6 +25,14 @@ from sdklens.core.app import (
     PrivacyManifest,
     UnreadableInputError,
     UnsupportedInputError,
+)
+from sdklens.core.compare import (
+    EXPLANATIONS,
+    SOURCE_LIMITS,
+    code_queries,
+    combine,
+    match_source,
+    source_only,
 )
 from sdklens.core.confidence import (
     CONFIG_KINDS,
@@ -43,14 +54,26 @@ from sdklens.core.framework import (
     FrameworkPackage,
     FrameworkResult,
     FrameworkSignals,
+    PackageRole,
     analyze_frameworks,
     inflates_too_much,
     ratio_note,
     scan_file,
 )
 from sdklens.core.matcher import match
-from sdklens.core.ownership import Fact, Ownership, ownership
-from sdklens.core.packages import PackageIndex, PackageName, parse_package_name
+from sdklens.core.namespaces import is_platform, looks_obfuscated, root_of
+from sdklens.core.ownership import (
+    COUNTRIES,
+    COUNTRY_RULES,
+    DEFAULT_RULES,
+    Fact,
+    Ownership,
+    RuleResult,
+    counts,
+    gleif_exception,
+    ownership,
+)
+from sdklens.core.packages import NPM, PUB, PackageIndex, PackageName, parse_package_name
 from sdklens.core.party_lists import PartyListMatch, party_list_matches
 from sdklens.core.reporting import (
     NOTE,
@@ -73,7 +96,22 @@ from sdklens.core.result import (
     SettingResult,
     SettingStatus,
 )
-from sdklens.core.run import RunInfo
+from sdklens.core.run import INCOMPLETE, RunInfo
+from sdklens.core.settings import CHILD_DIRECTED, purpose_of
+from sdklens.core.source import (
+    CodeHit,
+    CodeQuery,
+    ComparedSdk,
+    Comparison,
+    Dependency,
+    Ecosystem,
+    Presence,
+    Scope,
+    SourceFile,
+    SourceResult,
+    SourceSignals,
+)
+from sdklens.core.text import NEWLINES, escape_controls, json_loads, json_safe, terminal_safe
 from sdklens.registry.schema import (
     ControlType,
     CountryList,
@@ -83,6 +121,46 @@ from sdklens.registry.schema import (
 )
 
 __all__ = [
+    "run",
+    "AccessedApi",
+    "CollectedDataType",
+    "EXPLANATIONS",
+    "SOURCE_LIMITS",
+    "code_queries",
+    "combine",
+    "match_source",
+    "source_only",
+    "PackageRole",
+    "is_platform",
+    "looks_obfuscated",
+    "root_of",
+    "COUNTRIES",
+    "COUNTRY_RULES",
+    "DEFAULT_RULES",
+    "RuleResult",
+    "counts",
+    "gleif_exception",
+    "NPM",
+    "PUB",
+    "INCOMPLETE",
+    "CHILD_DIRECTED",
+    "purpose_of",
+    "CodeHit",
+    "CodeQuery",
+    "ComparedSdk",
+    "Comparison",
+    "Dependency",
+    "Ecosystem",
+    "Presence",
+    "Scope",
+    "SourceFile",
+    "SourceResult",
+    "SourceSignals",
+    "NEWLINES",
+    "escape_controls",
+    "json_loads",
+    "json_safe",
+    "terminal_safe",
     "FILE_ERRORS",
     "AppFiles",
     "FileSource",

@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
-from sdklens.core.source import CodeHit, CodeQuery
+from sdklens.core import CodeHit, CodeQuery
 
 MAX_HITS_PER_KEY = 20
 CALLED = "called"

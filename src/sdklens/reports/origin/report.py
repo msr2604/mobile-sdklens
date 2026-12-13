@@ -23,6 +23,9 @@ from importlib import resources
 from typing import Any
 
 from sdklens.core import (
+    COUNTRIES,
+    COUNTRY_RULES,
+    DEFAULT_RULES,
     NOTE,
     Confidence,
     ControlType,
@@ -30,28 +33,23 @@ from sdklens.core import (
     Fact,
     FactField,
     ListAuthority,
+    Ownership,
     PartyList,
     PartyListMatch,
     ReportContext,
     ReportOutput,
+    RuleResult,
     SarifResult,
     SarifRule,
     ScanResult,
     SdkFinding,
+    counts,
+    gleif_exception,
     ownership,
     party_list_matches,
 )
-from sdklens.core.ownership import (
-    COUNTRIES,
-    COUNTRY_RULES,
-    DEFAULT_RULES,
-    Ownership,
-    RuleResult,
-    counts,
-    gleif_exception,
-)
-from sdklens.core.text import link, md
-from sdklens.core.wording import SET_UP_SHORT, detection, detection_label, set_up_text
+from sdklens.reports.common import link, md
+from sdklens.reports.common.wording import SET_UP_SHORT, detection, detection_label, set_up_text
 from sdklens.reports.origin.result import (
     OriginResult,
     OriginSdk,

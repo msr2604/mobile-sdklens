@@ -27,7 +27,6 @@ from sdklens.core import (
     match,
 )
 from sdklens.core.index import build_index
-from sdklens.core.wording import ad_network_text, set_up_text
 from sdklens.platforms.ios import IosExtractor
 from sdklens.registry import load, validate
 from sdklens.registry.schema import (
@@ -39,6 +38,7 @@ from sdklens.registry.schema import (
     scheme_problem,
     scheme_regex,
 )
+from sdklens.reports.common.wording import ad_network_text, set_up_text
 from sdklens.reports.kids import KidsReport
 from sdklens.reports.scan.render import render_markdown, to_dict
 

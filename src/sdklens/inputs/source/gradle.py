@@ -16,7 +16,7 @@ import tomllib
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from sdklens.core.source import Dependency, Ecosystem, Scope
+from sdklens.core import Dependency, Ecosystem, Scope
 from sdklens.inputs.source.lines import LineIndex
 
 LOCKED_HOW = "gradle.lockfile"

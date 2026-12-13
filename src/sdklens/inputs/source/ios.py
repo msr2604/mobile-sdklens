@@ -6,8 +6,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from sdklens.core.source import Dependency, Ecosystem, Scope
-from sdklens.core.text import json_loads
+from sdklens.core import Dependency, Ecosystem, Scope, json_loads
 from sdklens.inputs.source.lines import quoted_lines
 from sdklens.inputs.source.yamlish import loads
 

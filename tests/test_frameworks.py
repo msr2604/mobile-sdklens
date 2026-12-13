@@ -23,6 +23,7 @@ from sdklens.core import (
     FrameworkPackage,
     FrameworkSignals,
     InputKind,
+    PackageRole,
     Signal,
     SignalKind,
     analyze_frameworks,
@@ -88,7 +89,9 @@ def _framework(*packages: FrameworkPackage) -> FrameworkSignals:
 
 
 def _npm(
-    name: str, kind: SignalKind = SignalKind.NPM_PACKAGE, role: str = "dependency"
+    name: str,
+    kind: SignalKind = SignalKind.NPM_PACKAGE,
+    role: PackageRole = PackageRole.DEPENDENCY,
 ) -> FrameworkPackage:
     return FrameworkPackage("npm", name, (Signal(kind, name, "bundle"),), role=role)
 
@@ -115,7 +118,7 @@ def test_js_only_sdk_is_a_finding() -> None:
 def test_weak_string_hit_is_low_and_framework_roles_are_not_findings() -> None:
     fw = _framework(
         _npm("jsonly-analytics", SignalKind.STRING),
-        _npm("@sentry/react-native", role="framework"),
+        _npm("@sentry/react-native", role=PackageRole.FRAMEWORK),
     )
     result = match(_app(), _registry(), [fw])
     assert [(f.sdk_id, f.confidence) for f in result.findings] == [("jsonly", Confidence.LOW)]

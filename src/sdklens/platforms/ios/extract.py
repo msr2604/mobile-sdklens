@@ -33,11 +33,15 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from sdklens.core import (
+    AccessedApi,
     AppIdentity,
     AppSignals,
+    CollectedDataType,
     InputKind,
     MetaData,
+    ObjcClass,
     Permission,
+    PrivacyManifest,
     Signal,
     SignalKind,
     UnreadableInputError,
@@ -45,7 +49,6 @@ from sdklens.core import (
     inflates_too_much,
     ratio_note,
 )
-from sdklens.core.app import AccessedApi, CollectedDataType, ObjcClass, PrivacyManifest
 from sdklens.platforms._rts import (
     CodeBundle,
     IosApp,

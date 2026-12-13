@@ -35,7 +35,7 @@ Strict modules with small, written-down interfaces. No module reaches into anoth
 ```mermaid
 flowchart TB
     CLI["cli<br/>command line and config"] --> API["api<br/>scan() for Python callers"]
-    API --> REP["reports<br/>origin · kids · scan"]
+    API --> REP["reports<br/>origin · kids · scan · common"]
     REP --> CORE["core<br/>evidence · matcher · confidence · data reach"]
     PLAT["platforms<br/>android · ios"] --> CORE
     FW["frameworks<br/>flutter · react_native"] --> CORE
@@ -52,6 +52,9 @@ fails the build on any other import.
 - Dependency direction: `cli → api → reports → core ← platforms/frameworks/inputs`; `registry` is used
   by `core` only. Platform modules never import each other. Framework modules use platform
   modules only through the core interface.
+- Outside `core`, code imports only `sdklens.core` itself, never one of its files: the names in
+  `src/sdklens/core/__init__.py` are the interface. Markdown escaping and the words every
+  report shares are in `reports/common`.
 - Each module has its own tests and could later move to its own package.
 - Reading app containers reuses **readytoship** (Apache-2.0, pinned in `pyproject.toml`). Only `platforms/_rts.py` imports it; a test refuses imports anywhere else. Gaps are filled
   in sdklens or sent upstream as small changes. Known gaps: DEX reading (sdklens), manifest

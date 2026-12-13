@@ -23,6 +23,7 @@ from importlib import resources
 from typing import Any
 
 from sdklens.core import (
+    CHILD_DIRECTED,
     LIMITS,
     NOTE,
     WARNING,
@@ -34,10 +35,10 @@ from sdklens.core import (
     ScanResult,
     SdkFinding,
     SettingResult,
+    purpose_of,
 )
-from sdklens.core.settings import CHILD_DIRECTED, purpose_of
-from sdklens.core.text import link, md
-from sdklens.core.wording import (
+from sdklens.reports.common import link, md
+from sdklens.reports.common.wording import (
     CHECKED,
     DIFFERS,
     FOUND_IN_SOURCE,
