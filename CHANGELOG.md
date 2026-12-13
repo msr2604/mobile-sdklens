@@ -12,10 +12,27 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.9 (231 SDKs, 1,727 facts).
+Registry 2026.12.10 (243 SDKs, 1,838 facts).
 
 ### Added
 
+- Registry: Firebase Authentication, Cloud Firestore, reCAPTCHA Enterprise, Google Play
+  Integrity, MMKV, Plaid Link, Auth0, IAB Open Measurement, LexisNexis ThreatMetrix, Weibo SDK,
+  Tuya Smart and TopOn (AnyThink). On Android, Firebase Authentication brings Play Integrity and
+  reCAPTCHA Enterprise with it, so apps with it show all three.
+- Registry: more iOS framework names for Stripe, LaunchDarkly, Amplitude, Adjust, AMap, Mapbox
+  and Zendesk.
+- iOS: tracking domains in privacy manifests (`NSPrivacyTrackingDomains`) that the registry
+  lists as a vendor's (`ios_tracking_domains`) are a clue, like Info.plist entries: on their own
+  the SDK is "set up only" (low), and they never raise a code finding. New evidence kind
+  `tracking_domain`.
+- iOS: reports on an App Store build say once, at the top, that the code is encrypted and which
+  SDKs that hides (`summary.coverage_note`; "🔒 App Store build" in Markdown). The "Not read"
+  line for each encrypted binary is shorter.
+- Flutter: when the Dart snapshot cannot be read (App Store builds, `--obfuscate`), package
+  names come from the license notices Flutter writes (`flutter_assets/NOTICES.Z`).
+- iOS: SwiftPM resource bundles named `<package>_<target>.bundle` match the target's framework
+  name.
 - Markdown reports are short by default and open with "In short": the SDKs by name under a
   plain status line, then what to do next, the SDKs to look at and the questions that fit.
   `--full` gives the full report (every fact's source, the evidence, the rule text).

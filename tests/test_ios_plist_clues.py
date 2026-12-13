@@ -1,4 +1,5 @@
-"""Info.plist clues: setup keys, URL schemes, LSApplicationQueriesSchemes and SKAdNetwork IDs.
+"""Configuration clues: Info.plist setup keys, URL schemes, LSApplicationQueriesSchemes and
+SKAdNetwork IDs, and privacy-manifest tracking domains.
 
 They show the app is set up for an SDK, not that its code is in it: on their own a finding is
 low (possible, set up only), they never raise a finding that code supports, SKAdNetwork IDs
@@ -14,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from ios_helpers import info, kids_game, macho, plist, write_app, write_ipa
+from ios_helpers import info, kids_game, macho, plist, privacy, write_app, write_ipa
 from sdklens.cli import main
 from sdklens.core import (
     NOTE,
@@ -28,6 +29,7 @@ from sdklens.core import (
 )
 from sdklens.core.index import build_index
 from sdklens.platforms.ios import IosExtractor
+from sdklens.platforms.ios.extract import tracking_domains
 from sdklens.registry import load, validate
 from sdklens.registry.schema import (
     Platform,
@@ -278,6 +280,74 @@ def _errors(root: Path) -> list[str]:
     return [i.message for i in validate(root, date(2026, 12, 2)).errors]
 
 
+# --- privacy-manifest tracking domains ----------------------------------------------------------
+
+
+def test_tracking_domains_are_normalised() -> None:
+    raw = [
+        "https://Consent.Adjust.com/",
+        "att-attr.appsflyersdk.com.",
+        "a.example.com\nb.example.com",
+        "host.example.com:443/path",
+        "",
+        "not a domain",
+        "localhost",
+        "consent.adjust.com",
+    ]
+    assert tracking_domains(raw) == [
+        "consent.adjust.com",
+        "att-attr.appsflyersdk.com",
+        "a.example.com",
+        "b.example.com",
+        "host.example.com",
+    ]
+
+
+def test_tracking_domain_owner_is_the_longest_listed_parent() -> None:
+    sdks = (
+        _ios_clue_sdk("vendor", ios_tracking_domains=("vendor.com",)),
+        _ios_clue_sdk("other", ios_tracking_domains=("eu.vendor.com",)),
+    )
+    index = build_index(Registry(sdks=sdks, countries=(), country_lists=()), Platform.IOS)
+    assert index.tracking_domain_owner("a.b.vendor.com") == "vendor"
+    assert index.tracking_domain_owner("vendor.com") == "vendor"
+    assert index.tracking_domain_owner("x.eu.vendor.com") == "other"
+    assert index.tracking_domain_owner("vendor.com.evil.net") is None
+    assert index.tracking_domain_owner("notvendor.com") is None
+
+
+def test_tracking_domain_in_an_unknown_bundle_is_set_up_only(tmp_path: Path) -> None:
+    files = {
+        "Info.plist": plist(info()),
+        "Example": macho(classnames=["AppDelegate"], encrypted=True),
+        "Vendored_Thing.bundle/PrivacyInfo.xcprivacy": privacy(
+            tracking=True, domains=["https://consent.adjust.com", "unknown.example.org"]
+        ),
+    }
+    result = _scan(write_ipa(tmp_path / "x.ipa", files))
+    (finding,) = result.findings
+    assert finding.sdk_id == "adjust"
+    assert finding.confidence is Confidence.LOW
+    assert finding.set_up_only
+    assert [(s.kind, s.value) for s in finding.evidence] == [
+        (K.TRACKING_DOMAIN, "consent.adjust.com")
+    ]
+
+
+def test_tracking_domain_never_raises_a_code_finding(tmp_path: Path) -> None:
+    def scan_with(domains: list[str]) -> ScanResult:
+        files = kids_game()
+        files["Extra.bundle/PrivacyInfo.xcprivacy"] = privacy(domains=domains)
+        return _scan(write_ipa(tmp_path / f"{len(domains)}.ipa", files, "KidsGame.app"))
+
+    before = {f.sdk_id: f for f in scan_with([]).findings}
+    after = scan_with(["ep1.facebook.com"])
+    assert "facebook_sdk" in before
+    for finding in after.findings:
+        assert finding.confidence is before[finding.sdk_id].confidence
+        assert finding.sources == before[finding.sdk_id].sources
+
+
 def test_validator_checks_clue_formats(tmp_path: Path) -> None:
     root = _registry(
         tmp_path,
@@ -286,9 +356,11 @@ def test_validator_checks_clue_formats(tmp_path: Path) -> None:
             'ios_plist_keys = ["Good_Key", "has space"]\n'
             'ios_url_schemes = ["fb(\\\\d+)+"]\n'
             'ios_query_schemes = ["ok{digits}", "x{digits}"]\n'
+            'ios_tracking_domains = ["vendor.com", "https://x.com", "*.y.com", "Upper.com", "z"]\n'
         ),
     )
     errors = _errors(root)
+    assert sum("ios_tracking_domains entry" in e for e in errors) == 4
     assert sum("skadnetwork_ids entry" in e for e in errors) == 2
     assert any("ios_plist_keys entry 'has space'" in e for e in errors)
     assert any("ios_url_schemes entry" in e and "regular expressions" in e for e in errors)
@@ -446,3 +518,16 @@ def test_kids_sarif_is_a_note_for_a_set_up_only_sdk(tmp_path: Path) -> None:
     assert not coded.findings[0].set_up_only
     (sarif,) = KidsReport().build(coded, ReportContext("test")).results
     assert sarif.level != NOTE
+
+
+def _ios_clue_sdk(sdk_id: str, **signals: Any) -> Sdk:
+    return Sdk(
+        id=sdk_id,
+        name=sdk_id,
+        category="analytics",
+        platforms=(Platform.IOS,),
+        signals=Signals(**signals),
+        settings=(),
+        facts=(),
+        owner_unknown=True,
+    )

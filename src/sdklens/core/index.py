@@ -37,6 +37,17 @@ class SignalIndex:
     plist_keys: dict[str, str] = field(default_factory=dict)  # Info.plist key -> sdk id
     url_schemes: list[tuple[re.Pattern[str], str]] = field(default_factory=list)
     query_schemes: list[tuple[re.Pattern[str], str]] = field(default_factory=list)
+    tracking_domains: dict[str, str] = field(default_factory=dict)  # domain -> sdk id
+
+    def tracking_domain_owner(self, domain: str) -> str | None:
+        """The SDK whose tracking domain is `domain` or a domain it is under (the longest
+        listed one wins): a.b.vendor.com is under vendor.com, never vendor.com.evil.net."""
+        labels = domain.split(".")
+        for i in range(len(labels) - 1):
+            sdk_id = self.tracking_domains.get(".".join(labels[i:]))
+            if sdk_id is not None:
+                return sdk_id
+        return None
 
     def scheme_owner(self, scheme: str, query: bool) -> str | None:
         """The SDK whose URL scheme (or, with `query`, LSApplicationQueriesSchemes) pattern
@@ -76,6 +87,8 @@ def build_index(registry: Registry, platform: str) -> SignalIndex:
                 index.skadnetwork_ids.setdefault(value.casefold(), sdk.id)
             for key in sdk.signals.ios_plist_keys:
                 index.plist_keys.setdefault(key, sdk.id)
+            for domain in sdk.signals.ios_tracking_domains:
+                index.tracking_domains.setdefault(domain, sdk.id)
             # a pattern the validator would reject is left out, never compiled as given
             index.url_schemes += [
                 (scheme_regex(p), sdk.id) for p in sdk.signals.ios_url_schemes if valid(p)

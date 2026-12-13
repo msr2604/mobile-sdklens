@@ -34,6 +34,7 @@ skadnetwork_ids = ["abcd123456.skadnetwork"]     # the network's own SKAdNetwork
 ios_plist_keys = ["ExampleAdsAppID"]             # setup keys the vendor's guide adds
 ios_url_schemes = ["exads{digits}"]              # CFBundleURLSchemes patterns
 ios_query_schemes = ["exadsapi"]                 # LSApplicationQueriesSchemes patterns
+ios_tracking_domains = ["example-ads.com"]       # from the vendor's own privacy manifest
 
 [[settings]]                        # optional; documented settings of the SDK
 name = "Automatic event logging"
@@ -197,7 +198,8 @@ vendor-specific, so they cannot confirm a match either way.
 ### Info.plist clues
 
 `skadnetwork_ids`, `ios_plist_keys`, `ios_url_schemes` and `ios_query_schemes` are read from the
-app's own Info.plist, which App Store encryption leaves readable. They show that the app is
+app's own Info.plist, and `ios_tracking_domains` from its privacy manifests; App Store
+encryption leaves both readable. They show that the app is
 **set up for** an SDK, not that the SDK's code is in it: the app maker writes them, and they can
 outlive the dependency. sdklens never counts them as an independent source, so they never raise
 a finding that code supports; an SDK known only from them is low confidence ("possible, set up
@@ -225,6 +227,14 @@ with the source URL and the day it was read in a comment above the fields:
   queries any app may make for its own reasons (`twitter`, `snapchat`, `weixin`) and schemes
   two vendors use (TikTok's `snssdk*` are Douyin's too).
 
+- `ios_tracking_domains`: domains from the `NSPrivacyTrackingDomains` list in the vendor's **own**
+  `PrivacyInfo.xcprivacy` (in its official repository or release), lower case, without scheme or
+  path. A listed domain also covers every name under it (`vendor.com` covers
+  `att.vendor.com`), so list the vendor's own registrable domain only when the whole domain is
+  the vendor's (`branch.io`); for a domain the company uses for many products, list the exact
+  host (`ep1.facebook.com`). sdklens reads these from every privacy manifest in the app,
+  including the app's own, so they are clues like the Info.plist entries above.
+
 Resource bundles an SDK ships (`GoogleMobileAdsResources.bundle`) are not clues: they are the
 SDK's own files and stay `ios_bundles` (strong evidence).
 
@@ -251,7 +261,8 @@ Errors:
 - `ios_bundle_ids` are reverse-DNS ids or prefixes.
 - `skadnetwork_ids` are lower-case SKAdNetwork ids (`abcd123456.skadnetwork`); `ios_plist_keys`
   are plain key names; `ios_url_schemes` and `ios_query_schemes` follow the pattern form in
-  "Info.plist clues" (anything else, such as a regular expression, is an error). A scheme
+  "Info.plist clues" (anything else, such as a regular expression, is an error);
+  `ios_tracking_domains` are lower-case domain names with no scheme, path or wildcard. A scheme
   pattern that matches another SDK's pattern (`fb{digits}` and `fb123`) counts as a value two
   SDKs claim.
 - `hosting` has non-empty, known `modes`, a statement, an https source and a date.

@@ -49,6 +49,9 @@ An SDK can be both 🔴 and only possible.
   it. It does not add stakes up or decide where a holder is based.
 - **🧒 Kids.** Settings that differ from the more protective value in the vendor's docs. A
   vendor's setting does not replace your own notices, consent or contracts.
+- **🔒 App Store build.** The iOS app came from the App Store, so its code is encrypted and
+  some SDKs cannot be seen. Scan your own build for the full list
+  ([iOS apps from the App Store](ios-app-store.md)).
 - **Questions to ask.** Questions for your counsel and vendors, each with its rule section.
   They are not findings.
 

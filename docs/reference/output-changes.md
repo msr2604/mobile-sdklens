@@ -11,6 +11,9 @@ Version 6 writes each piece of ownership data once. The registry's record is in
   the same rules with country names, chosen lists and a status.
 - `reports.origin.sdks[].entities`: removed. Read `findings[].ownership.entities`, which gained
   `gleif_exception`.
+- `findings[].evidence[].kind`: new value `tracking_domain` (an iOS privacy manifest's tracking
+  domain that the registry lists as a vendor's).
+- `summary.coverage_note`: also set for an iOS App Store build (any encrypted binary).
 - The layout is now a JSON Schema file:
   [`output.schema.json`](../../src/sdklens/reports/scan/data/output.schema.json).
 

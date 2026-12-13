@@ -19,6 +19,8 @@ lockfile_names = [
     "spm:ios-branch-deep-linking-attribution",
     "npm:react-native-branch",
 ]
+# Tracking domains from github.com/BranchMetrics/ios-branch-deep-linking-attribution PrivacyInfo.xcprivacy (api-safetrack.branch.io), read 2026-12-13
+ios_tracking_domains = ["branch.io"]
 
 # Info.plist clues: the app is set up for the SDK, not proof its code is in the app
 # (registry/README.md). Vendor docs, read 2026-12-02.
