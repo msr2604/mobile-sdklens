@@ -17,6 +17,7 @@ import zlib
 from collections.abc import Collection, Iterable, Sequence
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import IO, Protocol, runtime_checkable
 
@@ -28,11 +29,15 @@ from sdklens.core.packages import PUB as PUB
 from sdklens.core.packages import package_index
 from sdklens.registry.schema import Registry
 
-# What a package is to the app. Only DEPENDENCY packages are third-party code.
-DEPENDENCY = "dependency"
-FRAMEWORK = "framework"  # part of the framework itself (Flutter's own `flutter` package)
-APP = "app"  # the app's own code (the Dart package that holds main.dart)
-GENERATED = "generated"  # made by the build (Flutter's `flutter_gen` localizations)
+
+class PackageRole(StrEnum):
+    """What a package is to the app. Only DEPENDENCY packages are third-party code."""
+
+    DEPENDENCY = "dependency"
+    FRAMEWORK = "framework"  # part of the framework itself (Flutter's own `flutter` package)
+    APP = "app"  # the app's own code (the Dart package that holds main.dart)
+    GENERATED = "generated"  # made by the build (Flutter's `flutter_gen` localizations)
+
 
 # Errors reading an entry of a zip archive or a file.
 FILE_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError, OSError)
@@ -109,7 +114,7 @@ class FrameworkPackage:
     name: str
     evidence: tuple[Signal, ...]
     version: str | None = None
-    role: str = DEPENDENCY
+    role: PackageRole = PackageRole.DEPENDENCY
 
     @property
     def strong(self) -> bool:
@@ -232,7 +237,7 @@ def framework_evidence(
     for framework in frameworks:
         for package in framework.packages:
             sdk_id = index.owner(package.ecosystem, package.name)
-            if sdk_id is not None and package.role == DEPENDENCY:
+            if sdk_id is not None and package.role is PackageRole.DEPENDENCY:
                 evidence.setdefault(sdk_id, []).extend(package.evidence)
     return evidence
 
@@ -248,7 +253,7 @@ def framework_results(
         links = []
         for package in framework.packages:
             sdk_id = index.owner(package.ecosystem, package.name)
-            if package.role != DEPENDENCY:
+            if package.role is not PackageRole.DEPENDENCY:
                 sdk_id = None
             links.append(PackageLink(package, sdk_id, sdk_id is not None and sdk_id in native_ids))
         results.append(FrameworkResult(framework, tuple(links)))

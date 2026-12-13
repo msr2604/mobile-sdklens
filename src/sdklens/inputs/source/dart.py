@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sdklens.core.source import Dependency, Ecosystem, Scope
+from sdklens.core import Dependency, Ecosystem, Scope
 from sdklens.inputs.source.lines import yaml_keys
 from sdklens.inputs.source.yamlish import loads
 

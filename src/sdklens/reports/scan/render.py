@@ -4,8 +4,8 @@ Markdown order: a "Not legal advice; evidence for review" block, an executive su
 next steps, one compact table of SDKs, then details per SDK (evidence, ownership, settings),
 then app-level data (data reach, age signals) once, the rule context only when it is relevant,
 how to read confidence, an appendix, and a run footer. Every string that comes from the app or
-from a registry folder is escaped (sdklens.core.text); the whole document is made terminal-safe
-last.
+from a registry folder is escaped (sdklens.reports.common.markdown); the whole document is
+made terminal-safe last.
 """
 
 from __future__ import annotations
@@ -30,13 +30,16 @@ from sdklens.core import (
     SdkFinding,
     SettingResult,
     Signal,
+    counts,
+    gleif_exception,
+    json_safe,
     ownership,
+    purpose_of,
     signal_counts,
+    terminal_safe,
 )
-from sdklens.core.ownership import counts, gleif_exception
-from sdklens.core.settings import purpose_of
-from sdklens.core.text import cell, code, json_safe, link, md, terminal_safe
-from sdklens.core.wording import (
+from sdklens.reports.common import cell, code, link, md
+from sdklens.reports.common.wording import (
     CHECKED,
     CONFIDENCE_EXPLAINED,
     DIFFERS,

@@ -15,7 +15,8 @@ from helpers import apk, dex, manifest_tree
 from report_helpers import context, scan_result
 from sdklens.cli import main
 from sdklens.core import Confidence
-from sdklens.core.text import code, json_safe, md, terminal_safe, visible
+from sdklens.core.text import escape_controls, json_safe, terminal_safe
+from sdklens.reports.common import code, md
 from sdklens.reports.kids import KidsReport
 from sdklens.reports.origin import OriginReport
 from sdklens.reports.scan import render_json, render_markdown, to_dict
@@ -47,7 +48,7 @@ def _markdown(sdks: tuple[str, ...], **kw: object) -> str:
 
 
 def test_text_helpers() -> None:
-    assert visible(f"a\nb{ESC}[2J‮") == "a b\\u001b[2J\\u202e"
+    assert escape_controls(f"a\nb{ESC}[2J‮") == "a b\\u001b[2J\\u202e"
     assert md("# h [l](u) <b> a|b `c` *d* _e_") == (
         "\\# h \\[l\\](u) \\<b\\> a\\|b \\`c\\` \\*d\\* \\_e\\_"
     )
@@ -270,8 +271,8 @@ def test_only_child_directed_settings_are_called_child_directed() -> None:
 def test_not_found_setting_states_the_default_when_recorded() -> None:
     from sdklens.core import SettingStatus
     from sdklens.core.result import SettingResult
-    from sdklens.core.wording import setting_text
     from sdklens.registry.schema import Platform, Setting
+    from sdklens.reports.common.wording import setting_text
 
     setting = Setting("Auto log", Platform.ANDROID, "manifest meta-data", "k", "false", "https://x")
     plain = SettingResult("s", setting, SettingStatus.NOT_SET, None, None)

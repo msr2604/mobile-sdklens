@@ -33,11 +33,14 @@ from sdklens.core import (
     ScanResult,
     UnreadableInputError,
     UnsupportedInputError,
+    code_queries,
+    combine,
     match,
+    match_source,
+    source_only,
     visible,
 )
 from sdklens.core import run as runinfo
-from sdklens.core.compare import code_queries, combine, match_source, source_only
 from sdklens.frameworks.flutter import FlutterAnalyzer
 from sdklens.frameworks.react_native import ReactNativeAnalyzer
 from sdklens.inputs import binary, source

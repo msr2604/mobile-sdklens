@@ -38,9 +38,11 @@ from sdklens.core import (
     UnreadableInputError,
     UnsupportedInputError,
     inflates_too_much,
+    is_platform,
+    looks_obfuscated,
     ratio_note,
+    root_of,
 )
-from sdklens.core.namespaces import is_platform, looks_obfuscated, root_of
 from sdklens.platforms._rts import LoadError, Manifest, axml, bundle, load_android
 from sdklens.platforms.android.dex import DexError, read_dex
 from sdklens.platforms.android.files import ApkFiles, open_files

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 class KidsSummary:
     """Counts of the ad, analytics, attribution and tracking SDKs and their settings. The
     field order is the JSON order of `reports.kids.summary`; the last eight fields are the
-    setting statuses (sdklens.core.wording.SETTING_STATUSES)."""
+    setting statuses (sdklens.reports.common.wording.SETTING_STATUSES)."""
 
     sdks: int
     sdks_possible: int

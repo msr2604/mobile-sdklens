@@ -10,8 +10,8 @@ from typing import Any
 
 from report_helpers import context, registry, scan_result
 from sdklens.core import NOTE, Confidence, visible
-from sdklens.core.text import md
 from sdklens.registry.schema import Fact, FactConfidence, FactField, SourceType
+from sdklens.reports.common import md
 from sdklens.reports.origin import STATUSES, OriginReport, build_data
 from sdklens.reports.origin.report import rule_data
 
