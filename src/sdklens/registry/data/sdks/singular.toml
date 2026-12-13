@@ -17,6 +17,8 @@ lockfile_names = [
     "pub:singular_flutter_sdk",
     "npm:singular-react-native",
 ]
+# Tracking domains from github.com/singular-labs/Singular-iOS-SDK PrivacyInfo.xcprivacy (safetrack.singular.net), read 2026-12-13
+ios_tracking_domains = ["singular.net"]
 
 [[settings]]
 name = "User under 13 (COPPA)"

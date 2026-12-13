@@ -30,6 +30,8 @@ lockfile_names = [
     "pod:AppMetricaWebKit",
     "pod:YandexMobileMetrica",
 ]
+# Tracking domains from github.com/appmetrica/appmetrica-sdk-ios PrivacyInfo.xcprivacy (tracking.appmetrica.yandex.net), read 2026-12-13
+ios_tracking_domains = ["appmetrica.yandex.net"]
 
 # Owner facts: one checkable statement each, with its source and the day it was read.
 # See "How we state ownership" in registry/README.md (repository root).
