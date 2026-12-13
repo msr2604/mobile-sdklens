@@ -16,6 +16,12 @@ Registry 2026.12.9 (231 SDKs, 1,727 facts).
 
 ### Added
 
+- Markdown reports are short by default and open with "In short": the SDKs by name under a
+  plain status line, then what to do next, the SDKs to look at and the questions that fit.
+  `--full` gives the full report (every fact's source, the evidence, the rule text).
+- Docs: quickstart, how to read a report, glossary, limits, pages for developers, compliance
+  and researchers, and a page for `sdklens batch`. The long pages are split into short guides
+  plus reference pages. A test checks links, SDK counts and word budgets.
 - React Native: Hermes bytecode versions 97 to 100 are read (12-byte function headers, checked
   against the Hermes commits that set each version). Before, apps built with recent React
   Native listed their bundle as unreadable.
@@ -25,9 +31,6 @@ Registry 2026.12.9 (231 SDKs, 1,727 facts).
   In-App Messaging, so iOS apps built with SwiftPM match them even when the binary is encrypted.
 - Registry: GLEIF's parent reporting exceptions for Sentry, Intercom, Moloco and Iterable as
   parent facts, so reports say why no parent is named.
-
-### Added
-
 - `origin`: recorded ownership stakes at or above a chosen list's percentage (20 percent for
   PADFA, 50% for the DOJ rule) are shown as facts to check (`sdks[].stakes`). They are never
   added up and never set a status.
@@ -36,72 +39,6 @@ Registry 2026.12.9 (231 SDKs, 1,727 facts).
   vendor agreements, the financial-services exemption, and who holds a recorded stake.
 - `kids`: rule text for notices that name third parties (16 CFR 312.4), written assurances
   (312.8(c)) and retention (312.10).
-
-### Changed
-
-- `origin`: when no SDK has a DOJ-listed country, the report now says this is not a finding
-  that the DOJ rule does not apply, and why.
-- PADFA text gives the data-broker definition (15 U.S.C. 9901(c)(3)(A)).
-- The short status "no listed country recorded" now ends "(not a clearance)".
-- Registry: Umeng's Alibaba fact and TrustDecision's Tongdun country are `low` (reported, not
-  confirmed), so TrustDecision is now "owner not recorded". BIGO Ads' JOYY fact is `medium`.
-  ByteDance brand-page facts and the TikTok Supreme Court fact say what the source does not
-  state. Agora, Inc. has its Santa Clara headquarters on file next to Shanghai.
-
-### Removed
-
-- Capacitor and Cordova plugin lists (built apps and `config.xml` / `plugin.xml` in source). The
-  native SDKs of such apps are still found by the Android and iOS scan.
-- `contrib/android-build` and `docs/source-builds.md`.
-
-### Fixed
-
-- GitHub Action: every Python step runs with `-I`, so files in the workspace (which a pull
-  request controls) can no longer be imported in place of the standard library.
-- Android: a manifest whose string pool does not fit its own chunk is refused. A crafted 130 KB
-  app could otherwise take minutes and gigabytes to scan.
-- `sdklens batch`: CSV cells that start with `=`, `+`, `-` or `@` get a leading apostrophe, so a
-  spreadsheet does not run them as formulas. Apps whose names collide keep separate result files.
-- A computer whose clock is behind the registry's dates can scan. "Date in the future" stays an
-  error for `sdklens registry validate`.
-- Kids summary line: it now says how many settings of the other SDKs were checked and differ.
-
-### Changed
-
-- `origin` summary has `listed_possible` and `review_possible`: how many of the listed and review
-  SDKs rest on weak evidence only. The Markdown summary, next steps and SARIF messages say so.
-- `scan -o FILE` prints a short summary on standard error; `--quiet` turns it off.
-- A text `"true"` or `"false"` in Android meta-data is shown as "text, not a boolean: the SDK
-  may not read it as true".
-
-### Security
-
-- `sdklens batch` passes app paths after `--` and as absolute paths, so a file named like an
-  option (for example `--config=x.apk`) can no longer change how the batch scans.
-- `sdklens scan` no longer reads a `sdklens.toml` that sits inside a folder being scanned
-  (for example `sdklens scan .` in an untrusted project). Pass `--config` to use one.
-- Markdown output breaks up bare URLs (`https\://`, `www\.`) in app-controlled text, so GitHub
-  does not turn them into links. The GitHub Action's job summary now uses the same escaping.
-- An app's DEX entries are capped by count whether or not they can be read.
-- The release workflow pins `build` and `twine`; CI jobs have time limits. The benchmark's
-  Maven resolver accepts only plain coordinates from downloaded POMs.
-
-### Changed
-
-- **Registry 2026.12.7:** facts sourced only to news reports or to enforcement cases against
-  app makers were replaced or removed. Kochava's owner and countries now come from the Idaho
-  Secretary of State's business record. One SDK's former buyer is described by role, not by
-  name. A US-list link no longer cites an expired certificate.
-- The GitHub Action's job summary always says the results are evidence for review, not legal
-  advice.
-- Documentation: a shorter README organised by audience, with diagrams; new pages
-  [How it works](docs/how-it-works.md) and [Why it matters](docs/why.md); a "pick your path"
-  [documentation index](docs/index.md); short summaries and diagrams at the top of the longer
-  pages. The design notes moved to [docs/design.md](docs/design.md) and the plan to a short
-  [roadmap](docs/roadmap.md). The licence of the non-registry data files is stated.
-
-### Added
-
 - **Info.plist clues for iOS (JSON schema version 4, registry 2026.12.4).** App Store
   (FairPlay-encrypted) builds hide the code but not the Info.plist, so sdklens now reads its
   setup keys, URL schemes, `LSApplicationQueriesSchemes` and `SKAdNetworkItems`, without
@@ -151,6 +88,30 @@ Registry 2026.12.9 (231 SDKs, 1,727 facts).
 
 ### Changed
 
+- `origin`: when no SDK has a DOJ-listed country, the report now says this is not a finding
+  that the DOJ rule does not apply, and why.
+- PADFA text gives the data-broker definition (15 U.S.C. 9901(c)(3)(A)).
+- The short status "no listed country recorded" now ends "(not a clearance)".
+- Registry: Umeng's Alibaba fact and TrustDecision's Tongdun country are `low` (reported, not
+  confirmed), so TrustDecision is now "owner not recorded". BIGO Ads' JOYY fact is `medium`.
+  ByteDance brand-page facts and the TikTok Supreme Court fact say what the source does not
+  state. Agora, Inc. has its Santa Clara headquarters on file next to Shanghai.
+- `origin` summary has `listed_possible` and `review_possible`: how many of the listed and review
+  SDKs rest on weak evidence only. The Markdown summary, next steps and SARIF messages say so.
+- `scan -o FILE` prints a short summary on standard error; `--quiet` turns it off.
+- A text `"true"` or `"false"` in Android meta-data is shown as "text, not a boolean: the SDK
+  may not read it as true".
+- **Registry 2026.12.7:** facts sourced only to news reports or to enforcement cases against
+  app makers were replaced or removed. Kochava's owner and countries now come from the Idaho
+  Secretary of State's business record. One SDK's former buyer is described by role, not by
+  name. A US-list link no longer cites an expired certificate.
+- The GitHub Action's job summary always says the results are evidence for review, not legal
+  advice.
+- Documentation: a shorter README organised by audience, with diagrams; new pages
+  [How it works](docs/how-it-works.md) and [Why it matters](docs/why.md); a "pick your path"
+  [documentation index](docs/index.md); short summaries and diagrams at the top of the longer
+  pages. The design notes moved to [docs/design.md](docs/design.md) and the plan to a short
+  [roadmap](docs/roadmap.md). The licence of the non-registry data files is stated.
 - **Origin report: new status `review` (JSON schema version 5).** A disputed fact, or a
   listed country recorded for a company whose ownership is not confirmed, no longer gives a
   plain yes or no: the SDK is marked *review* with the reason (`sources_disagree`,
@@ -190,8 +151,35 @@ Registry 2026.12.9 (231 SDKs, 1,727 facts).
 
 ### Fixed
 
+- GitHub Action: every Python step runs with `-I`, so files in the workspace (which a pull
+  request controls) can no longer be imported in place of the standard library.
+- Android: a manifest whose string pool does not fit its own chunk is refused. A crafted 130 KB
+  app could otherwise take minutes and gigabytes to scan.
+- `sdklens batch`: CSV cells that start with `=`, `+`, `-` or `@` get a leading apostrophe, so a
+  spreadsheet does not run them as formulas. Apps whose names collide keep separate result files.
+- A computer whose clock is behind the registry's dates can scan. "Date in the future" stays an
+  error for `sdklens registry validate`.
+- Kids summary line: it now says how many settings of the other SDKs were checked and differ.
 - Hermes bytecode reading is capped at 64 MiB; package-prefix and DEX name handling is
   capped, so a crafted app cannot make a scan very slow.
+
+### Removed
+
+- Capacitor and Cordova plugin lists (built apps and `config.xml` / `plugin.xml` in source). The
+  native SDKs of such apps are still found by the Android and iOS scan.
+- `contrib/android-build` and `docs/source-builds.md`.
+
+### Security
+
+- `sdklens batch` passes app paths after `--` and as absolute paths, so a file named like an
+  option (for example `--config=x.apk`) can no longer change how the batch scans.
+- `sdklens scan` no longer reads a `sdklens.toml` that sits inside a folder being scanned
+  (for example `sdklens scan .` in an untrusted project). Pass `--config` to use one.
+- Markdown output breaks up bare URLs (`https\://`, `www\.`) in app-controlled text, so GitHub
+  does not turn them into links. The GitHub Action's job summary now uses the same escaping.
+- An app's DEX entries are capped by count whether or not they can be read.
+- The release workflow pins `build` and `twine`; CI jobs have time limits. The benchmark's
+  Maven resolver accepts only plain coordinates from downloaded POMs.
 
 ## [0.1.0] - Unreleased
 

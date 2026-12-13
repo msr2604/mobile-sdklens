@@ -98,7 +98,7 @@ Two reports follow the scan summary. Pick them with `--reports origin,kids` (def
   DOJ data thresholds in plain words but never says whether one is met. In a separate section,
   it shows which companies in an SDK's records appear on the Commerce Entity List, the FCC
   Covered List or OFAC's sanctions lists, only through hand-written links with sources, never
-  by matching names (`--us-lists`; see [the FAQ](faq.md#us-government-lists)).
+  by matching names (`--us-lists`; see [US government lists](us-lists.md)).
 - **kids**: ad, analytics, attribution and tracking SDKs; their known settings (at the more
   protective value the vendor documents, a different value, not found, set in code), with
   child-directed or COPPA settings told apart from general data-collection switches; SDKs with

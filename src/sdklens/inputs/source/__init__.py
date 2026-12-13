@@ -1,4 +1,4 @@
-"""Source input (docs/design.md section 5, input B): reads a project's dependency files and
+"""Source input (docs/source.md): reads a project's dependency files and
 searches its code for known settings. Nothing is built, installed or run, and no file of the
 project is executed or imported.
 

@@ -43,7 +43,7 @@ class SourceType(StrEnum):
 
 
 class FactConfidence(StrEnum):
-    """How sure a fact is: see docs/design.md section 7."""
+    """How sure a fact is: see docs/design.md, Confidence."""
 
     HIGH = "high"
     MEDIUM = "medium"

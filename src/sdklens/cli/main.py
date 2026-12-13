@@ -157,6 +157,12 @@ def _parser() -> argparse.ArgumentParser:
         help="registry folder (default: the registry that ships with sdklens)",
     )
     scan.add_argument(
+        "--full",
+        action="store_true",
+        help="Markdown: the full report, with every fact's source, the evidence for each SDK "
+        "and the rule text (default: a short report)",
+    )
+    scan.add_argument(
         "-q",
         "--quiet",
         action="store_true",
@@ -221,11 +227,13 @@ def _render(
     options: Options,
     hidden: tuple[str, ...],
     paths: list[Path],
+    full: bool = False,
 ) -> str:
     if fmt == "sarif":
         return render_sarif(result, __version__, outputs, [_artifact(p) for p in paths], hidden)
-    render = render_json if fmt == "json" else render_markdown
-    return render(result, __version__, outputs, options.min_confidence, hidden)
+    if fmt == "json":
+        return render_json(result, __version__, outputs, options.min_confidence, hidden)
+    return render_markdown(result, __version__, outputs, options.min_confidence, hidden, full)
 
 
 def output_path(output: Path, fmt: str, several: bool) -> Path:
@@ -420,7 +428,8 @@ def _scan(args: argparse.Namespace) -> int:
         context = _context(registry, options, hidden)
         outputs = tuple(table[name].build(result, context) for name in options.reports)
         texts = {
-            fmt: _render(fmt, result, outputs, options, hidden, scanned) for fmt in options.formats
+            fmt: _render(fmt, result, outputs, options, hidden, scanned, args.full)
+            for fmt in options.formats
         }
         _write(texts, args.output)
         if args.output is not None and not args.quiet:
