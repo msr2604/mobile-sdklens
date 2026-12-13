@@ -63,7 +63,8 @@ ALLOWED: dict[str, set[str]] = {
     "reports": {"core"},
     "reports.origin": {"reports.origin", "core"},
     "reports.kids": {"reports.kids", "core"},
-    "reports.scan": {"reports.scan", "core"},
+    # The scan's output places the origin and kids reports and reads their typed results.
+    "reports.scan": {"reports.scan", "reports.origin", "reports.kids", "core"},
 }
 
 
