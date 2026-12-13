@@ -67,7 +67,7 @@ apps: see [accuracy.md](accuracy.md).
 | Android APK, split APKs, App Bundle | DEX class names, manifest components and `<meta-data>`, permissions, `<queries>`, native libraries, library version files | Good. Code renamed by R8/ProGuard can be missed |
 | iOS `.ipa` / `.app` (your own build) | Embedded frameworks and their `Info.plist`, privacy manifests, Objective-C class names, linked libraries, entitlements, usage descriptions, and the app's Info.plist clues (setup keys, URL schemes, SKAdNetwork IDs) and privacy-manifest tracking domains | Good for unencrypted builds |
 | iOS App Store build you have the right to analyse | Same, but the encrypted main binary is skipped and reported as unreadable. Info.plist clues still show which SDKs the app is *set up for* (low confidence) | Partial. sdklens never decrypts |
-| Flutter (inside Android or iOS) | `package:` URIs in the Dart snapshot, the generated plugin registrant, plugin frameworks | Partial. `--obfuscate` hides package names |
+| Flutter (inside Android or iOS) | `package:` URIs in the Dart snapshot, the generated plugin registrant, plugin frameworks; when the snapshot hides them (`--obfuscate`, App Store encryption), the license notices (`NOTICES.Z`) | Good. The notices also list dev and other-platform packages |
 | React Native (inside Android or iOS) | Module paths in plain JS bundles; the string table of Hermes bytecode (versions 59 to 100) | Basic. Release bundles keep few module paths |
 | Project source (no build) | `gradle.lockfile`, a saved Gradle dependency tree, version catalogs, `Podfile.lock`, `Package.resolved`, `Cartfile.resolved`, `pubspec.lock`, npm/yarn/pnpm lock files; some settings made in code | Good for lock files; build files are best effort. Nothing is built or run |
 

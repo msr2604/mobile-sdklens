@@ -40,3 +40,11 @@ schemes that the vendor's own setup guide names, and only tracking domains from 
 privacy manifest, each with its source and the date it was read.
 Generic app queries that any app may make (`twitter`, `snapchat`, `weixin`) are left out.
 
+
+### Flutter apps from the App Store
+
+The Dart code of a Flutter app (`App.framework`) is encrypted too, so its package names cannot be
+read. The app's license notices (`flutter_assets/NOTICES.Z`) are not encrypted: Flutter writes
+one entry for every Dart package the project resolved. sdklens reads them instead. The list is
+wider than what was compiled in (it includes dev packages and packages for other platforms), and
+the Flutter section of the report says so.
