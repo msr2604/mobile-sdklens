@@ -202,7 +202,7 @@ def test_weak_only_findings_are_possible_everywhere() -> None:
 def test_json_summary_and_ownership_view() -> None:
     result = scan_result(("sentry", "jpush"))
     doc = json.loads(render_json(result, "test", _reports(result)))  # type: ignore[arg-type]
-    assert doc["schema_version"] == 5
+    assert doc["schema_version"] == 6
     summary = doc["summary"]
     assert summary["sdks"] == 2 and summary["by_category"] == {"crash": 1, "push": 1}
     assert summary["owner_status"]["listed"] == 1
@@ -212,13 +212,8 @@ def test_json_summary_and_ownership_view() -> None:
     assert sentry["hosting"] == ["vendor_cloud", "self_hostable"]
     assert owned["hosting_caveat"] is True
     assert [e["name"] for e in owned["entities"]] == ["Functional Software, Inc."]
-    rules = {r["rule"]: r for r in owned["country_rules"]}
-    assert rules["owner_hq"] == {
-        "rule": "owner_hq",
-        "entities": ["254900HAQRSOM0F0QT50"],
-        "countries": ["US"],
-        "state": "countries",
-    }
+    assert owned["entities"][0]["gleif_exception"] is None
+    assert "country_rules" not in owned  # the origin report's rules carry them
     fact = owned["facts"][0]
     assert {"entity_id", "entity_key", "as_of", "valid_to_approx", "counts"} <= set(fact)
     setting = next(s for s in doc["settings"] if s["key"] == "io.sentry.auto-init")

@@ -33,7 +33,7 @@ from sdklens.core import (
     ownership,
     signal_counts,
 )
-from sdklens.core.ownership import counts
+from sdklens.core.ownership import counts, gleif_exception
 from sdklens.core.settings import purpose_of
 from sdklens.core.text import cell, code, json_safe, link, md, terminal_safe
 from sdklens.core.wording import (
@@ -58,7 +58,7 @@ from sdklens.reports.origin import OriginResult, OriginSdk
 from sdklens.reports.scan.privacy import manifest_dict, manifest_markdown, short, who
 from sdklens.reports.scan.source import comparison_dict, source_dict, source_markdown
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 MARKDOWN_ROOTS = 15  # Markdown lists this many unmatched roots; JSON lists them all
 MARKDOWN_EVIDENCE = 3  # evidence items shown per SDK in Markdown
 MARKDOWN_PACKAGES = 30  # Markdown lists this many packages per framework; JSON lists them all
@@ -125,17 +125,10 @@ def _ownership(owned: Ownership) -> dict[str, Any]:
                 "name": e.name,
                 "roles": list(e.roles),
                 "other_roles": list(e.other_roles),
+                # Set when this is not a company but GLEIF's reason for naming no parent.
+                "gleif_exception": gleif_exception(e.name),
             }
             for e in owned.entities
-        ],
-        "country_rules": [
-            {
-                "rule": r.rule.id,
-                "entities": list(r.entities),
-                "countries": list(r.countries),
-                "state": r.state,
-            }
-            for r in owned.rules
         ],
         "facts": [_fact(f, owned) for f in owned.facts],
     }

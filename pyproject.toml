@@ -46,6 +46,7 @@ sdklens = [
     "py.typed",
     "core/data/*.toml",
     "reports/*/data/*.toml",
+    "reports/scan/data/*.json",  # the JSON output schema
     "registry/data/*.toml",  # the SDK registry ships in the wheel (registry/README.md)
     "registry/data/sdks/*.toml",
 ]

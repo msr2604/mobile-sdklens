@@ -55,6 +55,7 @@ def scan_result(
     manifests: Sequence[DeclaredPrivacy] = (),
     age: Sequence[AgeSignalCheck] = (),
     platform: str = "android",
+    queries: Sequence[str] = (),
 ) -> ScanResult:
     """SDKs by registry id (or as Sdk records); `settings` maps setting keys to the status the
     matcher would give; settings not named get NOT_SET (or NOT_VISIBLE when made in code)."""
@@ -85,7 +86,7 @@ def scan_result(
         data_reach=data_reach(perms, platform),
         settings=tuple(results),
         age_signals=tuple(age),
-        queries=(),
+        queries=tuple(Signal(SignalKind.MANIFEST_QUERY, q, "AndroidManifest.xml") for q in queries),
         unreadable=(),
         notes=(),
         stats=(),
