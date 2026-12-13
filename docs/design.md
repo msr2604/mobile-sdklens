@@ -34,7 +34,8 @@ Strict modules with small, written-down interfaces. No module reaches into anoth
 
 ```mermaid
 flowchart TB
-    CLI["cli<br/>command line and config"] --> REP["reports<br/>origin · kids · scan"]
+    CLI["cli<br/>command line and config"] --> API["api<br/>scan() for Python callers"]
+    API --> REP["reports<br/>origin · kids · scan"]
     REP --> CORE["core<br/>evidence · matcher · confidence · data reach"]
     PLAT["platforms<br/>android · ios"] --> CORE
     FW["frameworks<br/>flutter · react_native"] --> CORE
@@ -48,7 +49,7 @@ fails the build on any other import.
 - Platforms and frameworks are two layers. A Flutter or React Native app is still an Android or
   iOS app on the outside. The platform module opens it; the framework module finds extra SDK
   signals inside the Dart or JavaScript code.
-- Dependency direction: `cli → reports → core ← platforms/frameworks/inputs`; `registry` is used
+- Dependency direction: `cli → api → reports → core ← platforms/frameworks/inputs`; `registry` is used
   by `core` only. Platform modules never import each other. Framework modules use platform
   modules only through the core interface.
 - Each module has its own tests and could later move to its own package.

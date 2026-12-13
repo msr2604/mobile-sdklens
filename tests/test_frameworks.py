@@ -12,7 +12,8 @@ import pytest
 from framework_helpers import MemoryFiles, hermes, snapshot
 from helpers import aab, apk, dex, manifest_tree
 from ios_helpers import framework_info, kids_game, write_app, write_ipa
-from sdklens.cli.main import analyzers, extractors, main
+from sdklens.api import analyzers, extractors
+from sdklens.cli.main import main
 from sdklens.core import (
     AppFiles,
     AppIdentity,
