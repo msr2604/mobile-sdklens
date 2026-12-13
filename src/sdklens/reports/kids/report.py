@@ -54,6 +54,7 @@ from sdklens.core.wording import (
     setting_text,
     settings_table,
 )
+from sdklens.reports.kids.result import KidsResult, KidsSummary
 
 HELP_URI = "https://github.com/msr2604/mobile-sdklens/blob/main/docs/output-schema.md#sarif"
 RULE_DIFFERS = SarifRule(
@@ -347,10 +348,28 @@ def build_markdown(data: dict[str, Any]) -> list[str]:
     return out + context_markdown(data)
 
 
+def typed(data: dict[str, Any]) -> KidsResult:
+    """The typed result other modules read, from the report's JSON object."""
+    return KidsResult(
+        summary=KidsSummary(**data["summary"]),
+        undocumented=tuple(s["name"] for s in data["sdks"] if not s["documented_settings"]),
+        min_confidence=data["min_confidence"],
+        hidden_below_min_confidence=data["hidden_below_min_confidence"],
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class KidsReport:
     name: str = "kids"
 
     def build(self, result: ScanResult, context: ReportContext) -> ReportOutput:
         data = build_data(result, context)
-        return ReportOutput(self.name, data, tuple(build_markdown(data)), RULES, _sarif(data))
+        return ReportOutput(
+            self.name,
+            data,
+            tuple(build_markdown(data)),
+            RULES,
+            _sarif(data),
+            context=tuple(context_markdown(data)),
+            result=typed(data),
+        )

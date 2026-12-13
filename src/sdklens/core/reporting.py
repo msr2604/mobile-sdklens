@@ -10,6 +10,7 @@ platform extractors), so a new report is a new module, not a change here.
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Protocol
@@ -86,9 +87,15 @@ class SarifResult:
 class ReportOutput:
     name: str  # the report id: "origin", "kids"
     data: dict[str, Any]  # the JSON object under "reports"
-    markdown: tuple[str, ...]  # Markdown lines, starting with a "## " heading
+    markdown: tuple[str, ...]  # the report on its own: Markdown lines from a "## " heading
     rules: tuple[SarifRule, ...] = ()
     results: tuple[SarifResult, ...] = ()
+    # For the scan's Markdown, which places a report's parts itself: lines for one SDK's
+    # details, by SDK id, and the report-level sections. A report that gives no `context` is
+    # added as its whole `markdown`.
+    sdk_lines: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    context: tuple[str, ...] | None = None
+    result: object = None  # the report's typed result (OriginResult, KidsResult, ...)
 
 
 class Report(Protocol):

@@ -52,6 +52,14 @@ from sdklens.core.ownership import (
 )
 from sdklens.core.text import link, md
 from sdklens.core.wording import SET_UP_SHORT, detection, detection_label, set_up_text
+from sdklens.reports.origin.result import (
+    OriginResult,
+    OriginSdk,
+    OriginSummary,
+    Question,
+    ReviewItem,
+    Stake,
+)
 
 LISTED = "listed"
 REVIEW = "review"
@@ -1295,10 +1303,76 @@ def build_markdown(data: dict[str, Any]) -> list[str]:
     return out + context_markdown(data)
 
 
+def _listed_codes(sdk: dict[str, Any]) -> tuple[str, ...]:
+    """The listed countries behind an SDK's status: from the rules (listed) or the facts to
+    review (review)."""
+    codes = [
+        c["code"] for r in sdk["rules"] for c in r["countries"] if c["lists"] and not c["disputed"]
+    ]
+    codes += [r["country"] for r in sdk["review"]]
+    return tuple(dict.fromkeys(codes))
+
+
+def _typed_sdk(sdk: dict[str, Any], data: dict[str, Any]) -> OriginSdk:
+    chain = tuple(
+        dict.fromkeys(
+            (e["role"], e["value"])
+            for e in sdk["owner_chain"]
+            if e["role"] in ("owner", "parent", "ultimate_parent") and not e["gleif_exception"]
+        )
+    )
+    return OriginSdk(
+        sdk_id=sdk["sdk_id"],
+        name=sdk["name"],
+        status=sdk["status"],
+        status_text=sdk["status_text"],
+        status_short=sdk["status_short"],
+        detection=sdk["detection"],
+        owner_known=sdk["owner_known"],
+        sources_disagree=sdk["sources_disagree"],
+        listed_codes=_listed_codes(sdk) if sdk["status"] in (LISTED, REVIEW) else (),
+        owner_chain=chain,
+        review=tuple(
+            ReviewItem(r["entity"], r["name"], r["country"], r["text"]) for r in sdk["review"]
+        ),
+        stakes=tuple(Stake(x["value"], x["scope"]) for x in sdk["stakes"]),
+        us_list_links=len(sdk["us_lists"]),
+        # The scan's own evidence lines already say when an SDK is set up only.
+        lines=tuple(
+            line
+            for line in sdk_markdown(sdk, data)
+            if line and not line.startswith("- Set up only:")
+        ),
+    )
+
+
+def typed(data: dict[str, Any]) -> OriginResult:
+    """The typed result other modules read, from the report's JSON object."""
+    return OriginResult(
+        summary=OriginSummary(**data["summary"]),
+        sdks=tuple(_typed_sdk(s, data) for s in data["sdks"]),
+        country_lists=tuple(c["label"] for c in data["country_lists"]),
+        us_lists=tuple(c["short_name"] for c in data["us_lists"]),
+        questions=tuple(
+            Question(tuple(q["names"]), q["text"], q["citation"]) for q in data["questions"]
+        ),
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class OriginReport:
     name: str = "origin"
 
     def build(self, result: ScanResult, context: ReportContext) -> ReportOutput:
         data = build_data(result, context)
-        return ReportOutput(self.name, data, tuple(build_markdown(data)), RULES, _sarif(data))
+        found = typed(data)
+        return ReportOutput(
+            self.name,
+            data,
+            tuple(build_markdown(data)),
+            RULES,
+            _sarif(data),
+            sdk_lines={s.sdk_id: s.lines for s in found.sdks},
+            context=tuple(context_markdown(data)),
+            result=found,
+        )
