@@ -35,6 +35,12 @@ from sdklens.platforms.ios import IosExtractor
 from sdklens.platforms.ios.extract import framework_version, swift_module
 from sdklens.registry import load
 from sdklens.registry.schema import Platform, Registry, Sdk, Setting, Signals
+from sdklens.reports.scan.render import (
+    next_steps,
+    render_markdown,
+    store_build_note,
+    summary_lines,
+)
 
 K = SignalKind
 
@@ -179,7 +185,6 @@ def test_encrypted_app_says_so_and_keeps_unencrypted_parts(encrypted_ipa: Path) 
     app = extract(encrypted_ipa)
     encrypted = [u for u in app.unreadable if "encrypted by the App Store" in u]
     assert [u.split(":")[0] for u in encrypted] == ["KidsGame", f"{FB}/FBSDKCoreKit"]
-    assert "scan your own unencrypted build" in encrypted[0].lower()
     assert dict(app.stats)["encrypted_binaries"] == 2
     # class names of encrypted binaries are not read (they would be ciphertext) ...
     assert not any(c.location == "KidsGame" and not c.imported for c in app.objc_classes)
@@ -188,6 +193,25 @@ def test_encrypted_app_says_so_and_keeps_unencrypted_parts(encrypted_ipa: Path) 
     assert any(s.kind is K.LINKED_LIBRARY and s.value == "FBSDKCoreKit" for s in app.signals)
     assert any(s.kind is K.ENTITLEMENT for s in app.signals)
     assert len(app.privacy_manifests) == 3
+
+
+def test_store_build_is_said_once_at_the_top(encrypted_ipa: Path) -> None:
+    result = match(extract(encrypted_ipa), load())
+    note = store_build_note(result)
+    assert note is not None and note.startswith("App Store build: 2 of ")
+    markdown = render_markdown(result, "0")
+    in_short = markdown.split("## In short", 1)[1].split("\n## ", 1)[0]
+    assert "🔒 **App Store build.**" in in_short
+    assert "scan your own unencrypted build" in in_short.lower()
+    assert markdown.count("cannot be seen; scan your own") <= 2  # In short and Summary only
+    assert any("App Store build" in line for line in summary_lines(result, ()))
+    assert next_steps(result, ())[0].startswith("Scan your own unencrypted build")
+
+
+def test_unencrypted_build_has_no_store_note(game_ipa: Path) -> None:
+    result = match(extract(game_ipa), load())
+    assert store_build_note(result) is None
+    assert "App Store build" not in render_markdown(result, "0")
 
 
 # --- matching -----------------------------------------------------------------------------------

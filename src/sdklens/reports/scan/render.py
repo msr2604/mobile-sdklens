@@ -55,6 +55,7 @@ from sdklens.reports.common.wording import (
     setting_status,
     setting_text,
     settings_table,
+    store_build_text,
 )
 from sdklens.reports.kids import KidsResult, KidsSummary
 from sdklens.reports.origin import OriginResult, OriginSdk
@@ -246,6 +247,9 @@ def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[s
     possible = len(result.findings) - len(found)
     line = f"{name} ({identity.platform}): {_count(len(found), 'SDK')} found"
     out = [line + (f", {possible} more possible (weak evidence only)" if possible else "")]
+    store = store_build_note(result)
+    if store is not None:
+        out.append(store)
     origin = _origin(reports)
     if origin is not None:
         s = origin.summary
@@ -299,8 +303,19 @@ def _plural(items: Sequence[str], noun: str) -> str:
     return noun if len(items) == 1 else noun + "s"
 
 
+def store_build_note(result: ScanResult) -> str | None:
+    """For an iOS App Store build (any encrypted binary): what the scan cannot see."""
+    stats = dict(result.stats)
+    encrypted = stats.get("encrypted_binaries", 0)
+    return store_build_text(encrypted, stats.get("binaries", encrypted)) if encrypted else None
+
+
 def coverage_note(result: ScanResult) -> str | None:
-    """How much code could not be named (renamed by a shrinker), for the summary."""
+    """How much code could not be named: renamed by a shrinker (Android), or encrypted by the
+    App Store (iOS). For the summary."""
+    store = store_build_note(result)
+    if store is not None:
+        return store
     stats = dict(result.stats)
     classes, renamed = stats.get("classes", 0), stats.get("renamed_classes", 0)
     if not classes or not renamed:
@@ -320,7 +335,12 @@ def next_steps(
     """Concrete review steps generated from the findings, most specific first. `general=False`
     leaves out the two steps every report with a finding ends with (traffic test, contracts)."""
     steps: list[str] = []
-    if result.unreadable:
+    if store_build_note(result) is not None:
+        steps.append(
+            "Scan your own unencrypted build of the app (development, ad hoc or archive): this "
+            "App Store build hides SDKs linked into its encrypted code."
+        )
+    elif result.unreadable:
         steps.append(
             f'Get the parts sdklens could not read ({len(result.unreadable)}; see "Not read") '
             "and scan again: SDKs in them are missing from this report."
@@ -1025,6 +1045,10 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
     out.append(
         line + (f", {possible} more possible (weak evidence only)" if possible else "") + "."
     )
+    store = store_build_note(result)
+    if store is not None:
+        head, _, rest = store.partition(": ")
+        out.append(f"- 🔒 **{head}.** {md(rest[0].upper() + rest[1:])}.")
     origin = _origin(reports)
     if origin is not None:
         for statuses, label in _IN_SHORT:

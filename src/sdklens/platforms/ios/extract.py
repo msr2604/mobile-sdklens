@@ -77,11 +77,11 @@ MAX_CLASS_NAMES_TOTAL = 1_000_000  # Objective-C names kept from the whole app
 MAX_VALUE = 200  # longest Info.plist or entitlement value kept as evidence detail
 MAX_CLUES = 1000  # Info.plist clues of each kind kept (real apps list a few hundred at most)
 
+# Per binary; what an App Store build means for the whole scan is said once, at the top of the
+# report (sdklens.reports.common.wording.store_build_text).
 ENCRYPTED = (
-    "{path}: encrypted by the App Store; code-level signals unavailable (Objective-C class "
-    "names and Swift modules in this binary). Its load commands, imported symbols, the "
-    "Info.plists, privacy manifests and bundle names were still read. Scan your own "
-    "unencrypted build for full results."
+    "{path}: encrypted by the App Store; its Objective-C class names and Swift modules were not "
+    "read (its load commands and imported symbols were)."
 )
 NO_CLASS_NAMES = (
     "{path}: defines classes, but has no readable class-name section "
