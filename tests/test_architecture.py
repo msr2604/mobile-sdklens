@@ -52,8 +52,8 @@ ALLOWED: dict[str, set[str]] = {
     "registry": {"registry"},
     "core": {"core", "registry"},
     "platforms": {"core"},
-    "platforms.android": {"platforms.android", "core"},
-    "platforms.ios": {"platforms.ios", "core"},
+    "platforms.android": {"platforms.android", "platforms", "core"},
+    "platforms.ios": {"platforms.ios", "platforms", "core"},
     "frameworks": {"core"},
     "frameworks.flutter": {"frameworks.flutter", "core"},
     "frameworks.react_native": {"frameworks.react_native", "core"},
@@ -74,8 +74,8 @@ def module_of(dotted: str) -> str:
         parts = parts[1:]
     if not parts or parts[0].startswith("__"):
         return "sdklens"
-    if parts[0] in LAYERED and len(parts) > 1:
-        return ".".join(parts[:2])
+    if parts[0] in LAYERED and len(parts) > 1 and not parts[1].startswith("_"):
+        return ".".join(parts[:2])  # platforms.ios; but platforms._rts belongs to platforms
     return parts[0]
 
 
@@ -156,6 +156,34 @@ def test_every_layered_package_on_disk_has_a_rule() -> None:
         for child in (SRC / layer).iterdir():
             if child.is_dir() and (child / "__init__.py").exists():
                 assert f"{layer}.{child.name}" in ALLOWED
+
+
+READYTOSHIP_ADAPTER = SRC / "platforms" / "_rts.py"
+
+
+def third_party(source: str, filename: str, package: str) -> list[int]:
+    """Line numbers where `source` imports `package` (statically or with a literal name)."""
+    lines = []
+    for node in ast.walk(ast.parse(source, filename)):
+        names: list[str] = []
+        if isinstance(node, ast.ImportFrom) and node.module:
+            names = [node.module]
+        elif isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif (dynamic := _dynamic(node)) is not None:
+            names = [dynamic]
+        if any(n == package or n.startswith(package + ".") for n in names):
+            lines.append(getattr(node, "lineno", 0))
+    return lines
+
+
+def test_only_the_adapter_imports_readytoship() -> None:
+    for path in sorted(SRC.rglob("*.py")):
+        if path == READYTOSHIP_ADAPTER:
+            continue
+        found = third_party(path.read_text(encoding="utf-8"), str(path), "readytoship")
+        assert not found, f"{path.relative_to(SRC)}:{found}: use sdklens.platforms._rts"
+    assert third_party(READYTOSHIP_ADAPTER.read_text(encoding="utf-8"), "", "readytoship")
 
 
 # The checker itself must catch bad imports, or the test above could pass on anything.
