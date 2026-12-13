@@ -53,7 +53,7 @@ fails the build on any other import.
   by `core` only. Platform modules never import each other. Framework modules use platform
   modules only through the core interface.
 - Each module has its own tests and could later move to its own package.
-- Reading app containers reuses **readytoship** (Apache-2.0, a tested version range in `pyproject.toml`). Gaps are filled
+- Reading app containers reuses **readytoship** (Apache-2.0, pinned in `pyproject.toml`). Only `platforms/_rts.py` imports it; a test refuses imports anywhere else. Gaps are filled
   in sdklens or sent upstream as small changes. Known gaps: DEX reading (sdklens), manifest
   `<meta-data>`, framework `Info.plist`, Mach-O load commands and encryption info.
 

@@ -36,6 +36,7 @@ from sdklens.core.confidence import (
 from sdklens.core.data_reach import APP, BUNDLE_PREFIX, DataReach, data_reach
 from sdklens.core.evidence import Confidence, Finding, Signal, SignalKind
 from sdklens.core.framework import (
+    FILE_ERRORS,
     AppFiles,
     FileSource,
     FrameworkAnalyzer,
@@ -82,6 +83,7 @@ from sdklens.registry.schema import (
 )
 
 __all__ = [
+    "FILE_ERRORS",
     "AppFiles",
     "FileSource",
     "FrameworkAnalyzer",
