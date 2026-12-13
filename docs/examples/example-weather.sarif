@@ -178,7 +178,7 @@
         "limits": "sdklens reads the finished app without running it. It shows which SDKs are present and what the app can reach, not what runs or what data is sent. Code renamed by a shrinker (R8 or ProGuard), loaded at run time, or inside parts listed as unreadable can be missed. SDKs that are not in the registry are not reported, so finding none is not a finding that the app has no third-party code. Owner facts come from the registry, each with its source and date. This is evidence for review, not legal advice.",
         "run": {
           "sdklens_version": "0.1.0",
-          "python_version": "3.13.18",
+          "python_version": "3.15.3",
           "platform": "Darwin arm64",
           "readytoship_version": "0.6.2",
           "registry_path": "(built in)",
@@ -192,12 +192,12 @@
               "name": "example-weather.apk",
               "kind": "file",
               "size": 1212,
-              "sha256": "1c54fa329b1511dfe6907fa121e64bc4562de426ef24896d92a9f8e4b864af73"
+              "sha256": "2dab36ec01f87640f2ef9b819d41d27ae57109f198b5d9c6e7d70a75c433a8af"
             }
           ],
-          "started_at": "2026-12-11T06:01:28Z",
-          "duration_seconds": 0.756,
-          "peak_rss_bytes": 43270144,
+          "started_at": "2026-12-13T20:07:36Z",
+          "duration_seconds": 0.229,
+          "peak_rss_bytes": 48152576,
           "status": "complete",
           "findings": 3,
           "unreadable": 0

@@ -341,7 +341,7 @@ def test_repo_registry_clues_are_valid_and_unique() -> None:
 
 def test_json_marks_set_up_only_and_lists_ad_networks(store_ipa: Path) -> None:
     doc = to_dict(_scan(store_ipa), "test")
-    assert doc["schema_version"] == 5
+    assert doc["schema_version"] == 6
     fb = next(f for f in doc["findings"] if f["sdk_id"] == "facebook_sdk")
     assert fb["set_up_only"] is True and fb["detection"] == "possible"
     assert fb["confidence"] == "low" and fb["independent_sources"] == []

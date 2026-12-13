@@ -6,7 +6,7 @@ Reference for the JSON that `sdklens scan` prints. Start with the [short guide](
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema_version` | integer | `5` for this layout |
+| `schema_version` | integer | `6` for this layout |
 | `tool` | object | `name` (`"sdklens"`), `version`, and `registry_sdks` (how many SDKs the registry knew) |
 | `app` | object | Which app was scanned; see below |
 | `summary` | object | Counts and next steps for people and GRC tools; see below. Added in version 2 |
@@ -131,11 +131,10 @@ All lists are empty when `owner_known` is `false`. How facts are grouped and whi
 |---|---|---|
 | `owners` | list of strings | Values of the current `owner` facts that count, without repeats. Several when the operating company depends on the region |
 | `ultimate_parents` | list of strings | Values of the current `ultimate_parent` facts that count |
-| `countries` | list of strings | Every country code named by a current `country_incorporation` or `country_hq` fact, about any company, at any confidence. A flat list for search and tables, not a status: use `country_rules` |
+| `countries` | list of strings | Every country code named by a current `country_incorporation` or `country_hq` fact, about any company, at any confidence. A flat list for search and tables, not a status: use `reports.origin.sdks[].rules` |
 | `sources_disagree` | boolean | `true` when some fact names another in `conflicts_with`; both sides are in `facts` |
 | `hosting_caveat` | boolean | `true` when the SDK is `self_hostable` or `on_device`: the owner's country may not say where data goes. Added in version 2 |
 | `entities` | list | The companies the facts name; see below. Added in version 2 |
-| `country_rules` | list | One item per named rule; see below. Added in version 2 |
 | `facts` | list | Every owner fact, history included, in registry order; see below |
 
 A fact **counts** (can set a status) when it is current (no `valid_to`), its confidence is not
@@ -147,14 +146,14 @@ and puts nothing in the chain.
 Each `entities[]` item: `key` (the `entity_id`, or `name:<normalised name>` when the registry
 gives none), `entity_id` (or `null`), `name`, `roles` (chain roles from counting facts:
 `owner`, `parent`, `ultimate_parent`) and `other_roles` (`data_controller`, `publisher`, or
-chain roles stated only by facts that do not count). Facts are grouped by `entity_id`; facts
+chain roles stated only by facts that do not count) and `gleif_exception` (the GLEIF code when
+the item is not a company but GLEIF's reason for naming no parent, else `null`; added here in
+version 6). Facts are grouped by `entity_id`; facts
 without one are joined to a company by name (a role fact by its `value`, other facts by their
 `scope`).
 
-Each `country_rules[]` item: `rule`, `entities` (keys of the companies at the rule's level),
-`countries` (codes from counting facts) and `state` (`countries`, `no_entity` when no counting
-fact puts a company at that level, or `no_country` when there are companies but no counting
-country fact for them). The rules:
+The country rules are judged in the origin report (`reports.origin.sdks[].rules`, see
+[the reports](output-reports.md)), not here. The rules:
 
 | Rule | Countries from |
 |---|---|

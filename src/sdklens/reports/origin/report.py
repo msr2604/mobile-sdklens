@@ -538,20 +538,6 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
         "vie": [{"parent": v.parent, "scope": v.scope} for v in owned.vie],
         "hosting": _hosting(item, owned),
         "rules": rules,
-        "entities": [
-            {
-                "key": e.key,
-                "entity_id": e.entity_id,
-                "name": e.name,
-                "roles": list(e.roles),
-                "other_roles": list(e.other_roles),
-                # Set when this is not a company but GLEIF's reason for naming no parent.
-                "gleif_exception": gleif_exception(e.name),
-            }
-            for e in owned.entities
-        ]
-        if known
-        else [],
         "owner_chain": _chain(owned, context.today) if known else [],
         # The owner's recorded country (incorporation or headquarters) is not only the US.
         "owner_outside_us": any(
