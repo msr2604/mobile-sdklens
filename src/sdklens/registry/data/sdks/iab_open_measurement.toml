@@ -1,0 +1,87 @@
+id = "iab_open_measurement"
+name = "IAB Tech Lab Open Measurement SDK (OM SDK)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# The OM SDK is IAB Tech Lab's code, but no app adds it on its own: IAB Tech Lab builds a copy for
+# each integration partner (an ad SDK or a publisher), renamed into the partner's namespace, and the
+# partner compiles that copy into or ships it beside its own SDK. So a finding here means "an ad SDK
+# in this app carries OM SDK", and usually appears together with that partner's own SDK.
+#   Android: classes com.iab.omid.library.<partner>... (the prefix covers every partner).
+#   iOS: a framework OMSDK_<Partner> (CFBundleIdentifier com.iabtechlab.OMSDK-<Partner>) with classes
+#   OMID<Partner>...; framework names are matched exactly, so only partner builds seen in public
+#   artifacts are listed, and builds for other partners are found only by their OMID classes.
+# Signals checked 2026-12-13 against: Maven Central com.inmobi.omsdk:inmobi-omsdk 1.6.10.0,
+# com.tappx.sdk.android:omsdk 1.6.12, com.fyber.omsdk:om-sdk 1.5.4, com.mobilefuse.sdk:mobilefuse-sdk-omsdk
+# 1.13.1, com.adview:omsdk 1.4.3 and com.mopub:omsdk-android 1.3.16 (each holds only
+# com.iab.omid.library.<partner> classes); CocoaPods CDN pods OMSDK_Appodeal, OMSDK_Bidmachine,
+# OMSDK_Buzztechno, OMSDK_Exco, OMSDK_Iqzone, OMSDK_Medianet, OMSDK_Ogury, OMSDK_Voodooio and
+# DTExchange-Dependency-OMSDK (vendors OMSDK_Fyber.xcframework), and the OMSDK_<Partner> frameworks
+# named in the podspecs of OpenWrapSDK 5.6.0 (Pubmatic), PrebidMobile 3.4.1 (Prebidorg), NAMSDK 8.9.0
+# (Navercorp) and HyBid 3.9.3 (Pubnativenet); GitHub adsbynimbus/nimbus-ios-dependencies Package.swift
+# (OMSDK_Adsbynimbus), appnexus/mobile-sdk-ios (OMSDK_Microsoft.framework, CFBundleIdentifier
+# com.iabtechlab.OMSDK-Microsoft), pubnative/pubnative-hybid-ios-sdk (OMSDK_Smaato.xcframework) and
+# move-fast/OMSDK_Buzztechno (headers declare OMIDBuzztechnoAdSession, OMIDBuzztechnoPartner).
+[signals]
+android_packages = ["com.iab.omid.library"]
+ios_frameworks = [
+    "OMSDK_Adsbynimbus", "OMSDK_Appodeal", "OMSDK_Bidmachine", "OMSDK_Buzztechno", "OMSDK_Exco",
+    "OMSDK_Fyber", "OMSDK_Iqzone", "OMSDK_Medianet", "OMSDK_Microsoft", "OMSDK_Navercorp",
+    "OMSDK_Ogury", "OMSDK_Prebidorg", "OMSDK_Pubmatic", "OMSDK_Pubnativenet", "OMSDK_Smaato",
+    "OMSDK_Voodooio",
+]
+ios_objc_prefixes = ["OMID"]
+ios_bundle_ids = ["com.iabtechlab."]
+lockfile_names = [
+    "maven:com.inmobi.omsdk:inmobi-omsdk",
+    "maven:com.tappx.sdk.android:omsdk",
+    "maven:com.fyber.omsdk:om-sdk",
+    "maven:com.mobilefuse.sdk:mobilefuse-sdk-omsdk",
+    "maven:com.adview:omsdk",
+    "maven:com.mopub:omsdk-android",
+    "pod:OMSDK_Appodeal",
+    "pod:OMSDK_Bidmachine",
+    "pod:OMSDK_Buzztechno",
+    "pod:OMSDK_Exco",
+    "pod:OMSDK_Iqzone",
+    "pod:OMSDK_Medianet",
+    "pod:OMSDK_Ogury",
+    "pod:OMSDK_Voodooio",
+    "pod:DTExchange-Dependency-OMSDK",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "IAB Technology Laboratory, Inc."
+statement = "IAB Tech Lab's Open Measurement SDK page calls it 'IAB Tech Lab's OM SDK' and offers it for download from the Tech Lab Tools Portal (tools.iabtechlab.com/omsdk); the page footer reads 'Copyright 2026 IAB Technology Laboratory, Inc.'."
+entity_id = "iab-technology-laboratory"
+note = "The page names the brand IAB Tech Lab and states no licence for the SDK; the legal name comes from the footer and from the site's Terms of Use. The partner frameworks state bundle ids under com.iabtechlab."
+source_url = "https://iabtechlab.com/standards/open-measurement-sdk/"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "IAB Tech Lab's Terms of Use name IAB Technology Laboratory, Inc. as the service provider, give a designated-agent address at 116 East 27th St., 7th floor, New York, NY 10016, and choose the laws of the State of New York."
+scope = "IAB Technology Laboratory, Inc."
+entity_id = "iab-technology-laboratory"
+note = "The state of incorporation was not checked."
+source_url = "https://iabtechlab.com/index.php/terms-of-use/"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF full-text searches for 'IAB Technology Laboratory' and 'IAB Tech' on 2026-12-13 returned no matching LEI record."
+scope = "IAB Technology Laboratory, Inc."
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=IAB%20Technology%20Laboratory"
+source_type = "lei_registry"
+retrieved = 2026-12-13
+confidence = "medium"

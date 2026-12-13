@@ -1,0 +1,269 @@
+id = "tuya_smart"
+name = "Tuya Smart App SDK (Thing Smart / 涂鸦智能)"
+category = "platform"
+platforms = ["android", "ios"]
+
+# Signals, checked 2026-12-13 against:
+#   Android: Tuya's Maven repo https://maven-other.tuya.com/repository/maven-releases/ (group
+#            com.thingclips.smart: thingsmart 5.17.2 and thingsmart-baselib, -homelib,
+#            -device-core, -hardware; old group com.tuya.smart: tuyasmart 3.36.5 and
+#            tuyasmart-baselib, -hardware) and the official sample
+#            https://github.com/tuya/tuya-home-android-sdk-sample-kotlin (com.thingclips.smart:
+#            thingsmart:7.11.0, THING_SMART_APPKEY / THING_SMART_SECRET meta-data). Classes are
+#            under com.thingclips.smart and com.thingclips.sdk (new) or com.tuya.smart and
+#            com.tuya.sdk (old); the bare com.tuya prefix is left out because Tuya's own sample
+#            apps use it. TUYA_SMART_APPKEY / TUYA_SMART_SECRET are the meta-data names read by
+#            tuyasmart-baselib 3.36.5. libThingSmartLink.so ships in thingsmart-hardware,
+#            libTuyaSmartLink.so in tuyasmart-hardware; their other .so files (libBleLib.so,
+#            libnetwork-android.so, mbedtls, CHIP) are generic and left out.
+#   iOS: Tuya's spec repo https://github.com/tuya/tuya-pod-specs (ThingSmart* pods, each
+#        vendoring Build/<Name>.xcframework; ThingSmartUtil 5.26.2 ships ThingSmartUtil.bundle)
+#        and CocoaPods trunk (TuyaSmartHomeKit 3.34.5, TuyaSmartBaseKit, TuyaSmartDeviceKit,
+#        TuyaSmartUtil 3.32.5, which ships TuyaSmartUtil.bundle; author Tuya developer@tuya.com).
+[signals]
+android_packages = ["com.thingclips.smart", "com.thingclips.sdk", "com.tuya.smart", "com.tuya.sdk"]
+android_manifest = [
+    "THING_SMART_APPKEY",
+    "THING_SMART_SECRET",
+    "TUYA_SMART_APPKEY",
+    "TUYA_SMART_SECRET",
+]
+android_native_libs = ["libThingSmartLink.so", "libTuyaSmartLink.so"]
+ios_frameworks = [
+    "ThingSmartHomeKit",
+    "ThingSmartBaseKit",
+    "ThingSmartDeviceKit",
+    "ThingSmartDeviceCoreKit",
+    "ThingSmartNetworkKit",
+    "ThingSmartUtil",
+    "ThingSmartActivatorKit",
+    "ThingSmartActivatorCoreKit",
+    "ThingSmartBLEKit",
+    "ThingSmartBLECoreKit",
+    "ThingSmartSceneKit",
+    "ThingSmartSceneCoreKit",
+    "ThingSmartMQTTChannelKit",
+    "ThingSmartSocketChannelKit",
+    "TuyaSmartHomeKit",
+    "TuyaSmartBaseKit",
+    "TuyaSmartDeviceKit",
+    "TuyaSmartUtil",
+]
+ios_bundles = ["ThingSmartUtil.bundle", "TuyaSmartUtil.bundle"]
+ios_objc_prefixes = ["ThingSmart", "TuyaSmart"]
+lockfile_names = [
+    "maven:com.thingclips.smart:thingsmart",
+    "maven:com.tuya.smart:tuyasmart",
+    "pod:ThingSmartHomeKit",
+    "pod:ThingSmartBaseKit",
+    "pod:ThingSmartDeviceKit",
+    "pod:TuyaSmartHomeKit",
+    "pod:TuyaSmartBaseKit",
+    "pod:TuyaSmartDeviceKit",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Tuya Inc."
+statement = "Tuya's 2025 Form 20-F says customers 'can also leverage our developer toolkits, including SDKs and open APIs' on its IoT platform; Tuya Inc. is 'our current ultimate holding company'."
+scope = "Tuya App SDK (group level)"
+entity_id = "tuya-inc"
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Tuya Inc."
+statement = "Tuya's 2025 Form 20-F calls Tuya Inc. 'our current ultimate holding company' and does not name a controlling shareholder; it says Mr. Xueji Wang and Mr. Liaohan Chen beneficially owned about 62.63% of the voting rights through weighted voting rights."
+scope = "Tuya Inc."
+entity_id = "tuya-inc"
+control_type = "equity"
+note = "Top of the chain because the filing names no controlling shareholder or parent; the founders' combined voting power is recorded as an ownership_percent fact below."
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "about 62.63% of voting rights"
+statement = "Tuya's 2025 Form 20-F says that as of 2026-03-31 Mr. Xueji Wang and Mr. Liaohan Chen beneficially owned 77,336,747 Class A and 70,163,253 Class B ordinary shares, about 62.63% of the voting rights on matters other than certain reserved matters."
+scope = "Mr. Xueji Wang and Mr. Liaohan Chen, in Tuya Inc."
+entity_id = "tuya-inc"
+note = "Held partly through Tenet Group Limited (a trust settled by Mr. Wang), Unileo Limited (Mr. Chen) and Tuya Group Inc., per the principal shareholders table. Tencent entities hold about 9.5% of shares and 4.7% of votes."
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2026-03-31
+confidence = "high"
+
+# Regional companies. The SDK privacy policies name a different provider for users in and
+# outside mainland China: publishers, not owners (see "Owners, publishers and regional
+# companies" in registry/README.md). Both policies are linked from
+# https://developer.tuya.com/en/docs/app-development/app-sdk-smart-home?id=Kaq6lep0vc16u.
+
+[[facts]]
+field = "publisher"
+value = "Tuya Smart Inc."
+statement = "The SmartLife App SDK Privacy Policy for users outside mainland China (updated and effective 2025-09-15) says 'Tuya Smart Inc. and its affiliated companies' (\"we\" or \"Tuya\") provide it; contact Tuya Smart Inc., 333 West San Carlos Street Suite 600, San Jose, CA 95110."
+scope = "Users outside mainland China"
+entity_id = "tuya-smart-us"
+source_url = "https://developerapp.tuyacn.com/protocol/1b4de667ff000037?lang=en"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "publisher"
+value = "杭州涂鸦信息技术有限公司"
+statement = "The 智能生活 App SDK 隐私政策 for users in mainland China (updated and effective 2025-09-15) says 杭州涂鸦信息技术有限公司及其关联公司 (\"我们\" or \"涂鸦\") provide it."
+scope = "Users in mainland China"
+entity_id = "tuya-information-hangzhou"
+note = "Hangzhou Tuya Information Technology Co., Ltd. (Tuya Information) in Tuya's 20-F."
+source_url = "https://developerapp.tuyacn.com/protocol/160a1ca463001023?lang=zh"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Tuya (HK) Limited"
+statement = "Tuya's 2025 Form 20-F says Hangzhou Tuya Information Technology Co., Ltd. (Tuya Information), incorporated in the PRC in December 2014, 'is currently a wholly owned subsidiary of Tuya (HK) Limited'."
+scope = "杭州涂鸦信息技术有限公司"
+entity_id = "549300MSIEY00J9LPC36"
+control_type = "equity"
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Tuya Inc."
+statement = "Tuya's 2025 Form 20-F says Tuya (HK) Limited is 'currently a wholly owned subsidiary of Tuya Inc.' and lists Tuya Smart Inc. (Delaware, 2019-07-19) as a 100% owned subsidiary."
+scope = "Tuya (HK) Limited; Tuya Smart Inc."
+entity_id = "tuya-inc"
+control_type = "equity"
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+# Countries.
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Tuya's 2025 Form 20-F says Tuya Inc., its ultimate holding company, 'was incorporated under the laws of the Cayman Islands'."
+scope = "Tuya Inc."
+entity_id = "tuya-inc"
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Tuya's 2025 Form 20-F gives its principal executive offices as 10/F, Building A, Huace Center, Xihu District, Hangzhou, Zhejiang, PRC."
+scope = "Tuya Inc."
+entity_id = "tuya-inc"
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "HK"
+statement = "Tuya's 2025 Form 20-F says Tuya (HK) Limited 'was incorporated under the laws of Hong Kong'."
+scope = "Tuya (HK) Limited"
+entity_id = "549300MSIEY00J9LPC36"
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Tuya's 2025 Form 20-F lists Hangzhou Tuya Information Technology Co., Ltd., incorporated 2014-12-05 in Hangzhou, China, 100% owned."
+scope = "杭州涂鸦信息技术有限公司"
+entity_id = "tuya-information-hangzhou"
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The 智能生活 App SDK 隐私政策 gives 杭州涂鸦信息技术有限公司's mailing address (通讯地址) as 浙江省杭州市西湖区五常港路华策中心A幢7-12楼."
+scope = "杭州涂鸦信息技术有限公司"
+entity_id = "tuya-information-hangzhou"
+source_url = "https://developerapp.tuyacn.com/protocol/160a1ca463001023?lang=zh"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Tuya's 2025 Form 20-F lists Tuya Smart Inc., incorporated 2019-07-19 in Delaware, United States, 100% owned, for business development."
+scope = "Tuya Smart Inc."
+entity_id = "tuya-smart-us"
+source_url = "https://www.sec.gov/Archives/edgar/data/1829118/000110465926046399/tuya-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "The SmartLife App SDK Privacy Policy gives Tuya Smart Inc.'s postal address as 333 West San Carlos Street Suite 600, San Jose, CA 95110."
+scope = "Tuya Smart Inc."
+entity_id = "tuya-smart-us"
+source_url = "https://developerapp.tuyacn.com/protocol/1b4de667ff000037?lang=en"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+# LEIs.
+
+[[facts]]
+field = "lei"
+value = "549300MSIEY00J9LPC36"
+statement = "GLEIF lists LEI 549300MSIEY00J9LPC36 for Tuya (HK) Limited, jurisdiction HK (registered as 63813854), address Kwun Tong, Kowloon, registration status issued (next renewal 2026-12-21); direct and ultimate parent are reported as exceptions (NO_LEI)."
+scope = "Tuya (HK) Limited"
+entity_id = "549300MSIEY00J9LPC36"
+lei_status = "issued"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300MSIEY00J9LPC36"
+source_type = "lei_registry"
+retrieved = 2026-12-13
+as_of = 2025-11-11
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-13 for 'Tuya Inc', 'Tuya Smart Inc', 'Hangzhou Tuya' and '杭州涂鸦' returned no LEI record for these companies (the 'Tuya' search found Tuya (HK) Limited and a lapsed record for Tuya Group Inc., BVI, a shareholder)."
+scope = "Tuya Inc., Tuya Smart Inc., 杭州涂鸦信息技术有限公司"
+entity_id = "tuya-inc"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Tuya"
+source_type = "lei_registry"
+retrieved = 2026-12-13
+confidence = "medium"

@@ -1,0 +1,39 @@
+id = "tencent_mmkv"
+name = "MMKV (Tencent)"
+category = "other"
+platforms = ["android", "ios"]
+
+# A key-value store kept on the device; it has no network code of its own.
+# Signals checked 2026-12-13 against: com.tencent:mmkv 2.4.3 (Maven Central: com.tencent.mmkv
+# classes, jni/<abi>/libmmkv.so; mmkv-static and mmkv-shared are builds of the same library);
+# pods MMKV 2.4.3 (resource bundle MMKV_Privacy), MMKVCore 2.4.3 and MMKVAppExtension; SwiftPM
+# products in github.com/Tencent/MMKV Package.swift; pub mmkv (repository github.com/Tencent/MMKV).
+# Not npm react-native-mmkv: a separate project by another author.
+[signals]
+android_packages = ["com.tencent.mmkv"]
+android_native_libs = ["libmmkv.so"]
+ios_frameworks = ["MMKV", "MMKVCore", "MMKVAppExtension"]
+lockfile_names = [
+    "maven:com.tencent:mmkv",
+    "maven:com.tencent:mmkv-static",
+    "maven:com.tencent:mmkv-shared",
+    "pod:MMKV",
+    "pod:MMKVCore",
+    "pod:MMKVAppExtension",
+    "spm:mmkv",
+    "pub:mmkv",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "publisher"
+value = "THL A29 Limited"
+statement = "MMKV's LICENSE.TXT reads 'Copyright (C) 2018 THL A29 Limited, a Tencent company' and licenses the source and binary under the BSD 3-Clause License."
+entity_id = "thl-a29"
+note = "Named only in a copyright line. GLEIF has no record for THL A29 Limited, and no filing that names its parent or country was found, so none is recorded. The repository is in the Tencent organization on GitHub."
+source_url = "https://github.com/Tencent/MMKV/blob/master/LICENSE.TXT"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
