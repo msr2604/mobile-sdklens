@@ -366,7 +366,11 @@ def test_resource_bundle_naming_conventions(tmp_path: Path) -> None:
         ("Kit.bundle", True),
         ("Kit_Privacy.bundle", True),
         ("KitResources.bundle", True),
+        ("vendor-kit_Kit.bundle", True),  # Swift Package Manager: <package>_<target>
         ("Kitchen.bundle", False),
+        ("Toolkit.bundle", False),
+        ("Kit_.bundle", True),
+        ("MyKit_Other.bundle", False),
     ]:
         files = {"Info.plist": plist(info()), f"{name}/a.png": b"x"}
         result = scan(write_app(tmp_path / f"{name}.app", files), registry)

@@ -26,8 +26,9 @@ def bundle_owner(index: SignalIndex, name: str) -> str | None:
     """The SDK an iOS bundle name points to. A framework or dylib is named without its
     suffix (FBSDKCoreKit, libFoo). A resource bundle (X.bundle) matches the registry's bundle
     names, or a registry framework X as X.bundle, X_<target>.bundle, X_Privacy.bundle (the
-    CocoaPods and Swift Package Manager naming) or XResources.bundle (as Google and Unity name
-    theirs); the longest framework name wins."""
+    CocoaPods naming), <package>_X.bundle (the Swift Package Manager naming, package then
+    target) or XResources.bundle (as Google and Unity name theirs); the longest framework name
+    wins."""
     if not name.endswith(".bundle"):
         return index.ios_frameworks.get(name) or index.ios_frameworks.get(name.removeprefix("lib"))
     if name in index.ios_bundles:
@@ -35,8 +36,7 @@ def bundle_owner(index: SignalIndex, name: str) -> str | None:
     stem = name.removesuffix(".bundle")
     best: tuple[str, str] | None = None
     for framework, sdk_id in index.ios_frameworks.items():
-        named = stem in (framework, framework + "Resources") or stem.startswith(framework + "_")
-        if named and (best is None or len(framework) > len(best[0])):
+        if _names_framework(stem, framework) and (best is None or len(framework) > len(best[0])):
             best = (framework, sdk_id)
     return best[1] if best else None
 
@@ -54,9 +54,19 @@ def own_bundles(sdk: Sdk) -> Callable[[str], bool]:
         if name in bundles:
             return True
         stem = name.removesuffix(".bundle")
-        return any(stem in (f, f + "Resources") or stem.startswith(f + "_") for f in frameworks)
+        return any(_names_framework(stem, f) for f in frameworks)
 
     return check
+
+
+def _names_framework(stem: str, framework: str) -> bool:
+    """Whether a resource bundle name (without .bundle) is framework's own: X, XResources,
+    X_<target> (CocoaPods) or <package>_X (Swift Package Manager)."""
+    return (
+        stem in (framework, framework + "Resources")
+        or stem.startswith(framework + "_")
+        or stem.endswith("_" + framework)
+    )
 
 
 def objc_owner(index: SignalIndex, name: str) -> tuple[str, str] | None:
