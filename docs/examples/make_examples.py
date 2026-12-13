@@ -47,18 +47,15 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         app = Path(tmp) / "example-weather.apk"
         apk(app, tree, {"classes.dex": dex(ADMOB + SENTRY + JPUSH + OWN)})
+        scan = [sys.executable, "-m", "sdklens", "scan", str(app), "--quiet"]
+        # the short report (the default), JSON and SARIF; then the full Markdown report
         subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "sdklens",
-                "scan",
-                str(app),
-                "--format",
-                "markdown,json,sarif",
-                "-o",
-                str(here / "example-weather.json"),
-            ],
+            [*scan, "--format", "markdown,json,sarif", "-o", str(here / "example-weather.json")],
+            check=True,
+            cwd=tmp,
+        )
+        subprocess.run(
+            [*scan, "--format", "markdown", "--full", "-o", str(here / "example-weather-full.md")],
             check=True,
             cwd=tmp,
         )

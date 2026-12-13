@@ -5,16 +5,21 @@
 
 ```mermaid
 sequenceDiagram
-    participant GH as GitHub Actions
-    participant B as Your build step
+    participant W as Your workflow
+    participant B as Build step
     participant S as sdklens action
-    participant CS as Code scanning
-    GH->>B: run ./gradlew assembleRelease
-    B-->>S: app-release.apk
-    S->>S: scan (no network, no workspace config)
-    S->>CS: upload SARIF
-    S-->>GH: job summary + outputs (results count)
-    Note over S,GH: fail-on can be none (default), note or warning
+    participant C as GitHub code scanning
+    W->>B: build the app
+    B-->>W: app-release.apk
+    W->>S: path = app-release.apk
+    S->>S: scan the file (no network, no config from the pull request)
+    S->>C: upload sdklens.sarif
+    S-->>W: job summary + outputs (sarif-file, results)
+    alt fail-on is note or warning, and a result is at that level
+        S-->>W: the step fails
+    else fail-on is none (the default)
+        S-->>W: the step passes
+    end
 ```
 
 ## GitHub Action

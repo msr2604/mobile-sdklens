@@ -80,7 +80,7 @@ def test_reports_flag_picks_one(app: Path, capsys: pytest.CaptureFixture[str]) -
 def test_markdown_sections_follow_the_scan_summary(
     app: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert main(["scan", str(app), "--format", "markdown"]) == 0
+    assert main(["scan", str(app), "--format", "markdown", "--full"]) == 0
     text = capsys.readouterr().out
     order = [
         text.index("> **Not legal advice; evidence for review.**"),
@@ -108,7 +108,9 @@ def test_min_confidence_hides_but_counts(app: Path, capsys: pytest.CaptureFixtur
     }
     assert doc["reports"]["origin"]["hidden_below_min_confidence"] == 3
     assert doc["run"]["findings"] == 3  # the manifest counts what was found, before hiding
-    assert main(["scan", str(app), "--format", "markdown", "--min-confidence", "high"]) == 0
+    assert (
+        main(["scan", str(app), "--format", "markdown", "--full", "--min-confidence", "high"]) == 0
+    )
     text = capsys.readouterr().out
     assert "3 SDK(s) found with confidence below high are not shown" in text
     # U7: no contradiction between "hidden" and "nothing found"
