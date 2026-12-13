@@ -20,18 +20,13 @@ from __future__ import annotations
 
 import re
 import zipfile
-import zlib
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from readytoship.android.formats import axml, bundle
-from readytoship.android.load import load as load_android
-from readytoship.android.model import Manifest
-from readytoship.core import LoadError
-
 from sdklens.core import (
+    FILE_ERRORS,
     AppIdentity,
     AppSignals,
     CodePackage,
@@ -43,9 +38,12 @@ from sdklens.core import (
     UnreadableInputError,
     UnsupportedInputError,
     inflates_too_much,
+    is_platform,
+    looks_obfuscated,
     ratio_note,
+    root_of,
 )
-from sdklens.core.namespaces import is_platform, looks_obfuscated, root_of
+from sdklens.platforms._rts import LoadError, Manifest, axml, bundle, load_android
 from sdklens.platforms.android.dex import DexError, read_dex
 from sdklens.platforms.android.files import ApkFiles, open_files
 from sdklens.platforms.android.manifest import (
@@ -93,7 +91,7 @@ PACKER_FILES = {
     "libAPKProtect.so": "APKProtect",
     "libchaosvmp.so": "Naga",
 }
-_ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError, OSError)
+_ZIP_ERRORS = FILE_ERRORS
 
 FLUTTER_NOTE = (
     "Flutter app (libflutter.so). Native SDKs that Flutter plugins bundle are found like any "

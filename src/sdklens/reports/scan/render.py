@@ -4,8 +4,8 @@ Markdown order: a "Not legal advice; evidence for review" block, an executive su
 next steps, one compact table of SDKs, then details per SDK (evidence, ownership, settings),
 then app-level data (data reach, age signals) once, the rule context only when it is relevant,
 how to read confidence, an appendix, and a run footer. Every string that comes from the app or
-from a registry folder is escaped (sdklens.core.text); the whole document is made terminal-safe
-last.
+from a registry folder is escaped (sdklens.reports.common.markdown); the whole document is
+made terminal-safe last.
 """
 
 from __future__ import annotations
@@ -30,13 +30,16 @@ from sdklens.core import (
     SdkFinding,
     SettingResult,
     Signal,
+    counts,
+    gleif_exception,
+    json_safe,
     ownership,
+    purpose_of,
     signal_counts,
+    terminal_safe,
 )
-from sdklens.core.ownership import counts
-from sdklens.core.settings import purpose_of
-from sdklens.core.text import cell, code, json_safe, link, md, terminal_safe
-from sdklens.core.wording import (
+from sdklens.reports.common import cell, code, link, md
+from sdklens.reports.common.wording import (
     CHECKED,
     CONFIDENCE_EXPLAINED,
     DIFFERS,
@@ -53,10 +56,12 @@ from sdklens.core.wording import (
     setting_text,
     settings_table,
 )
+from sdklens.reports.kids import KidsResult, KidsSummary
+from sdklens.reports.origin import OriginResult, OriginSdk
 from sdklens.reports.scan.privacy import manifest_dict, manifest_markdown, short, who
 from sdklens.reports.scan.source import comparison_dict, source_dict, source_markdown
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 MARKDOWN_ROOTS = 15  # Markdown lists this many unmatched roots; JSON lists them all
 MARKDOWN_EVIDENCE = 3  # evidence items shown per SDK in Markdown
 MARKDOWN_PACKAGES = 30  # Markdown lists this many packages per framework; JSON lists them all
@@ -123,17 +128,10 @@ def _ownership(owned: Ownership) -> dict[str, Any]:
                 "name": e.name,
                 "roles": list(e.roles),
                 "other_roles": list(e.other_roles),
+                # Set when this is not a company but GLEIF's reason for naming no parent.
+                "gleif_exception": gleif_exception(e.name),
             }
             for e in owned.entities
-        ],
-        "country_rules": [
-            {
-                "rule": r.rule.id,
-                "entities": list(r.entities),
-                "countries": list(r.countries),
-                "state": r.state,
-            }
-            for r in owned.rules
         ],
         "facts": [_fact(f, owned) for f in owned.facts],
     }
@@ -248,19 +246,19 @@ def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[s
     possible = len(result.findings) - len(found)
     line = f"{name} ({identity.platform}): {_count(len(found), 'SDK')} found"
     out = [line + (f", {possible} more possible (weak evidence only)" if possible else "")]
-    origin = _report(reports, "origin")
+    origin = _origin(reports)
     if origin is not None:
-        s = origin["summary"]
-        listed = [x["name"] for x in origin["sdks"] if x["status"] == "listed"]
-        line = f"Owner countries: {_count(s['listed'], 'SDK')} with a country on a chosen list"
+        s = origin.summary
+        listed = [x.name for x in origin.sdks if x.status == "listed"]
+        line = f"Owner countries: {_count(s.listed, 'SDK')} with a country on a chosen list"
         if listed:
-            line += f" ({_names(listed)})" + _weak(s["listed_possible"])
-        unknown = s["parent_unknown"] + s["owner_unknown"]
-        out.append(f"{line}; {s['review']} to review; {unknown} owner or parent not recorded")
-    kids = _report(reports, "kids")
+            line += f" ({_names(listed)})" + _weak(s.listed_possible)
+        unknown = s.parent_unknown + s.owner_unknown
+        out.append(f"{line}; {s.review} to review; {unknown} owner or parent not recorded")
+    kids = _kids(reports)
     if kids is not None:
-        k = kids["summary"]
-        differ = k[DIFFERS] + k.get("other_settings_differ", 0)
+        k = kids.summary
+        differ = k.differs_from_documented_value + k.other_settings_differ
         out.append(
             f"Kids: {_count(differ, 'setting')} {'differs' if differ == 1 else 'differ'} from the "
             "more protective value in the vendor's docs"
@@ -280,8 +278,12 @@ def _weak(count: int) -> str:
     return f" ({count} of them possible only: weak evidence that the SDK is in the app)"
 
 
-def _report(reports: Sequence[ReportOutput], name: str) -> dict[str, Any] | None:
-    return next((r.data for r in reports if r.name == name), None)
+def _origin(reports: Sequence[ReportOutput]) -> OriginResult | None:
+    return next((r.result for r in reports if isinstance(r.result, OriginResult)), None)
+
+
+def _kids(reports: Sequence[ReportOutput]) -> KidsResult | None:
+    return next((r.result for r in reports if isinstance(r.result, KidsResult)), None)
 
 
 def _names(items: Sequence[str], limit: int = 10) -> str:
@@ -340,51 +342,41 @@ def next_steps(
             f"app is set up for {'it' if len(set_up) == 1 else 'them'} (its Info.plist names "
             f"{'it' if len(set_up) == 1 else 'them'}), but no code was seen."
         )
-    origin = _report(reports, "origin")
+    origin = _origin(reports)
     if origin:
-        listed = [
-            s["name"]
-            for s in origin["sdks"]
-            if s["status"] == "listed" and s["detection"] != POSSIBLE
-        ]
+        listed = [s.name for s in origin.sdks if s.status == "listed" and s.detection != POSSIBLE]
         if listed:
             steps.append(
                 f"Review the ownership records of {_names(listed)} (which company, which "
                 "rule, which source) with counsel, and confirm the vendor's current corporate "
                 "structure in its contract."
             )
-        unsure = [
-            s["name"]
-            for s in origin["sdks"]
-            if s["status"] == "listed" and s["detection"] == POSSIBLE
-        ]
+        unsure = [s.name for s in origin.sdks if s.status == "listed" and s.detection == POSSIBLE]
         if unsure:
             steps.append(
                 f"{_names(unsure)}: a country in the ownership records is on a chosen list, "
                 "but the scan saw only weak evidence that the SDK is in the app. Confirm it is "
                 "there before you review its ownership."
             )
-        review = [s["name"] for s in origin["sdks"] if s["status"] == "review"]
+        review = [s.name for s in origin.sdks if s.status == "review"]
         if review:
             steps.append(
                 f"Check the listed-country facts recorded for {_names(review)} against current "
                 "sources: they are disputed, unconfirmed or about a company outside the owner "
                 "chain, so sdklens does not treat them as settled."
             )
-        on_us_list = [s["name"] for s in origin["sdks"] if s.get("us_lists")]
+        on_us_list = [s.name for s in origin.sdks if s.us_list_links]
         if on_us_list:
             steps.append(
                 f"Review the US government list entries shown for {_names(on_us_list)} (which "
                 "company, which list, why the registry links them) with counsel."
             )
-        disputed = [s["name"] for s in origin["sdks"] if s["sources_disagree"]]
+        disputed = [s.name for s in origin.sdks if s.sources_disagree]
         if disputed:
             steps.append(
                 f"Check the disputed ownership facts of {_names(disputed)} against current sources."
             )
-        unknown = [
-            s["name"] for s in origin["sdks"] if s["status"] in ("owner_unknown", "parent_unknown")
-        ]
+        unknown = [s.name for s in origin.sdks if s.status in ("owner_unknown", "parent_unknown")]
         if unknown:
             steps.append(
                 f"Ask the {_plural(unknown, 'vendor')} of {_names(unknown)} about the owner or "
@@ -404,8 +396,8 @@ def next_steps(
             "protective value in the vendor's docs, if your app is directed to children or has "
             "child users."
         )
-    kids = _report(reports, "kids")
-    undocumented = [s["name"] for s in kids["sdks"] if not s["documented_settings"]] if kids else []
+    kids = _kids(reports)
+    undocumented = list(kids.undocumented) if kids else []
     if undocumented:
         steps.append(
             f"Check the vendor documentation of {_names(undocumented)} for child-directed, age "
@@ -440,8 +432,8 @@ def next_steps(
 
 def summary_dict(result: ScanResult, reports: Sequence[ReportOutput]) -> dict[str, Any]:
     found = result.findings
-    origin = _report(reports, "origin")
-    kids = _report(reports, "kids")
+    origin = _origin(reports)
+    kids = _kids(reports)
     return {
         "sdks": len(found),
         "found": sum(detection(f.confidence) != POSSIBLE for f in found),
@@ -450,10 +442,8 @@ def summary_dict(result: ScanResult, reports: Sequence[ReportOutput]) -> dict[st
         "ad_networks": len(result.ad_networks),
         "by_category": dict(Counter(f.sdk.category for f in found)),
         "by_confidence": dict(Counter(f.confidence.value for f in found)),
-        "owner_status": (
-            {k: v for k, v in origin["summary"].items()} if origin is not None else None
-        ),
-        "kids": dict(kids["summary"]) if kids is not None else None,
+        "owner_status": dataclasses.asdict(origin.summary) if origin is not None else None,
+        "kids": dataclasses.asdict(kids.summary) if kids is not None else None,
         "unreadable": len(result.unreadable),
         "coverage_note": coverage_note(result),
         "next_steps": next_steps(result, reports),
@@ -573,7 +563,7 @@ def _detection_text(item: SdkFinding) -> str:
     return f"{detection_label(item.confidence, item.set_up_only)} ({item.confidence.value})"
 
 
-def _owner_cell(item: SdkFinding, origin_sdk: dict[str, Any] | None) -> str:
+def _owner_cell(item: SdkFinding) -> str:
     if item.sdk.owner_unknown:
         return "not recorded"
     owned = ownership(item.sdk)
@@ -669,46 +659,47 @@ def _summary_md(
             " registry ad network(s) whose SKAdNetwork ID the Info.plist lists; not SDK "
             "findings (see below)."
         )
-    origin = _report(reports, "origin")
+    origin = _origin(reports)
     if origin is not None:
-        s = origin["summary"]
-        lists = ", ".join(md(c["label"]) for c in origin["country_lists"]) or "none chosen"
+        s = origin.summary
+        lists = ", ".join(md(c) for c in origin.country_lists) or "none chosen"
         line = (
             f"- **Owner-chain countries** (rule set: owner, parent and ultimate parent; "
-            f"incorporation and headquarters; lists: {lists}): {s['listed']} with a country on "
-            f"a chosen list{_weak(s['listed_possible'])}, {s['review']} with a listed country "
-            f"elsewhere in the records (to review){_weak(s['review_possible'])}, "
-            f"{s['not_listed']} with no listed country recorded (not a clearance), "
-            f"{s['parent_unknown']} parent not recorded, {s['owner_unknown']} owner not "
+            f"incorporation and headquarters; lists: {lists}): {s.listed} with a country on "
+            f"a chosen list{_weak(s.listed_possible)}, {s.review} with a listed country "
+            f"elsewhere in the records (to review){_weak(s.review_possible)}, "
+            f"{s.not_listed} with no listed country recorded (not a clearance), "
+            f"{s.parent_unknown} parent not recorded, {s.owner_unknown} owner not "
             "recorded (the last two are not fully assessed)"
         )
-        if s["sources_disagree"]:
-            line += f"; sources disagree for {s['sources_disagree']}"
+        if s.sources_disagree:
+            line += f"; sources disagree for {s.sources_disagree}"
         out.append(line + ".")
-        us_lists = ", ".join(md(c["short_name"]) for c in origin["us_lists"]) or "none chosen"
+        us_lists = ", ".join(md(c) for c in origin.us_lists) or "none chosen"
         out.append(
             f"- **US government lists** (separate from owner countries; lists: {us_lists}): "
-            f"{s['us_lists']} SDK(s) with a company in their ownership records linked to an entry "
+            f"{s.us_lists} SDK(s) with a company in their ownership records linked to an entry "
             "on a chosen list."
         )
     else:
         out.append("- **Owner-chain countries:** not checked (the origin report was not chosen).")
-    kids = _report(reports, "kids")
+    kids = _kids(reports)
     if kids is not None:
-        k = kids["summary"]
-        if k["sdks"]:
+        k = kids.summary
+        if k.sdks:
             line = (
-                f"- **Kids:** {k['sdks']} ad, analytics, attribution or tracking SDK(s). "
-                f"Settings: {k['checked']} checked in the build ({k['at_documented_value']} at "
-                f"the more protective value per the vendor's docs, {k[DIFFERS]} differ), "
-                f"{k[NOT_FOUND]} not found in the build, {k['not_visible']} set in code or not "
+                f"- **Kids:** {k.sdks} ad, analytics, attribution or tracking SDK(s). "
+                f"Settings: {k.checked} checked in the build ({k.at_documented_value} at "
+                f"the more protective value per the vendor's docs, "
+                f"{k.differs_from_documented_value} differ), "
+                f"{k.not_found} not found in the build, {k.not_visible} set in code or not "
                 "visible"
             )
-            if k["found_in_source"]:
-                line += f", {k['found_in_source']} found in the source"
-            if k["sdks_without_documented_settings"]:
+            if k.found_in_source:
+                line += f", {k.found_in_source} found in the source"
+            if k.sdks_without_documented_settings:
                 line += (
-                    f"; {k['sdks_without_documented_settings']} SDK(s) with no documented "
+                    f"; {k.sdks_without_documented_settings} SDK(s) with no documented "
                     "settings in the registry (unknown, not zero)"
                 )
             out.append(line + _kids_other(k) + ".")
@@ -731,30 +722,30 @@ def _summary_md(
     return out
 
 
-def _kids_other(summary: dict[str, Any]) -> str:
+def _kids_other(summary: KidsSummary) -> str:
     """The other registry SDKs the kids report lists (push, crash, login and so on)."""
-    other = summary.get("other_sdks") or 0
+    other = summary.other_sdks
     if not other:
         return ""
     text = f"; {other} other SDK(s) from the registry: check what they collect"
-    checked = summary.get("other_settings_checked") or 0
+    checked = summary.other_settings_checked
     if checked:
         # Without this the line reads "0 differ" above a table that shows a setting that differs.
         text += (
             f" (their settings are not in the counts above: {checked} checked, "
-            f"{summary.get('other_settings_differ') or 0} differ)"
+            f"{summary.other_settings_differ} differ)"
         )
     return text
 
 
-def _kids_none_found(kids: dict[str, Any]) -> str:
+def _kids_none_found(kids: KidsResult) -> str:
     """The Kids line when the report lists no SDK (as in sdklens.reports.kids): with
     --min-confidence, hidden SDKs may be ad or analytics SDKs, so it never says "none found"."""
-    hidden = kids.get("hidden_below_min_confidence") or 0
+    hidden = kids.hidden_below_min_confidence
     if hidden:
         return (
             "no ad, analytics, attribution or tracking SDK at or above "
-            f"{code(kids['min_confidence'])} confidence; {hidden} SDK(s) hidden below the "
+            f"{code(kids.min_confidence)} confidence; {hidden} SDK(s) hidden below the "
             "chosen confidence (they may include such SDKs)"
         )
     return "no ad, analytics, attribution or tracking SDK from the registry found"
@@ -763,8 +754,7 @@ def _kids_none_found(kids: dict[str, Any]) -> str:
 def _sdk_table(
     result: ScanResult, reports: Sequence[ReportOutput], settings: Sequence[dict[str, Any]]
 ) -> list[str]:
-    origin = _report(reports, "origin")
-    by_id = {s["sdk_id"]: s for s in origin["sdks"]} if origin else {}
+    origin = _origin(reports)
     header = ["SDK", "Category", "Detection", "Owner (owner's countries)"]
     if origin:
         header.append("Owner-chain country status")
@@ -775,10 +765,11 @@ def _sdk_table(
             f"{md(f.sdk.name)} ({code(f.sdk_id)})",
             md(f.sdk.category),
             _detection_text(f),
-            _owner_cell(f, by_id.get(f.sdk_id)),
+            _owner_cell(f),
         ]
         if origin:
-            row.append(md(by_id[f.sdk_id]["status_short"]) if f.sdk_id in by_id else "-")
+            o = origin.sdk(f.sdk_id)
+            row.append(md(o.status_short) if o else "-")
         row.append(_settings_cell(f.sdk_id, settings))
         rows.append(row)
     return ["## SDKs", "", *_table(header, rows)]
@@ -826,13 +817,13 @@ def _details_md(
     result: ScanResult,
     reports: Sequence[ReportOutput],
     settings: Sequence[dict[str, Any]],
-    origin_lines: dict[str, list[str]],
 ) -> list[str]:
     out = ["## Details", ""]
     for f in result.findings:
         out += [f"### {md(f.sdk.name)} ({code(f.sdk_id)})", ""]
         out += _evidence_md(f)
-        out += origin_lines.get(f.sdk_id) or _basic_ownership_md(f)
+        lines = [line for r in reports for line in r.sdk_lines.get(f.sdk_id, ())]
+        out += lines or _basic_ownership_md(f)
         mine = [s for s in settings if s["sdk_id"] == f.sdk_id]
         if mine:
             out += ["", *settings_table(mine)]
@@ -1025,16 +1016,6 @@ SHORT_LEGAL = (
 )
 
 
-def _listed_codes(sdk: dict[str, Any]) -> list[str]:
-    """The listed countries behind an SDK's status: from the rules (listed) or the facts to
-    review (review)."""
-    codes = [
-        c["code"] for r in sdk["rules"] for c in r["countries"] if c["lists"] and not c["disputed"]
-    ]
-    codes += [r["country"] for r in sdk["review"]]
-    return list(dict.fromkeys(codes))
-
-
 def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[str]:
     """The first screen: what was found, by name, in plain lines."""
     found = [f for f in result.findings if detection(f.confidence) != POSSIBLE]
@@ -1044,36 +1025,36 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
     out.append(
         line + (f", {possible} more possible (weak evidence only)" if possible else "") + "."
     )
-    origin = _report(reports, "origin")
+    origin = _origin(reports)
     if origin is not None:
         for statuses, label in _IN_SHORT:
             names = []
-            for s in origin["sdks"]:
-                if s["status"] in statuses:
-                    codes = _listed_codes(s) if s["status"] in ("listed", "review") else []
-                    weak = ", possible only" if s["detection"] == POSSIBLE else ""
+            for s in origin.sdks:
+                if s.status in statuses:
+                    codes = s.listed_codes
+                    weak = ", possible only" if s.detection == POSSIBLE else ""
                     extra = ", ".join(codes) + weak if codes else weak.removeprefix(", ")
-                    names.append(md(s["name"]) + (f" ({md(extra)})" if extra else ""))
+                    names.append(md(s.name) + (f" ({md(extra)})" if extra else ""))
             if names:
                 out.append(f"- {_DOT[statuses[0]]} **{label}:** {_names(names, 8)}.")
-        stakes = [md(s["name"]) for s in origin["sdks"] if s["stakes"]]
+        stakes = [md(s.name) for s in origin.sdks if s.stakes]
         if stakes:
             out.append(f"- 📊 **Recorded ownership stake to check:** {_names(stakes, 8)}.")
-        us_lists = [md(s["name"]) for s in origin["sdks"] if s.get("us_lists")]
+        us_lists = [md(s.name) for s in origin.sdks if s.us_list_links]
         if us_lists:
             out.append(
                 f"- 🏛️ **A company in its records is linked to a US government list entry:** "
                 f"{_names(us_lists, 8)}."
             )
-    kids = _report(reports, "kids")
-    if kids is not None and (kids["summary"]["sdks"] or kids["summary"]["other_sdks"]):
-        k = kids["summary"]
-        differ = k[DIFFERS] + k.get("other_settings_differ", 0)
+    kids = _kids(reports)
+    if kids is not None and (kids.summary.sdks or kids.summary.other_sdks):
+        k = kids.summary
+        differ = k.differs_from_documented_value + k.other_settings_differ
         out.append(
-            f"- 🧒 **Kids:** {_count(k['sdks'], 'ad, analytics or attribution SDK')}. "
+            f"- 🧒 **Kids:** {_count(k.sdks, 'ad, analytics or attribution SDK')}. "
             f"{_count(differ, 'setting')} {'differs' if differ == 1 else 'differ'} from the "
             "more protective value in the vendor's docs; "
-            f"{k['not_visible'] + k[NOT_FOUND]} could not be read from the build."
+            f"{k.not_visible + k.not_found} could not be read from the build."
         )
     if result.ad_networks:
         out.append(
@@ -1097,7 +1078,7 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
 
 
 def _needs_card(
-    f: SdkFinding, origin_sdk: dict[str, Any] | None, mine: Sequence[dict[str, Any]]
+    f: SdkFinding, origin_sdk: OriginSdk | None, mine: Sequence[dict[str, Any]]
 ) -> bool:
     """An SDK gets a card in the short report when something about it needs a look."""
     if detection(f.confidence) == POSSIBLE or any(s["status"] == DIFFERS for s in mine):
@@ -1105,40 +1086,37 @@ def _needs_card(
     if origin_sdk is None:
         return False
     return bool(
-        origin_sdk["status"] in ("listed", "review")
-        or origin_sdk["stakes"]
-        or origin_sdk.get("us_lists")
-        or origin_sdk["sources_disagree"]
+        origin_sdk.status in ("listed", "review")
+        or origin_sdk.stakes
+        or origin_sdk.us_list_links
+        or origin_sdk.sources_disagree
     )
 
 
-def _card_md(f: SdkFinding, o: dict[str, Any] | None, mine: Sequence[dict[str, Any]]) -> list[str]:
+def _card_md(f: SdkFinding, o: OriginSdk | None, mine: Sequence[dict[str, Any]]) -> list[str]:
     """One SDK in a few lines: how sure, who owns it, why it is flagged, which settings differ."""
     out = [f"### {md(f.sdk.name)}", ""]
     if f.set_up_only:
         out.append(f"- {md(set_up_text(f.sdk.name))}.")
     else:
         out.append(f"- {detection(f.confidence).capitalize()}, confidence {f.confidence.value}.")
-    if o is not None and o["owner_known"]:
-        chain = []
-        for e in o["owner_chain"]:
-            if e["role"] in ("owner", "parent", "ultimate_parent") and not e["gleif_exception"]:
-                chain.append(f"{e['role'].replace('_', ' ')} {md(e['value'])}")
+    if o is not None and o.owner_known:
+        chain = [f"{role.replace('_', ' ')} {md(name)}" for role, name in o.owner_chain]
         if chain:
             out.append(f"- Ownership records: {'; '.join(dict.fromkeys(chain)).rstrip('.')}.")
-        out.append(f"- Status: **{o['status_text']}**.")
-        for r in o["review"]:
-            who = f"{md(r['entity'])}: " if r["entity"] else ""
-            out.append(f"  - To review: {who}{md(r['name'])} ({md(r['country'])}); {r['text']}.")
-        for stake in o["stakes"]:
-            scope = f" ({md(stake['scope'])})" if stake["scope"] else ""
-            out.append(f"- Recorded stake to check: {md(stake['value'])}{scope}.")
-        if o.get("us_lists"):
+        out.append(f"- Status: **{o.status_text}**.")
+        for r in o.review:
+            who = f"{md(r.entity)}: " if r.entity else ""
+            out.append(f"  - To review: {who}{md(r.name)} ({md(r.country)}); {r.text}.")
+        for stake in o.stakes:
+            scope = f" ({md(stake.scope)})" if stake.scope else ""
+            out.append(f"- Recorded stake to check: {md(stake.value)}{scope}.")
+        if o.us_list_links:
             out.append(
-                f"- {_count(len(o['us_lists']), 'link')} to a US government list entry: see the "
+                f"- {_count(o.us_list_links, 'link')} to a US government list entry: see the "
                 "full report."
             )
-        if o["sources_disagree"]:
+        if o.sources_disagree:
             out.append("- **Sources disagree** about its ownership records; both sides are kept.")
     elif o is not None:
         out.append("- Owner: not recorded in the registry yet.")
@@ -1156,23 +1134,23 @@ def _short_body(
 ) -> list[str]:
     """After the table in the short report: cards for the SDKs that need a look, what the app
     can reach, the questions that fit, and where the rest is."""
-    origin = _report(reports, "origin")
-    by_id = {s["sdk_id"]: s for s in origin["sdks"]} if origin else {}
+    origin = _origin(reports)
     out: list[str] = []
     cards = 0
     for f in result.findings:
         mine = [s for s in settings if s["sdk_id"] == f.sdk_id]
-        if _needs_card(f, by_id.get(f.sdk_id), mine):
+        o = origin.sdk(f.sdk_id) if origin else None
+        if _needs_card(f, o, mine):
             if not cards:
                 out += ["## SDKs to look at", ""]
-            out += _card_md(f, by_id.get(f.sdk_id), mine)
+            out += _card_md(f, o, mine)
             cards += 1
     rest = len(result.findings) - cards
     if cards and rest:
         out += [f"The other {_count(rest, 'SDK')} in the table need no extra look here.", ""]
     out += _app_level_md(result)
     out += source_markdown(result)
-    if origin and origin["questions"]:
+    if origin and origin.questions:
         out += [
             "## Questions to ask",
             "",
@@ -1181,8 +1159,8 @@ def _short_body(
             "",
         ]
         out += [
-            f"- **{', '.join(md(n) for n in q['names'])}:** {q['text']} ({md(q['citation'])})"
-            for q in origin["questions"]
+            f"- **{', '.join(md(n) for n in q.names)}:** {q.text} ({md(q.citation)})"
+            for q in origin.questions
         ]
         out.append("")
     more = [
@@ -1245,11 +1223,6 @@ def render_markdown(
         out += ["## Not read", "", "Parts of the app sdklens could not read:", ""]
         out += [f"- {md(u)}" for u in result.unreadable] + [""]
     settings = [_setting(s) for s in result.settings]
-    origin = _report(reports, "origin")
-    origin_lines: dict[str, list[str]] = {}
-    origin_out = next((r for r in reports if r.name == "origin"), None)
-    if origin is not None and origin_out is not None:
-        origin_lines = _origin_sdk_lines(origin_out)
     if result.findings:
         out += _sdk_table(result, reports, settings)
     if not full:
@@ -1257,12 +1230,12 @@ def render_markdown(
         out += _footer(result, tool_version)
         return terminal_safe("\n".join(out).rstrip("\n") + "\n")
     if result.findings:
-        out += _details_md(result, reports, settings, origin_lines)
+        out += _details_md(result, reports, settings)
     out += _ad_networks_md(result)
     out += _app_level_md(result)
     out += source_markdown(result)
     for report in reports:
-        out += _context_lines(report)
+        out += list(report.context) if report.context is not None else [*report.markdown, ""]
     out += ["## How to read this report", ""]
     out += [f"- {line}" for line in CONFIDENCE_EXPLAINED]
     out += [
@@ -1273,44 +1246,6 @@ def render_markdown(
     out += _appendix_md(result)
     out += _footer(result, tool_version)
     return terminal_safe("\n".join(out).rstrip("\n") + "\n")
-
-
-# Reports with a known layout give per-SDK lines and context sections; any other report's
-# Markdown is added as it is. The split is marked in the report's Markdown by the "### " SDK
-# headings (origin) and the context headings below.
-_CONTEXT_HEADINGS = ("## Country lists and rules", "## Children's data: rule context")
-
-
-def _origin_sdk_lines(report: ReportOutput) -> dict[str, list[str]]:
-    """The ownership lines per SDK from the origin report's Markdown (between its SDK headings
-    and the context section), keyed by SDK id."""
-    lines: dict[str, list[str]] = {}
-    ids = [s["sdk_id"] for s in report.data["sdks"]]
-    current: list[str] | None = None
-    index = 0
-    for line in report.markdown:
-        if line.startswith(_CONTEXT_HEADINGS):
-            break
-        if line.startswith("### ") and index < len(ids):
-            current = lines.setdefault(ids[index], [])
-            index += 1
-            continue
-        # the scan's own evidence lines already say when an SDK is set up only
-        if current is not None and line and not line.startswith("- Set up only:"):
-            current.append(line)
-    return lines
-
-
-def _context_lines(report: ReportOutput) -> list[str]:
-    """The context sections of the origin and kids reports (their per-SDK parts are in the
-    details); any other report's Markdown as it is."""
-    if report.name not in ("origin", "kids"):
-        return [*report.markdown, ""]
-    lines = list(report.markdown)
-    for i, line in enumerate(lines):
-        if line.startswith(_CONTEXT_HEADINGS):
-            return lines[i:]
-    return []
 
 
 def _framework_markdown(result: ScanResult) -> list[str]:

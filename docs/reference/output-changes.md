@@ -2,6 +2,18 @@
 
 What changed in each `schema_version`. The current fields are in [every field](output-fields.md).
 
+## Changes in schema version 6
+
+Version 6 writes each piece of ownership data once. The registry's record is in
+`findings[].ownership`; the origin report's judgement is in `reports.origin`.
+
+- `findings[].ownership.country_rules`: removed. Read `reports.origin.sdks[].rules`, which has
+  the same rules with country names, chosen lists and a status.
+- `reports.origin.sdks[].entities`: removed. Read `findings[].ownership.entities`, which gained
+  `gleif_exception`.
+- The layout is now a JSON Schema file:
+  [`output.schema.json`](../../src/sdklens/reports/scan/data/output.schema.json).
+
 ## Changes in schema version 5
 
 Version 5 changes what the origin report's `status` means. Programs that read

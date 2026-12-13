@@ -27,6 +27,20 @@ flowchart LR
 | Run it [on every build](github-action.md) | New SDKs show up in the pull request that adds them |
 | Use `--format json` | For your own checks and dashboards ([guide](output-schema.md)) |
 
+## Use it from Python
+
+```python
+from sdklens.api import scan
+
+found = scan(["app-release.apk"], source=".")
+for sdk in found.result.findings:
+    print(sdk.name, sdk.confidence.value)
+open("report.md", "w").write(found.to_markdown())
+```
+
+`scan()` takes the same options as the command line. It raises `InputError`,
+`RegistryError` or `OptionError`.
+
 ## Common questions
 
 - **It missed an SDK I use.** It may not be in the registry yet, or a shrinker renamed its

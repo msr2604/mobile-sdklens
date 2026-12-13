@@ -3,5 +3,23 @@ rule picks from the owner chain, and the chosen lists that name them, as evidenc
 Imports core only."""
 
 from sdklens.reports.origin.report import STATUSES, OriginReport, build_data
+from sdklens.reports.origin.result import (
+    OriginResult,
+    OriginSdk,
+    OriginSummary,
+    Question,
+    ReviewItem,
+    Stake,
+)
 
-__all__ = ["STATUSES", "OriginReport", "build_data"]
+__all__ = [
+    "STATUSES",
+    "OriginReport",
+    "OriginResult",
+    "OriginSdk",
+    "OriginSummary",
+    "Question",
+    "ReviewItem",
+    "Stake",
+    "build_data",
+]

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from sdklens.core import APP, BUNDLE_PREFIX, DeclaredPrivacy, ScanResult
-from sdklens.core.text import cell, code, md
+from sdklens.reports.common import cell, code, md
 
 _PREFIXES = ("NSPrivacyCollectedDataTypePurpose", "NSPrivacyCollectedDataType",
              "NSPrivacyAccessedAPICategory")  # fmt: skip

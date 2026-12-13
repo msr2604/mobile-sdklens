@@ -35,11 +35,25 @@ LAYERED = {"platforms", "frameworks", "inputs", "reports"}
 ALLOWED: dict[str, set[str]] = {
     "sdklens": {"cli"},
     "cli": {"*"},
+    "api": {
+        "sdklens",
+        "core",
+        "registry",
+        "platforms.android",
+        "platforms.ios",
+        "frameworks.flutter",
+        "frameworks.react_native",
+        "inputs.binary",
+        "inputs.source",
+        "reports.origin",
+        "reports.kids",
+        "reports.scan",
+    },
     "registry": {"registry"},
     "core": {"core", "registry"},
     "platforms": {"core"},
-    "platforms.android": {"platforms.android", "core"},
-    "platforms.ios": {"platforms.ios", "core"},
+    "platforms.android": {"platforms.android", "platforms", "core"},
+    "platforms.ios": {"platforms.ios", "platforms", "core"},
     "frameworks": {"core"},
     "frameworks.flutter": {"frameworks.flutter", "core"},
     "frameworks.react_native": {"frameworks.react_native", "core"},
@@ -47,9 +61,11 @@ ALLOWED: dict[str, set[str]] = {
     "inputs.binary": {"inputs.binary", "core"},
     "inputs.source": {"inputs.source", "core"},
     "reports": {"core"},
-    "reports.origin": {"reports.origin", "core"},
-    "reports.kids": {"reports.kids", "core"},
-    "reports.scan": {"reports.scan", "core"},
+    "reports.common": {"reports.common", "core"},  # Markdown escaping and shared wording
+    "reports.origin": {"reports.origin", "reports.common", "core"},
+    "reports.kids": {"reports.kids", "reports.common", "core"},
+    # The scan's output places the origin and kids reports and reads their typed results.
+    "reports.scan": {"reports.scan", "reports.origin", "reports.kids", "reports.common", "core"},
 }
 
 
@@ -60,8 +76,8 @@ def module_of(dotted: str) -> str:
         parts = parts[1:]
     if not parts or parts[0].startswith("__"):
         return "sdklens"
-    if parts[0] in LAYERED and len(parts) > 1:
-        return ".".join(parts[:2])
+    if parts[0] in LAYERED and len(parts) > 1 and not parts[1].startswith("_"):
+        return ".".join(parts[:2])  # platforms.ios; but platforms._rts belongs to platforms
     return parts[0]
 
 
@@ -97,27 +113,39 @@ def _dynamic(node: ast.AST) -> str | None:
     return _literal(target) or DYNAMIC
 
 
+CORE_INSIDE = "sdklens.core."
+
+
+def _deep_core(dotted: str) -> str | None:
+    """`core.<module>` for an import of a module inside core (`sdklens.core.text`), else None.
+    Outside core, only `sdklens.core` itself is the interface."""
+    if dotted.startswith(CORE_INSIDE):
+        return "core." + dotted.removeprefix(CORE_INSIDE).split(".")[0]
+    return None
+
+
 def imported_modules(source: str, filename: str = "<string>") -> set[str]:
-    """The boundary modules a file imports. Relative imports are refused outright."""
+    """The boundary modules a file imports, plus `core.<module>` for each import that goes
+    past `sdklens.core` into one of its modules. Relative imports are refused outright."""
     found: set[str] = set()
+    names: list[str] = []
     for node in ast.walk(ast.parse(source, filename)):
         dynamic = _dynamic(node)
         if dynamic == DYNAMIC:
             found.add(DYNAMIC)
         elif dynamic is not None and (dynamic == "sdklens" or dynamic.startswith("sdklens.")):
-            found.add(module_of(dynamic))
+            names.append(dynamic)
         if isinstance(node, ast.ImportFrom):
             if node.level:
                 raise AssertionError(f"{filename}: use absolute imports")
             if node.module and (node.module == "sdklens" or node.module.startswith("sdklens.")):
                 # `from sdklens.platforms import ios` imports the ios module, so test each name.
                 found |= {module_of(f"{node.module}.{alias.name}") for alias in node.names}
+                found |= {deep} if (deep := _deep_core(node.module)) else set()
         elif isinstance(node, ast.Import):
-            found |= {
-                module_of(a.name)
-                for a in node.names
-                if a.name == "sdklens" or a.name.startswith("sdklens.")
-            }
+            names += [a.name for a in node.names if a.name.startswith("sdklens")]
+    found |= {module_of(n) for n in names if n == "sdklens" or n.startswith("sdklens.")}
+    found |= {deep for n in names if (deep := _deep_core(n))}
     return found
 
 
@@ -126,7 +154,10 @@ def violations(module: str, source: str, filename: str = "<string>") -> list[str
     allowed = ALLOWED[module]
     if "*" in allowed:
         return []
-    return sorted(m for m in imported_modules(source, filename) if m not in allowed)
+    found = imported_modules(source, filename)
+    if module == "core":  # core's own modules import each other
+        found = {m for m in found if not m.startswith("core.")}
+    return sorted(m for m in found if m not in allowed)
 
 
 @pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")), ids=lambda p: str(p.relative_to(SRC)))
@@ -142,6 +173,34 @@ def test_every_layered_package_on_disk_has_a_rule() -> None:
         for child in (SRC / layer).iterdir():
             if child.is_dir() and (child / "__init__.py").exists():
                 assert f"{layer}.{child.name}" in ALLOWED
+
+
+READYTOSHIP_ADAPTER = SRC / "platforms" / "_rts.py"
+
+
+def third_party(source: str, filename: str, package: str) -> list[int]:
+    """Line numbers where `source` imports `package` (statically or with a literal name)."""
+    lines = []
+    for node in ast.walk(ast.parse(source, filename)):
+        names: list[str] = []
+        if isinstance(node, ast.ImportFrom) and node.module:
+            names = [node.module]
+        elif isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif (dynamic := _dynamic(node)) is not None:
+            names = [dynamic]
+        if any(n == package or n.startswith(package + ".") for n in names):
+            lines.append(getattr(node, "lineno", 0))
+    return lines
+
+
+def test_only_the_adapter_imports_readytoship() -> None:
+    for path in sorted(SRC.rglob("*.py")):
+        if path == READYTOSHIP_ADAPTER:
+            continue
+        found = third_party(path.read_text(encoding="utf-8"), str(path), "readytoship")
+        assert not found, f"{path.relative_to(SRC)}:{found}: use sdklens.platforms._rts"
+    assert third_party(READYTOSHIP_ADAPTER.read_text(encoding="utf-8"), "", "readytoship")
 
 
 # The checker itself must catch bad imports, or the test above could pass on anything.
@@ -167,6 +226,10 @@ def test_every_layered_package_on_disk_has_a_rule() -> None:
         ("frameworks.flutter", '__import__("sdklens.platforms.android.dex")\n'),
         ("reports.kids", 'import sys\nsys.modules["sdklens.registry"]\n'),
         ("core", "import importlib\nname = 'x'\nimportlib.import_module(name)\n"),
+        # past core's interface into one of its modules
+        ("reports.kids", "from sdklens.core.evidence import Finding\n"),
+        ("platforms.android", "import sdklens.core.text\n"),
+        ("api", 'import importlib\nimportlib.import_module("sdklens.core.compare")\n'),
     ],
 )
 def test_checker_catches_planted_bad_import(module: str, source: str) -> None:
@@ -178,8 +241,9 @@ def test_checker_catches_planted_bad_import(module: str, source: str) -> None:
     [
         ("platforms.android", "from sdklens.core import Signal\n"),
         ("platforms.android", "from sdklens.platforms.android.dex import read\n"),
-        ("reports.kids", "from sdklens.core.evidence import Finding\n"),
         ("core", "from sdklens.registry.schema import Sdk\n"),
+        ("core", "from sdklens.core.evidence import Signal\n"),
+        ("reports.kids", "from sdklens.core import run\n"),
         ("cli", "from sdklens.platforms.ios import x\nfrom sdklens.reports import origin\n"),
         ("registry", "import tomllib\nfrom sdklens.registry.schema import Fact\n"),
         ("reports.kids", "from sdklens.core import CountryList, Country, Sdk\n"),

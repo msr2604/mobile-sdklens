@@ -2,5 +2,6 @@
 child-directed treatment. Imports core only."""
 
 from sdklens.reports.kids.report import KidsReport, build_data
+from sdklens.reports.kids.result import KidsResult, KidsSummary
 
-__all__ = ["KidsReport", "build_data"]
+__all__ = ["KidsReport", "KidsResult", "KidsSummary", "build_data"]

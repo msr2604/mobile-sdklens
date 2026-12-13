@@ -24,6 +24,11 @@ flowchart TD
 | `reports.origin` | Owner chains, statuses, stakes, questions | [the reports](reference/output-reports.md) |
 | `reports.kids` | Ad and tracking SDKs and their settings | [the reports](reference/output-reports.md) |
 
+The whole layout is also a JSON Schema file,
+[`output.schema.json`](../src/sdklens/reports/scan/data/output.schema.json) (in the installed
+package too). It is strict: it allows no keys it does not name, so the tests catch any change.
+To check output from a newer sdklens against an older schema file, allow unknown keys.
+
 SARIF output and exit codes: [reference](reference/sarif.md). Many apps at once:
 [batch](batch.md).
 

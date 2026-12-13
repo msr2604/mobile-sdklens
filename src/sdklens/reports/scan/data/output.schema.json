@@ -1,0 +1,4222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/msr2604/mobile-sdklens/blob/main/src/sdklens/reports/scan/data/output.schema.json",
+  "title": "sdklens JSON output",
+  "description": "The document `sdklens scan --format json` writes. Field meanings: docs/reference/output-fields.md. Changes by version: docs/reference/output-changes.md.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 6
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "registry_sdks": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "registry_sdks"
+      ],
+      "additionalProperties": false
+    },
+    "app": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "version_name": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "version_code": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "input_kind": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "own_namespaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "platform",
+        "id",
+        "version_name",
+        "version_code",
+        "input_kind",
+        "files",
+        "partial",
+        "own_namespaces"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "sdks": {
+          "type": "integer"
+        },
+        "found": {
+          "type": "integer"
+        },
+        "possible": {
+          "type": "integer"
+        },
+        "set_up_only": {
+          "type": "integer"
+        },
+        "ad_networks": {
+          "type": "integer"
+        },
+        "by_category": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "by_confidence": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "owner_status": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "listed": {
+              "type": "integer"
+            },
+            "review": {
+              "type": "integer"
+            },
+            "not_listed": {
+              "type": "integer"
+            },
+            "parent_unknown": {
+              "type": "integer"
+            },
+            "owner_unknown": {
+              "type": "integer"
+            },
+            "sources_disagree": {
+              "type": "integer"
+            },
+            "possible": {
+              "type": "integer"
+            },
+            "listed_possible": {
+              "type": "integer"
+            },
+            "review_possible": {
+              "type": "integer"
+            },
+            "us_lists": {
+              "type": "integer"
+            },
+            "owner_outside_us": {
+              "type": "integer"
+            },
+            "stakes": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "listed",
+            "review",
+            "not_listed",
+            "parent_unknown",
+            "owner_unknown",
+            "sources_disagree",
+            "possible",
+            "listed_possible",
+            "review_possible",
+            "us_lists",
+            "owner_outside_us",
+            "stakes"
+          ],
+          "additionalProperties": false
+        },
+        "kids": {
+          "type": [
+            "null",
+            "object"
+          ],
+          "properties": {
+            "sdks": {
+              "type": "integer"
+            },
+            "sdks_possible": {
+              "type": "integer"
+            },
+            "sdks_set_up_only": {
+              "type": "integer"
+            },
+            "sdks_without_documented_settings": {
+              "type": "integer"
+            },
+            "other_sdks": {
+              "type": "integer"
+            },
+            "other_settings_checked": {
+              "type": "integer"
+            },
+            "other_settings_differ": {
+              "type": "integer"
+            },
+            "settings": {
+              "type": "integer"
+            },
+            "child_directed_settings": {
+              "type": "integer"
+            },
+            "child_directed_checked": {
+              "type": "integer"
+            },
+            "checked": {
+              "type": "integer"
+            },
+            "not_visible": {
+              "type": "integer"
+            },
+            "at_documented_value": {
+              "type": "integer"
+            },
+            "differs_from_documented_value": {
+              "type": "integer"
+            },
+            "not_found": {
+              "type": "integer"
+            },
+            "set_in_code": {
+              "type": "integer"
+            },
+            "found_in_source": {
+              "type": "integer"
+            },
+            "server_side": {
+              "type": "integer"
+            },
+            "unresolved": {
+              "type": "integer"
+            },
+            "not_checked": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sdks",
+            "sdks_possible",
+            "sdks_set_up_only",
+            "sdks_without_documented_settings",
+            "other_sdks",
+            "other_settings_checked",
+            "other_settings_differ",
+            "settings",
+            "child_directed_settings",
+            "child_directed_checked",
+            "checked",
+            "not_visible",
+            "at_documented_value",
+            "differs_from_documented_value",
+            "not_found",
+            "set_in_code",
+            "found_in_source",
+            "server_side",
+            "unresolved",
+            "not_checked"
+          ],
+          "additionalProperties": false
+        },
+        "unreadable": {
+          "type": "integer"
+        },
+        "coverage_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "sdks",
+        "found",
+        "possible",
+        "set_up_only",
+        "ad_networks",
+        "by_category",
+        "by_confidence",
+        "owner_status",
+        "kids",
+        "unreadable",
+        "coverage_note",
+        "next_steps"
+      ],
+      "additionalProperties": false
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sdk_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version_source": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "detection": {
+            "type": "string"
+          },
+          "set_up_only": {
+            "type": "boolean"
+          },
+          "independent_sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "signal_counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "owner_known": {
+            "type": "boolean"
+          },
+          "ownership": {
+            "type": "object",
+            "properties": {
+              "owners": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ultimate_parents": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "countries": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sources_disagree": {
+                "type": "boolean"
+              },
+              "hosting_caveat": {
+                "type": "boolean"
+              },
+              "entities": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "entity_id": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "other_roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "gleif_exception": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "entity_id",
+                    "name",
+                    "roles",
+                    "other_roles",
+                    "gleif_exception"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "statement": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "entity_id": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "entity_key": {
+                      "type": "string"
+                    },
+                    "control_type": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "lei_status": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "valid_from": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "valid_to": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "valid_to_approx": {
+                      "type": "boolean"
+                    },
+                    "as_of": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "historical": {
+                      "type": "boolean"
+                    },
+                    "counts": {
+                      "type": "boolean"
+                    },
+                    "conflicts_with": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "disputed": {
+                      "type": "boolean"
+                    },
+                    "note": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "source_url": {
+                      "type": "string"
+                    },
+                    "source_type": {
+                      "type": "string"
+                    },
+                    "retrieved": {
+                      "type": "string"
+                    },
+                    "confidence": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "field",
+                    "value",
+                    "statement",
+                    "scope",
+                    "entity_id",
+                    "entity_key",
+                    "control_type",
+                    "lei_status",
+                    "valid_from",
+                    "valid_to",
+                    "valid_to_approx",
+                    "as_of",
+                    "historical",
+                    "counts",
+                    "conflicts_with",
+                    "disputed",
+                    "note",
+                    "source_url",
+                    "source_type",
+                    "retrieved",
+                    "confidence"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "owners",
+              "ultimate_parents",
+              "countries",
+              "sources_disagree",
+              "hosting_caveat",
+              "entities",
+              "facts"
+            ],
+            "additionalProperties": false
+          },
+          "hosting": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "value",
+                "location",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sdk_id",
+          "name",
+          "category",
+          "version",
+          "version_source",
+          "confidence",
+          "detection",
+          "set_up_only",
+          "independent_sources",
+          "signal_counts",
+          "owner_known",
+          "ownership",
+          "hosting",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ad_networks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sdk_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "sdk_found": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "value",
+                "location",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sdk_id",
+          "name",
+          "category",
+          "sdk_found",
+          "text",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "settings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sdk_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "where": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_text": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "documented_value": {
+            "type": "string"
+          },
+          "default_value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "location": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "doc_url": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "sdk_id",
+          "name",
+          "where",
+          "key",
+          "status",
+          "status_text",
+          "purpose",
+          "value",
+          "documented_value",
+          "default_value",
+          "location",
+          "doc_url",
+          "note"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "age_signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sdk_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "found": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "below_min_confidence": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "value",
+                "location",
+                "detail"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sdk_id",
+          "name",
+          "found",
+          "kind",
+          "below_min_confidence",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "max_sdk": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "max_sdk"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "data_reach": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "permissions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "attributed_to": {
+                "type": "string"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "basis": {
+                "type": "string"
+              },
+              "declared_types": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "declared_in": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "category",
+              "label",
+              "permissions",
+              "attributed_to",
+              "sources",
+              "basis",
+              "declared_types",
+              "declared_in"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "note",
+        "categories"
+      ],
+      "additionalProperties": false
+    },
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "location",
+          "detail"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "privacy_manifests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string"
+          },
+          "bundle": {
+            "type": "string"
+          },
+          "attributed_to": {
+            "type": "string"
+          },
+          "tracking": {
+            "type": "boolean"
+          },
+          "tracking_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "collected": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "linked": {
+                  "type": "boolean"
+                },
+                "tracking": {
+                  "type": "boolean"
+                },
+                "purposes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "type",
+                "linked",
+                "tracking",
+                "purposes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "accessed_apis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "type",
+                "reasons"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "location",
+          "bundle",
+          "attributed_to",
+          "tracking",
+          "tracking_domains",
+          "collected",
+          "accessed_apis",
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entitlements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "location",
+          "detail"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unmatched": {
+      "type": "object",
+      "properties": {
+        "package_roots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "root": {
+                "type": "string"
+              },
+              "classes": {
+                "type": "integer"
+              },
+              "packages": {
+                "type": "integer"
+              },
+              "locations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "root",
+              "classes",
+              "packages",
+              "locations"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "version_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file",
+              "location",
+              "version"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "native_libraries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "location",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "bundles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "detail": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "value",
+              "location",
+              "detail"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "package_roots",
+        "version_files",
+        "native_libraries",
+        "bundles"
+      ],
+      "additionalProperties": false
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "dex_files": {
+          "type": "integer"
+        },
+        "classes": {
+          "type": "integer"
+        },
+        "packages": {
+          "type": "integer"
+        },
+        "renamed_classes": {
+          "type": "integer"
+        },
+        "manifest_components": {
+          "type": "integer"
+        },
+        "native_libraries": {
+          "type": "integer"
+        },
+        "version_files": {
+          "type": "integer"
+        },
+        "files_read": {
+          "type": "integer"
+        },
+        "dependency_entries": {
+          "type": "integer"
+        },
+        "dependencies_maven": {
+          "type": "integer"
+        },
+        "dependencies_pod": {
+          "type": "integer"
+        },
+        "dependencies_spm": {
+          "type": "integer"
+        },
+        "dependencies_pub": {
+          "type": "integer"
+        },
+        "dependencies_npm": {
+          "type": "integer"
+        },
+        "dependencies_carthage": {
+          "type": "integer"
+        },
+        "vendored_library_files": {
+          "type": "integer"
+        },
+        "code_files_searched": {
+          "type": "integer"
+        },
+        "code_setting_hits": {
+          "type": "integer"
+        },
+        "binaries": {
+          "type": "integer"
+        },
+        "encrypted_binaries": {
+          "type": "integer"
+        },
+        "frameworks": {
+          "type": "integer"
+        },
+        "resource_bundles": {
+          "type": "integer"
+        },
+        "privacy_manifests": {
+          "type": "integer"
+        },
+        "objc_classes": {
+          "type": "integer"
+        },
+        "objc_classes_imported": {
+          "type": "integer"
+        },
+        "linked_libraries": {
+          "type": "integer"
+        },
+        "usage_descriptions": {
+          "type": "integer"
+        },
+        "info_plist_keys": {
+          "type": "integer"
+        },
+        "url_schemes": {
+          "type": "integer"
+        },
+        "query_schemes": {
+          "type": "integer"
+        },
+        "skadnetwork_ids": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "string"
+    },
+    "display": {
+      "type": "object",
+      "properties": {
+        "min_confidence": {
+          "type": "string"
+        },
+        "hidden_findings": {
+          "type": "integer"
+        },
+        "hidden_sdk_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "min_confidence",
+        "hidden_findings",
+        "hidden_sdk_ids"
+      ],
+      "additionalProperties": false
+    },
+    "reports": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "object",
+          "properties": {
+            "limits": {
+              "type": "string"
+            },
+            "corrections_url": {
+              "type": "string"
+            },
+            "min_confidence": {
+              "type": "string"
+            },
+            "hidden_below_min_confidence": {
+              "type": "integer"
+            },
+            "rule_set": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "rules",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "country_lists": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "citation": {
+                    "type": "string"
+                  },
+                  "countries": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "source_url": {
+                    "type": "string"
+                  },
+                  "retrieved": {
+                    "type": "string"
+                  },
+                  "unnamed_regions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "unnamed_region_note": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "label",
+                  "citation",
+                  "countries",
+                  "note",
+                  "source_url",
+                  "retrieved",
+                  "unnamed_regions",
+                  "unnamed_region_note"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "us_lists": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "short_name": {
+                    "type": "string"
+                  },
+                  "authority": {
+                    "type": "string"
+                  },
+                  "legal_basis": {
+                    "type": "string"
+                  },
+                  "about": {
+                    "type": "string"
+                  },
+                  "source_url": {
+                    "type": "string"
+                  },
+                  "retrieved": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "short_name",
+                  "authority",
+                  "legal_basis",
+                  "about",
+                  "source_url",
+                  "retrieved",
+                  "as_of",
+                  "note"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "us_lists_note": {
+              "type": "string"
+            },
+            "ownership_tests": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "list": {
+                    "type": "string"
+                  },
+                  "percent": {
+                    "type": "integer"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "citation": {
+                    "type": "string"
+                  },
+                  "source_url": {
+                    "type": "string"
+                  },
+                  "retrieved": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "list",
+                  "percent",
+                  "text",
+                  "citation",
+                  "source_url",
+                  "retrieved"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "determination_note": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "object",
+              "properties": {
+                "listed": {
+                  "type": "integer"
+                },
+                "review": {
+                  "type": "integer"
+                },
+                "not_listed": {
+                  "type": "integer"
+                },
+                "parent_unknown": {
+                  "type": "integer"
+                },
+                "owner_unknown": {
+                  "type": "integer"
+                },
+                "sources_disagree": {
+                  "type": "integer"
+                },
+                "possible": {
+                  "type": "integer"
+                },
+                "listed_possible": {
+                  "type": "integer"
+                },
+                "review_possible": {
+                  "type": "integer"
+                },
+                "us_lists": {
+                  "type": "integer"
+                },
+                "owner_outside_us": {
+                  "type": "integer"
+                },
+                "stakes": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "listed",
+                "review",
+                "not_listed",
+                "parent_unknown",
+                "owner_unknown",
+                "sources_disagree",
+                "possible",
+                "listed_possible",
+                "review_possible",
+                "us_lists",
+                "owner_outside_us",
+                "stakes"
+              ],
+              "additionalProperties": false
+            },
+            "questions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": {
+                    "type": "string"
+                  },
+                  "sdks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "names": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "citation": {
+                    "type": "string"
+                  },
+                  "source_url": {
+                    "type": "string"
+                  },
+                  "retrieved": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "when",
+                  "sdks",
+                  "names",
+                  "text",
+                  "citation",
+                  "source_url",
+                  "retrieved"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "stake_note": {
+              "type": "string"
+            },
+            "sdks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sdk_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "confidence": {
+                    "type": "string"
+                  },
+                  "detection": {
+                    "type": "string"
+                  },
+                  "set_up_only": {
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "status_text": {
+                    "type": "string"
+                  },
+                  "status_short": {
+                    "type": "string"
+                  },
+                  "rule_set": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "lists": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "review": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "reason": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "country": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "entity": {
+                          "type": "string"
+                        },
+                        "lists": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "reason",
+                        "text",
+                        "country",
+                        "name",
+                        "entity",
+                        "lists"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "owner_known": {
+                    "type": "boolean"
+                  },
+                  "sources_disagree": {
+                    "type": "boolean"
+                  },
+                  "vie": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "parent": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "parent",
+                        "scope"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "hosting": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "modes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "statement": {
+                        "type": "string"
+                      },
+                      "source_url": {
+                        "type": "string"
+                      },
+                      "retrieved": {
+                        "type": "string"
+                      },
+                      "caveat": {
+                        "type": [
+                          "null",
+                          "string"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "modes",
+                      "statement",
+                      "source_url",
+                      "retrieved",
+                      "caveat"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "rules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rule": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "entities": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "countries": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "lists": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "disputed": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "name",
+                              "lists",
+                              "disputed"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rule",
+                        "text",
+                        "entities",
+                        "countries",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "owner_chain": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "entity": {
+                          "type": "string"
+                        },
+                        "entity_id": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "gleif_exception": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "control_type": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "note": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "disputed": {
+                          "type": "boolean"
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "source_type": {
+                                "type": "string"
+                              },
+                              "retrieved": {
+                                "type": "string"
+                              },
+                              "as_of": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ]
+                              },
+                              "confidence": {
+                                "type": "string"
+                              },
+                              "stale": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "source_type",
+                              "retrieved",
+                              "as_of",
+                              "confidence",
+                              "stale"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "value",
+                        "scope",
+                        "entity",
+                        "entity_id",
+                        "gleif_exception",
+                        "control_type",
+                        "note",
+                        "disputed",
+                        "sources"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "owner_outside_us": {
+                    "type": "boolean"
+                  },
+                  "stakes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "percent": {
+                          "type": "number"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "type": "string"
+                        },
+                        "at_or_above": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_type": {
+                              "type": "string"
+                            },
+                            "retrieved": {
+                              "type": "string"
+                            },
+                            "as_of": {
+                              "type": "string"
+                            },
+                            "confidence": {
+                              "type": "string"
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "source_type",
+                            "retrieved",
+                            "as_of",
+                            "confidence",
+                            "stale"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "percent",
+                        "value",
+                        "scope",
+                        "at_or_above",
+                        "source"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "countries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "field": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "statement": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "entity": {
+                          "type": "string"
+                        },
+                        "entity_id": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "control_type": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_from": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_to": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_to_approx": {
+                          "type": "boolean"
+                        },
+                        "disputed": {
+                          "type": "boolean"
+                        },
+                        "note": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_type": {
+                              "type": "string"
+                            },
+                            "retrieved": {
+                              "type": "string"
+                            },
+                            "as_of": {
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            "confidence": {
+                              "type": "string"
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "source_type",
+                            "retrieved",
+                            "as_of",
+                            "confidence",
+                            "stale"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "lists": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "field",
+                        "value",
+                        "statement",
+                        "scope",
+                        "entity",
+                        "entity_id",
+                        "control_type",
+                        "valid_from",
+                        "valid_to",
+                        "valid_to_approx",
+                        "disputed",
+                        "note",
+                        "source"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "reported": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "field": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "statement": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "entity": {
+                          "type": "string"
+                        },
+                        "entity_id": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "control_type": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_from": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_to": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_to_approx": {
+                          "type": "boolean"
+                        },
+                        "disputed": {
+                          "type": "boolean"
+                        },
+                        "note": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_type": {
+                              "type": "string"
+                            },
+                            "retrieved": {
+                              "type": "string"
+                            },
+                            "as_of": {
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            "confidence": {
+                              "type": "string"
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "source_type",
+                            "retrieved",
+                            "as_of",
+                            "confidence",
+                            "stale"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "lists": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "field",
+                        "value",
+                        "statement",
+                        "scope",
+                        "entity",
+                        "entity_id",
+                        "control_type",
+                        "valid_from",
+                        "valid_to",
+                        "valid_to_approx",
+                        "disputed",
+                        "note",
+                        "source"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "other_entities": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "field": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "statement": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "entity": {
+                          "type": "string"
+                        },
+                        "entity_id": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "control_type": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_from": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_to": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_to_approx": {
+                          "type": "boolean"
+                        },
+                        "disputed": {
+                          "type": "boolean"
+                        },
+                        "note": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_type": {
+                              "type": "string"
+                            },
+                            "retrieved": {
+                              "type": "string"
+                            },
+                            "as_of": {
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            "confidence": {
+                              "type": "string"
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "source_type",
+                            "retrieved",
+                            "as_of",
+                            "confidence",
+                            "stale"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "lists": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "field",
+                        "value",
+                        "statement",
+                        "scope",
+                        "entity",
+                        "entity_id",
+                        "control_type",
+                        "valid_from",
+                        "valid_to",
+                        "valid_to_approx",
+                        "disputed",
+                        "note",
+                        "source"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "historical": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "field": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "statement": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "entity": {
+                          "type": "string"
+                        },
+                        "entity_id": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "control_type": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_from": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_to": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "valid_to_approx": {
+                          "type": "boolean"
+                        },
+                        "disputed": {
+                          "type": "boolean"
+                        },
+                        "note": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "source_type": {
+                              "type": "string"
+                            },
+                            "retrieved": {
+                              "type": "string"
+                            },
+                            "as_of": {
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            "confidence": {
+                              "type": "string"
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "source_type",
+                            "retrieved",
+                            "as_of",
+                            "confidence",
+                            "stale"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "lists": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "field",
+                        "value",
+                        "statement",
+                        "scope",
+                        "entity",
+                        "entity_id",
+                        "control_type",
+                        "valid_from",
+                        "valid_to",
+                        "valid_to_approx",
+                        "disputed",
+                        "note",
+                        "source"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "us_lists": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "entity": {
+                          "type": "string"
+                        },
+                        "entity_id": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "roles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "lists": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "role_scope": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "role_sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "source_url": {
+                                "type": "string"
+                              },
+                              "retrieved": {
+                                "type": "string"
+                              },
+                              "as_of": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ]
+                              },
+                              "old": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "source_url",
+                              "retrieved",
+                              "as_of",
+                              "old"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "entry": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "listed_name": {
+                              "type": "string"
+                            },
+                            "aliases": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "addresses": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "identifiers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "listed_under": {
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            "citations": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string"
+                                  },
+                                  "cite": {
+                                    "type": "string"
+                                  },
+                                  "date": {
+                                    "type": "string"
+                                  },
+                                  "document": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "cite",
+                                  "date",
+                                  "document",
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "record_id": {
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            "programs": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "listed_on": {
+                              "type": [
+                                "null",
+                                "string"
+                              ]
+                            },
+                            "note": {
+                              "type": "string"
+                            },
+                            "source": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "retrieved": {
+                                  "type": "string"
+                                },
+                                "as_of": {
+                                  "type": "string"
+                                },
+                                "stale": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "retrieved",
+                                "as_of",
+                                "stale"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "listed_name",
+                            "aliases",
+                            "addresses",
+                            "identifiers",
+                            "listed_under",
+                            "citations",
+                            "record_id",
+                            "programs",
+                            "listed_on",
+                            "note",
+                            "source"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "link": {
+                          "type": "object",
+                          "properties": {
+                            "basis": {
+                              "type": "string"
+                            },
+                            "basis_text": {
+                              "type": "string"
+                            },
+                            "statement": {
+                              "type": "string"
+                            },
+                            "source_urls": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "retrieved": {
+                              "type": "string"
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "basis",
+                            "basis_text",
+                            "statement",
+                            "source_urls",
+                            "retrieved",
+                            "stale"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "entity",
+                        "entity_id",
+                        "role",
+                        "roles",
+                        "lists",
+                        "role_scope",
+                        "role_sources",
+                        "text",
+                        "entry",
+                        "link"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "sdk_id",
+                  "name",
+                  "category",
+                  "confidence",
+                  "detection",
+                  "set_up_only",
+                  "status",
+                  "status_text",
+                  "status_short",
+                  "rule_set",
+                  "lists",
+                  "review",
+                  "owner_known",
+                  "sources_disagree",
+                  "vie",
+                  "hosting",
+                  "rules",
+                  "owner_chain",
+                  "owner_outside_us",
+                  "stakes",
+                  "countries",
+                  "reported",
+                  "other_entities",
+                  "historical",
+                  "us_lists"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "doj_context": {
+              "type": [
+                "null",
+                "object"
+              ],
+              "properties": {
+                "sdks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "intro": {
+                  "type": "string"
+                },
+                "counting": {
+                  "type": "string"
+                },
+                "cannot_know": {
+                  "type": "string"
+                },
+                "citation": {
+                  "type": "string"
+                },
+                "source_url": {
+                  "type": "string"
+                },
+                "retrieved": {
+                  "type": "string"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "more_than": {
+                        "type": "integer"
+                      },
+                      "counted": {
+                        "type": "string"
+                      },
+                      "app_can_reach": {
+                        "type": "boolean"
+                      },
+                      "reach": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "category": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "attributed_to": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "category",
+                            "label",
+                            "attributed_to"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "note": {
+                        "type": [
+                          "null",
+                          "string"
+                        ]
+                      },
+                      "definition": {
+                        "type": "string"
+                      },
+                      "definition_url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "label",
+                      "more_than",
+                      "counted",
+                      "app_can_reach",
+                      "reach",
+                      "note",
+                      "definition",
+                      "definition_url"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "other": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "citation": {
+                        "type": "string"
+                      },
+                      "source_url": {
+                        "type": "string"
+                      },
+                      "retrieved": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "text",
+                      "citation",
+                      "source_url",
+                      "retrieved"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "sdks",
+                "intro",
+                "counting",
+                "cannot_know",
+                "citation",
+                "source_url",
+                "retrieved",
+                "categories",
+                "other"
+              ],
+              "additionalProperties": false
+            },
+            "doj_not_shown": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          "required": [
+            "limits",
+            "corrections_url",
+            "min_confidence",
+            "hidden_below_min_confidence",
+            "rule_set",
+            "rules",
+            "country_lists",
+            "us_lists",
+            "us_lists_note",
+            "ownership_tests",
+            "determination_note",
+            "summary",
+            "questions",
+            "stake_note",
+            "sdks",
+            "doj_context",
+            "doj_not_shown"
+          ],
+          "additionalProperties": false
+        },
+        "kids": {
+          "type": "object",
+          "properties": {
+            "scope_note": {
+              "type": "string"
+            },
+            "limits": {
+              "type": "string"
+            },
+            "min_confidence": {
+              "type": "string"
+            },
+            "hidden_below_min_confidence": {
+              "type": "integer"
+            },
+            "summary": {
+              "type": "object",
+              "properties": {
+                "sdks": {
+                  "type": "integer"
+                },
+                "sdks_possible": {
+                  "type": "integer"
+                },
+                "sdks_set_up_only": {
+                  "type": "integer"
+                },
+                "sdks_without_documented_settings": {
+                  "type": "integer"
+                },
+                "other_sdks": {
+                  "type": "integer"
+                },
+                "other_settings_checked": {
+                  "type": "integer"
+                },
+                "other_settings_differ": {
+                  "type": "integer"
+                },
+                "settings": {
+                  "type": "integer"
+                },
+                "child_directed_settings": {
+                  "type": "integer"
+                },
+                "child_directed_checked": {
+                  "type": "integer"
+                },
+                "checked": {
+                  "type": "integer"
+                },
+                "not_visible": {
+                  "type": "integer"
+                },
+                "at_documented_value": {
+                  "type": "integer"
+                },
+                "differs_from_documented_value": {
+                  "type": "integer"
+                },
+                "not_found": {
+                  "type": "integer"
+                },
+                "set_in_code": {
+                  "type": "integer"
+                },
+                "found_in_source": {
+                  "type": "integer"
+                },
+                "server_side": {
+                  "type": "integer"
+                },
+                "unresolved": {
+                  "type": "integer"
+                },
+                "not_checked": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "sdks",
+                "sdks_possible",
+                "sdks_set_up_only",
+                "sdks_without_documented_settings",
+                "other_sdks",
+                "other_settings_checked",
+                "other_settings_differ",
+                "settings",
+                "child_directed_settings",
+                "child_directed_checked",
+                "checked",
+                "not_visible",
+                "at_documented_value",
+                "differs_from_documented_value",
+                "not_found",
+                "set_in_code",
+                "found_in_source",
+                "server_side",
+                "unresolved",
+                "not_checked"
+              ],
+              "additionalProperties": false
+            },
+            "sdks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sdk_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "confidence": {
+                    "type": "string"
+                  },
+                  "detection": {
+                    "type": "string"
+                  },
+                  "set_up_only": {
+                    "type": "boolean"
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "documented_settings": {
+                    "type": "boolean"
+                  },
+                  "settings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "where": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "status_text": {
+                          "type": "string"
+                        },
+                        "purpose": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "documented_value": {
+                          "type": "string"
+                        },
+                        "default_value": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "location": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "note": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "key",
+                        "where",
+                        "status",
+                        "status_text",
+                        "purpose",
+                        "value",
+                        "documented_value",
+                        "default_value",
+                        "location",
+                        "doc_url",
+                        "note"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "privacy_manifests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "location": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "type": "boolean"
+                        },
+                        "tracking_domains": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "error": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "location",
+                        "tracking",
+                        "tracking_domains",
+                        "error"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "sdk_id",
+                  "name",
+                  "category",
+                  "confidence",
+                  "detection",
+                  "set_up_only",
+                  "reasons",
+                  "documented_settings",
+                  "settings",
+                  "privacy_manifests"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "other_sdks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sdk_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "confidence": {
+                    "type": "string"
+                  },
+                  "detection": {
+                    "type": "string"
+                  },
+                  "set_up_only": {
+                    "type": "boolean"
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "documented_settings": {
+                    "type": "boolean"
+                  },
+                  "settings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "where": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "status_text": {
+                          "type": "string"
+                        },
+                        "purpose": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "documented_value": {
+                          "type": "string"
+                        },
+                        "default_value": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "location": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "doc_url": {
+                          "type": "string"
+                        },
+                        "note": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "key",
+                        "where",
+                        "status",
+                        "status_text",
+                        "purpose",
+                        "value",
+                        "documented_value",
+                        "default_value",
+                        "location",
+                        "doc_url",
+                        "note"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "privacy_manifests": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "location": {
+                          "type": "string"
+                        },
+                        "tracking": {
+                          "type": "boolean"
+                        },
+                        "tracking_domains": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "error": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "location",
+                        "tracking",
+                        "tracking_domains",
+                        "error"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "sdk_id",
+                  "name",
+                  "category",
+                  "confidence",
+                  "detection",
+                  "set_up_only",
+                  "reasons",
+                  "documented_settings",
+                  "settings",
+                  "privacy_manifests"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "other_sdks_note": {
+              "type": "string"
+            },
+            "age_signals": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sdk_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "found": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "below_min_confidence": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "sdk_id",
+                  "name",
+                  "found",
+                  "kind",
+                  "below_min_confidence"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "data_reach": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "attributed_to": {
+                    "type": "string"
+                  },
+                  "basis": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "category",
+                  "label",
+                  "attributed_to",
+                  "basis"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "citation": {
+                    "type": "string"
+                  },
+                  "source_url": {
+                    "type": "string"
+                  },
+                  "retrieved": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "text",
+                  "citation",
+                  "source_url",
+                  "retrieved"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "rules_not_shown": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          "required": [
+            "scope_note",
+            "limits",
+            "min_confidence",
+            "hidden_below_min_confidence",
+            "summary",
+            "sdks",
+            "other_sdks",
+            "other_sdks_note",
+            "age_signals",
+            "data_reach",
+            "rules",
+            "rules_not_shown"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "root": {
+          "type": "string"
+        },
+        "app_id": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "version_name": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "platform": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "entries": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "kind",
+              "entries"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "dependency_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ecosystem": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "location": {
+                "type": "string"
+              },
+              "how": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "ships": {
+                "type": "boolean"
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "configuration": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "direct": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "flavor": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "platform": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "conditional": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ecosystem",
+              "name",
+              "version",
+              "location",
+              "how",
+              "scope",
+              "ships",
+              "locked",
+              "configuration",
+              "direct",
+              "flavor",
+              "platform",
+              "conditional"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sdks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sdk_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "version_source": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "ships": {
+                "type": "boolean"
+              },
+              "platforms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "hints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value",
+                    "location",
+                    "detail"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "sdk_id",
+              "name",
+              "category",
+              "version",
+              "version_source",
+              "ships",
+              "platforms",
+              "hints",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "code_settings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sdk_id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sdk_id",
+              "key",
+              "location",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "vendored": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unreadable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "files_read": {
+              "type": "integer"
+            },
+            "dependency_entries": {
+              "type": "integer"
+            },
+            "dependencies_maven": {
+              "type": "integer"
+            },
+            "dependencies_pod": {
+              "type": "integer"
+            },
+            "dependencies_spm": {
+              "type": "integer"
+            },
+            "dependencies_pub": {
+              "type": "integer"
+            },
+            "dependencies_npm": {
+              "type": "integer"
+            },
+            "dependencies_carthage": {
+              "type": "integer"
+            },
+            "vendored_library_files": {
+              "type": "integer"
+            },
+            "code_files_searched": {
+              "type": "integer"
+            },
+            "code_setting_hits": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "files_read",
+            "dependency_entries",
+            "dependencies_maven",
+            "dependencies_pod",
+            "dependencies_spm",
+            "dependencies_pub",
+            "dependencies_npm",
+            "dependencies_carthage",
+            "vendored_library_files",
+            "code_files_searched",
+            "code_setting_hits"
+          ],
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "app_id",
+        "version_name",
+        "platform",
+        "files",
+        "dependency_counts",
+        "dependencies",
+        "sdks",
+        "code_settings",
+        "vendored",
+        "unreadable",
+        "notes",
+        "stats",
+        "limits"
+      ],
+      "additionalProperties": false
+    },
+    "comparison": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "summary": {
+          "type": "object",
+          "properties": {
+            "both": {
+              "type": "integer"
+            },
+            "only_in_source": {
+              "type": "integer"
+            },
+            "only_in_source_expected_in_build": {
+              "type": "integer"
+            },
+            "only_in_build": {
+              "type": "integer"
+            },
+            "version_mismatches": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "both",
+            "only_in_source",
+            "only_in_source_expected_in_build",
+            "only_in_build",
+            "version_mismatches"
+          ],
+          "additionalProperties": false
+        },
+        "explanations": {
+          "type": "object",
+          "properties": {
+            "both": {
+              "type": "string"
+            },
+            "only_in_source": {
+              "type": "string"
+            },
+            "only_in_build": {
+              "type": "string"
+            },
+            "version_mismatch": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "both",
+            "only_in_source",
+            "only_in_build",
+            "version_mismatch"
+          ],
+          "additionalProperties": false
+        },
+        "sdks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sdk_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "presence": {
+                "type": "string"
+              },
+              "build_version": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "source_version": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "version_mismatch": {
+                "type": "boolean"
+              },
+              "source_ships": {
+                "type": "boolean"
+              },
+              "hints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "sdk_id",
+              "name",
+              "category",
+              "presence",
+              "build_version",
+              "source_version",
+              "version_mismatch",
+              "source_ships",
+              "hints"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "summary",
+        "explanations",
+        "sdks"
+      ],
+      "additionalProperties": false
+    },
+    "frameworks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "bundle": {
+                "type": "string"
+              },
+              "bundle_format": {
+                "type": "string"
+              },
+              "hermes_bytecode_version": {
+                "type": "string"
+              },
+              "strings": {
+                "type": "string"
+              },
+              "snapshot": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ecosystem": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "role": {
+                  "type": "string"
+                },
+                "strength": {
+                  "type": "string"
+                },
+                "sdk_id": {
+                  "type": "string"
+                },
+                "native_sdk_found": {
+                  "type": "boolean"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "location": {
+                        "type": "string"
+                      },
+                      "detail": {
+                        "type": [
+                          "null",
+                          "string"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "value",
+                      "location",
+                      "detail"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "ecosystem",
+                "name",
+                "version",
+                "role",
+                "strength",
+                "sdk_id",
+                "native_sdk_found",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "version",
+          "version_source",
+          "details",
+          "packages"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "run": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "properties": {
+        "sdklens_version": {
+          "type": "string"
+        },
+        "python_version": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "readytoship_version": {
+          "type": "string"
+        },
+        "registry_path": {
+          "type": "string"
+        },
+        "registry_version": {
+          "type": "string"
+        },
+        "registry_content_hash": {
+          "type": "string"
+        },
+        "registry_sdks": {
+          "type": "integer"
+        },
+        "config_path": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "config_sha256": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "kind",
+              "size",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": "number"
+        },
+        "peak_rss_bytes": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        },
+        "findings": {
+          "type": "integer"
+        },
+        "unreadable": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sdklens_version",
+        "python_version",
+        "platform",
+        "readytoship_version",
+        "registry_path",
+        "registry_version",
+        "registry_content_hash",
+        "registry_sdks",
+        "config_path",
+        "config_sha256",
+        "inputs",
+        "started_at",
+        "duration_seconds",
+        "peak_rss_bytes",
+        "status",
+        "findings",
+        "unreadable"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "tool",
+    "app",
+    "summary",
+    "findings",
+    "ad_networks",
+    "settings",
+    "age_signals",
+    "permissions",
+    "data_reach",
+    "queries",
+    "privacy_manifests",
+    "entitlements",
+    "unmatched",
+    "unreadable",
+    "notes",
+    "stats",
+    "limits",
+    "display",
+    "reports",
+    "source",
+    "comparison",
+    "frameworks",
+    "run"
+  ],
+  "additionalProperties": false
+}

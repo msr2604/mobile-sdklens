@@ -346,10 +346,10 @@ def test_lone_surrogate_in_package_json(
 
 
 def test_text_helpers_never_leave_a_surrogate() -> None:
-    from sdklens.core.text import json_loads, json_safe, terminal_safe, visible
+    from sdklens.core.text import escape_controls, json_loads, json_safe, terminal_safe
 
     assert json_loads('{"\\ud800": ["\\udfff"]}') == {"�": ["�"]}
-    for text in (visible("a\ud800b"), json_safe("a\ud800b"), terminal_safe("a\ud800b\n")):
+    for text in (escape_controls("a\ud800b"), json_safe("a\ud800b"), terminal_safe("a\ud800b\n")):
         text.encode("utf-8")
 
 
@@ -391,7 +391,7 @@ def test_batch_file_names_are_never_options(
 
 
 def test_markdown_text_has_no_bare_links() -> None:
-    from sdklens.core.text import md
+    from sdklens.reports.common import md
 
     text = md('<a href="https://evil.example/x">fix</a> see www.evil.example')
     assert "https://" not in text and "www.evil" not in text

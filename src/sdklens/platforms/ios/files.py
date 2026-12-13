@@ -8,16 +8,15 @@ range by range through a seekable stream, so memory stays small however large th
 from __future__ import annotations
 
 import zipfile
-import zlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import IO
 
-from sdklens.core import inflates_too_much
+from sdklens.core import FILE_ERRORS, inflates_too_much
 from sdklens.platforms.ios.macho import ByteSource, MachOError
 
-ZIP_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError, OSError)
+ZIP_ERRORS = FILE_ERRORS
 
 
 def _byte_source(f: IO[bytes], size: int) -> ByteSource:

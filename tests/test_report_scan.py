@@ -15,7 +15,8 @@ from helpers import apk, dex, manifest_tree
 from report_helpers import context, scan_result
 from sdklens.cli import main
 from sdklens.core import Confidence
-from sdklens.core.text import code, json_safe, md, terminal_safe, visible
+from sdklens.core.text import escape_controls, json_safe, terminal_safe
+from sdklens.reports.common import code, md
 from sdklens.reports.kids import KidsReport
 from sdklens.reports.origin import OriginReport
 from sdklens.reports.scan import render_json, render_markdown, to_dict
@@ -47,7 +48,7 @@ def _markdown(sdks: tuple[str, ...], **kw: object) -> str:
 
 
 def test_text_helpers() -> None:
-    assert visible(f"a\nb{ESC}[2J‮") == "a b\\u001b[2J\\u202e"
+    assert escape_controls(f"a\nb{ESC}[2J‮") == "a b\\u001b[2J\\u202e"
     assert md("# h [l](u) <b> a|b `c` *d* _e_") == (
         "\\# h \\[l\\](u) \\<b\\> a\\|b \\`c\\` \\*d\\* \\_e\\_"
     )
@@ -202,7 +203,7 @@ def test_weak_only_findings_are_possible_everywhere() -> None:
 def test_json_summary_and_ownership_view() -> None:
     result = scan_result(("sentry", "jpush"))
     doc = json.loads(render_json(result, "test", _reports(result)))  # type: ignore[arg-type]
-    assert doc["schema_version"] == 5
+    assert doc["schema_version"] == 6
     summary = doc["summary"]
     assert summary["sdks"] == 2 and summary["by_category"] == {"crash": 1, "push": 1}
     assert summary["owner_status"]["listed"] == 1
@@ -212,13 +213,8 @@ def test_json_summary_and_ownership_view() -> None:
     assert sentry["hosting"] == ["vendor_cloud", "self_hostable"]
     assert owned["hosting_caveat"] is True
     assert [e["name"] for e in owned["entities"]] == ["Functional Software, Inc."]
-    rules = {r["rule"]: r for r in owned["country_rules"]}
-    assert rules["owner_hq"] == {
-        "rule": "owner_hq",
-        "entities": ["254900HAQRSOM0F0QT50"],
-        "countries": ["US"],
-        "state": "countries",
-    }
+    assert owned["entities"][0]["gleif_exception"] is None
+    assert "country_rules" not in owned  # the origin report's rules carry them
     fact = owned["facts"][0]
     assert {"entity_id", "entity_key", "as_of", "valid_to_approx", "counts"} <= set(fact)
     setting = next(s for s in doc["settings"] if s["key"] == "io.sentry.auto-init")
@@ -275,8 +271,8 @@ def test_only_child_directed_settings_are_called_child_directed() -> None:
 def test_not_found_setting_states_the_default_when_recorded() -> None:
     from sdklens.core import SettingStatus
     from sdklens.core.result import SettingResult
-    from sdklens.core.wording import setting_text
     from sdklens.registry.schema import Platform, Setting
+    from sdklens.reports.common.wording import setting_text
 
     setting = Setting("Auto log", Platform.ANDROID, "manifest meta-data", "k", "false", "https://x")
     plain = SettingResult("s", setting, SettingStatus.NOT_SET, None, None)

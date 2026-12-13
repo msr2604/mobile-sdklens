@@ -6,10 +6,18 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from sdklens.core import ScanResult, Signal
-from sdklens.core.compare import EXPLANATIONS, SOURCE_LIMITS
-from sdklens.core.source import ComparedSdk, Comparison, Dependency, Presence, SourceResult
-from sdklens.core.text import cell, code, md
+from sdklens.core import (
+    EXPLANATIONS,
+    SOURCE_LIMITS,
+    ComparedSdk,
+    Comparison,
+    Dependency,
+    Presence,
+    ScanResult,
+    Signal,
+    SourceResult,
+)
+from sdklens.reports.common import cell, code, md
 
 MARKDOWN_ROWS = 40
 

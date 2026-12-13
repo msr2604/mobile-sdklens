@@ -10,8 +10,8 @@ from typing import Any
 
 from report_helpers import context, registry, scan_result
 from sdklens.core import NOTE, Confidence, visible
-from sdklens.core.text import md
 from sdklens.registry.schema import Fact, FactConfidence, FactField, SourceType
+from sdklens.reports.common import md
 from sdklens.reports.origin import STATUSES, OriginReport, build_data
 from sdklens.reports.origin.report import rule_data
 
@@ -211,8 +211,7 @@ def test_a_gleif_exception_is_not_a_company_in_the_chain() -> None:
     assert item["status"] == "parent_unknown"
     rule = next(r for r in item["rules"] if r["rule"] == "ultimate_parent_hq")
     assert rule["status"] == "no_entity" and rule["entities"] == []
-    pseudo = [e for e in item["entities"] if e["gleif_exception"]]
-    assert [(e["roles"], e["other_roles"]) for e in pseudo] == [([], [])]
+    assert "entities" not in item  # findings[].ownership.entities carries them
     assert [e["gleif_exception"] for e in item["owner_chain"]] == [None, "NON_CONSOLIDATING"]
     assert "GLEIF names none; its reporting exception" in "\n".join(out.markdown)
 

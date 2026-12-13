@@ -21,15 +21,16 @@ import re
 from collections.abc import Sequence
 
 from sdklens.core import (
+    PUB,
     AppFiles,
     AppSignals,
     FrameworkPackage,
     FrameworkSignals,
+    PackageRole,
     Signal,
     SignalKind,
     scan_file,
 )
-from sdklens.core.framework import APP, DEPENDENCY, FRAMEWORK, GENERATED, PUB
 
 ID = "flutter"
 NAME = "Flutter"
@@ -119,7 +120,7 @@ class FlutterAnalyzer:
                 found.setdefault(name, []).append(
                     Signal(SignalKind.PUB_PACKAGE, name, where, "package: URI in the Dart snapshot")
                 )
-            third_party = [n for n in found if _role(n, app_packages) == DEPENDENCY]
+            third_party = [n for n in found if _role(n, app_packages) is PackageRole.DEPENDENCY]
             if not third_party:
                 notes.append(OBFUSCATED_NOTE.format(snapshot=where))
         for name, signal in _registrant(files, unreadable):
@@ -143,14 +144,14 @@ class FlutterAnalyzer:
         )
 
 
-def _role(name: str, app_packages: set[str]) -> str:
+def _role(name: str, app_packages: set[str]) -> PackageRole:
     if name in FRAMEWORK_PACKAGES:
-        return FRAMEWORK
+        return PackageRole.FRAMEWORK
     if name in GENERATED_PACKAGES:
-        return GENERATED
+        return PackageRole.GENERATED
     if name in app_packages:
-        return APP
-    return DEPENDENCY
+        return PackageRole.APP
+    return PackageRole.DEPENDENCY
 
 
 def _evidence(app: AppSignals, files: AppFiles) -> list[str]:

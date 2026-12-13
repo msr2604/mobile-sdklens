@@ -16,22 +16,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from sdklens.api import LIST_ALIASES, US_LIST_ALIASES
 from sdklens.core import Confidence
 
 CONFIG_NAME = "sdklens.toml"
 FORMATS = ("json", "markdown", "sarif")
 EXTENSIONS = {"json": ".json", "markdown": ".md", "sarif": ".sarif"}
 MIN_CONFIDENCE = ("low", "medium", "high")
-# Short names users write for the registry's country lists (registry/countries.toml ids).
-LIST_ALIASES = {"doj": "doj_28cfr202_601", "padfa": "padfa"}
-# Short names for the US government lists that name companies (registry us_lists.toml ids).
-# Default: every such list the registry has.
-US_LIST_ALIASES = {
-    "entity_list": "bis_entity_list",
-    "fcc": "fcc_covered_list",
-    "sdn": "ofac_sdn",
-    "non_sdn": "ofac_non_sdn",
-}
 KEYS = (
     "reports",
     "formats",

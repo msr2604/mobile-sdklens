@@ -1,2 +1,0 @@
-# sdklens config for benchmark scans: detection only, no reports (they do not change findings).
-reports = []
