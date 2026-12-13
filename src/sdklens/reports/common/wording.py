@@ -122,6 +122,20 @@ def detection(level: Confidence) -> str:
     return POSSIBLE if level in (Confidence.LOW, Confidence.UNKNOWN) else FOUND
 
 
+# --- iOS App Store builds -------------------------------------------------------------------
+
+
+def store_build_text(encrypted: int, binaries: int) -> str:
+    """What an App Store build means for the scan, said once at the top of a report (each
+    encrypted binary is also listed under "Not read"). No closing full stop."""
+    verb = "is" if encrypted == 1 else "are"
+    return (
+        f"App Store build: {encrypted} of {binaries} app binaries {verb} encrypted, so SDKs linked "
+        "into them with no framework, resource bundle, Info.plist entry or privacy manifest of "
+        "their own cannot be seen; scan your own unencrypted build for full results"
+    )
+
+
 # --- configuration clues (sdklens.core.confidence, CONFIG_KINDS) ------------------------------
 # Every output says the app is *set up for* such an SDK, never that its code is in the app.
 
