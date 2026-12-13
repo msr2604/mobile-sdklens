@@ -174,12 +174,12 @@ These SDKs are not ad, analytics or attribution SDKs, but they are code from oth
 
 ## How to read this report
 
-- **Detection confidence** says how sure sdklens is that an SDK is in the app: high when strong evidence comes from two independent sources (for example the app's code and the project's lock file), medium from one source, low (shown as *possible*) when only weak hints were seen, such as a name in a string or a `<queries>` entry. *Set up only* means the app's Info.plist names the SDK (a setup key, URL scheme or app query) but its code was not seen: the app is set up for it, which does not show the SDK is in the app; such clues never raise the confidence of an SDK found by its code.
+- **Detection confidence** says how sure sdklens is that an SDK is in the app: high when strong evidence comes from two independent sources (for example the app's code and the project's lock file), medium from one source, low (shown as *possible*) when only weak hints were seen, such as a name in a string or a `<queries>` entry. *Set up only* means the app's Info.plist or a privacy manifest names the SDK (a setup key, URL scheme, app query or tracking domain) but its code was not seen: the app is set up for it, which does not show the SDK is in the app; such clues never raise the confidence of an SDK found by its code.
 - **Fact confidence** says how strong the source of an ownership fact is: high for a regulator filing or a current LEI record, medium for the company's own site, low for news and other secondary sources. Low-confidence and news facts are shown as reported, not confirmed, and never set an owner-chain country status.
 - Can reach, not sends: data reach comes from permissions and declarations, not from watching the app run.
 
 ---
 
-sdklens 0.1.0; registry 2026.12.9 (sha256 d131ba903749, 231 SDKs); scanned 2026-12-13T20:07:37Z in 0.209 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
+sdklens 0.1.0; registry 2026.12.10 (sha256 912c3b8d9c85, 243 SDKs); scanned 2026-12-13T21:45:46Z in 0.215 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs.
 
 To report a wrong or outdated fact: [CORRECTIONS.md](<https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md>), or open a [registry correction issue](<https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml>).
