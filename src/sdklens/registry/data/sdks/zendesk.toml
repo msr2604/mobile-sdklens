@@ -3,10 +3,18 @@ name = "Zendesk SDK"
 category = "other"
 platforms = ["android", "ios"]
 
-# Signals checked 2026-12-02 against: zendesk.messaging:messaging-android 3.2.0 and com.zendesk:support 5.6.0 (zendesk.jfrog.io); pods ZendeskSDKMessaging 2.42.0 and ZendeskSupportSDK 9.3.0
+# Signals checked 2026-12-02 against: zendesk.messaging:messaging-android 3.2.0 and com.zendesk:support 5.6.0 (zendesk.jfrog.io); pods ZendeskSDKMessaging 2.42.0 and ZendeskSupportSDK 9.3.0; 2026-12-13: pod ZendeskCoreSDK 5.0.5 (Zendesk), the ZendeskSDK* targets in github.com/zendesk/sdk_messaging_ios Package.swift
 [signals]
 android_packages = ["zendesk.messaging", "zendesk.support"]
-ios_frameworks = ["ZendeskSDKMessaging", "SupportSDK"]
+ios_frameworks = [
+    "ZendeskSDKMessaging",
+    "SupportSDK",
+    "SupportProvidersSDK",
+    "ZendeskCoreSDK",
+    "ZendeskSDK",
+    "ZendeskSDKConversationKit",
+    "ZendeskSDKCoreUtilities",
+]
 lockfile_names = [
     "maven:zendesk.messaging:messaging-android",
     "maven:com.zendesk:support",

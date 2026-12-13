@@ -6,7 +6,8 @@ platforms = ["android", "ios"]
 [signals]
 android_packages = ["com.adjust.sdk"]
 android_manifest = ["com.adjust.sdk.SystemLifecycleContentProvider"]
-ios_frameworks = ["AdjustSdk", "AdjustSignature", "AdjustWebBridge"]
+# AdjustSigSdk: pod AdjustSignature 5.8.0 (Adjust GmbH) ships AdjustSigSdk.xcframework; checked 2026-12-13.
+ios_frameworks = ["AdjustSdk", "AdjustSigSdk", "AdjustSignature", "AdjustWebBridge"]
 ios_objc_prefixes = ["ADJ"]
 lockfile_names = [
     "maven:com.adjust.sdk:adjust-android",

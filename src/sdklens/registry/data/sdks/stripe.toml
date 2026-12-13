@@ -4,9 +4,26 @@ category = "payments"
 platforms = ["android", "ios"]
 
 # Signals checked 2026-12-02 against: com.stripe:stripe-android 24.0.0 and payments-core (Maven Central); pods Stripe and StripeCore 26.15.0
+# iOS module names checked 2026-12-13 against the targets in github.com/stripe/stripe-ios Package.swift (27.0.0)
 [signals]
 android_packages = ["com.stripe.android"]
 android_manifest = ["com.stripe.android.view.PaymentAuthWebViewActivity"]
+ios_frameworks = [
+    "Stripe",
+    "Stripe3DS2",
+    "StripeApplePay",
+    "StripeCameraCore",
+    "StripeCardScan",
+    "StripeConnect",
+    "StripeCore",
+    "StripeFinancialConnections",
+    "StripeIdentity",
+    "StripeIssuing",
+    "StripePaymentSheet",
+    "StripePayments",
+    "StripePaymentsUI",
+    "StripeUICore",
+]
 lockfile_names = [
     "maven:com.stripe:stripe-android",
     "maven:com.stripe:payments-core",
