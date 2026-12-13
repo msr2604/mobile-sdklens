@@ -3,7 +3,7 @@
   "tool": {
     "name": "sdklens",
     "version": "0.1.0",
-    "registry_sdks": 231
+    "registry_sdks": 243
   },
   "app": {
     "platform": "android",
@@ -2569,9 +2569,9 @@
     "platform": "Darwin arm64",
     "readytoship_version": "0.6.2",
     "registry_path": "(built in)",
-    "registry_version": "2026.12.9",
-    "registry_content_hash": "sha256:d131ba9037493b0fb2b6d5f50dbb508293edcf1d760909a0858fb0fdc6370061",
-    "registry_sdks": 231,
+    "registry_version": "2026.12.10",
+    "registry_content_hash": "sha256:912c3b8d9c8571e96300457b12359a872286e59c79bfb068a72742b25a6e03f6",
+    "registry_sdks": 243,
     "config_path": null,
     "config_sha256": null,
     "inputs": [
@@ -2579,12 +2579,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1212,
-        "sha256": "2dab36ec01f87640f2ef9b819d41d27ae57109f198b5d9c6e7d70a75c433a8af"
+        "sha256": "1b5b5cd3f467836770b894003ff2aba7e116cb6571ebd5cfc5c334d1899e9d0f"
       }
     ],
-    "started_at": "2026-12-13T20:07:36Z",
-    "duration_seconds": 0.229,
-    "peak_rss_bytes": 48152576,
+    "started_at": "2026-12-13T21:45:45Z",
+    "duration_seconds": 0.215,
+    "peak_rss_bytes": 48611328,
     "status": "complete",
     "findings": 3,
     "unreadable": 0
