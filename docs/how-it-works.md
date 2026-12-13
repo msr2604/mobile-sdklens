@@ -22,7 +22,7 @@ flowchart TB
         MA["Matcher"] --> CO["Confidence<br/>(count independent sources)"]
         CO --> DR["Data reach<br/>(permissions, APIs)"]
     end
-    REG[("📚 Registry<br/>231 SDKs · sourced facts")]
+    REG[("📚 Registry<br/>243 SDKs · sourced facts")]
     subgraph OUT["4 · Reports"]
         SC["Scan summary"]
         OR["🌍 origin"]

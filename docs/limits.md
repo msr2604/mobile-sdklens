@@ -6,7 +6,7 @@ sdklens reads files. It does not run the app. Keep these limits in mind when you
 
 | Why | What happens |
 |---|---|
-| **Not in the registry** | Only the 231 SDKs in the registry are reported. Other code is listed as "not in the registry", with no owner |
+| **Not in the registry** | Only the 243 SDKs in the registry are reported. Other code is listed as "not in the registry", with no owner |
 | **iOS App Store builds** | Their code is encrypted. sdklens finds fewer SDKs there than in the Android app of the same product |
 | **Renamed code** | Android shrinkers (R8) rename code. Most SDKs are still found; some are not |
 | **Code loaded later** | Code an app downloads after install is not in the file |

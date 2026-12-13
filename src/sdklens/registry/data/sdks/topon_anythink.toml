@@ -1,0 +1,135 @@
+id = "topon_anythink"
+name = "TopOn / Taku ad mediation SDK (AnyThink, TPN)"
+category = "ads"
+platforms = ["android", "ios"]
+
+# Signals, checked 2026-12-13 against:
+#   Android: the vendor Maven repo
+#            https://jfrog.anythinktech.com/artifactory/overseas_sdk/com/anythink/sdk/ (core
+#            6.2.95 and 6.6.x: classes under com.anythink, manifest AnyThinkGdprAuthActivity and
+#            ATInitializationProvider; core-tpn 6.6.41: classes renamed to com.secmtp.sdk, with
+#            the same components under that package) and the official demos
+#            https://github.com/toponteam/TPN-Android-Demo (com.anythink.sdk:core-tpn) and
+#            https://github.com/TakuMediation/Taku_Android_Demo (com.anythink.sdk group). The
+#            core AARs carry no .so files.
+#   iOS: CocoaPods trunk AnyThinkiOS 6.6.20 (author topon developer@toponad.com; the vendor zip
+#        holds core/AnyThinkSDK.xcframework plus AnyThinkConfigAdapter, AnyThinkDomainSwitchAdapter
+#        and AnyThinkVPNConfigAdapter, CFBundleIdentifier com.anythink.*) and 6.2.98 (per-format
+#        AnyThink*.xcframework and AnyThinkSDK.bundle), and TPNiOS 6.6.20 (subspec TPNSDK,
+#        core/AnyThinkSDK.xcframework). Classes use the short AT prefix, left out. The privacy
+#        manifest lists no tracking domains.
+#   Flutter / React Native: pub secmtp_sdk (TPN-Flutter-Demo), pub anythink_sdk
+#        (Taku_Flutter_Demo), npm @secmtp/react-native-sdk (TPN-RN-Demo; maintainer at
+#        takuad.com). @anythink/react-native-sdk, used by the Taku RN demo, is not on npm: left
+#        out. io.github.toponteam on Maven Central holds adapters for other mediators: left out.
+[signals]
+android_packages = ["com.anythink", "com.secmtp.sdk"]
+android_manifest = [
+    "com.anythink.core.activity.AnyThinkGdprAuthActivity",
+    "com.anythink.core.api.ATInitializationProvider",
+    "com.secmtp.sdk.core.activity.ATGdprAuthActivity",
+    "com.secmtp.sdk.core.api.ATInitializationProvider",
+]
+ios_frameworks = [
+    "AnyThinkSDK",
+    "AnyThinkBanner",
+    "AnyThinkSplash",
+    "AnyThinkRewardedVideo",
+    "AnyThinkInterstitial",
+    "AnyThinkNative",
+    "AnyThinkConfigAdapter",
+    "AnyThinkDomainSwitchAdapter",
+    "AnyThinkVPNConfigAdapter",
+]
+ios_bundles = ["AnyThinkSDK.bundle"]
+ios_bundle_ids = ["com.anythink."]
+lockfile_names = [
+    "maven:com.anythink.sdk:core",
+    "maven:com.anythink.sdk:core-tpn",
+    "pod:AnyThinkiOS",
+    "pod:TPNiOS",
+    "pub:secmtp_sdk",
+    "pub:anythink_sdk",
+    "npm:@secmtp/react-native-sdk",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+# No parent is recorded: no filing or registry found ties these companies to a group.
+
+[[facts]]
+field = "owner"
+value = "TOPON PTE. LTD."
+statement = "The TopOn Advertising services privacy policy (updated 2026-07-10) says 'the TopOn entities that provide the TopOn Service and bear the applicable disclosure obligations are TOPON PTE. LTD. and Ascent Pro Technology Limited'; TOPON PTE. LTD. processes the personal data of everyone who is not a US citizen or US entity."
+entity_id = "topon-pte"
+note = "The policy gives no address or country for either company; it says the primary processing locations are Singapore and the United States. Its country comes from Singapore's company register (fact below)."
+source_url = "https://www.toponad.net/en/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Ascent Pro Technology Limited"
+statement = "The TopOn Advertising services privacy policy (updated 2026-07-10) names Ascent Pro Technology Limited with TOPON PTE. LTD. as the TopOn entities that provide the TopOn Service; Ascent Pro processes the personal data of US citizens and entities organized under US law."
+entity_id = "ascent-pro-technology"
+note = "No address, country or registry record found for this company."
+source_url = "https://www.toponad.net/en/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Guangzhou TopOn Information Technology Co., Ltd."
+statement = "The TopOn Service Privacy Policy updated 2024-05-15 (archived 2024-10-02) says 'TopOn (Guangzhou TopOn Information Technology Co., Ltd. ...)' provides the policy, covering data TopOn collects through its SDK; it names Guangzhou Bridge Information Technology Co., Ltd. as a TopOn affiliate."
+entity_id = "topon-guangzhou"
+valid_to = 2024-10-02
+valid_to_approx = true
+note = "History, not current: valid_to is the date of the archive copy, the last day a source showed this company as TopOn's provider. The current policy names TOPON PTE. LTD. and Ascent Pro Technology Limited. No Chinese name or registry record was found, so no country fact is recorded."
+source_url = "https://web.archive.org/web/20241002012832/https://www.toponad.com/en/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+as_of = 2024-05-15
+confidence = "medium"
+
+# Regional brand. Taku is the mainland-China brand of the same SDK (same com.anythink.sdk Maven
+# group and AnyThinkiOS pod, a takuad.com maintainer on the npm package): a publisher, not an
+# owner (see "Owners, publishers and regional companies" in registry/README.md).
+
+[[facts]]
+field = "publisher"
+value = "广州塔酷信息科技有限公司"
+statement = "The Taku privacy policy (updated 2026-12-03) says 'Taku（广州塔酷信息科技有限公司 ...）' collects information when people use developer apps that integrate the Taku广告SDK; it names 广州布里奇信息科技有限公司 and 广州群光信息科技有限公司 as Taku affiliates. The site footer reads © 2019-2026 广州塔酷信息科技有限公司 and 粤ICP备19006229号."
+scope = "Taku brand (mainland China)"
+entity_id = "taku-guangzhou"
+note = "The link to TopOn is inferred from the shared SDK artifacts above and from the 2024 TopOn policy, which also names Guangzhou Bridge Information Technology Co., Ltd. (广州布里奇) as an affiliate. The policy states no address; no country fact is recorded."
+source_url = "https://www.takuad.com/zh-cn/privacy-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "SG"
+statement = "ACRA's open data on corporate entities ('T', updated 2026-11-16) lists TOPON PTE. LTD., UEN 202319955N, a live local company incorporated 2023-05-22, registered address Beach Road, Gateway East, Singapore 189721."
+scope = "TOPON PTE. LTD."
+entity_id = "topon-pte"
+note = "Matched on the exact name only; the register shows no link to the SDK or to any shareholder. ACRA's open data has no record named Ascent Pro Technology Limited."
+source_url = "https://data.gov.sg/datasets/d_72f37e5c5d192951ddc5513c2b134482/view"
+source_type = "government"
+retrieved = 2026-12-13
+as_of = 2026-11-16
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-13 for 'TOPON PTE', 'Ascent Pro Technology', 'Guangzhou TopOn' and '广州塔酷' returned no LEI record for these companies."
+scope = "TOPON PTE. LTD., Ascent Pro Technology Limited, Guangzhou TopOn Information Technology Co., Ltd., 广州塔酷信息科技有限公司"
+entity_id = "topon-pte"
+note = "A 'TOPON HOLDING LIMITED' (HK) record exists, but no source ties it to the SDK, so it is not used."
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=TopOn"
+source_type = "lei_registry"
+retrieved = 2026-12-13
+confidence = "medium"

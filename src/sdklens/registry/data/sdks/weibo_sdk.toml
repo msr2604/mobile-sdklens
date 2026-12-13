@@ -1,0 +1,260 @@
+id = "weibo_sdk"
+name = "Weibo SDK (微博SDK, login and share)"
+category = "social"
+platforms = ["android", "ios"]
+
+# Signals, checked 2026-12-13 against:
+#   Android: the official AARs on Maven Central (io.github.sinaweibosdk:core 11.6.0, 12.5.0,
+#            13.10.0 and 13.10.5) and https://github.com/sinaweibosdk/weibo_android_sdk (README:
+#            latest 13.10.8). Every class is under com.sina.weibo.sdk; the manifest names and the
+#            wbsdk_version_* meta-data are from the AAR manifests. libweibosdkcore.so ships in
+#            11.6.0, 12.5.0 and 13.10.0 (not 13.10.5); libsharewind.so only in 11.6.0.
+#   iOS: https://github.com/sinaweibosdk/weibo_ios_sdk (libWeiboSDK/libWeiboSDK.a with
+#        WeiboSDK.bundle, libWeiboSDK_xc/WeiboSDK.xcframework, Weibo_SDK.podspec 3.4.2 whose
+#        resource_bundles make libWeiboSDK.bundle), the CocoaPods trunk specs Weibo_SDK
+#        (3.2.1-3.3.5) and WeiboSDK (3.0.1-3.1.3, author sdk4wb@sina.cn, homepage the official
+#        repo). WeiboSDK is the SDK's entry class; the other classes use the short WB prefix,
+#        left out. The xcframework's CFBundleIdentifier (com.sina.weibo.SDKDemo) is left out: a
+#        demo id seen in one build only.
+[signals]
+android_packages = ["com.sina.weibo.sdk"]
+android_manifest = [
+    "com.sina.weibo.sdk.web.WebActivity",
+    "com.sina.weibo.sdk.share.ShareTransActivity",
+    "com.sina.weibo.sdk.share.ShareResultActivity",
+    "com.sina.weibo.sdk.content.FileProvider",
+    "com.sina.weibo.sdk.content.WeiboSDKFileProvider",
+    "wbsdk_version_name",
+    "wbsdk_version_code",
+]
+android_native_libs = ["libweibosdkcore.so", "libsharewind.so"]
+ios_frameworks = ["WeiboSDK"]
+ios_bundles = ["WeiboSDK.bundle", "libWeiboSDK.bundle"]
+ios_objc_prefixes = ["WeiboSDK"]
+lockfile_names = ["maven:io.github.sinaweibosdk:core", "pod:Weibo_SDK", "pod:WeiboSDK"]
+
+# Info.plist clues: the app is set up for the SDK, not proof its code is in the app
+# (registry/README.md). Vendor docs, read 2026-12-13.
+# URL scheme "wb" + app key (https://github.com/sinaweibosdk/weibo_ios_sdk FAQ); the SDK's own
+# LSApplicationQueriesSchemes from the same README. Left out: sinaweibo and sinaweibohd, the
+# Weibo app's own schemes, which any app may ask for.
+ios_url_schemes = ["wb{digits}"]
+ios_query_schemes = ["weibosdk", "weibosdk2.5", "weibosdk3.3"]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "北京微梦创科网络技术有限公司"
+statement = "The 微博SDK个人信息保护政策 (updated and effective 2025-04-10) says 微博SDK由北京微梦创科网络技术有限公司提供, for third-party apps to offer Weibo login and sharing; its office address is 新浪总部大厦, 北京市海淀区西北旺东路10号院."
+entity_id = "weimeng-beijing"
+note = "Beijing Weimeng Technology Co., Ltd. (Weimeng) in Weibo's SEC filings; see the next fact for how the names match."
+source_url = "https://open.weibo.com/wiki/Sdk/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Weibo Corporation"
+statement = "Weibo's 2025 Form 20-F defines its VIEs as Beijing Weimeng Technology Co., Ltd. (Weimeng) and Weimeng Chuangke, PRC companies 'in which we do not have equity interests' but whose results are consolidated, and says it conducts its business in China principally through Weimeng via contractual arrangements among Weibo Technology (Weibo Internet Technology (China) Co., Ltd., its wholly owned PRC subsidiary), Weimeng and its shareholders."
+scope = "北京微梦创科网络技术有限公司"
+entity_id = "549300Q9ID4640FE0422"
+control_type = "contractual_vie"
+note = "Weimeng's equity is held by four PRC employees of the group and WangTouTongDa (Beijing) Technology Co., Ltd. (1%), per the same filing. The Chinese name is matched to Weimeng by Weibo's 2024 HKEX annual report (exhibit 8.1), which lists the same major VIE as 北京微夢創科網絡技術有限公司 (中國) in the same order as the 20-F's English list (https://www.hkexnews.hk/listedco/listconews/sehk/2025/0415/2025041501122_c.pdf, period 2024-12-31; the 2025 HKEX report could not be read as text)."
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Sina Corporation"
+statement = "Weibo's 2025 Form 20-F calls SINA (Sina Corporation) 'our parent company and controlling shareholder'; SINA owned about 35.7% of Weibo's ordinary shares and 62.5% of the voting power as of 2026-03-31."
+scope = "Weibo Corporation"
+entity_id = "549300ICDICMKPZEUY61"
+control_type = "equity"
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "New Wave MMXV Limited"
+statement = "Weibo's 2025 Form 20-F says that after a 2021-03-22 merger SINA became a wholly owned subsidiary of Sina Group Holding Company Limited, 'a wholly owned subsidiary of New Wave MMXV Limited, a business company incorporated in the British Virgin Islands and controlled by Mr. Charles Chao'."
+scope = "Sina Corporation (through Sina Group Holding Company Limited)"
+entity_id = "new-wave-mmxv"
+control_type = "equity"
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Mr. Charles Chao"
+statement = "Weibo's 2025 Form 20-F says New Wave MMXV Limited is owned 61.2% by Mr. Charles Chao and 30.0% by Mr. Yunli Liu, and 'All the voting shares in New Wave MMXV Limited were held by Mr. Charles Chao'."
+scope = "New Wave MMXV Limited"
+entity_id = "charles-chao"
+control_type = "equity"
+note = "A natural person named as the filing names him (Chairman of Weibo and SINA); no residence is recorded. The filing gives his business address as SINA Plaza, Haidian District, Beijing."
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "35.7% of shares, 62.5% of voting power"
+statement = "Weibo's 2025 Form 20-F principal shareholders table lists SINA Corporation with 87,822,024 Class B ordinary shares: 35.7% of ordinary shares and 62.5% of voting power as of 2026-03-31."
+scope = "Sina Corporation, in Weibo Corporation"
+entity_id = "549300Q9ID4640FE0422"
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2026-03-31
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "27.6% of shares, 16.1% of voting power"
+statement = "Weibo's 2025 Form 20-F principal shareholders table lists Ali WB Investment Holding Limited with 67,883,086 Class A ordinary shares: 27.6% of ordinary shares and 16.1% of voting power, based on its 2016 Schedule 13D."
+scope = "Ali WB Investment Holding Limited, in Weibo Corporation"
+entity_id = "549300Q9ID4640FE0422"
+note = "Not a parent: the filing does not call Ali WB a controlling shareholder. The 20-F's 'Our Relationship with Alibaba' section covers it."
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2026-03-31
+confidence = "high"
+
+# Countries.
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Weibo's 2025 Form 20-F lists Beijing Weimeng Technology Co., Ltd. among its major VIEs, incorporated 2010-08-09 in the PRC."
+scope = "北京微梦创科网络技术有限公司"
+entity_id = "weimeng-beijing"
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "The 微博SDK个人信息保护政策 gives 北京微梦创科网络技术有限公司's office address as 北京市海淀区西北旺东路10号院西区8号楼新浪总部大厦."
+scope = "北京微梦创科网络技术有限公司"
+entity_id = "weimeng-beijing"
+source_url = "https://open.weibo.com/wiki/Sdk/privacy"
+source_type = "vendor_site"
+retrieved = 2026-12-13
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Weibo's 2025 Form 20-F says the company 'was incorporated under the laws of the Cayman Islands and is headquartered in Beijing, China'."
+scope = "Weibo Corporation"
+entity_id = "549300Q9ID4640FE0422"
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Weibo's 2025 Form 20-F says the company is headquartered in Beijing, China, with principal executive offices at QIHAO Plaza, Chaoyang District, Beijing."
+scope = "Weibo Corporation"
+entity_id = "549300Q9ID4640FE0422"
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "KY"
+statement = "Weibo's 2025 Form 20-F says 'SINA Corporation is incorporated in the Cayman Islands'."
+scope = "Sina Corporation"
+entity_id = "549300ICDICMKPZEUY61"
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "Weibo's 2025 Form 20-F gives SINA Corporation's business address as SINA Plaza, No. 8 Courtyard 10, the West Xibeiwang E. Road, Haidian District, Beijing."
+scope = "Sina Corporation"
+entity_id = "549300ICDICMKPZEUY61"
+note = "A business address, not a stated headquarters; the lapsed GLEIF record gives a Shanghai headquarters address."
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "VG"
+statement = "Weibo's 2025 Form 20-F calls New Wave MMXV Limited 'a business company incorporated in the British Virgin Islands'."
+scope = "New Wave MMXV Limited"
+entity_id = "new-wave-mmxv"
+source_url = "https://www.sec.gov/Archives/edgar/data/1595761/000110465926047217/wb-20251231x20f.htm"
+source_type = "official_filing"
+retrieved = 2026-12-13
+as_of = 2025-12-31
+confidence = "high"
+
+# LEIs.
+
+[[facts]]
+field = "lei"
+value = "549300Q9ID4640FE0422"
+statement = "GLEIF lists LEI 549300Q9ID4640FE0422 for Weibo Corporation, jurisdiction KY, headquarters Beijing CN, registration status lapsed (renewal was due 2015-03-25)."
+scope = "Weibo Corporation"
+entity_id = "549300Q9ID4640FE0422"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300Q9ID4640FE0422"
+source_type = "lei_registry"
+retrieved = 2026-12-13
+as_of = 2023-08-03
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "549300ICDICMKPZEUY61"
+statement = "GLEIF lists LEI 549300ICDICMKPZEUY61 for SINA Corporation, jurisdiction KY (registered as CR-74902), headquarters Shanghai CN, registration status lapsed."
+scope = "Sina Corporation"
+entity_id = "549300ICDICMKPZEUY61"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/549300ICDICMKPZEUY61"
+source_type = "lei_registry"
+retrieved = 2026-12-13
+as_of = 2024-04-12
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-13 for '北京微梦创科网络技术有限公司', 'Beijing Weimeng', 'Weimeng', 'Weibo Internet Technology' and 'New Wave MMXV' returned no LEI record."
+scope = "北京微梦创科网络技术有限公司, Weibo Internet Technology (China) Co., Ltd., New Wave MMXV Limited"
+entity_id = "weimeng-beijing"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Weimeng"
+source_type = "lei_registry"
+retrieved = 2026-12-13
+confidence = "medium"
