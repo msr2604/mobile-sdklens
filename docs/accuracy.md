@@ -1,16 +1,20 @@
 # 📊 How accurate is it?
 
-**Short answer:** on Android test apps it finds almost every SDK it knows and names no wrong
-ones. On real apps, and on iOS, there is **no independent check yet**. Treat the numbers below
-as a best case.
+**Short answer:** when sdklens says an SDK is in an app, it was right in every case checked by
+hand, on Android and iOS. How many SDKs it **misses** in real apps is not measured yet.
 
 ## What was measured
 
 | Test | Result |
 |---|---|
+| 129 findings in 50 real store apps (25 Android, 25 iOS), checked by hand | 129 of 129 right (at least 97% at 95% confidence) |
+| 635 owner facts for 69 SDKs, checked against their sources | 635 of 635 held |
 | 54 SDKs in small Android test apps | 54 of 54 found, no wrong names |
 | The same apps after R8 shrinking | 51 of 54 found, no wrong names |
 | 31 real open-source apps (F-Droid) | 4 findings, all correct; 1 SDK missed |
+
+A second person checked a part of the store-app findings and owner facts on their own, and gave
+the same answer every time.
 
 ```mermaid
 xychart-beta
@@ -20,18 +24,20 @@ xychart-beta
     bar [100, 94]
 ```
 
-Measured in December 2026 with an earlier registry. Method and every table:
-[full results](accuracy-details.md). To rebuild the test apps: [mobile-sdklens-bench](https://github.com/msr2604/mobile-sdklens-bench).
+Measured in December 2026. Method and every table: [full results](accuracy-details.md). To
+rebuild the test apps: [mobile-sdklens-bench](https://github.com/msr2604/mobile-sdklens-bench).
 
-## Why this is a best case ⚠️
+## What these numbers don't show ⚠️
 
-- **The test apps were built from the same SDK files the registry was written from.** That
-  shows the matching works. It does not show how it does on apps it has never seen.
-- **Test apps are tiny.** Real apps are bigger and messier.
-- **23 SDKs were left out** because they are not on public package sites. Many are from
-  China-based vendors.
-- **No real app was checked by hand** against what the scan said.
-- **iOS was tested only for folder layout**, not with real, encrypted App Store apps.
+- **Missed SDKs in real apps.** The hand-check asked "is this finding real?", not "what did
+  the scan miss?".
+- **The checkers searched the app files for the names the scan reported.** They did not take
+  every app apart, so a finding was checked, not re-discovered.
+- **The test apps were built from the same SDK files the registry was written from**, and they
+  are tiny. 23 SDKs, many from China-based vendors, have no test app.
+- **Owner facts were checked only for 69 SDKs**, the ones with a listed or review status in the
+  study, not all 243.
+- **13 of the 50 store apps had updated** between the scan and the check.
 
 ## What we see on real apps
 
@@ -51,5 +57,5 @@ A scan of an Android app alone gives medium at most. Add `--source` to reach hig
 
 ## What is planned
 
-A check on real apps: two people label the findings of a sample by hand, and Android results
-are compared with other tools. See the [roadmap](roadmap.md) and [limits](limits.md).
+Measuring missed SDKs in real apps, and comparing Android results with other open tools. See
+the [roadmap](roadmap.md) and [limits](limits.md).
