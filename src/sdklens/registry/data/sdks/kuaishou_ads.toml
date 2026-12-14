@@ -95,11 +95,11 @@ held = "Kuaishou Technology"
 held_id = "300300FCDZBE6UP9ED24"
 equity_percent = 9.83
 votes_percent = 33.76
-note = "Voting power, not economic ownership."
+note = "Voting power, not economic ownership. Figures are as of the report's latest practicable date (2026-04-15), not the year end."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
-as_of = 2025-12-31
+as_of = 2026-04-15
 confidence = "high"
 
 [[facts]]
@@ -113,11 +113,11 @@ held = "Kuaishou Technology"
 held_id = "300300FCDZBE6UP9ED24"
 equity_percent = 8.8
 votes_percent = 32.62
-note = "Voting power, not economic ownership."
+note = "Voting power, not economic ownership. Figures are as of the report's latest practicable date (2026-04-15), not the year end."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
-as_of = 2025-12-31
+as_of = 2026-04-15
 confidence = "high"
 
 [[facts]]

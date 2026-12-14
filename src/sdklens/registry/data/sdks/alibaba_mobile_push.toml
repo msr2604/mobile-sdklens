@@ -86,12 +86,12 @@ value = "CN"
 statement = "Alibaba's FY2026 Form 20-F says 'The principal executive offices of major businesses within Alibaba Group are located at' 960-1 West Wen Yi Road, Yu Hang District, Hangzhou, People's Republic of China."
 scope = "Alibaba Group Holding Limited"
 entity_id = "5493001NTNQJDH60PM02"
-note = "The cover page of the same filing gives the registrant's principal executive offices in Hong Kong (the fact above). The company states more than one office; this is not a disagreement between sources."
+note = "This address is for the group's major businesses, not for the registrant itself. The cover page of the same filing gives the registrant's principal executive offices in Hong Kong (the fact above). The company states more than one office; this is not a disagreement between sources."
 source_url = "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm"
 source_type = "official_filing"
 retrieved = 2026-12-03
 as_of = 2026-03-31
-confidence = "high"
+confidence = "medium"
 
 [[facts]]
 field = "country_incorporation"
