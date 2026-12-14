@@ -154,66 +154,66 @@ confidence = "medium"
 [[facts]]
 field = "owner"
 value = "ООО «Айди Тех» (ID Tech LLC)"
-statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with ООО «Айди Тех» (OGRN 1247700819233, Russia, 119021 Moscow, ул. Льва Толстого, д. 16) when the account's phone number is from an operator in Russia or Belarus, or when no phone number is linked."
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 10.12.2026) say the contract is made with ООО «Айди Тех» (OGRN 1247700819233, Russia, 119021 Moscow, ул. Льва Толстого, д. 16) when the account's phone number is from an operator in Russia or Belarus, or when no phone number is linked."
 scope = "Yandex ID accounts with a Russian or Belarusian phone number, or with none"
 entity_id = "id-tech-llc"
-note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/. The English name is a transliteration."
-source_url = "https://yandex.ru/legal/authid_api/ru/"
+note = "The 'API Яндекс ID' terms (https://yandex.ru/legal/authid_api/ru/) show no date and are an offer of 'Яндекс' as defined in these terms of use; neither names the SDK, which is the mobile client for signing in with Yandex ID. The English name is a transliteration."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
 source_type = "vendor_site"
-retrieved = 2026-12-03
-as_of = 2026-10-29
+retrieved = 2026-12-13
+as_of = 2026-12-10
 confidence = "medium"
 
 [[facts]]
 field = "owner"
 value = "ТОО «Y. Izdeu men Jarnama»"
-statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with ТОО «Y. Izdeu men Jarnama», created under the law of Kazakhstan (registration number 170240015454, Almaty), when the account's phone number is from an operator in Kazakhstan."
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 10.12.2026) say the contract is made with ТОО «Y. Izdeu men Jarnama», created under the law of Kazakhstan (registration number 170240015454, Almaty), when the account's phone number is from an operator in Kazakhstan."
 scope = "Yandex ID accounts with a Kazakh phone number"
 entity_id = "y-izdeu-men-jarnama"
-note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/."
-source_url = "https://yandex.ru/legal/authid_api/ru/"
+note = "The 'API Яндекс ID' terms (https://yandex.ru/legal/authid_api/ru/) show no date and are an offer of 'Яндекс' as defined in these terms of use; neither names the SDK, which is the mobile client for signing in with Yandex ID."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
 source_type = "vendor_site"
-retrieved = 2026-12-03
-as_of = 2026-10-29
+retrieved = 2026-12-13
+as_of = 2026-12-10
 confidence = "medium"
 
 [[facts]]
 field = "owner"
 value = "Büyük Reklam Çözümleri Limited Şirketi"
-statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with Büyük Reklam Çözümleri Limited Şirketi, created under the law of Turkey (registration number 477257-5, Şişli / İstanbul), when the account's phone number is from an operator in Turkey."
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 10.12.2026) say the contract is made with Büyük Reklam Çözümleri Limited Şirketi, created under the law of Turkey (registration number 477257-5, Şişli / İstanbul), when the account's phone number is from an operator in Turkey."
 scope = "Yandex ID accounts with a Turkish phone number"
 entity_id = "buyuk-reklam-cozumleri"
-note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/."
-source_url = "https://yandex.ru/legal/authid_api/ru/"
+note = "The 'API Яндекс ID' terms (https://yandex.ru/legal/authid_api/ru/) show no date and are an offer of 'Яндекс' as defined in these terms of use; neither names the SDK, which is the mobile client for signing in with Yandex ID."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
 source_type = "vendor_site"
-retrieved = 2026-12-03
-as_of = 2026-10-29
+retrieved = 2026-12-13
+as_of = 2026-12-10
 confidence = "medium"
 
 [[facts]]
 field = "owner"
 value = "ИП ООО TashGisTechnologies"
-statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with ИП ООО TashGisTechnologies, created under the law of Uzbekistan (registration number 998615, Tashkent), when the account's phone number is from an operator in Uzbekistan."
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 10.12.2026) say the contract is made with ИП ООО TashGisTechnologies, created under the law of Uzbekistan (registration number 998615, Tashkent), when the account's phone number is from an operator in Uzbekistan."
 scope = "Yandex ID accounts with an Uzbek phone number"
 entity_id = "tashgistechnologies"
-note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/."
-source_url = "https://yandex.ru/legal/authid_api/ru/"
+note = "The 'API Яндекс ID' terms (https://yandex.ru/legal/authid_api/ru/) show no date and are an offer of 'Яндекс' as defined in these terms of use; neither names the SDK, which is the mobile client for signing in with Yandex ID."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
 source_type = "vendor_site"
-retrieved = 2026-12-03
-as_of = 2026-10-29
+retrieved = 2026-12-13
+as_of = 2026-12-10
 confidence = "medium"
 
 [[facts]]
 field = "owner"
 value = "ADVT Invest Holding doo Beograd"
-statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 29.10.2026) say the contract is made with ADVT Invest Holding doo Beograd, created under the law of Serbia (registration number 21964638, Bulevar Vojvode Bojovica 12, Belgrade), when the account's phone number is from an operator in any other country."
+statement = "The terms of the 'API Яндекс ID' service (signing users in to a site or program, mobile apps included, through Yandex ID) are an offer of 'Яндекс' as defined in the Yandex ID terms of use; those terms (published 10.12.2026) say the contract is made with ADVT Invest Holding doo Beograd, created under the law of Serbia (registration number 21964638, Bulevar Vojvode Bojovica 12, Belgrade), when the account's phone number is from an operator in any other country."
 scope = "Yandex ID accounts with a phone number from any other country"
 entity_id = "advt-invest-holding-doo-beograd"
-note = "The API terms show no date and do not name the SDK, which is the mobile client for signing in with Yandex ID. The contracting company is set out in the Yandex ID terms of use, https://yandex.ru/legal/id_termsofuse/ru/."
-source_url = "https://yandex.ru/legal/authid_api/ru/"
+note = "The 'API Яндекс ID' terms (https://yandex.ru/legal/authid_api/ru/) show no date and are an offer of 'Яндекс' as defined in these terms of use; neither names the SDK, which is the mobile client for signing in with Yandex ID."
+source_url = "https://yandex.ru/legal/id_termsofuse/ru/"
 source_type = "vendor_site"
-retrieved = 2026-12-03
-as_of = 2026-10-29
+retrieved = 2026-12-13
+as_of = 2026-12-10
 confidence = "medium"
 
 [[facts]]
