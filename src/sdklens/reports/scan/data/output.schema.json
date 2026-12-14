@@ -1953,8 +1953,35 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "percent": {
-                          "type": "number"
+                        "holder": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "holder_type": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "held": {
+                          "type": [
+                            "null",
+                            "string"
+                          ]
+                        },
+                        "equity_percent": {
+                          "type": [
+                            "null",
+                            "number"
+                          ]
+                        },
+                        "votes_percent": {
+                          "type": [
+                            "null",
+                            "number"
+                          ]
                         },
                         "value": {
                           "type": "string"
@@ -1962,11 +1989,85 @@
                         "scope": {
                           "type": "string"
                         },
+                        "countries": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "through": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "holder": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ]
+                              },
+                              "holder_type": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ]
+                              },
+                              "equity_percent": {
+                                "type": [
+                                  "null",
+                                  "number"
+                                ]
+                              },
+                              "countries": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "holder",
+                              "holder_type",
+                              "equity_percent",
+                              "countries"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
                         "at_or_above": {
                           "type": "array",
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "listed_holder": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "list": {
+                                "type": "string"
+                              },
+                              "holder": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ]
+                              },
+                              "country": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "list",
+                              "holder",
+                              "country"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "majority_votes": {
+                          "type": "boolean"
                         },
                         "source": {
                           "type": "object",
@@ -2002,10 +2103,18 @@
                         }
                       },
                       "required": [
-                        "percent",
+                        "holder",
+                        "holder_type",
+                        "held",
+                        "equity_percent",
+                        "votes_percent",
                         "value",
                         "scope",
+                        "countries",
+                        "through",
                         "at_or_above",
+                        "listed_holder",
+                        "majority_votes",
                         "source"
                       ],
                       "additionalProperties": false

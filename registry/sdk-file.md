@@ -83,7 +83,7 @@ confidence = "medium"               # high, medium or low
 |---|---|---|
 | `owner` | the company that provides or operates the SDK (developer terms, the vendor's own privacy policy, a filing); see the rule below for regional companies | yes |
 | `parent`, `ultimate_parent` | a company above the owner; say how in `control_type` | yes |
-| `ownership_percent` | a share as the source states it (equity or voting power) | yes |
+| `ownership_percent` | a share as the source states it, with `holder`, `holder_type`, `held`, `held_id` and the numbers (below) | yes |
 | `country_incorporation`, `country_hq` | a country code from `countries.toml`; the entity goes in `scope` | – |
 | `lei` | an LEI, or `not found` after a GLEIF search | – |
 | `data_controller` | a company a privacy notice names as controller or processor for a region or service | no |
@@ -121,6 +121,25 @@ company named in a privacy policy. A shareholder that holds a stake without cont
 does not call it a controlling shareholder or parent) is an `ownership_percent` fact, not a
 `parent`; a former controlling shareholder stays as a `parent` with `valid_to`.
 
+### Stakes
+
+An `ownership_percent` fact keeps `value` as the source words it and adds:
+
+| key | means |
+|---|---|
+| `holder` | who holds the stake, as the source names them |
+| `holder_type` | `company` (a company, fund or partnership) or `person` |
+| `held` | the company the stake is in |
+| `held_id` | that company's `entity_id` in this file, when it has one; reports use it to tie the stake to the owner chain |
+| `equity_percent` | share of the shares or registered capital owned |
+| `votes_percent` | share of the votes |
+
+Give `equity_percent`, `votes_percent` or both, as numbers that appear in `value`. One fact per
+holder. `entity_id` is the holder's. To show a stake held through another company, record that
+company's own stake in the holder (`held_id` = the holder's `entity_id`) with its country
+facts. Where a person lives is never recorded. A company in the owner chain of several files
+has the same stakes in each; the validator checks this.
+
 ### `as_of` and dates
 
 `retrieved` is when we read the source; `as_of` is the date the source content describes: a
@@ -147,8 +166,8 @@ The company a fact is about, so reports can group facts by company across SDK fi
 
 - for `owner`, `publisher`, `data_controller`, `parent` and `ultimate_parent` facts, the company
   named in `value`;
-- for country, `lei` and `ownership_percent` facts, the company in `scope` (for an `lei` fact,
-  the LEI itself).
+- for country and `lei` facts, the company in `scope` (for an `lei` fact, the LEI itself);
+- for `ownership_percent` facts, the holder (a company; none for a person).
 
 Use the company's LEI when it has one (from GLEIF), else a stable lower-case slug
 (`startdt-hangzhou`). Use one spelling of each company's `value` across files (for example

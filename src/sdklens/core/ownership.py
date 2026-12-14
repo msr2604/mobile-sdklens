@@ -4,12 +4,12 @@ The facts stay as the registry gives them. This module only groups them by compa
 says which facts may count toward a report's status, and names the countries each rule picks.
 
 **Entities.** Facts are grouped by `entity_id`. Facts without one are joined to an entity by
-name: a role fact (`owner`, `parent`...) by its `value`, a country, LEI or percentage fact by
-its `scope` (the company it is about). Names match when, ignoring case, spaces and
-punctuation, one is the other or starts with it (at least 6 characters), or when a company
-name in brackets matches (`北京百度网讯科技有限公司 (Beijing Baidu Netcom ...)`). Two facts with
-different `entity_id`s are never joined. A country fact with neither `entity_id` nor `scope`
-is about the owner when there is exactly one owner entity.
+name: a role fact (`owner`, `parent`...) by its `value`, a percentage fact by its `holder`, a
+country or LEI fact by its `scope` (the company it is about). Names match when, ignoring case,
+spaces and punctuation, one is the other or starts with it (at least 6 characters), or when a
+company name in brackets matches (`北京百度网讯科技有限公司 (Beijing Baidu Netcom ...)`).
+Two facts with different `entity_id`s are never joined. A country fact with neither
+`entity_id` nor `scope` is about the owner when there is exactly one owner entity.
 
 **Which facts count.** Only current facts (no `valid_to`) whose confidence is not `low` and
 whose source is not `news` count: they alone set a status. News, low-confidence and historical
@@ -269,8 +269,10 @@ class _Groups:
 
 
 def _subject(fact: Fact) -> str | None:
-    """The name a fact is about: a role fact's value, any other fact's scope."""
-    return fact.value if fact.field in ROLE_FIELDS else fact.scope
+    """The name a fact is about: a role fact's value, a stake's holder, else the scope."""
+    if fact.field in ROLE_FIELDS:
+        return fact.value
+    return fact.holder or fact.scope  # a stake is about its holder
 
 
 def _group(facts: tuple[Fact, ...]) -> tuple[str | None, ...]:
@@ -312,7 +314,7 @@ def _entities(facts: tuple[Fact, ...], keys: tuple[str | None, ...]) -> tuple[En
             for f in role_facts
             if f.field.value not in roles and gleif_exception(f.value) is None
         ]
-        named = [f.value for f in role_facts] + [f.scope for f in mine if f.scope]
+        named = [f.value for f in role_facts] + [n for f in mine if (n := f.holder or f.scope)]
         out.append(
             Entity(
                 key=key,

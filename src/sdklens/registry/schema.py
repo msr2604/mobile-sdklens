@@ -58,6 +58,17 @@ class ControlType(StrEnum):
     UNKNOWN = "unknown"
 
 
+class HolderType(StrEnum):
+    """Who holds a recorded stake (ownership_percent facts)."""
+
+    COMPANY = "company"  # a company, fund or partnership
+    PERSON = "person"  # one or more natural persons, as a filing names them
+
+
+# The keys only ownership_percent facts carry: who holds what share of which company.
+STAKE_KEYS = ("holder", "holder_type", "held", "held_id", "equity_percent", "votes_percent")
+
+
 # Facts that describe ownership or control. Reports build "owner" and "parent" lines from these;
 # data_controller and publisher facts are shown apart and never count as ownership.
 OWNERSHIP_FIELDS: frozenset[FactField] = frozenset(
@@ -256,6 +267,15 @@ class Fact:
     entity_id: str | None = None
     reviewed_by: tuple[str, ...] = ()  # people who checked the fact against its source
     reviewed: date | None = None  # when they last did
+    # ownership_percent facts only: `holder` holds `equity_percent` of the shares (or registered
+    # capital) and/or `votes_percent` of the votes of `held`. `entity_id` is the holder's;
+    # `held_id` is the held company's, so a stake links to the owner chain.
+    holder: str | None = None
+    holder_type: HolderType | None = None
+    held: str | None = None
+    held_id: str | None = None
+    equity_percent: float | None = None
+    votes_percent: float | None = None
 
     @property
     def historical(self) -> bool:

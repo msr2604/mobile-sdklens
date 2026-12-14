@@ -32,7 +32,6 @@ the reasons behind the design, see the [design notes](design.md).
 
 - A web page per SDK in the registry, so anyone can look an SDK up.
 - An export of the SDK list and owner facts as a vendor due-diligence record.
-- Structured ownership stakes, so the 20% and 50% tests can be worked out, not only shown.
 - More frameworks: Unity, Kotlin Multiplatform and .NET MAUI.
 - More reports, for example for health-data SDKs.
 - An optional run-time module that observes real network traffic, kept separate from the

@@ -52,10 +52,32 @@ confidence = "high"
 
 [[facts]]
 field = "ownership_percent"
-value = "10.94% of shares (方毅); 3.21% (杭州我了个推投资管理合伙企业, concert party)"
+value = "10.94% of shares (方毅)"
 statement = "Company announcement 2026-057 says that after 46,344,736 new A shares were issued, 方毅 holds 48,265,192 shares (10.94%) and his concert party 杭州我了个推投资管理合伙企业（有限合伙） holds 14,161,213 shares (3.21%), 14.15% together, and that the actual controller did not change."
-scope = "Shareholders of 每日互动股份有限公司"
-note = "Share of the 441,094,493 issued shares once the new shares list on 2026-12-03. At the end of 2025 the annual report summary gave 12.32% and 4.52%."
+scope = "方毅, in 每日互动股份有限公司"
+holder = "方毅 (Fang Yi)"
+holder_type = "person"
+held = "每日互动股份有限公司"
+held_id = "getui-meiri-hudong"
+equity_percent = 10.94
+note = "Share of the 441,094,493 issued shares once the new shares list on 2026-12-03. At the end of 2025 the annual report summary gave 12.32%. Together with his concert party: 14.15%."
+source_url = "https://static.cninfo.com.cn/finalpage/2026-11-30/1225697585.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-03
+as_of = 2026-12-03
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "3.21% of shares (杭州我了个推投资管理合伙企业, concert party of 方毅)"
+statement = "Company announcement 2026-057 says that after 46,344,736 new A shares were issued, 方毅 holds 48,265,192 shares (10.94%) and his concert party 杭州我了个推投资管理合伙企业（有限合伙） holds 14,161,213 shares (3.21%), 14.15% together, and that the actual controller did not change."
+scope = "杭州我了个推投资管理合伙企业（有限合伙）, in 每日互动股份有限公司"
+holder = "杭州我了个推投资管理合伙企业（有限合伙）"
+holder_type = "company"
+held = "每日互动股份有限公司"
+held_id = "getui-meiri-hudong"
+equity_percent = 3.21
+note = "Share of the 441,094,493 issued shares once the new shares list on 2026-12-03. At the end of 2025 the annual report summary gave 4.52%. Together with 方毅: 14.15%."
 source_url = "https://static.cninfo.com.cn/finalpage/2026-11-30/1225697585.PDF"
 source_type = "official_filing"
 retrieved = 2026-12-03

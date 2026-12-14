@@ -9,7 +9,8 @@ The rules every ownership fact follows, and how facts are reviewed. Back to the 
   similar, and we do not repeat a source's implications about a company's motives. A registered
   address is not proof of control.
 - **Percentages as the source gives them.** Say what the number is: share of equity, or of
-  voting power. If no source states a percentage, there is no `ownership_percent` fact.
+  voting power (`equity_percent`, `votes_percent`). If no source states a percentage, there is
+  no `ownership_percent` fact.
 - **Say how control works.** Control by shares is `equity`; control by contracts (a variable
   interest entity, or VIE) is `contractual_vie`. Scope a VIE fact to the entity the contracts
   cover; a VIE elsewhere in a group says nothing about an SDK operator held by shares.
