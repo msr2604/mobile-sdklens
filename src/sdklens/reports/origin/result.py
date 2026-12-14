@@ -38,8 +38,14 @@ class ReviewItem:
 
 @dataclass(frozen=True, slots=True)
 class Stake:
-    value: str  # "20%", as the source states it
+    value: str  # as the source states it, such as "20.17% of issued shares"
     scope: str | None
+    holder: str | None = None
+    held: str | None = None
+    equity_percent: float | None = None
+    votes_percent: float | None = None
+    at_or_above: tuple[str, ...] = ()  # list ids whose ownership test the share reaches
+    listed_countries: tuple[str, ...] = ()  # codes of holders recorded in a listed country
 
 
 @dataclass(frozen=True, slots=True)

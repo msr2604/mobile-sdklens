@@ -12,10 +12,20 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.10 (243 SDKs, 1,838 facts).
+Registry 2026.12.11 (243 SDKs, 1,844 facts).
 
 ### Added
 
+- Registry: ownership stakes are structured. Each `ownership_percent` fact names the `holder`
+  (company or person), the `held` company and its `held_id`, and gives `equity_percent` and/or
+  `votes_percent`. The validator checks the numbers against the source wording, that `held_id`
+  is in the file, and that a company in several owner chains has the same stakes in each.
+- Origin report: a stake in the owner chain is followed up through companies that own a
+  majority of its holder, with each holder's recorded countries. When the share reaches a
+  chosen list's ownership test and a holder is recorded in a country on that list, the SDK is
+  "review" with the new reason `stake` (never "listed"). Mintegral: Seamless Technology (BVI)
+  holds 20.17% of Mobvista Inc. and is wholly owned by Guangzhou Mobvista (CN), so the stake
+  meets PADFA's 20 percent test through a PADFA-country company.
 - Reports and JSON carry the registry's licence and credit (`tool.data_license`,
   `tool.data_credit`; the last line of Markdown reports).
 - Project: a CI check that every pull request commit is signed off (DCO), registry data terms
@@ -114,6 +124,11 @@ Registry 2026.12.10 (243 SDKs, 1,838 facts).
 
 ### Changed
 
+- Origin report: only the share owned is compared with an ownership test. Votes no longer
+  count (JPush's founder holds 76.2% of the votes but not of the shares, and was shown at or
+  above the DOJ rule's 50%); a majority of the votes is shown as a question of control.
+- Registry: GameAnalytics gets the Mobvista stake facts that Mintegral has (status `review`),
+  Easemob gets Agora's, and the Getui stake fact is split into one per holder.
 - JSON schema version 6: ownership is written once. `findings[].ownership.country_rules` and
   `reports.origin.sdks[].entities` are removed (the origin report's `rules` and
   `findings[].ownership.entities` hold the same data); `findings[].ownership.entities` gained

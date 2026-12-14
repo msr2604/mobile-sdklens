@@ -99,3 +99,23 @@ source_type = "official_filing"
 retrieved = 2026-12-10
 as_of = 2025-12-31
 confidence = "high"
+
+# The shareholder of Agora, Inc., as in agora.toml.
+
+[[facts]]
+field = "ownership_percent"
+value = "27.0% of share capital, 86.2% of aggregate voting power"
+statement = "Agora's 2025 Form 20-F says that as of March 31, 2026 its chief executive officer (Mr. Zhao) beneficially owned all Class B shares, about 27.0% of share capital and 86.2% of aggregate voting power."
+scope = "Chief executive officer (Mr. Zhao), in Agora, Inc."
+holder = "Mr. Zhao (chief executive officer)"
+holder_type = "person"
+held = "Agora, Inc."
+held_id = "agora-inc"
+equity_percent = 27.0
+votes_percent = 86.2
+note = "Copied from agora (read there 2026-12-02); not re-read for this file."
+source_url = "https://www.sec.gov/Archives/edgar/data/1802883/000119312526155920/api-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-03-31
+confidence = "high"

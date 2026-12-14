@@ -13,7 +13,6 @@ whether a rule applies, whether a threshold is met, or whether a company is a co
 
 from __future__ import annotations
 
-import re
 import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -30,6 +29,7 @@ from sdklens.core import (
     Confidence,
     ControlType,
     CountryList,
+    Entity,
     Fact,
     FactField,
     ListAuthority,
@@ -94,6 +94,8 @@ REVIEW_REASON_TEXT = {
     "owner_not_confirmed": "recorded for a parent, but no confirmed fact names the owner",
     "outside_owner_chain": "recorded for a company that no confirmed fact puts in the owner chain",
     "unnamed_region": "a chosen list does not name this region separately",
+    "stake": "holds, directly or through companies it owns a majority of, a recorded share of "
+    "the owner chain at or above the list's ownership test",
 }
 
 LIMITS = (
@@ -243,46 +245,111 @@ def _source(fact: Fact, today: date | None) -> dict[str, Any]:
     }
 
 
-_PERCENT = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*%")
 DOJ_LIST = "doj_28cfr202_601"
 _DATA_DEAL_CATEGORIES = ("ads", "attribution")  # SDKs whose business is usually the data
+MAJORITY = 50.0  # a holder of this share of a company holds what that company holds
 
 
-def _percent(value: str) -> float | None:
-    """The first percentage in an ownership fact's value ("20.17% of issued shares" -> 20.17;
-    a bare "100" -> 100.0), or None when it states none."""
-    found = _PERCENT.search(value)
-    text = found.group(1) if found else value.strip()
-    try:
-        number = float(text)
-    except ValueError:
-        return None
-    return number if 0 <= number <= 100 else None
+def _countries_of(entity: Entity | None) -> list[str]:
+    """The countries in an entity's current counting country facts, first-seen order."""
+    if entity is None:
+        return []
+    return list(
+        dict.fromkeys(
+            f.value
+            for f in entity.facts
+            if f.field in (FactField.COUNTRY_INCORPORATION, FactField.COUNTRY_HQ) and counts(f)
+        )
+    )
 
 
-def _stakes(facts: Sequence[Fact], context: ReportContext) -> list[dict[str, Any]]:
-    """Current ownership stakes that count and are at or above the percentage of a chosen
-    list's ownership test (20 percent for PADFA, 50% for the DOJ rule). Shown as recorded:
-    nothing is added up, and who the holder is stays a question for the reader."""
+def _majority_holders(
+    holder: Entity | None, stakes: Sequence[Fact], owned: Ownership
+) -> list[tuple[Fact, Entity | None]]:
+    """The companies above `holder` that each own a majority of the shares of the one below,
+    nearest first: they hold the stake through it."""
+    out: list[tuple[Fact, Entity | None]] = []
+    seen: set[str] = set()
+    while holder is not None and holder.entity_id and holder.entity_id not in seen:
+        seen.add(holder.entity_id)
+        above = next(
+            (
+                g
+                for g in stakes
+                if g.held_id == holder.entity_id and (g.equity_percent or 0) >= MAJORITY
+            ),
+            None,
+        )
+        if above is None:
+            break
+        holder = owned.entity_of(above)
+        out.append((above, holder))
+    return out
+
+
+def _stakes(owned: Ownership, context: ReportContext) -> list[dict[str, Any]]:
+    """Current stakes in a company of the owner chain that reach a chosen list's ownership
+    test (20 percent for PADFA, 50% for the DOJ rule) by share, or give a majority of the
+    votes. A stake is followed up through companies that own a majority of its holder, and
+    each holder's recorded countries are shown. Nothing is added up; the stake is as the
+    source states it, and where a person lives is never recorded."""
     chosen = {c.id for c in context.country_lists}
     tests = [t for t in rule_data()["ownership_test"] if t["list"] in chosen]
+    stakes = [f for f in owned.facts if f.field is FactField.OWNERSHIP_PERCENT and counts(f)]
+    chain = {e.entity_id for e in owned.entities if e.roles and e.entity_id}
     out = []
-    for fact in facts:
-        if fact.field is not FactField.OWNERSHIP_PERCENT or not counts(fact):
+    for fact in stakes:
+        if fact.held_id is not None and fact.held_id not in chain:
+            continue  # a link above a holder (shown with the stake it leads to), or elsewhere
+        equity, votes = fact.equity_percent, fact.votes_percent
+        met = [t["list"] for t in tests if equity is not None and equity >= t["percent"]]
+        majority_votes = votes is not None and votes > MAJORITY
+        if not met and not majority_votes:
             continue
-        percent = _percent(fact.value)
-        met = [t["list"] for t in tests if percent is not None and percent >= t["percent"]]
-        if met:
-            out.append(
-                {
-                    "percent": percent,
-                    "value": fact.value,
-                    "scope": fact.scope,
-                    "at_or_above": met,
-                    "source": _source(fact, context.today),
-                }
-            )
+        holder = owned.entity_of(fact)
+        levels = [(fact, holder), *_majority_holders(holder, stakes, owned)]
+        holders: list[dict[str, Any]] = [
+            {
+                "holder": g.holder,
+                "holder_type": g.holder_type.value if g.holder_type else None,
+                "equity_percent": g.equity_percent,
+                "countries": _countries_of(e),
+            }
+            for g, e in levels
+        ]
+        names = [e.name if e else g.holder for g, e in levels]  # as review reasons name them
+        listed = [
+            {"list": i, "holder": name, "country": code}
+            for i in met
+            for h, name in zip(holders, names, strict=True)
+            for code in h["countries"]
+            if code in _list_countries(i, context)
+        ]
+        out.append(
+            {
+                "holder": fact.holder,
+                "holder_type": fact.holder_type.value if fact.holder_type else None,
+                "held": fact.held,
+                "equity_percent": equity,
+                "votes_percent": votes,
+                "value": fact.value,
+                "scope": fact.scope,
+                "countries": holders[0]["countries"],
+                "through": holders[1:],  # companies that hold the stake through the holder
+                "at_or_above": met,
+                "listed_holder": listed,
+                "majority_votes": majority_votes,
+                "source": _source(fact, context.today),
+            }
+        )
     return out
+
+
+def _list_countries(list_id: str, context: ReportContext) -> frozenset[str]:
+    for c in context.country_lists:
+        if c.id == list_id:
+            return frozenset(c.countries)
+    return frozenset()
 
 
 def _disputed(fact: Fact, owned: Ownership) -> bool:
@@ -459,6 +526,41 @@ def _review_reasons(owned: Ownership, context: ReportContext) -> list[dict[str, 
     return list(out.values())
 
 
+def _stake_reasons(
+    stakes: Sequence[dict[str, Any]], context: ReportContext
+) -> list[dict[str, Any]]:
+    """A recorded stake at or above a chosen list's ownership test, held directly or through
+    majority-owned companies by a company recorded in a country on that list."""
+    out: dict[tuple[str, str | None], dict[str, Any]] = {}
+    for stake in stakes:
+        for hit in stake["listed_holder"]:
+            entry = out.setdefault(
+                (hit["country"], hit["holder"]),
+                {
+                    "reason": "stake",
+                    "text": REVIEW_REASON_TEXT["stake"],
+                    "country": hit["country"],
+                    "name": context.country_name(hit["country"]),
+                    "entity": hit["holder"],
+                    "lists": [],
+                },
+            )
+            if hit["list"] not in entry["lists"]:
+                entry["lists"].append(hit["list"])
+    return list(out.values())
+
+
+def _drop_explained(review: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A company outside the owner chain whose stake reaches a test is already explained by
+    the stake: keep that one reason."""
+    staked = {(r["country"], r["entity"]) for r in review if r["reason"] == "stake"}
+    return [
+        r
+        for r in review
+        if not (r["reason"] == "outside_owner_chain" and (r["country"], r["entity"]) in staked)
+    ]
+
+
 def _hosting(item: SdkFinding, owned: Ownership) -> dict[str, Any] | None:
     hosting = item.sdk.hosting
     if hosting is None:
@@ -477,7 +579,9 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
     owned = ownership(sdk)
     known = not sdk.owner_unknown
     rules = [_rule_entry(r, owned, context) for r in owned.rules] if known else []
-    review = _review_reasons(owned, context) if known else []
+    stakes = _stakes(owned, context) if known else []
+    review = _stake_reasons(stakes, context) + (_review_reasons(owned, context) if known else [])
+    review = _drop_explained(review)
     status = _status(known, rules, DEFAULT_RULES, bool(review))
     if status == LISTED:
         # The lists named by the undisputed countries that set the status.
@@ -544,7 +648,7 @@ def _sdk(item: SdkFinding, context: ReportContext) -> dict[str, Any]:
             if r["rule"].startswith("owner_")
             for c in r["countries"]
         ),
-        "stakes": _stakes(facts, context),
+        "stakes": stakes,
         "countries": countries,
         "reported": reported,
         "other_entities": others,
@@ -1089,6 +1193,63 @@ def _list_label(data: dict[str, Any], list_id: str) -> str:
     return next((c["label"] for c in data["country_lists"] if c["id"] == list_id), list_id)
 
 
+def _percent_text(number: float) -> str:
+    return f"{number:g}%"
+
+
+def _holder_md(name: str | None, kind: str | None, countries: Sequence[str]) -> str:
+    where = (
+        f" (recorded in {', '.join(md(c) for c in countries)})"
+        if countries
+        else " (where this person lives is not recorded)"
+        if kind == "person"
+        else " (no country recorded)"
+    )
+    return f"{md(name or '-')}{where}"
+
+
+def _stake_md(stake: dict[str, Any], data: dict[str, Any]) -> list[str]:
+    """A recorded stake: who holds what of which company, through whom, and what it reaches."""
+    shares = [
+        f"{_percent_text(stake['equity_percent'])} of the shares"
+        if stake["equity_percent"] is not None
+        else "",
+        f"{_percent_text(stake['votes_percent'])} of the votes"
+        if stake["votes_percent"] is not None
+        else "",
+    ]
+    held = " and ".join(x for x in shares if x)
+    line = (
+        f"- Recorded stake: {_holder_md(stake['holder'], stake['holder_type'], stake['countries'])}"
+        f" holds {held} of {md(stake['held'] or '-')}"
+    )
+    for above in stake["through"]:
+        line += (
+            f", and {_holder_md(above['holder'], above['holder_type'], above['countries'])} "
+            f"owns {_percent_text(above['equity_percent'] or 0)} of that holder"
+        )
+    out = [f"{line}{'' if line.endswith('.') else '.'} Source: {source_md(stake['source'])}."]
+    labels = {t["list"]: f"{t['percent']}%" for t in data["ownership_tests"]}
+    for list_id in stake["at_or_above"]:
+        hits = [h for h in stake["listed_holder"] if h["list"] == list_id]
+        test = f"the {md(_list_label(data, list_id))}'s {labels.get(list_id, '')} ownership test"
+        if hits:
+            who = "; ".join(f"{md(h['holder'])} is recorded in {md(h['country'])}" for h in hits)
+            out.append(f"  - The share is at or above {test}, and {who}, a country on that list.")
+        else:
+            out.append(
+                f"  - The share is at or above {test}; no holder above is recorded in a "
+                "country on that list."
+            )
+    if stake["majority_votes"]:
+        out.append(
+            "  - A majority of the votes: a question of control, not of the share tests, which "
+            "count what is owned (PADFA also covers direction or control, 15 U.S.C. "
+            "9901(c)(2)(C))."
+        )
+    return out
+
+
 def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
     """The ownership lines of one SDK, for the scan's per-SDK details."""
     set_up = (
@@ -1117,17 +1278,8 @@ def sdk_markdown(sdk: dict[str, Any], data: dict[str, Any]) -> list[str]:
             f"{r['text']}."
         )
     out += _chain_md(sdk, data) or ["- Owner chain: no current owner fact that counts."]
-    labels = {t["list"]: f"{t['percent']}%" for t in data["ownership_tests"]}
     for stake in sdk["stakes"]:
-        marks = " and ".join(
-            f"the {md(_list_label(data, i))}'s {labels.get(i, '')} figure"
-            for i in stake["at_or_above"]
-        )
-        out.append(
-            f"- Recorded stake to check: {md(stake['value'])}"
-            + (f" ({md(stake['scope'])})" if stake["scope"] else "")
-            + f". It is at or above {marks}. Source: {source_md(stake['source'])}."
-        )
+        out += _stake_md(stake, data)
     if sdk["stakes"]:
         out.append(f"  - {data['stake_note']}")
     out.append(f"- Countries by rule: {_rules_md(sdk)}.")
@@ -1319,7 +1471,19 @@ def _typed_sdk(sdk: dict[str, Any], data: dict[str, Any]) -> OriginSdk:
         review=tuple(
             ReviewItem(r["entity"], r["name"], r["country"], r["text"]) for r in sdk["review"]
         ),
-        stakes=tuple(Stake(x["value"], x["scope"]) for x in sdk["stakes"]),
+        stakes=tuple(
+            Stake(
+                x["value"],
+                x["scope"],
+                holder=x["holder"],
+                held=x["held"],
+                equity_percent=x["equity_percent"],
+                votes_percent=x["votes_percent"],
+                at_or_above=tuple(x["at_or_above"]),
+                listed_countries=tuple(sorted({h["country"] for h in x["listed_holder"]})),
+            )
+            for x in sdk["stakes"]
+        ),
         us_list_links=len(sdk["us_lists"]),
         # The scan's own evidence lines already say when an SDK is set up only.
         lines=tuple(
