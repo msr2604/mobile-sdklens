@@ -12,7 +12,7 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.11 (243 SDKs, 1,844 facts).
+Registry 2026.12.13 (243 SDKs, 1,844 facts).
 
 ### Added
 
@@ -201,6 +201,16 @@ Registry 2026.12.11 (243 SDKs, 1,844 facts).
   primary source names were removed: ACRA, Najva, Onfido, Parse, Pushe and Twitter Kit.
 
 ### Fixed
+
+- Registry sources, after every cited source was re-read: the Yandex ID companies for
+  Kazakhstan, Turkey, Uzbekistan and Serbia (and ID Tech LLC) now cite the Yandex ID terms of
+  use that name them, not the API terms; the UK and Irish TikTok companies' countries now cite
+  Companies House and the Irish Data Protection Commission, not a "(UK)" or "(Ireland)" label;
+  Kuaishou's founder stakes are dated 2026-04-15 (the report's latest practicable date), not
+  the year end. Alibaba's Hangzhou head-office fact is medium confidence (the address is for
+  the group's major businesses; the registrant's offices are in Hong Kong), and Tuya Smart
+  Inc.'s US address is low (a postal address). Notes on ByteDance's head office, Yandex Mobile
+  Ads, GrowingIO and Getui say more plainly what each source does not show. No status changes.
 
 - GitHub Action: every Python step runs with `-I`, so files in the workspace (which a pull
   request controls) can no longer be imported in place of the standard library.
