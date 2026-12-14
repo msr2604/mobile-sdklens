@@ -42,6 +42,8 @@ from sdklens.reports.common import cell, code, link, md
 from sdklens.reports.common.wording import (
     CHECKED,
     CONFIDENCE_EXPLAINED,
+    DATA_CREDIT,
+    DATA_LICENSE,
     DIFFERS,
     NOT_FOUND,
     NOT_VISIBLE,
@@ -68,6 +70,7 @@ MARKDOWN_EVIDENCE = 3  # evidence items shown per SDK in Markdown
 MARKDOWN_PACKAGES = 30  # Markdown lists this many packages per framework; JSON lists them all
 MAX_NEXT_STEPS = 8
 CORRECTIONS_URL = "https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md"
+CREDIT_LINE = f'Registry data under {DATA_LICENSE}; credit it as "{DATA_CREDIT}".'
 CORRECTION_ISSUE_URL = (
     "https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml"
 )
@@ -480,13 +483,19 @@ def to_dict(
     min_confidence: Confidence = Confidence.LOW,
     hidden: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """The JSON document, schema version 4. docs/output-schema.md describes every field.
+    """The JSON document (SCHEMA_VERSION). docs/output-schema.md describes every field.
     `reports` are the outputs of the reports chosen; `hidden` the SDK ids left out of
     `findings` because their confidence is below `min_confidence`."""
     app = result.identity
     return {
         "schema_version": SCHEMA_VERSION,
-        "tool": {"name": "sdklens", "version": tool_version, "registry_sdks": result.registry_size},
+        "tool": {
+            "name": "sdklens",
+            "version": tool_version,
+            "registry_sdks": result.registry_size,
+            "data_license": DATA_LICENSE,
+            "data_credit": DATA_CREDIT,
+        },
         "app": {
             "platform": app.platform,
             "id": app.app_id,
@@ -986,7 +995,7 @@ def _footer(result: ScanResult, tool_version: str) -> list[str]:
         return [
             "---",
             "",
-            f"sdklens {md(tool_version)}; registry of {result.registry_size} SDKs.",
+            f"sdklens {md(tool_version)}; registry of {result.registry_size} SDKs. {CREDIT_LINE}",
             "",
             f"To report a wrong or outdated fact: {link(CORRECTIONS_URL, 'CORRECTIONS.md')}, or "
             f"open a {link(CORRECTION_ISSUE_URL, 'registry correction issue')}.",
@@ -1000,7 +1009,7 @@ def _footer(result: ScanResult, tool_version: str) -> list[str]:
         f"{run.duration_seconds} s; scan {md(run.status)}. Facts reflect their sources as of the "
         "dates shown; a source last checked more than 12 months before the scan is marked. "
         "sdklens is not affiliated with or endorsed by any SDK vendor or government; names are "
-        "used only to identify the SDKs.",
+        f"used only to identify the SDKs. {CREDIT_LINE}",
         "",
         f"To report a wrong or outdated fact: {link(CORRECTIONS_URL, 'CORRECTIONS.md')}, or open "
         f"a {link(CORRECTION_ISSUE_URL, 'registry correction issue')}.",
