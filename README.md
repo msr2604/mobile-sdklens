@@ -83,7 +83,7 @@ More: [What a scan cannot see](docs/limits.md).
 
 **Licence:** code [Apache-2.0](LICENSE) ([NOTICE](NOTICE)); registry data
 [CC-BY-4.0](LICENSE-DATA). **Citing:** use GitHub's "Cite this repository" button
-([CITATION.cff](CITATION.cff)).
+([CITATION.cff](CITATION.cff)). **Name:** [TRADEMARKS.md](TRADEMARKS.md).
 
 sdklens is not affiliated with or endorsed by any SDK vendor or government. Names are used only
 to identify the SDKs.

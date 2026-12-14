@@ -19,12 +19,20 @@
         },
         "registry_sdks": {
           "type": "integer"
+        },
+        "data_license": {
+          "type": "string"
+        },
+        "data_credit": {
+          "type": "string"
         }
       },
       "required": [
         "name",
         "version",
-        "registry_sdks"
+        "registry_sdks",
+        "data_license",
+        "data_credit"
       ],
       "additionalProperties": false
     },

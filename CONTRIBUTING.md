@@ -152,8 +152,14 @@ Maintainers reply with the sources they checked and change the fact if the sourc
   iOS", "Fix DEX string offset check"). Explain the why in the body when it is not obvious.
 - Sign off your commits (`git commit -s`) to certify the
   [Developer Certificate of Origin](https://developercertificate.org/).
+  A CI check fails any commit without it; `git rebase --signoff` fixes earlier ones.
 - Contributions to code are under Apache-2.0; contributions to the registry data (`src/sdklens/registry/data/`) are under
   CC-BY-4.0 ([LICENSE-DATA](LICENSE-DATA)).
+- **Registry data terms.** By sending registry data you confirm that: you wrote each statement
+  yourself from the source it cites; you did not copy it from a share-alike, non-commercial or
+  paid dataset; and you may license it under CC-BY-4.0. Maintainers may edit, merge or remove
+  any fact, for example when a source changes or a correction comes in.
+- Forks that others install should use another name: see [TRADEMARKS.md](TRADEMARKS.md).
 - Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) for anything a user
   would notice.
 - Fill in the pull request template. For registry changes, include every source link.
