@@ -211,3 +211,9 @@ def settings_table(settings: list[dict[str, object]]) -> list[str]:
             + " |"
         )
     return rows
+
+
+DATA_LICENSE = "CC-BY-4.0"
+"""The licence of the registry data (LICENSE-DATA)."""
+DATA_CREDIT = "sdklens registry, https://github.com/msr2604/mobile-sdklens"
+"""How to credit the registry data, as NOTICE asks."""

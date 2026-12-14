@@ -5,6 +5,8 @@ type: software
 authors:
   - family-names: Raut
     given-names: Mayuresh
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0009-4209-4029"
 version: 0.1.0
 repository-code: "https://github.com/msr2604/mobile-sdklens"
 url: "https://github.com/msr2604/mobile-sdklens"
@@ -23,3 +25,15 @@ keywords:
   - static analysis
   - software supply chain
   - privacy
+  - children's privacy
+  - COPPA
+references:
+  - type: data
+    title: "sdklens registry: third-party mobile SDKs, their owners and countries, with sources"
+    authors:
+      - family-names: Raut
+        given-names: Mayuresh
+        orcid: "https://orcid.org/0009-0009-4209-4029"
+    version: "2026.12.10"
+    license: CC-BY-4.0
+    url: "https://github.com/msr2604/mobile-sdklens/tree/main/src/sdklens/registry/data"

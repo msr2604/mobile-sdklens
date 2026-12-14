@@ -16,6 +16,11 @@ Registry 2026.12.10 (243 SDKs, 1,838 facts).
 
 ### Added
 
+- Reports and JSON carry the registry's licence and credit (`tool.data_license`,
+  `tool.data_credit`; the last line of Markdown reports).
+- Project: a CI check that every pull request commit is signed off (DCO), registry data terms
+  for contributors, a naming policy ([TRADEMARKS.md](TRADEMARKS.md)), Zenodo metadata, ORCID in
+  `CITATION.cff`, and a release checklist ([RELEASING.md](RELEASING.md)).
 - Registry: Firebase Authentication, Cloud Firestore, reCAPTCHA Enterprise, Google Play
   Integrity, MMKV, Plaid Link, Auth0, IAB Open Measurement, LexisNexis ThreatMetrix, Weibo SDK,
   Tuya Smart and TopOn (AnyThink). On Android, Firebase Authentication brings Play Integrity and
