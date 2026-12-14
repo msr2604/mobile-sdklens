@@ -3,7 +3,9 @@
   "tool": {
     "name": "sdklens",
     "version": "0.1.0",
-    "registry_sdks": 243
+    "registry_sdks": 243,
+    "data_license": "CC-BY-4.0",
+    "data_credit": "sdklens registry, https://github.com/msr2604/mobile-sdklens"
   },
   "app": {
     "platform": "android",
@@ -2579,12 +2581,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1212,
-        "sha256": "1b5b5cd3f467836770b894003ff2aba7e116cb6571ebd5cfc5c334d1899e9d0f"
+        "sha256": "d76884932c16daef26b020f5645207c6e32e1ee7f191c249941a4e7f6a91a62f"
       }
     ],
-    "started_at": "2026-12-13T21:45:45Z",
-    "duration_seconds": 0.215,
-    "peak_rss_bytes": 48611328,
+    "started_at": "2026-12-14T01:09:25Z",
+    "duration_seconds": 0.187,
+    "peak_rss_bytes": 48676864,
     "status": "complete",
     "findings": 3,
     "unreadable": 0

@@ -14,6 +14,7 @@ Version 6 writes each piece of ownership data once. The registry's record is in
 - `findings[].evidence[].kind`: new value `tracking_domain` (an iOS privacy manifest's tracking
   domain that the registry lists as a vendor's).
 - `summary.coverage_note`: also set for an iOS App Store build (any encrypted binary).
+- `tool`: added `data_license` and `data_credit`, so a copied report keeps the registry's credit.
 - The layout is now a JSON Schema file:
   [`output.schema.json`](../../src/sdklens/reports/scan/data/output.schema.json).
 

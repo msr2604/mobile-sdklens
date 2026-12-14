@@ -7,7 +7,7 @@ Reference for the JSON that `sdklens scan` prints. Start with the [short guide](
 | Field | Type | Meaning |
 |---|---|---|
 | `schema_version` | integer | `6` for this layout |
-| `tool` | object | `name` (`"sdklens"`), `version`, and `registry_sdks` (how many SDKs the registry knew) |
+| `tool` | object | `name` (`"sdklens"`), `version`, `registry_sdks` (how many SDKs the registry knew), `data_license` (`"CC-BY-4.0"`) and `data_credit` (how to credit the registry data) |
 | `app` | object | Which app was scanned; see below |
 | `summary` | object | Counts and next steps for people and GRC tools; see below. Added in version 2 |
 | `findings` | list | SDKs from the registry found in the app; see below |
