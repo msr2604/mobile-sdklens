@@ -16,6 +16,10 @@ Registry 2026.12.13 (243 SDKs, 1,844 facts).
 
 ### Added
 
+- Docs: hand-check of real store apps in [Accuracy](docs/accuracy.md). 129 findings in 50
+  Google Play and App Store apps were all confirmed (95% CI 97.1–100%), and 635 owner facts for
+  69 SDKs held against their sources. A second person checked part of each, with 100%
+  agreement. Missed SDKs in real apps are not measured yet.
 - Registry: ownership stakes are structured. Each `ownership_percent` fact names the `holder`
   (company or person), the `held` company and its `held_id`, and gives `equity_percent` and/or
   `votes_percent`. The validator checks the numbers against the source wording, that `held_id`
