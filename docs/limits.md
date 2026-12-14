@@ -22,7 +22,8 @@ So: **finding none is not proof there is none.**
 
 ## Owner facts have limits too
 
-- **One person gathered the facts. No second person has checked them yet.**
+- **One person gathered the facts.** People checked them by hand for 69 of the 243 SDKs, and a
+  second person for 20 of those ([Accuracy](accuracy.md)). The rest are checked by one person.
 - Each fact is true for its source on the date shown. Companies change.
 - For about a third of the SDKs, no parent company is on record.
 - Stakes are shown as the source states them. They are not added up, and where a person
