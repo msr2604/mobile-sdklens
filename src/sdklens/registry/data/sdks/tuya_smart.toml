@@ -241,10 +241,11 @@ value = "US"
 statement = "The SmartLife App SDK Privacy Policy gives Tuya Smart Inc.'s postal address as 333 West San Carlos Street Suite 600, San Jose, CA 95110."
 scope = "Tuya Smart Inc."
 entity_id = "tuya-smart-us"
+note = "A postal mailing address for privacy contact, not stated as a head office. Reported, not confirmed."
 source_url = "https://developerapp.tuyacn.com/protocol/1b4de667ff000037?lang=en"
 source_type = "vendor_site"
 retrieved = 2026-12-13
-confidence = "medium"
+confidence = "low"
 
 # LEIs.
 
