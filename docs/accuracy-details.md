@@ -9,6 +9,7 @@ The short version is in [Accuracy](accuracy.md). This page has every table and h
 > | 54 SDKs in plain synthetic Android apps | **100%** (54/54) | **100%** (54/54) |
 > | Same SDKs after R8 shrinking | **100%** (51/51) | **94%** (51/54) |
 > | 31 real F-Droid apps (false-positive control) | **100%** (4/4; 0 false positives) | 4 of 5 shipped SDKs |
+> | 129 findings in 50 real store apps, hand-checked | **100%** (129/129; 95% CI 97.1–100%) | not measured |
 >
 > Synthetic apps are not real apps, and the intervals below are indicative. Every limit is at
 > the [end of this page](#limits-of-these-numbers).
@@ -371,6 +372,61 @@ frameworks state `1.0` and `1`); all five are MEDIUM, since nothing outside the 
 frameworks refers to them (issues 4 and 5, fixed). Before the fixes three versions read `1.0`
 and Facebook and OneSignal were HIGH.
 
+## Real store apps: hand-checked findings
+
+Checked on 2026-12-13 with registry 2026.12.13. This measures precision only: is each finding
+real? It does not measure recall.
+
+**Sample.** The scans came from a study of free Google Play and App Store apps in sensitive
+categories (health, finance, government services, connected devices and children's apps). From
+the apps with at least one finding for an SDK with a listed or review owner status, 50 were
+drawn at random with a fixed seed (25 per store), and every such finding in those apps was
+checked: 129 findings for 37 SDKs. At least 10 of the iOS apps had a low-confidence finding,
+so weak evidence is measured too. App names are not published.
+
+**Method.** Two checks were made by people, not by sdklens:
+
+1. *Is the SDK in the app?* The app was downloaded again from the store. The checker searched
+   its files for the names in the finding's evidence (class names in the DEX files, manifest
+   entries, native library and framework names, `Info.plist` keys) with a small script that
+   does not use sdklens, and answered yes, no or unsure. A settings entry alone did not count
+   as yes.
+2. *Is the owner fact right?* Each owner, parent, shareholding and country fact for the 69
+   SDKs with a listed or review status anywhere in the study (635 facts) was shown with its own source link and answered yes, no or unsure.
+
+A second person checked 20 of the SDKs (243 facts, including all 5 with status review) and
+the 36 findings in 15 of the apps, without seeing the first checker's answers or an AI
+pre-check of the sources. Each checker did their part in one sitting, about 25 and 5 minutes.
+
+**Results.**
+
+| Group | Findings right | 95% CI (Wilson) |
+|---|---|---|
+| All | 129 / 129 | 97.1–100% |
+| Android | 72 / 72 | 94.9–100% |
+| iOS | 57 / 57 | 93.7–100% |
+| Medium confidence | 113 / 113 | 96.7–100% |
+| Low confidence (set-up clues only) | 15 / 15 | 79.6–100% |
+| Owner status listed | 80 / 80 | 95.4–100% |
+| Owner status review | 49 / 49 | 92.7–100% |
+
+Owner facts: 635 of 635 held (95% CI 99.4–100%); all 69 SDKs had both owner and country right
+(94.7–100%).
+
+Agreement between the two checkers: 100% (243/243 facts, 20/20 SDKs, 36/36 findings). Cohen's
+kappa is undefined, because both checkers answered "yes" every time; Gwet's AC1 is 1.0.
+
+**Limits of this check.**
+
+- The checkers looked for the names the scan reported. They did not decompile every app, so a
+  finding was confirmed, not found again independently.
+- 13 of the 50 apps (7 Android, 6 iOS) had a newer version at the check than at the scan. Every
+  finding was still confirmed in the newer version.
+- Before the human check, an AI pre-check re-read every cited source and flagged 59 of 615
+  claims as partly or not supported. The registry was corrected where needed (2026.12.13). The
+  first checker saw these flags as hints; the second checker did not.
+- One study, one point in time, free apps only.
+
 ## Issues found
 
 1. **Facebook SDK missed after R8 (fixed in the registry).** `facebook-core` keeps no
@@ -454,6 +510,8 @@ and Facebook and OneSignal were HIGH.
    because reports do not change findings.
 
 ## Limits of these numbers
+
+The store-app check has its own limits, listed in [its section](#real-store-apps-hand-checked-findings). For the synthetic and F-Droid sets:
 
 - **Synthetic apps are not real apps.** Each calls one init method per SDK. Real apps call more
   of the SDK, and add manifest entries the SDK's setup guide asks for (API keys in

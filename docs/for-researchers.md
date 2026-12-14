@@ -28,7 +28,7 @@ In your own code, read `schema_version` in each JSON first
   stores head to head.
 - A status counts SDKs that are only "possible" too. Use `listed_possible` and `set_up_only`
   to keep weak evidence apart.
-- No second person has checked the ownership facts yet.
+- Ownership facts were checked by hand for 69 of the 243 SDKs, and by a second person for 20.
 
 Numbers and method: [Accuracy](accuracy.md). To rebuild the test apps:
 the [benchmark repository](https://github.com/msr2604/mobile-sdklens-bench) (mobile-sdklens-bench).
