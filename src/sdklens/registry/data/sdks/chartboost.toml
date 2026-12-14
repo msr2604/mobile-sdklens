@@ -82,9 +82,13 @@ confidence = "high"
 
 [[facts]]
 field = "ownership_percent"
-value = "100"
+value = "100% of issued share capital"
 statement = "Zynga's FY2021 10-K states it acquired 100% of all issued and outstanding share capital of Chartboost on August 4, 2021."
 scope = "Chartboost, Inc., share capital held by Zynga Inc."
+holder = "Zynga Inc."
+holder_type = "company"
+held = "Chartboost, Inc."
+equity_percent = 100
 valid_from = 2021-08-04
 valid_to = 2024-12-11
 valid_to_approx = true

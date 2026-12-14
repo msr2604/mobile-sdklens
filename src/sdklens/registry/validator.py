@@ -21,10 +21,12 @@ from sdklens.registry.schema import (
     COUNTRY_FIELDS,
     LOCKFILE_ECOSYSTEMS,
     SIGNAL_FIELDS,
+    STAKE_KEYS,
     CitationKind,
     ControlType,
     FactConfidence,
     FactField,
+    HolderType,
     Hosting,
     LeiStatus,
     LinkBasis,
@@ -134,6 +136,7 @@ _FACT_KEYS = {
     "entity_id",
     "reviewed_by",
     "reviewed",
+    *STAKE_KEYS,
 }
 _LIST_KEYS = {
     "id",
@@ -385,6 +388,47 @@ def _optional_fact_keys(
             out.error(file, f"{where}: 'conflicts_with' names the fact itself")
         elif other not in fact_ids:
             out.error(file, f"{where}: 'conflicts_with' names {other!r}, which is no fact's id")
+
+
+def _stake_keys(
+    file: str,
+    where: str,
+    fact: dict[str, Any],
+    field: str | None,
+    value: str | None,
+    out: _Collector,
+) -> None:
+    """An ownership_percent fact says who holds what share of which company, as numbers that
+    reports can compare with a list's ownership test; no other fact has these keys."""
+    present = [k for k in STAKE_KEYS if k in fact]
+    if field is None:
+        return
+    if field != FactField.OWNERSHIP_PERCENT:
+        for key in present:
+            out.error(file, f"{where}: '{key}' is only for ownership_percent facts")
+        return
+    for key in ("holder", "held"):
+        if key not in fact:
+            out.error(file, f"{where}: an ownership_percent fact needs '{key}'")
+        else:
+            out.text(file, where, fact, key)
+    if "held_id" in fact:
+        out.text(file, where, fact, "held_id")
+    if "holder_type" not in fact:
+        out.error(file, f"{where}: an ownership_percent fact needs 'holder_type'")
+    else:
+        out.choice(file, where, fact, "holder_type", {h.value for h in HolderType})
+    numbers = [k for k in ("equity_percent", "votes_percent") if k in fact]
+    if not numbers:
+        out.error(
+            file, f"{where}: an ownership_percent fact needs 'equity_percent' or 'votes_percent'"
+        )
+    for key in numbers:
+        number = fact[key]
+        if isinstance(number, bool) or not isinstance(number, int | float) or not 0 < number <= 100:
+            out.error(file, f"{where}: '{key}' must be a number above 0 and at most 100")
+        elif value is not None and f"{number:g}" not in value:
+            out.error(file, f"{where}: '{key}' {number:g} does not appear in value {value!r}")
 
 
 def _provenance_keys(
@@ -668,6 +712,7 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
         out.choice(file, where, fact, "confidence", {c.value for c in FactConfidence})
         out.retrieved(file, where, fact)
         _optional_fact_keys(file, where, fact, field, fact_ids, out)
+        _stake_keys(file, where, fact, field, value, out)
         _source_rules(file, where, fact, field, value, out)
         if field in (FactField.OWNER, FactField.PUBLISHER):
             has_owner = True
@@ -677,6 +722,16 @@ def _sdk(path: Path, data: dict[str, Any], countries: set[str], out: _Collector)
             and (value not in countries)
         ):
             out.error(file, f"{where}: country {value!r} is not defined in {COUNTRIES_FILE}")
+
+    entity_ids = {f.get("entity_id") for f in facts if isinstance(f, dict)}
+    for index, fact in enumerate(facts):
+        held_id = fact.get("held_id") if isinstance(fact, dict) else None
+        if isinstance(held_id, str) and held_id not in entity_ids:
+            out.error(
+                file,
+                f"facts[{index}]: held_id {held_id!r} is no fact's entity_id in this file; give "
+                "the held company's facts that entity_id, so the stake links to it",
+            )
 
     owner_unknown = data.get("owner_unknown", False)
     if not isinstance(owner_unknown, bool):
@@ -876,6 +931,41 @@ def _entity_countries(sdks: dict[str, tuple[str, dict[str, Any]]], out: _Collect
             f"company {entity!r} has different country facts in different SDK files "
             f"({'; '.join(parts)}); give every file the same country_incorporation and "
             "country_hq facts for it, each with entity_id",
+        )
+
+
+def _entity_stakes(sdks: dict[str, tuple[str, dict[str, Any]]], out: _Collector) -> None:
+    """One company, one answer for stakes too: a company in the owner chain of several SDK
+    files must have the same counting stakes in it (held_id) in each, so two SDKs of one group
+    show the same shareholders."""
+    seen: dict[str, dict[str, set[tuple[object, ...]]]] = {}  # held company -> file -> stakes
+    for _, (file, data) in sdks.items():
+        facts = [f for f in data.get("facts") or [] if isinstance(f, dict)]
+        for fact in facts:
+            entity = fact.get("entity_id")
+            if isinstance(entity, str) and fact.get("field") in CHAIN_FIELDS and _counting(fact):
+                seen.setdefault(entity, {}).setdefault(file, set())
+        for fact in facts:
+            held = fact.get("held_id")
+            if (
+                fact.get("field") == FactField.OWNERSHIP_PERCENT
+                and isinstance(held, str)
+                and file in seen.get(held, {})
+                and _counting(fact)
+            ):
+                seen[held][file].add(
+                    (fact.get("holder"), fact.get("equity_percent"), fact.get("votes_percent"))
+                )
+    for entity, files in sorted(seen.items()):
+        if len({frozenset(v) for v in files.values()}) < 2:
+            continue
+        parts = [
+            f"{Path(file).stem}: {len(stakes)} stake(s)" for file, stakes in sorted(files.items())
+        ]
+        out.error(
+            ", ".join(sorted(files)),
+            f"company {entity!r} has different ownership_percent facts (held_id) in different "
+            f"SDK files ({'; '.join(parts)}); give every file the same stakes in it",
         )
 
 
@@ -1163,5 +1253,6 @@ def validate(root: Path, today: date | None = None, future_dates: bool = True) -
             parsed[sdk_id] = (f"{SDKS_DIR}/{path.name}", data)
     _cross_sdk(parsed, allow, out)
     _entity_countries(parsed, out)
+    _entity_stakes(parsed, out)
     _party_lists(root, _entity_ids(parsed), out)
     return ValidationResult(tuple(out.issues))

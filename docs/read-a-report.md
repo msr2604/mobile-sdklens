@@ -45,8 +45,10 @@ An SDK can be both 🔴 and only possible.
 
 ## Other lines you may see
 
-- **📊 Recorded ownership stake to check.** A stake of 20% or more is on file. sdklens shows
-  it. It does not add stakes up or decide where a holder is based.
+- **📊 Recorded stake.** Who holds what share of a company in the owner chain, and where the
+  holder is recorded. sdklens follows a stake up through companies that own most of the
+  holder. A share at or above a test, held by a company in a listed country, makes the status
+  "review". Votes are shown, but only shares count toward a test.
 - **🧒 Kids.** Settings that differ from the more protective value in the vendor's docs. A
   vendor's setting does not replace your own notices, consent or contracts.
 - **🔒 App Store build.** The iOS app came from the App Store, so its code is encrypted and

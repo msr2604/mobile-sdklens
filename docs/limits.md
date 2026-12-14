@@ -25,7 +25,8 @@ So: **finding none is not proof there is none.**
 - **One person gathered the facts. No second person has checked them yet.**
 - Each fact is true for its source on the date shown. Companies change.
 - For about a third of the SDKs, no parent company is on record.
-- Stakes are shown as the source states them. They are not added up.
+- Stakes are shown as the source states them. They are not added up, and where a person
+  lives is not recorded.
 
 Found a wrong fact? See [Corrections](../CORRECTIONS.md).
 

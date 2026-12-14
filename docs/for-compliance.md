@@ -11,8 +11,8 @@ which country, and a link to the source of every fact.
 
 | Rule | It can tell you | It cannot tell you |
 |---|---|---|
-| **DOJ Data Security Program** (28 CFR Part 202) | Which SDK owners or parents are registered or based in a listed country. Recorded stakes of 50% or more. Kinds of sensitive data the app can reach | Whether a vendor is a "covered person". Whether your data is "bulk". What kind of deal you have |
-| **PADFA** (15 U.S.C. 9901) | The same owner facts, checked against PADFA's four countries. Recorded stakes of 20% or more | Whether you are a "data broker". Whether a company is "controlled by a foreign adversary" |
+| **DOJ Data Security Program** (28 CFR Part 202) | Which SDK owners or parents are registered or based in a listed country. Recorded stakes of 50% or more, and who holds them. Kinds of sensitive data the app can reach | Whether a vendor is a "covered person". Whether your data is "bulk". What kind of deal you have |
+| **PADFA** (15 U.S.C. 9901) | The same owner facts, checked against PADFA's four countries. Recorded stakes of 20% or more, and who holds them | Whether you are a "data broker". Whether a company is "controlled by a foreign adversary" |
 | **Amended COPPA Rule** (16 CFR Part 312) | Which ad and tracking SDKs are in the app. Whether their child settings are on, where the app's files show it | Whether your app is directed to children. What data is really sent. Whether your notices, consent and contracts are in place |
 
 No rule here bans an SDK because of its country. They ask who gets what data, and under which

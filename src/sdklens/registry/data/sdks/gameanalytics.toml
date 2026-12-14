@@ -112,3 +112,67 @@ source_url = "https://find-and-update.company-information.service.gov.uk/company
 source_type = "government"
 retrieved = 2026-12-03
 confidence = "high"
+
+# The shareholder above Mobvista Inc., as in mintegral.toml.
+
+[[facts]]
+field = "ownership_percent"
+value = "20.17% of issued shares"
+statement = "Mobvista's 2026 interim report says that at 2026-06-30 Seamless Technology Limited held 339,855,895 shares (20.17% of issued shares) and that Seamless is wholly owned by Guangzhou Mobvista, which is therefore deemed interested in those shares."
+scope = "Seamless Technology Limited (BVI), in Mobvista Inc."
+holder = "Seamless Technology Limited"
+holder_type = "company"
+held = "Mobvista Inc."
+held_id = "655600AW50D7VN363G24"
+equity_percent = 20.17
+entity_id = "549300XQ1BJDBFKDWF24"
+note = "Largest shareholder, not a controlling shareholder: the 2026-06-05 announcement says Seamless is no longer a controlling shareholder under the Listing Rules. Copied from mintegral (read there 2026-12-02); not re-read for this file."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0918/2026091801490.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "100%"
+statement = "Mobvista's 2026 interim report defines Seamless as Seamless Technology Limited, a business company incorporated in the BVI on 2014-11-24 and wholly-owned by Guangzhou Mobvista (Mobvista Co., Ltd., 廣州匯量網絡科技股份有限公司)."
+scope = "Guangzhou Mobvista (廣州匯量網絡科技股份有限公司), in Seamless Technology Limited"
+holder = "Guangzhou Mobvista (廣州匯量網絡科技股份有限公司)"
+holder_type = "company"
+held = "Seamless Technology Limited"
+held_id = "549300XQ1BJDBFKDWF24"
+equity_percent = 100
+entity_id = "guangzhou-mobvista"
+note = "Copied from mintegral (read there 2026-12-02); not re-read for this file."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0918/2026091801490.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "VG"
+statement = "Mobvista's 2026 interim report says Seamless Technology Limited is a business company incorporated in the BVI with limited liability on 2014-11-24."
+scope = "Seamless Technology Limited"
+entity_id = "549300XQ1BJDBFKDWF24"
+note = "Copied from mintegral (read there 2026-12-02); not re-read for this file."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0918/2026091801490.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Mobvista's 2026 interim report says Guangzhou Mobvista (Mobvista Co., Ltd., 廣州匯量網絡科技股份有限公司) was established in the PRC as a joint stock limited company on 2015-07-15."
+scope = "Guangzhou Mobvista (廣州匯量網絡科技股份有限公司)"
+entity_id = "guangzhou-mobvista"
+note = "Copied from mintegral (read there 2026-12-02); not re-read for this file."
+source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0918/2026091801490.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-02
+as_of = 2026-06-30
+confidence = "high"

@@ -18,6 +18,7 @@ from sdklens.registry.schema import (
     Fact,
     FactConfidence,
     FactField,
+    HolderType,
     Hosting,
     HostingInfo,
     LeiStatus,
@@ -111,6 +112,10 @@ def _optional_date(value: object) -> date | None:
     return None if value is None else _date(value)
 
 
+def _optional_float(value: object) -> float | None:
+    return None if value is None else float(str(value))
+
+
 def _fact(f: dict[str, Any]) -> Fact:
     control = f.get("control_type")
     lei_status = f.get("lei_status")
@@ -135,6 +140,12 @@ def _fact(f: dict[str, Any]) -> Fact:
         entity_id=f.get("entity_id"),
         reviewed_by=tuple(f.get("reviewed_by", ())),
         reviewed=_optional_date(f.get("reviewed")),
+        holder=f.get("holder"),
+        holder_type=HolderType(f["holder_type"]) if "holder_type" in f else None,
+        held=f.get("held"),
+        held_id=f.get("held_id"),
+        equity_percent=_optional_float(f.get("equity_percent")),
+        votes_percent=_optional_float(f.get("votes_percent")),
     )
 
 

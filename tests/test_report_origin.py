@@ -13,7 +13,7 @@ from sdklens.core import NOTE, Confidence, visible
 from sdklens.registry.schema import Fact, FactConfidence, FactField, SourceType
 from sdklens.reports.common import md
 from sdklens.reports.origin import STATUSES, OriginReport, build_data
-from sdklens.reports.origin.report import rule_data
+from sdklens.reports.origin.report import rule_data, typed
 
 DOJ = "doj_28cfr202_601"
 FOUR = ("jpush", "chartboost", "yandex_mobile_ads", "google_mobile_ads")
@@ -482,21 +482,47 @@ def test_old_sources_are_marked_and_reports_point_to_corrections() -> None:
 
 
 def test_recorded_stakes_and_questions_follow_the_findings() -> None:
-    # Mintegral: a 20.17% stake is on file. The report shows it against PADFA's 20 percent
-    # figure and asks who holds it; it never adds stakes up or changes the status because of one.
-    data = build_data(scan_result(("mintegral", "appsflyer", "alipay_sdk", "agora")), context())
+    # Mintegral: Seamless (BVI) holds 20.17% of Mobvista Inc., and Guangzhou Mobvista (CN)
+    # owns all of Seamless. The stake reaches PADFA's 20 percent test, held through a majority-
+    # owned company by a company in a PADFA country: a "review" reason, never "listed".
+    data = build_data(
+        scan_result(("mintegral", "appsflyer", "alipay_sdk", "agora", "gameanalytics")), context()
+    )
     sdks = _sdks(data)
-    stakes = {s["percent"]: s["at_or_above"] for s in sdks["mintegral"]["stakes"]}
-    assert stakes[20.17] == ["padfa"]
+    (stake,) = sdks["mintegral"]["stakes"]
+    assert (stake["holder"], stake["equity_percent"], stake["held"]) == (
+        "Seamless Technology Limited",
+        20.17,
+        "Mobvista Inc.",
+    )
+    assert stake["countries"] == ["VG"] and stake["at_or_above"] == ["padfa"]
+    assert [(t["equity_percent"], t["countries"]) for t in stake["through"]] == [(100, ["CN"])]
+    assert [(h["list"], h["country"]) for h in stake["listed_holder"]] == [("padfa", "CN")]
     assert sdks["mintegral"]["status"] == "review"
+    reasons = {(r["reason"], r["country"]) for r in sdks["mintegral"]["review"]}
+    assert ("stake", "CN") in reasons
+    guangzhou = [r for r in sdks["mintegral"]["review"] if "Guangzhou" in (r["entity"] or "")]
+    assert [r["reason"] for r in guangzhou] == ["stake"]  # explained once, by the stake
+    # GameAnalytics has the same top company, so the same stake and the same answer
+    assert sdks["gameanalytics"]["status"] == "review"
+    assert sdks["gameanalytics"]["stakes"][0]["listed_holder"] == stake["listed_holder"]
+    # Agora: a person with 27% of the shares and 86.2% of the votes. The share reaches PADFA's
+    # figure, but no country is recorded for a person; the votes are a question of control.
+    (agora,) = sdks["agora"]["stakes"]
+    assert agora["at_or_above"] == ["padfa"] and agora["listed_holder"] == []
+    assert agora["majority_votes"] is True and agora["holder_type"] == "person"
     assert sdks["appsflyer"]["stakes"] == [] and sdks["appsflyer"]["owner_outside_us"] is True
     asked = {q["when"]: q["sdks"] for q in data["questions"]}
     assert "mintegral" in asked["stake"] and "mintegral" in asked["listed"]
     # an ad or attribution SDK whose owner is outside the US: the 202.302 question
-    assert set(asked["foreign_owner"]) == {"mintegral", "appsflyer"}
+    assert {"mintegral", "appsflyer"} <= set(asked["foreign_owner"])
     assert asked["payments"] == ["alipay_sdk"] and asked["vendor"] == ["agora"]
-    text = "\n".join(OriginReport().build(scan_result(("mintegral",)), context()).markdown)
-    assert "Recorded stake to check: 20.17% of issued shares" in text
+    text = "\n".join(OriginReport().build(scan_result(("mintegral", "agora")), context()).markdown)
+    assert (
+        "Recorded stake: Seamless Technology Limited (recorded in VG) holds 20.17% of the " in text
+    )
+    assert "owns 100% of that holder" in text and "a country on that list" in text
+    assert "where this person lives is not recorded" in text and "15 U.S.C. 9901(c)(2)(C)" in text
     assert "### Questions to ask" in text and "they are not findings" in text
     assert "does not add stakes up" in text
 
@@ -516,3 +542,15 @@ def test_padfa_text_gives_the_data_broker_definition() -> None:
     (padfa,) = [t for t in rule_data()["ownership_test"] if t["list"] == "padfa"]
     assert "did not collect directly from those individuals" in padfa["text"]
     assert "9901(c)(3)(A)" in padfa["text"]
+
+
+def test_typed_result_carries_the_structured_stake() -> None:
+    found = typed(build_data(scan_result(("mintegral",)), context()))
+    (sdk,) = [s for s in found.sdks if s.sdk_id == "mintegral"]
+    (stake,) = sdk.stakes
+    assert (stake.holder, stake.held, stake.equity_percent) == (
+        "Seamless Technology Limited",
+        "Mobvista Inc.",
+        20.17,
+    )
+    assert stake.at_or_above == ("padfa",) and stake.listed_countries == ("CN",)

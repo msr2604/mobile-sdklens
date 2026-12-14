@@ -45,6 +45,11 @@ field = "ownership_percent"
 value = "100%"
 statement = "Note 11 of Kuaishou's 2025 annual report lists Beijing Kuaishou Ads Co., Ltd. (Beijing, limited liability company, RMB60,000) with a 100% effective interest held at 31 December 2025, principal activity online marketing and other services."
 scope = "Kuaishou Technology in Beijing Kuaishou Ads Co., Ltd."
+holder = "Kuaishou Technology"
+holder_type = "company"
+held = "Beijing Kuaishou Ads Co., Ltd."
+held_id = "kuaishou-ads-beijing"
+equity_percent = 100
 entity_id = "300300FCDZBE6UP9ED24"
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
@@ -81,9 +86,15 @@ confidence = "high"
 
 [[facts]]
 field = "ownership_percent"
-value = "33.76% of voting power (matters other than Reserved Matters)"
+value = "9.83% of issued share capital, 33.76% of voting power (matters other than Reserved Matters)"
 statement = "Kuaishou's 2025 annual report says WVR beneficiary Mr. SU Hua controls, through Reach Best, about 9.83% of issued share capital and about 33.76% of voting rights on matters other than Reserved Matters, as of 2026-04-15."
 scope = "SU Hua, in Kuaishou Technology"
+holder = "SU Hua"
+holder_type = "person"
+held = "Kuaishou Technology"
+held_id = "300300FCDZBE6UP9ED24"
+equity_percent = 9.83
+votes_percent = 33.76
 note = "Voting power, not economic ownership."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
@@ -93,9 +104,15 @@ confidence = "high"
 
 [[facts]]
 field = "ownership_percent"
-value = "32.62% of voting power (matters other than Reserved Matters)"
+value = "8.80% of issued share capital, 32.62% of voting power (matters other than Reserved Matters)"
 statement = "Kuaishou's 2025 annual report says WVR beneficiary Mr. CHENG Yixiao controls, through Ke Yong, about 8.80% of issued share capital and about 32.62% of voting rights on matters other than Reserved Matters, as of 2026-04-15."
 scope = "CHENG Yixiao, in Kuaishou Technology"
+holder = "CHENG Yixiao"
+holder_type = "person"
+held = "Kuaishou Technology"
+held_id = "300300FCDZBE6UP9ED24"
+equity_percent = 8.8
+votes_percent = 32.62
 note = "Voting power, not economic ownership."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
