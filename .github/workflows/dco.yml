@@ -1,0 +1,37 @@
+name: dco
+
+# Every commit in a pull request must carry a "Signed-off-by:" line for its author
+# (git commit -s), certifying the Developer Certificate of Origin:
+# https://developercertificate.org/. CONTRIBUTING.md asks for it; this job checks it.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sign-off:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check sign-off on each commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            email="$(git log -1 --format=%ae "$sha")"
+            case "$email" in *"[bot]@users.noreply.github.com") continue ;; esac
+            if ! git log -1 --format=%B "$sha" | grep -qiF "Signed-off-by:" ||
+               ! git log -1 --format=%B "$sha" | grep -iF "Signed-off-by:" | grep -qiF "<$email>"; then
+              echo "::error::Commit $sha has no Signed-off-by line for its author <$email>. Use git commit -s (git rebase --signoff to fix earlier commits)."
+              missing=1
+            fi
+          done
+          exit "$missing"
