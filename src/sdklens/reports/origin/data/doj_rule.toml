@@ -14,8 +14,8 @@
 # Said under the ownership tests, every time they are shown.
 determination_note = "Percentages are shown as each source states them (equity, voting power or registered capital). They are not a covered-person or foreign-adversary-control determination; that depends on facts the registry does not hold. Consult counsel."
 
-# Said with every recorded ownership stake at or above a list's percentage.
-stake_note = "sdklens shows the stake as its source states it. It does not add stakes up, follow them through other companies, or decide where a holder is based."
+# Said with every recorded stake shown (at or above a list's percentage, or a majority of votes).
+stake_note = "sdklens shows each stake as its source states it. It compares only the share owned with a test, not the votes, and follows a stake up only through companies that own a majority of its holder. It does not add stakes up, does not record where people live, and does not decide who is a covered person."
 
 # How the report names each list in registry/countries.toml, by list id. These replace the
 # list's own `citation` and `note` in reports.

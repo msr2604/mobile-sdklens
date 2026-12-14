@@ -18,6 +18,7 @@ from sdklens.registry.schema import (
     ControlType,
     FactConfidence,
     FactField,
+    HolderType,
     Hosting,
     LeiStatus,
     Platform,
@@ -918,3 +919,90 @@ def test_a_clock_behind_the_registry_does_not_stop_a_scan() -> None:
     assert load(today=early).sdks
     assert not validate(default_root(), early).ok
     assert validate(default_root(), early, future_dates=False).ok
+
+
+STAKE_FACT = """
+[[facts]]
+field = "parent"
+value = "Example Holdings Ltd."
+statement = "Example Holdings Ltd. owns Example Ads Inc., per its filing."
+entity_id = "example-holdings"
+source_url = "https://example.gov/filing/2"
+source_type = "official_filing"
+retrieved = 2026-11-01
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "25.5% of shares, 60% of votes"
+statement = "Mr. Example holds 25.5% of the shares and 60% of the votes, per the filing."
+scope = "Mr. Example, in Example Holdings Ltd."
+holder = "Mr. Example"
+holder_type = "person"
+held = "Example Holdings Ltd."
+held_id = "example-holdings"
+equity_percent = 25.5
+votes_percent = 60
+source_url = "https://example.gov/filing/2"
+source_type = "official_filing"
+retrieved = 2026-11-01
+confidence = "high"
+"""
+
+
+def test_stake_keys_load(tmp_path: Path) -> None:
+    root = make_registry(tmp_path, {"example_ads": GOOD_SDK + STAKE_FACT})
+    assert validate(root, TODAY).ok, messages(root)
+    stake = load(root, TODAY).sdk("example_ads").facts[-1]
+    assert (stake.holder, stake.held, stake.held_id) == (
+        "Mr. Example",
+        "Example Holdings Ltd.",
+        "example-holdings",
+    )
+    assert stake.holder_type is HolderType.PERSON
+    assert (stake.equity_percent, stake.votes_percent) == (25.5, 60.0)
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        (lambda t: t.replace('holder = "Mr. Example"\n', ""), "needs 'holder'"),
+        (lambda t: t.replace('held = "Example Holdings Ltd."\n', ""), "needs 'held'"),
+        (lambda t: t.replace('holder_type = "person"', 'holder_type = "trust"'), "'holder_type'"),
+        (
+            lambda t: t.replace("equity_percent = 25.5\nvotes_percent = 60\n", ""),
+            "needs 'equity_percent' or 'votes_percent'",
+        ),
+        (lambda t: t.replace("equity_percent = 25.5", "equity_percent = 125"), "at most 100"),
+        (lambda t: t.replace("equity_percent = 25.5", "equity_percent = 30"), "does not appear"),
+        (lambda t: t.replace('held_id = "example-holdings"', 'held_id = "nobody"'), "held_id"),
+        (
+            lambda t: t.replace(
+                'confidence = "high"\n\n[[facts]]\nfield = "ownership_percent"',
+                'confidence = "high"\nholder = "X"\n\n[[facts]]\nfield = "ownership_percent"',
+            ),
+            "only for ownership_percent facts",
+        ),
+    ],
+)
+def test_bad_stake_keys_are_errors(
+    tmp_path: Path, change: Callable[[str], str], expected: str
+) -> None:
+    text = change(GOOD_SDK + STAKE_FACT)
+    assert text != GOOD_SDK + STAKE_FACT
+    root = make_registry(tmp_path, {"example_ads": text})
+    found = messages(root)
+    assert any(expected in m for m in found), found
+
+
+def test_one_company_has_the_same_stakes_in_every_file(tmp_path: Path) -> None:
+    other = (
+        GOOD_SDK.replace('"example_ads"', '"example_push"')
+        .replace("com.example.ads", "com.example.push")
+        .replace("maven:com.example:ads", "maven:com.example:push")
+    )
+    parent_only = STAKE_FACT.split('\n[[facts]]\nfield = "ownership_percent"')[0]
+    root = make_registry(
+        tmp_path, {"example_ads": GOOD_SDK + STAKE_FACT, "example_push": other + parent_only}
+    )
+    assert any("different ownership_percent facts" in m for m in messages(root))

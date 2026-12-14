@@ -432,9 +432,9 @@
             "gleif_exception": null
           },
           {
-            "key": "name:weidongluoinauroramobilelimited",
+            "key": "name:weidongluo",
             "entity_id": null,
-            "name": "Weidong Luo, in Aurora Mobile Limited",
+            "name": "Weidong Luo",
             "roles": [],
             "other_roles": [],
             "gleif_exception": null
@@ -544,7 +544,7 @@
             "statement": "Per Aurora Mobile's 2025 20-F, Weidong Luo beneficially owned 7,171,333 Class A and 17,000,189 Class B shares, 76.2% of total voting power as of 2026-02-28.",
             "scope": "Weidong Luo, in Aurora Mobile Limited",
             "entity_id": null,
-            "entity_key": "name:weidongluoinauroramobilelimited",
+            "entity_key": "name:weidongluo",
             "control_type": null,
             "lei_status": null,
             "valid_from": null,
@@ -1313,7 +1313,7 @@
           "retrieved": "2026-12-10"
         }
       ],
-      "stake_note": "sdklens shows the stake as its source states it. It does not add stakes up, follow them through other companies, or decide where a holder is based.",
+      "stake_note": "sdklens shows each stake as its source states it. It compares only the share owned with a test, not the votes, and follows a stake up only through companies that own a majority of its holder. It does not add stakes up, does not record where people live, and does not decide who is a covered person.",
       "sdks": [
         {
           "sdk_id": "google_mobile_ads",
@@ -1866,7 +1866,7 @@
               "role": "ownership_percent",
               "value": "76.2% of voting power",
               "scope": "Weidong Luo, in Aurora Mobile Limited",
-              "entity": "Weidong Luo, in Aurora Mobile Limited",
+              "entity": "Weidong Luo",
               "entity_id": null,
               "gleif_exception": null,
               "control_type": null,
@@ -1887,13 +1887,18 @@
           "owner_outside_us": true,
           "stakes": [
             {
-              "percent": 76.2,
+              "holder": "Weidong Luo",
+              "holder_type": "person",
+              "held": "Aurora Mobile Limited",
+              "equity_percent": null,
+              "votes_percent": 76.2,
               "value": "76.2% of voting power",
               "scope": "Weidong Luo, in Aurora Mobile Limited",
-              "at_or_above": [
-                "doj_28cfr202_601",
-                "padfa"
-              ],
+              "countries": [],
+              "through": [],
+              "at_or_above": [],
+              "listed_holder": [],
+              "majority_votes": true,
               "source": {
                 "url": "https://www.sec.gov/Archives/edgar/data/1737339/000110465926035657/jg-20251231x20f.htm",
                 "source_type": "official_filing",
@@ -2571,8 +2576,8 @@
     "platform": "Darwin arm64",
     "readytoship_version": "0.6.2",
     "registry_path": "(built in)",
-    "registry_version": "2026.12.10",
-    "registry_content_hash": "sha256:912c3b8d9c8571e96300457b12359a872286e59c79bfb068a72742b25a6e03f6",
+    "registry_version": "2026.12.11",
+    "registry_content_hash": "sha256:65d047a1164cce6bb156175174517b8e61b4123d9b424bd915e3b22ed6cbea3d",
     "registry_sdks": 243,
     "config_path": null,
     "config_sha256": null,
@@ -2581,12 +2586,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1212,
-        "sha256": "d76884932c16daef26b020f5645207c6e32e1ee7f191c249941a4e7f6a91a62f"
+        "sha256": "d20cdc4d8e87d49ede32c1abe4402514b1f73080d418607e58b3e657e3a26d1f"
       }
     ],
-    "started_at": "2026-12-14T01:09:25Z",
-    "duration_seconds": 0.187,
-    "peak_rss_bytes": 48676864,
+    "started_at": "2026-12-14T01:28:20Z",
+    "duration_seconds": 0.209,
+    "peak_rss_bytes": 48906240,
     "status": "complete",
     "findings": 3,
     "unreadable": 0
