@@ -2,7 +2,7 @@
 
 The short version is in [Accuracy](accuracy.md). This page has every table and how each number was made.
 
-> **In short** (registry 2026.12.10, measured 2026-12-13)
+> **In short** (registry 2026.12.11, measured 2026-12-13)
 >
 > | Test set | Precision | Recall |
 > |---|---|---|
@@ -14,7 +14,7 @@ The short version is in [Accuracy](accuracy.md). This page has every table and h
 > the [end of this page](#limits-of-these-numbers).
 
 How often sdklens finds the SDKs that are really in an app, and how often it names SDKs that
-are not. Measured on 2026-12-13 with registry 2026.12.10 (APKs built 2026-12-04).
+are not. Measured on 2026-12-13 with registry 2026.12.11 (APKs built 2026-12-04).
 
 Two ground truths are used, because neither is enough alone:
 
@@ -50,11 +50,13 @@ app that calls each SDK's init method, `aapt2`, D8 or R8 9.5.34, `apksigner`. 17
 SDKs covered, by registry category: ads 14 (AdMob, UMP, AppLovin, Unity Ads, ironSource/LevelPlay,
 Yandex Mobile Ads, myTarget, Pangle, Mintegral, Tencent GDT, Liftoff/Vungle, InMobi, Chartboost,
 DT FairBid), analytics 13, crash 8, push 7, attribution 5, payments 2, other 2, auth, social and
-platform 1 each. With registry 2026.12.10, 19 of the 54 have a country on the DOJ list (28 CFR
+platform 1 each. With registry 2026.12.11, 19 of the 54 have a country on the DOJ list (28 CFR
 202.601) somewhere in their registry facts, for any company, date, confidence or source. For 18
 of them that country is in the owner chain and sets the origin report's status (`listed` or
 `review`). For the other one it does not: Mintegral's is only in companies outside the owner
-chain and in history.
+chain and in history. Mintegral's status is still `review`: those countries are listed to check,
+and a recorded 20.17% stake, held through a company owned by one in China, meets PADFA's 20%
+test.
 These counts change as the registry changes; `origin_counts.py` in the benchmark repository recomputes them from the
 same code the report uses. Exact versions are in its `sdks.toml`; every SDK's init call
 compiled against its pinned version.
