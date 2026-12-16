@@ -61,7 +61,7 @@ from sdklens.core.framework import (
     scan_file,
 )
 from sdklens.core.matcher import match
-from sdklens.core.namespaces import is_platform, looks_obfuscated, root_of
+from sdklens.core.namespaces import is_open_source, is_platform, looks_obfuscated, root_of
 from sdklens.core.ownership import (
     COUNTRIES,
     COUNTRY_RULES,
@@ -96,6 +96,7 @@ from sdklens.core.result import (
     SdkFinding,
     SettingResult,
     SettingStatus,
+    maker_hint,
 )
 from sdklens.core.run import INCOMPLETE, RunInfo
 from sdklens.core.settings import CHILD_DIRECTED, purpose_of
@@ -132,6 +133,7 @@ __all__ = [
     "match_source",
     "source_only",
     "PackageRole",
+    "is_open_source",
     "is_platform",
     "looks_obfuscated",
     "root_of",
@@ -233,6 +235,7 @@ __all__ = [
     "confidence_of",
     "data_reach",
     "make_finding",
+    "maker_hint",
     "match",
     "ownership",
 ]

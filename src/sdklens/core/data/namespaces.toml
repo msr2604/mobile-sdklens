@@ -50,3 +50,15 @@ shared = [
     "com.squareup",
     "org.apache",
 ]
+
+# Widely used open-source libraries and Google's own helper packages. They are still listed as
+# not in the registry; they are only left out of the short report's line on the largest unknown
+# packages, so that companies' code stands out there.
+open_source = [
+    "com.airbnb", "com.amazonaws", "com.bumptech", "com.facebook.react", "com.fasterxml",
+    "com.github", "com.google", "com.horcrux", "com.squareup", "com.swmansion", "coil", "coil3",
+    "dagger", "io.flutter", "io.grpc", "io.ktor", "io.netty", "io.reactivex", "io.realm",
+    "okhttp3", "okio", "org.apache", "org.bouncycastle", "org.jetbrains", "org.joda",
+    "org.koin", "org.spongycastle", "org.spongycastle2", "org.tensorflow", "org.webrtc",
+    "retrofit2", "rx",
+]

@@ -656,6 +656,7 @@ def _signals(paths: Sequence[Path], kind: InputKind, scan: _Scan) -> AppSignals:
         ("renamed_classes", renamed),
         ("manifest_components", sum(len(t.components) for _, t in scan.trees)),
         ("components_without_code", len(scan.wanted - scan.found)),
+        ("looks_packed", int(_packed(scan) is not None)),
         ("native_libraries", len(scan.native_libs)),
         ("version_files", scan.version_files),
     )
