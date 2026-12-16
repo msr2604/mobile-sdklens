@@ -2787,7 +2787,10 @@
                               ]
                             },
                             "note": {
-                              "type": "string"
+                              "type": [
+                                "null",
+                                "string"
+                              ]
                             },
                             "source": {
                               "type": "object",

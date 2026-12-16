@@ -38,13 +38,14 @@ from test_registry import COUNTRIES, GOOD_SDK, TODAY, make_registry
 # --- the shipped data ----------------------------------------------------------------------
 
 
-def test_repo_lists_are_the_four_us_lists() -> None:
+def test_repo_lists_are_the_five_us_lists() -> None:
     reg = registry()
     assert [p.id for p in reg.party_lists] == [
         "bis_entity_list",
         "fcc_covered_list",
         "ofac_sdn",
         "ofac_non_sdn",
+        "dod_1260h",
     ]
     assert reg.party_list("bis_entity_list").legal_basis == "15 CFR Part 744, Supplement No. 4"
     assert "47 CFR 1.50002" in reg.party_list("fcc_covered_list").legal_basis
@@ -409,6 +410,7 @@ def test_report_json_lists_and_matches() -> None:
     assert [(m["role"], m["entry"]["id"]) for m in huawei] == [
         ("owner", "bis_huawei_software_technologies"),
         ("parent", "ofac_huawei_investment_holding"),
+        ("parent", "dod_huawei_investment_holding"),
     ]
     assert huawei[0]["text"] == (
         "The owner, Huawei Software Technologies Co., Ltd., for Chinese-mainland accounts, "
@@ -582,3 +584,21 @@ def test_countries_file_unchanged_by_lists() -> None:
     assert "[[entry]]" not in COUNTRIES
     root = default_root()
     assert "us_lists" not in (root / "countries.toml").read_text(encoding="utf-8")
+
+
+def test_the_defense_department_list_names_companies_by_their_own_statement() -> None:
+    sdks = _by_id(build_data(scan_result(("wechat_open_sdk", "alipay_sdk")), context()))
+    (tencent,) = sdks["wechat_open_sdk"]["us_lists"]
+    assert tencent["lists"] == ["dod_1260h"] and tencent["link"]["basis"] == "company_statement"
+    assert "appears on the Section 1260H list as 'Tencent Holdings Limited'" in tencent["text"]
+    assert "Tencent says it is neither" in tencent["text"]  # the company's side is shown too
+    assert sdks["wechat_open_sdk"]["status"] == "listed"  # from its country, never from the list
+
+
+def test_a_list_of_names_needs_the_company_or_its_group_to_confirm() -> None:
+    reg = registry()
+    for link in reg.party_list_links:
+        entry = next(e for e in reg.party_list_entries if e.id == link.entry)
+        if entry.lists == ("dod_1260h",):
+            assert link.basis in (LinkBasis.COMPANY_STATEMENT, LinkBasis.NAME_AND_GROUP)
+            assert (link.basis is LinkBasis.NAME_AND_GROUP) == bool(entry.group)

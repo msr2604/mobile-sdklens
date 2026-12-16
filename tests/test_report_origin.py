@@ -421,6 +421,8 @@ def test_wording_has_no_labels() -> None:
     own = own.replace("controlled by a foreign adversary", "")  # PADFA's defined term, quoted
     own = own.replace("foreign adversary countries", "").replace("foreign-adversary-control", "")
     own = own.replace("Chinese Military-Industrial Complex Companies List", "")  # OFAC's list name
+    for party in registry().party_lists:  # a list's own official name, as published
+        own = own.replace(party.name, "").replace("'Chinese military companies' operating", "")
     assert not FORBIDDEN.search(own), FORBIDDEN.findall(own)
     assert "Not legal advice" in out.data["limits"]
     assert "**on the DOJ 28 CFR 202.601 list and PADFA list**" in text
@@ -462,13 +464,15 @@ def test_sarif_only_for_what_needs_review() -> None:
 def test_every_country_fact_prints_its_own_source() -> None:
     """F-01: a country fact that sets the status is shown with its own source, not the owner
     fact's; where sources disagree, the vendor's own statement is shown too."""
-    out = OriginReport().build(scan_result(["bigo_ads", "flurry", "tencent_gdt"]), context())
+    out = OriginReport().build(
+        scan_result(["pangle", "bigo_ads", "flurry", "tencent_gdt"]), context()
+    )
     text = "\n".join(out.markdown)
     for sdk in out.data["sdks"]:
         for c in sdk["countries"]:
             assert c["source"]["url"] in text, (sdk["sdk_id"], c["id"])
-    for fact_id in ("hq_gleif", "hq_20f"):  # both sides of a disagreement are shown
-        fact = next(f for f in registry().sdk("bigo_ads").facts if f.id == fact_id)
+    for fact_id in ("bytedance_hq_gleif", "bytedance_hq_court"):  # both sides of a disagreement
+        fact = next(f for f in registry().sdk("pangle").facts if f.id == fact_id)
         assert fact.source_url in text and md(fact.statement) in text
 
 

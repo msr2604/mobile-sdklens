@@ -195,6 +195,10 @@ US_LISTS_NOTE = (
 LINK_BASIS_TEXT = {
     "identifier": "the entry gives a registration number, tax ID or LEI that the company's own "
     "record also gives",
+    "company_statement": "the listed name is the company's full legal name, and the company says "
+    "in its own filing that it is the listed party",
+    "name_and_group": "the entry names a parent and its subsidiary, and the companies' own filings "
+    "give the same full names and the same relation",
     "name_and_address": "the listed name and street address match the company's published name "
     "and registered address",
     "name_and_city": "the listed name is the company's full legal name, and the listed city "
@@ -718,6 +722,7 @@ def _us_match(m: PartyListMatch, context: ReportContext) -> dict[str, Any]:
         + f" appears on the {names} as '{m.entry.listed_name}'"
         + (f" ({listing})" if listing else "")
         + "."
+        + (f" {m.entry.company_response}" if m.entry.company_response else "")
     )
     entry = m.entry
     return {

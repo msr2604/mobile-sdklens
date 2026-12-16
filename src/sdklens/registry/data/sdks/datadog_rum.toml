@@ -71,10 +71,11 @@ confidence = "high"
 
 [[facts]]
 field = "ultimate_parent"
-value = "Datadog, Inc."
+value = "No consolidating parent reported (GLEIF: NON_CONSOLIDATING)"
 statement = "GLEIF names no parent for DATADOG, INC.: the company reports the exception NON_CONSOLIDATING for its direct and ultimate parent."
+scope = "DATADOG, INC."
 entity_id = "549300F6JNO0KRPO1K63"
-note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
+note = "GLEIF defines this code as control by legal entities whose accounts are not consolidated with the company's, so it does not show that no company stands above it."
 source_url = "https://api.gleif.org/api/v1/lei-records/549300F6JNO0KRPO1K63/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01

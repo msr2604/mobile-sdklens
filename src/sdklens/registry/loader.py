@@ -239,6 +239,8 @@ def _party_lists(
             aliases=tuple(x.get("aliases", ())),
             addresses=tuple(x.get("addresses", ())),
             identifiers=tuple(x.get("identifiers", ())),
+            group=tuple(x.get("group", ())),
+            company_response=x.get("company_response"),
             listed_under=x.get("listed_under"),
             citations=tuple(
                 ListCitation(

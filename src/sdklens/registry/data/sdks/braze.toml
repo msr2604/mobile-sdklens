@@ -103,10 +103,11 @@ confidence = "high"
 
 [[facts]]
 field = "ultimate_parent"
-value = "Braze, Inc."
+value = "No consolidating parent reported (GLEIF: NON_CONSOLIDATING)"
 statement = "GLEIF names no parent for Braze, Inc.: the company reports the exception NON_CONSOLIDATING for its direct and ultimate parent."
+scope = "Braze, Inc."
 entity_id = "9845007B9EDBFD37C277"
-note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it. Braze, Inc. is a NASDAQ-listed SEC registrant (CIK 0001676238)."
+note = "GLEIF defines this code as control by legal entities whose accounts are not consolidated with the company's, so it does not show that no company stands above it."
 source_url = "https://api.gleif.org/api/v1/lei-records/9845007B9EDBFD37C277/ultimate-parent-reporting-exception"
 source_type = "lei_registry"
 retrieved = 2026-12-01
