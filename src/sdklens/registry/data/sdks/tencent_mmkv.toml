@@ -9,6 +9,12 @@ platforms = ["android", "ios"]
 # pods MMKV 2.4.3 (resource bundle MMKV_Privacy), MMKVCore 2.4.3 and MMKVAppExtension; SwiftPM
 # products in github.com/Tencent/MMKV Package.swift; pub mmkv (repository github.com/Tencent/MMKV).
 # Not npm react-native-mmkv: a separate project by another author.
+[hosting]
+modes = ["on_device"]
+statement = "MMKV's README describes it as a mobile key-value storage framework: it keeps the app's own data in files on the device."
+source_url = "https://github.com/Tencent/MMKV/blob/master/README.md"
+retrieved = 2026-12-15
+
 [signals]
 android_packages = ["com.tencent.mmkv"]
 android_native_libs = ["libmmkv.so"]

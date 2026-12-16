@@ -14,7 +14,7 @@ import pytest
 from helpers import apk, dex, manifest_tree
 from report_helpers import context, scan_result
 from sdklens.cli import main
-from sdklens.core import Confidence
+from sdklens.core import Confidence, PackageRoot
 from sdklens.core.text import escape_controls, json_safe, terminal_safe
 from sdklens.reports.common import code, md
 from sdklens.reports.kids import KidsReport
@@ -170,6 +170,26 @@ def test_short_report_names_the_sdks_first_and_leaves_the_rule_text_out() -> Non
     assert "run the scan with `--full`" in short
     # every report, short or full, opens with the same plain lines
     assert "## In short" in full
+
+
+def test_short_report_keeps_weak_and_on_device_sdks_out_of_the_red_line() -> None:
+    result = scan_result(("jpush", "umeng", "tencent_mmkv"), confidence={"umeng": Confidence.LOW})
+    roots = (
+        PackageRoot("com.unknown", 900, 3, ("classes.dex",)),
+        PackageRoot("org.apache", 800, 3, ("classes.dex",)),  # open source: not in this line
+        PackageRoot("com.tiny", 5, 1, ("classes.dex",)),
+    )
+    result = dataclasses.replace(
+        result, unmatched_roots=roots, stats=(("classes", 1000), ("renamed_classes", 400))
+    )
+    text = render_markdown(result, "test", _reports(result), full=False)  # type: ignore[arg-type]
+    (red,) = [line for line in text.splitlines() if line.startswith("- 🔴")]
+    assert "JPush" in red and "Umeng" not in red and "MMKV" not in red
+    assert any(line.startswith("- ⚪") and "Umeng" in line for line in text.splitlines())
+    assert any(line.startswith("- 📱") and "MMKV" in line for line in text.splitlines())
+    (largest,) = [line for line in text.splitlines() if line.startswith("- 🧩")]
+    assert "`com.unknown` (900)" in largest and "apache" not in largest and "tiny" not in largest
+    assert "40% of the code has no readable names" in text
 
 
 def test_short_report_without_findings_still_says_what_it_cannot_show() -> None:
