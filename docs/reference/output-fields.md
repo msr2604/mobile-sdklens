@@ -22,7 +22,7 @@ Reference for the JSON that `sdklens scan` prints. Start with the [short guide](
 | `unmatched` | object | Things that look like third-party code but are not in the registry; see below |
 | `unreadable` | list of strings | Parts of the app that could not be read, each with the reason |
 | `notes` | list of strings | Other things that affect the result (renamed code, Flutter or React Native apps and what their analyzers could not see, no arm64 slice, how static iOS SDKs are found) |
-| `stats` | object | Counts. Android: `dex_files`, `classes`, `packages`, `renamed_classes`, `manifest_components`, `native_libraries`, `version_files` (including SDK Index files). iOS: `binaries`, `encrypted_binaries`, `frameworks`, `resource_bundles`, `privacy_manifests`, `objc_classes`, `objc_classes_imported`, `linked_libraries`, `usage_descriptions`, and (added in version 4) `info_plist_keys`, `url_schemes`, `query_schemes`, `skadnetwork_ids` (Info.plist clues read) |
+| `stats` | object | Counts. Android: `dex_files`, `classes`, `packages`, `renamed_classes`, `manifest_components`, `components_without_code` (declared classes found in none of the code read), `looks_packed` (1 when that is nearly all of them), `native_libraries`, `version_files` (including SDK Index files). iOS: `binaries`, `encrypted_binaries`, `frameworks`, `resource_bundles`, `privacy_manifests`, `objc_classes`, `objc_classes_imported`, `linked_libraries`, `usage_descriptions`, and (added in version 4) `info_plist_keys`, `url_schemes`, `query_schemes`, `skadnetwork_ids` (Info.plist clues read) |
 | `limits` | string | The limits of the scan, in plain words. Every output carries it |
 | `display` | object | `min_confidence` (the `--min-confidence` level), `hidden_findings` (how many SDKs found were left out of `findings` and the reports because their confidence is lower) and `hidden_sdk_ids` |
 | `reports` | object | One object per report chosen with `--reports`: `origin` and `kids`, described below. Empty when no report is chosen |
@@ -39,7 +39,7 @@ Added in version 2. The same counts as the Markdown "Summary".
 |---|---|---|
 | `sdks` | integer | SDKs in `findings` |
 | `found`, `possible` | integer | Of those, with strong evidence (`detection` `found`) and with weak evidence only (`possible`) |
-| `set_up_only` | integer | Of the `possible` SDKs, those known only from Info.plist clues (`findings[].set_up_only`). Added in version 4 |
+| `set_up_only` | integer | Of the `possible` SDKs, those known only from set-up clues (`findings[].set_up_only`). Added in version 4 |
 | `ad_networks` | integer | Items in `ad_networks`. Added in version 4 |
 | `by_category` | object | SDK count per registry category |
 | `by_confidence` | object | SDK count per detection confidence level |
@@ -73,7 +73,8 @@ Added in version 2. The same counts as the Markdown "Summary".
 | `version_source` | string or null | The file the version was read from |
 | `confidence` | string | Detection confidence: `high`, `medium` or `low` (see "Confidence" below) |
 | `detection` | string | `found` (high or medium: strong evidence) or `possible` (low: weak evidence only, such as a string or a `<queries>` entry). Reports never call a `possible` SDK found. Added in version 2 |
-| `set_up_only` | boolean | `true` when the only evidence is Info.plist clues: the app is set up for the SDK, but its code was not seen. Always `low`/`possible`. Reports say "the app is set up for <SDK>", never that its code is in the app. Added in version 4 |
+| `set_up_only` | boolean | `true` when the only evidence is set-up clues (Info.plist entries on iOS; on Android `<meta-data>` keys and `declared_component`s, whose class is in none of the code read): the app is set up for the SDK, but its code was not seen. Always `low`/`possible`. Reports say "the app is set up for <SDK>", never that its code is in the app. Added in version 4 |
+| `same_name_as_app` | string or null | The name start the app's id shares with the SDK's own packages (`com.example`): the SDK may be the app maker's own code. A hint from names only. Added in version 6 |
 | `independent_sources` | list of strings | The independent sources of strong evidence, sorted: `android_library` (everything one Android library brings into a build), `ios:<name>` (one iOS framework, dylib or resource bundle; all the bundles the registry gives one SDK count as one, named `ios:<name>+<name>...`; or `ios:binary:<path>` for code in another binary), `source` (the project's dependency files), `framework` (a cross-platform framework's package record). Two or more give `high` |
 | `signal_counts` | object | How many evidence items of each kind (`{"class_prefix": 1, "meta_data": 2}`): the raw vector behind the level, for calibration |
 | `owner_known` | boolean | `false` while the registry has no owner facts for this SDK |

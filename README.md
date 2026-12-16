@@ -71,7 +71,8 @@ facts to start from. [The rules in plain words →](docs/why.md)
 - It knows **243 SDKs**. Code from other SDKs is listed without an owner.
 - It reads files and never runs the app, so it cannot see what data is sent.
 - iOS App Store apps are encrypted, so fewer SDKs are found there.
-- Owner facts were checked by hand for 69 of the 243 SDKs. See [Accuracy](docs/accuracy.md).
+- Accuracy on real store apps is not measured yet, and owner facts still need a careful second
+  review. See [Accuracy](docs/accuracy.md).
 
 More: [What a scan cannot see](docs/limits.md).
 

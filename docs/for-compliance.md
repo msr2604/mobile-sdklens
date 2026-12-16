@@ -25,8 +25,8 @@ deal. [The rules in plain words](why.md).
 3. 🔴 **On a chosen list** or 🟠 **review**: ask for the full report (`--full`), open the source
    links and check the dates.
 4. 🟡 **Not fully assessed**: ask the vendor who owns it. Unknown does not mean clear.
-5. 🔵 **No listed country recorded** covers only the facts on file. Facts for 69 of the 243 SDKs
-   were checked by hand ([Accuracy](accuracy.md)).
+5. 🔵 **No listed country recorded** covers only the facts on file, which have
+   had no careful second review yet ([Accuracy](accuracy.md)).
 6. Take the **Questions to ask** to your vendors. Each one names its rule section.
 7. Compare the SDK list with your vendor contracts.
 8. To learn what data really leaves the phone, ask for a network traffic test.

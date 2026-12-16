@@ -12,14 +12,21 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.13 (243 SDKs, 1,844 facts).
+Registry 2026.12.15 (243 SDKs, 1,844 facts).
 
 ### Added
 
-- Docs: hand-check of real store apps in [Accuracy](docs/accuracy.md). 129 findings in 50
-  Google Play and App Store apps were all confirmed (95% CI 97.1–100%), and 635 owner facts for
-  69 SDKs held against their sources. A second person checked part of each, with 100%
-  agreement. Missed SDKs in real apps are not measured yet.
+- Android: packed apps are recognised without a list of packers: nearly every class the manifest
+  declares is missing from the code. The scan then says it could not read the app's real code.
+- Android: `.so` files are judged by content. DEX code under such a name is read, an archive is
+  listed as not read, and a file that is not a library is no evidence.
+- Short report: the largest code packages the registry does not know, how much code is renamed,
+  and SDKs that may be the app maker's own code.
+- Origin report: the Defense Department's Section 1260H list (`--us-lists 1260h`), with what each
+  listed company says about its listing.
+- Validator: two SDKs with the same owner company must record the same parents.
+- Docs: the first hand-check of store apps is no longer given as an accuracy figure; it was too
+  quick and asked the wrong question ([why](docs/accuracy-details.md#real-store-apps-the-first-hand-check)).
 - Registry: ownership stakes are structured. Each `ownership_percent` fact names the `holder`
   (company or person), the `held` company and its `held_id`, and gives `equity_percent` and/or
   `votes_percent`. The validator checks the numbers against the source wording, that `held_id`
