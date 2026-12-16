@@ -512,7 +512,7 @@ For the synthetic and F-Droid sets:
   links, no classes in the main executable.
 - **Server-side settings are unseen.** sdklens reads what is in the app. Which SDK features are
   on, and what data is sent, can be decided by the vendor's server.
-- **54 SDKs, one version each.** The registry has 243 SDKs; only these 54 have benchmark apps. Of the 77
+- **54 SDKs, one version each.** The registry has 254 SDKs; only these 54 have benchmark apps. Of the 77
   SDKs the benchmark was planned for, the other 23 are not on public Maven repositories (Baidu Mobile Ads, Sigmob, Kuaishou, TalkingData, ShareSDK, Xiaomi, OPPO, vivo
   and QQ SDKs ship as vendor downloads), or were too large (Yandex MapKit), or are KMP-only.
   Version accuracy is measured on one version per SDK.

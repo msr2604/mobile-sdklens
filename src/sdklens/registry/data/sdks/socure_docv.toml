@@ -1,0 +1,78 @@
+id = "socure_docv"
+name = "Socure DocV and Digital Intelligence SDKs"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-15 against:
+#   Android: https://sdk.socure.com (Maven) com.socure.android:docv-capture 5.7.2 (classes under
+#            com.socure.docv.capturesdk and org.socure.*, OrchestratorActivity, libcvlight_socure.so) and the
+#            guide https://help.socure.com/riskos/docs/digital-intelligence-android-sdk
+#            (com.socure.devicerisk.sdk:socure-devicerisk; keep rule com.socure.idplus).
+#   iOS:     pods SocureDocV 5.7.1 (SocureDocV.xcframework) and SocureDeviceRisk (DeviceRisk.xcframework;
+#            that framework name is generic and is left out).
+#   npm:     @socure-inc/docv-react-native 5.6.0.
+[signals]
+android_packages = ["com.socure", "org.socure"]
+android_manifest = [
+    "com.socure.docv.capturesdk.feature.orchestrator.presentation.ui.OrchestratorActivity",
+]
+android_native_libs = ["libcvlight_socure.so"]
+ios_frameworks = ["SocureDocV"]
+lockfile_names = [
+    "maven:com.socure.android:docv-capture",
+    "maven:com.socure.devicerisk.sdk:socure-devicerisk",
+    "pod:SocureDocV",
+    "pod:SocureDeviceRisk",
+    "spm:socure-docv-sdk-ios",
+    "npm:@socure-inc/docv-react-native",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Socure Inc."
+statement = "The SDK licence agreement in Socure's npm package @socure-inc/docv-react-native 5.6.0 (License.txt) is between the user and Socure Inc. and says all rights in the software remain the property of Socure."
+entity_id = "socure-inc"
+note = "The link downloads the package; the text is in package/License.txt."
+source_url = "https://registry.npmjs.org/@socure-inc/docv-react-native/-/docv-react-native-5.6.0.tgz"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "The SEC's page for Socure Inc.'s Form D filed 2021-11-10 gives the state of incorporation as Delaware (DE)."
+scope = "Socure Inc."
+entity_id = "socure-inc"
+source_url = "https://www.sec.gov/Archives/edgar/data/1566310/000123191921000083/0001231919-21-000083-index.htm"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2021-11-10
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "The SEC's page for Socure Inc.'s Form D filed 2021-11-10 gives its business address as 885 Tahoe Blvd., Ste 11, Incline Village, NV 89451."
+scope = "Socure Inc."
+entity_id = "socure-inc"
+note = "A business address from 2021; no newer company page naming the head office could be read."
+source_url = "https://www.sec.gov/Archives/edgar/data/1566310/000123191921000083/0001231919-21-000083-index.htm"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2021-11-10
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-15 for 'Socure', 'Socure Inc' and 'SOCURE INC.' returned no LEI record for Socure Inc.."
+scope = "Socure Inc."
+entity_id = "socure-inc"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Socure"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+confidence = "medium"

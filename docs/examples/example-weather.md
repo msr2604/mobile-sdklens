@@ -75,6 +75,6 @@ For your counsel and your vendors. They follow from what the scan found; they ar
 
 ---
 
-sdklens 0.1.0; registry 2026.12.15 (sha256 802f4b339d13, 243 SDKs); scanned 2026-12-16T01:25:11Z in 0.219 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs. Registry data under CC-BY-4.0; credit it as "sdklens registry, https://github.com/msr2604/mobile-sdklens".
+sdklens 0.1.0; registry 2026.12.15 (sha256 28ed4513e3f0, 254 SDKs); scanned 2026-12-16T01:43:16Z in 0.22 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs. Registry data under CC-BY-4.0; credit it as "sdklens registry, https://github.com/msr2604/mobile-sdklens".
 
 To report a wrong or outdated fact: [CORRECTIONS.md](<https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md>), or open a [registry correction issue](<https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml>).

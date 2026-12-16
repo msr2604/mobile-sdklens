@@ -1,0 +1,75 @@
+id = "atomic_transact"
+name = "Atomic Transact SDK"
+category = "payments"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-15 against:
+#   Android: Maven Central financial.atomic:transact 3.28.0-kotlin1.9 (classes under financial.atomic;
+#            TransactActivity, TransactService), and the groups financial.atomic:quantum and :muppet.
+#   iOS:     https://github.com/atomicfi/atomic-transact-ios (AtomicTransact, MuppetIOS xcframeworks), pods
+#            AtomicSDK 3.35.1 and QuantumIOS (QuantumIOS.xcframework).
+#   npm:     @atomicfi/transact-react-native; pub: atomic_transact_flutter (named in Atomic's SDK docs).
+[signals]
+android_packages = ["financial.atomic"]
+android_manifest = [
+    "financial.atomic.transact.activity.TransactActivity",
+    "financial.atomic.transact.service.TransactService",
+]
+ios_frameworks = ["AtomicTransact", "MuppetIOS", "QuantumIOS"]
+lockfile_names = [
+    "maven:financial.atomic:transact",
+    "maven:financial.atomic:quantum",
+    "maven:financial.atomic:muppet",
+    "pod:AtomicSDK",
+    "pod:QuantumIOS",
+    "spm:atomic-transact-ios",
+    "npm:@atomicfi/transact-react-native",
+    "pub:atomic_transact_flutter",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Atomic FI, Inc."
+statement = "The Atomic SDK License Agreement is 'a legal agreement between Atomic FI, Inc.' and the person or organization using the SDK."
+entity_id = "atomic-fi-inc"
+source_url = "https://github.com/atomicfi/atomic-transact-android-public/blob/main/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Atomic's developer terms of use describe Atomic FI, Inc. as 'a Delaware corporation'."
+scope = "Atomic FI, Inc."
+entity_id = "atomic-fi-inc"
+source_url = "https://atomic.financial/developer-terms-of-use/"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Atomic's end-user privacy policy says its services are operated by Atomic FI, Inc., 1895 East Rodeo Walk Drive, Suite 200, Holladay, UT 84117."
+scope = "Atomic FI, Inc."
+entity_id = "atomic-fi-inc"
+note = "The policy does not call it the head office."
+source_url = "https://atomic.financial/end-user-privacy-policy/"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-15 for 'Atomic FI', 'Atomic Fi, Inc.' and 'ATOMICFI, INC.' returned no LEI record for Atomic FI, Inc.."
+scope = "Atomic FI, Inc."
+entity_id = "atomic-fi-inc"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Atomic%20FI"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+confidence = "medium"

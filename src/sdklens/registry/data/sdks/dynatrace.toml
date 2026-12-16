@@ -5,7 +5,7 @@ platforms = ["android", "ios"]
 
 # Signals checked 2026-12-02 against: com.dynatrace.agent:agent-android 8.351.1.1031 (Maven Central); pod Dynatrace 8.351.1
 [signals]
-android_packages = ["com.dynatrace.android"]
+android_packages = ["com.dynatrace.android", "com.dynatrace.agent"]
 ios_frameworks = ["Dynatrace", "DynatraceSessionReplay"]
 lockfile_names = ["maven:com.dynatrace.agent:agent-android", "pod:Dynatrace"]
 

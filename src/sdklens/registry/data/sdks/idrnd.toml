@@ -1,0 +1,109 @@
+id = "idrnd"
+name = "ID R&D SDKs (IDVoice, IDLive Face, IDLive Doc)"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-15 against:
+#   Android: imports in ID R&D's samples https://github.com/IDRnD/ekyc-android-example
+#            (net.idrnd.doc.iad.capture, net.idrnd.face.iad.capture, net.idrnd.android.idlive.face.iad) and
+#            https://github.com/IDRnD/idvoice-gpt-android-demo (net.idrnd.voicesdk), and
+#            https://docs.idrnd.net/face/ (net.idrnd.facesdk). The AARs are not public, so no .so names.
+#   iOS:     VoiceSdk.framework (net.idrnd.voicesdk) and IADCommon.framework (net.idrnd.IADCommon), both
+#            shipped inside https://github.com/Mitek-Systems/MiSnap-iOS; IDLiveFaceCaptureIAD and
+#            IDLiveDocCaptureIAD imported by https://github.com/IDRnD/ekyc-ios-example.
+# Other vendors resell this code (Daon's public iOS packages list IDLiveFaceIAD), so a match may come from
+# another SDK. ID R&D's samples use net.idrnd.* and com.idrnd.* as their own app packages.
+[signals]
+android_packages = ["net.idrnd"]
+ios_frameworks = ["VoiceSdk", "IADCommon", "IDLiveFaceCaptureIAD", "IDLiveDocCaptureIAD"]
+ios_bundle_ids = ["net.idrnd."]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "ID R&D, Inc."
+statement = "Mitek's Form 10-K for the year ended 2025-09-30 says ID R&D, Inc., 'a provider of biometric authentication and passive liveness detection technologies, was acquired in 2021 and fully integrated by 2025'."
+entity_id = "idrnd-inc"
+note = "The current IDVoice documentation (https://docs.idrnd.net/voice/) is titled 'Mitek Systems' and calls it Mitek Systems' Software Development Kit."
+source_url = "https://www.sec.gov/Archives/edgar/data/807863/000162828025056520/mitk-20250930.htm"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2025-09-30
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Mitek Systems, Inc."
+statement = "Exhibit 21.1 (List of Subsidiaries) to Mitek's Form 10-K for the year ended 2026-09-30 lists ID R&D, Inc."
+scope = "ID R&D, Inc."
+entity_id = "549300ABZAQ3R25XG118"
+control_type = "equity"
+source_url = "https://www.sec.gov/Archives/edgar/data/0000807863/000080786326000047/mitk-20260930xexx211.htm"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-09-30
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Exhibit 21.1 to Mitek's Form 10-K for the year ended 2026-09-30 gives the jurisdiction of ID R&D, Inc. as United States of America."
+scope = "ID R&D, Inc."
+entity_id = "idrnd-inc"
+note = "The exhibit names no state."
+source_url = "https://www.sec.gov/Archives/edgar/data/0000807863/000080786326000047/mitk-20260930xexx211.htm"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-09-30
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-15 for 'ID R&D, Inc.', 'ID R&D INC' and 'IDRND' returned no LEI record for ID R&D, Inc.."
+scope = "ID R&D, Inc."
+entity_id = "idrnd-inc"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=IDRND"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Mitek's Form 10-K for the year ended 2026-09-30 gives the state of incorporation of Mitek Systems, Inc. as Delaware."
+scope = "Mitek Systems, Inc."
+entity_id = "549300ABZAQ3R25XG118"
+source_url = "https://www.sec.gov/Archives/edgar/data/0000807863/000080786326000047/mitk-20260930.htm"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-09-30
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Mitek's Form 10-K for the year ended 2026-09-30 gives its principal executive offices as 770 First Avenue, Suite 425, San Diego, California 92101."
+scope = "Mitek Systems, Inc."
+entity_id = "549300ABZAQ3R25XG118"
+source_url = "https://www.sec.gov/Archives/edgar/data/0000807863/000080786326000047/mitk-20260930.htm"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-09-30
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300ABZAQ3R25XG118"
+statement = "GLEIF lists LEI 549300ABZAQ3R25XG118 for Mitek Systems, Inc., jurisdiction US-DE, registered as 2092328, headquarters address 600 B Street, Suite 100, San Diego, US, registration status LAPSED."
+scope = "Mitek Systems, Inc."
+entity_id = "549300ABZAQ3R25XG118"
+lei_status = "lapsed"
+note = "Renewal was due 2023-01-11; the 10-K gives a newer address. GLEIF reports parent reporting exception NON_PUBLIC (direct and ultimate parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300ABZAQ3R25XG118"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-07-20
+confidence = "medium"
