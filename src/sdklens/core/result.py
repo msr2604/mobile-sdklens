@@ -11,6 +11,7 @@ from sdklens.core.confidence import set_up_only
 from sdklens.core.data_reach import APP_LEVEL_NOTE, DataReach
 from sdklens.core.evidence import Confidence, Finding, Signal
 from sdklens.core.framework import FrameworkResult
+from sdklens.core.namespaces import root_of
 from sdklens.core.run import RunInfo
 from sdklens.core.source import Comparison, SourceResult
 from sdklens.registry.schema import Sdk, Setting
@@ -72,6 +73,17 @@ class SdkFinding:
         """Only set-up clues (Info.plist, or Android manifest lines with no code behind them):
         the app is set up for the SDK; its code was not seen."""
         return set_up_only(self.finding.evidence)
+
+
+def maker_hint(app: AppIdentity, sdk: Sdk) -> str | None:
+    """The name an app's id and an SDK's own packages both start with (com.example), else None.
+    The app and the SDK may then come from the same company, so the SDK may be the maker's own
+    code and not a third party's. A hint from names only: who made the app is not looked up."""
+    if not app.app_id or "." not in app.app_id:
+        return None
+    root = root_of(app.app_id)
+    names = (*sdk.signals.android_packages, *(b.rstrip(".") for b in sdk.signals.ios_bundle_ids))
+    return root if any(root_of(name) == root for name in names) else None
 
 
 @dataclass(frozen=True, slots=True)

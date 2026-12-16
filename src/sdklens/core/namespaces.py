@@ -22,6 +22,7 @@ MAX_PREFIX_SEGMENTS = 32
 class Namespaces:
     platform: frozenset[str]
     shared: frozenset[str]
+    open_source: frozenset[str]
 
 
 @cache
@@ -29,7 +30,9 @@ def namespaces() -> Namespaces:
     data = tomllib.loads(
         resources.files("sdklens.core").joinpath("data/namespaces.toml").read_text("utf-8")
     )
-    return Namespaces(frozenset(data["platform"]), frozenset(data["shared"]))
+    return Namespaces(
+        frozenset(data["platform"]), frozenset(data["shared"]), frozenset(data["open_source"])
+    )
 
 
 def is_under(name: str, prefix: str) -> bool:
@@ -56,6 +59,12 @@ def prefixes(name: str) -> list[str]:
 def is_platform(package: str) -> bool:
     platform = namespaces().platform
     return any(p in platform for p in prefixes(package))
+
+
+def is_open_source(package: str) -> bool:
+    """A well-known open-source library, or one of Google's helper packages."""
+    known = namespaces().open_source
+    return any(p in known for p in prefixes(package))
 
 
 def looks_obfuscated(package: str) -> bool:

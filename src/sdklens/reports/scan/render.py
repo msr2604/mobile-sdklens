@@ -18,6 +18,7 @@ from typing import Any
 
 from sdklens.core import (
     AdNetworkClue,
+    AppIdentity,
     Confidence,
     DataReach,
     Fact,
@@ -32,7 +33,9 @@ from sdklens.core import (
     Signal,
     counts,
     gleif_exception,
+    is_open_source,
     json_safe,
+    maker_hint,
     ownership,
     purpose_of,
     signal_counts,
@@ -141,7 +144,7 @@ def _ownership(owned: Ownership) -> dict[str, Any]:
     }
 
 
-def _finding(item: SdkFinding) -> dict[str, Any]:
+def _finding(item: SdkFinding, app: AppIdentity) -> dict[str, Any]:
     sdk = item.sdk
     return {
         "sdk_id": item.sdk_id,
@@ -152,6 +155,8 @@ def _finding(item: SdkFinding) -> dict[str, Any]:
         "confidence": item.confidence.value,
         "detection": detection(item.confidence),
         "set_up_only": item.set_up_only,
+        # the name start the app's id shares with the SDK's own packages: maybe the same maker
+        "same_name_as_app": maker_hint(app, sdk),
         "independent_sources": list(item.sources),
         "signal_counts": signal_counts(item.evidence),
         "owner_known": not sdk.owner_unknown,
@@ -507,7 +512,7 @@ def to_dict(
             "own_namespaces": list(result.own_namespaces),
         },
         "summary": summary_dict(result, reports),
-        "findings": [_finding(f) for f in result.findings],
+        "findings": [_finding(f, result.identity) for f in result.findings],
         "ad_networks": [_ad_network(a) for a in result.ad_networks],
         "settings": [_setting(s) for s in result.settings],
         "age_signals": [
@@ -1045,6 +1050,36 @@ SHORT_LEGAL = (
 )
 
 
+UNNAMED_SHOWN = 10  # package names not in the registry, largest first, in the short report
+UNNAMED_MIN_CLASSES = 50  # smaller packages are mostly single open-source helpers
+
+
+def _unnamed_code(result: ScanResult) -> list[str]:
+    """How much code has no name, and the largest packages that are not in the registry."""
+    stats = dict(result.stats)
+    classes, renamed = stats.get("classes", 0), stats.get("renamed_classes", 0)
+    out = []
+    if classes and renamed * 10 >= classes and not stats.get("looks_packed"):
+        out.append(
+            f"- 🌫️ **{100 * renamed // classes}% of the code has no readable names** (a code "
+            "shrinker renamed it). SDKs in that part cannot be seen."
+        )
+    big = [
+        r
+        for r in result.unmatched_roots
+        if r.classes >= UNNAMED_MIN_CLASSES and not is_open_source(r.root)
+    ]
+    if big:
+        shown = ", ".join(f"{code(r.root)} ({r.classes:,})" for r in big[:UNNAMED_SHOWN])
+        more = len(big) - UNNAMED_SHOWN
+        out.append(
+            f"- 🧩 **Largest code packages the registry does not know** (classes): {shown}"
+            + (f", and {more} more" if more > 0 else "")
+            + ". Nothing in this report is about them."
+        )
+    return out
+
+
 def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[str]:
     """The first screen: what was found, by name, in plain lines."""
     found = [f for f in result.findings if detection(f.confidence) != POSSIBLE]
@@ -1060,20 +1095,29 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
         out.append(f"- 🔒 **{head}.** {md(rest[0].upper() + rest[1:])}.")
     origin = _origin(reports)
     if origin is not None:
+        unsure: list[str] = []
         for statuses, label in _IN_SHORT:
             names = []
             for s in origin.sdks:
                 if s.status in statuses:
-                    codes = s.listed_codes
-                    weak = ", possible only" if s.detection == POSSIBLE else ""
-                    extra = ", ".join(codes) + weak if codes else weak.removeprefix(", ")
-                    names.append(md(s.name) + (f" ({md(extra)})" if extra else ""))
+                    extra = ", ".join(s.listed_codes)
+                    name = md(s.name) + (f" ({md(extra)})" if extra else "")
+                    if s.detection == POSSIBLE and statuses[0] in ("listed", "review"):
+                        unsure.append(name)  # never a red or orange line without code seen
+                    else:
+                        weak = " (possible only)" if s.detection == POSSIBLE else ""
+                        names.append(name + weak)
             if names:
                 out.append(f"- {_DOT[statuses[0]]} **{label}:** {_names(names, 8)}.")
-        stakes = [md(s.name) for s in origin.sdks if s.stakes]
+        if unsure:
+            out.append(
+                "- ⚪ **Possible only, with a listed country in the records:** "
+                f"{_names(unsure, 8)}. Their code was not clearly seen in the app."
+            )
+        stakes = [md(s.name) for s in origin.sdks if s.stakes and s.detection != POSSIBLE]
         if stakes:
             out.append(f"- 📊 **Recorded ownership stake to check:** {_names(stakes, 8)}.")
-        us_lists = [md(s.name) for s in origin.sdks if s.us_list_links]
+        us_lists = [md(s.name) for s in origin.sdks if s.us_list_links and s.detection != POSSIBLE]
         if us_lists:
             out.append(
                 f"- 🏛️ **A company in its records is linked to a US government list entry:** "
@@ -1095,6 +1139,13 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
             f"{_count(len(result.ad_networks), 'ad network')} in the registry. That is setup, "
             "not an SDK finding."
         )
+    same = [f.sdk.name for f in result.findings if maker_hint(result.identity, f.sdk)]
+    if same:
+        out.append(
+            f"- 🏠 **Maybe the app maker's own code:** {_names([md(n) for n in same], 8)}. The "
+            "app's id and these SDKs' packages start with the same name."
+        )
+    out += _unnamed_code(result)
     if result.unreadable:
         out.append(
             f"- ⚠️ **{_count(len(result.unreadable), 'part')} could not be read.** SDKs only "

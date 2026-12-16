@@ -15,6 +15,7 @@ from sdklens.core import (
     SettingStatus,
     Signal,
     SignalKind,
+    maker_hint,
     match,
 )
 from sdklens.core.android import maven_version_files
@@ -656,3 +657,19 @@ def test_manifest_lines_without_code_are_only_possible() -> None:
     assert finding.sdk_id == "google_mobile_ads"
     assert finding.confidence is Confidence.LOW and finding.set_up_only
     assert finding.sources == ()
+
+
+def test_maker_hint_compares_the_first_names() -> None:
+    sdk_ = sdk("vendor", packages=("com.vendor.push",))
+    own = AppIdentity("android", "com.vendor.app", "1", "1", InputKind.APK, ())
+    other = AppIdentity("android", "com.example.app", "1", "1", InputKind.APK, ())
+    assert maker_hint(own, sdk_) == "com.vendor"
+    assert maker_hint(other, sdk_) is None
+    google = sdk("ads", packages=("com.google.android.gms.ads",))  # a shared start says nothing
+    app_ = AppIdentity("android", "com.google.maps", "1", "1", InputKind.APK, ())
+    assert maker_hint(app_, google) is None
+
+
+def test_three_letter_names_are_renamed_code_unless_they_start_like_a_real_name() -> None:
+    assert looks_obfuscated("q00") and looks_obfuscated("he3.a")
+    assert not looks_obfuscated("com.ibm") and not looks_obfuscated("okio")
