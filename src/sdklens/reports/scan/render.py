@@ -362,7 +362,7 @@ def next_steps(
     if set_up:
         steps.append(
             f"Confirm in the source whether the code of {_names(set_up)} is in the app: the "
-            f"app is set up for {'it' if len(set_up) == 1 else 'them'} (its Info.plist names "
+            f"app is set up for {'it' if len(set_up) == 1 else 'them'} (a settings file names "
             f"{'it' if len(set_up) == 1 else 'them'}), but no code was seen."
         )
     origin = _origin(reports)
@@ -659,7 +659,7 @@ def _summary_md(
             f"- **SDKs:** {summary['sdks']} from the registry: {summary['found']} found, "
             f"{summary['possible']} possible (weak evidence only"
             + (
-                f"; {summary['set_up_only']} of them set up only: the Info.plist names them, "
+                f"; {summary['set_up_only']} of them set up only: a settings file names them, "
                 "their code was not seen"
                 if summary["set_up_only"]
                 else ""

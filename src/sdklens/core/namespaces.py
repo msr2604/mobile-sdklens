@@ -8,7 +8,11 @@ from dataclasses import dataclass
 from functools import cache
 from importlib import resources
 
-MAX_SEGMENT_OBFUSCATED = 2  # R8 and ProGuard rename packages to "a", "b.c", "o8"...
+# R8 and ProGuard rename packages to "a", "b.c", "o8" and, in large apps, "q00" or "he3".
+MAX_SEGMENT_OBFUSCATED = 3
+# How real package names start. Two-letter country codes are left out on purpose: "de.ab" is
+# more often renamed code than a company's name.
+REAL_STARTS = frozenset({"app", "biz", "com", "dev", "edu", "gov", "mil", "net", "org", "xyz"})
 # Platform namespaces and registry package prefixes are a few segments long (eight at most
 # today), so nothing deeper than this can match one.
 MAX_PREFIX_SEGMENTS = 32
@@ -55,8 +59,14 @@ def is_platform(package: str) -> bool:
 
 
 def looks_obfuscated(package: str) -> bool:
-    """The unnamed package, or one whose every segment is one or two characters long."""
-    return not package or all(len(part) <= MAX_SEGMENT_OBFUSCATED for part in package.split("."))
+    """The unnamed package, or one whose every segment is one to three characters long, unless
+    it starts like a real name (com.ibm)."""
+    if not package:
+        return True
+    parts = package.split(".")
+    if len(parts) > 1 and parts[0] in REAL_STARTS:
+        return False
+    return all(len(part) <= MAX_SEGMENT_OBFUSCATED for part in parts)
 
 
 def root_of(package: str) -> str:

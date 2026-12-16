@@ -11,6 +11,8 @@ import pytest
 from helpers import apk, dex, manifest_tree
 from sdklens.cli import main
 from sdklens.cli.batch import find_apps
+from sdklens.core import InputKind
+from sdklens.inputs.binary.detect import detect
 
 
 def _apps(folder: Path) -> Path:
@@ -162,3 +164,21 @@ def test_apps_with_colliding_names_keep_separate_results(tmp_path: Path) -> None
         (folder / name).write_bytes(b"x")
     names = [app.name for app in find_apps(folder)]
     assert len(set(names)) == 3, names
+
+
+def test_apps_in_subfolders_are_found(tmp_path: Path) -> None:
+    main_code = {"classes.dex": dex(["com.example.app.Main"])}
+    (tmp_path / "a" / "deeper").mkdir(parents=True)
+    apk(tmp_path / "a" / "deeper" / "one.apk", manifest_tree(), main_code)
+    (tmp_path / "com.example.app").mkdir()  # an Android package name, not an iOS app folder
+    apk(tmp_path / "com.example.app" / "base.apk", manifest_tree(), main_code)
+    (tmp_path / "Real.app").mkdir()
+    (tmp_path / "Real.app" / "Info.plist").write_bytes(b"")
+    assert sorted(
+        p.relative_to(tmp_path).as_posix() for a in find_apps(tmp_path) for p in a.paths
+    ) == [
+        "Real.app",
+        "a/deeper",
+        "com.example.app",
+    ]
+    assert detect([tmp_path / "com.example.app"])[0] is InputKind.APK

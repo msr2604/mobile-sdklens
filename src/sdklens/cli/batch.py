@@ -200,7 +200,12 @@ def _csv_row(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _from_folder(folder: Path) -> list[tuple[Path, ...]]:
+MAX_FOLDER_DEPTH = 8  # folders inside folders that are searched for apps
+
+
+def _from_folder(folder: Path, depth: int = 0) -> list[tuple[Path, ...]]:
+    """The apps in a folder and the folders inside it. A subfolder that holds APKs is one app
+    (its split APKs)."""
     apps: list[tuple[Path, ...]] = []
     for entry in sorted(folder.iterdir()):
         if entry.is_symlink():
@@ -208,10 +213,13 @@ def _from_folder(folder: Path) -> list[tuple[Path, ...]]:
         if entry.is_file() and entry.suffix.lower() in APP_SUFFIXES:
             apps.append((entry,))
         elif entry.is_dir():
-            if entry.suffix.lower() == ".app":
-                apps.append((entry,))
-            elif any(p.suffix.lower() == ".apk" and p.is_file() for p in entry.iterdir()):
+            # APKs first: Android package names can end in .app too (com.example.app).
+            if any(p.suffix.lower() == ".apk" and p.is_file() for p in entry.iterdir()):
                 apps.append((entry,))  # a folder of split APKs
+            elif entry.suffix.lower() == ".app" or (entry / "Info.plist").is_file():
+                apps.append((entry,))
+            elif depth < MAX_FOLDER_DEPTH:
+                apps += _from_folder(entry, depth + 1)
     return apps
 
 

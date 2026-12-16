@@ -148,11 +148,11 @@ def detection_label(level: Confidence, set_up_only: bool) -> str:
 
 
 def set_up_text(name: str) -> str:
-    """The plain sentence for an SDK known only from Info.plist clues."""
+    """The plain sentence for an SDK known only from set-up clues."""
     return (
-        f"The app is set up for {name} (its Info.plist or a privacy manifest names it: a setup "
-        "key, URL scheme, app query or tracking domain); its code was not seen, so it may not "
-        "be in the app"
+        f"The app is set up for {name} (its manifest, Info.plist or a privacy manifest names it: "
+        "a setup key, declared component, URL scheme, app query or tracking domain); its code "
+        "was not seen, so it may not be in the app"
     )
 
 
@@ -172,8 +172,9 @@ CONFIDENCE_EXPLAINED: tuple[str, ...] = (
     "strong evidence comes from two independent sources (for example the app's code and the "
     "project's lock file), medium from one source, low (shown as *possible*) when only weak "
     "hints were seen, such as a name in a string or a `<queries>` entry. *Set up only* "
-    "means the app's Info.plist or a privacy manifest names the SDK (a setup key, URL scheme, "
-    "app query or tracking domain) but its code was not seen: the app is set up for it, which "
+    "means the app's manifest, Info.plist or a privacy manifest names the SDK (a setup key, a "
+    "component whose class is not in the code, a URL scheme, app query or tracking domain) but "
+    "its code was not seen: the app is set up for it, which "
     "does not show the SDK is in the app; such clues never raise the confidence of an SDK "
     "found by its code.",
     "**Fact confidence** says how strong the source of an ownership fact is: high for a "

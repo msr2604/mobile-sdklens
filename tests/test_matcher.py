@@ -637,3 +637,22 @@ def test_a_framework_with_another_vendors_bundle_id_is_not_the_sdk() -> None:
     assert [f.sdk_id for f in match(_ios_app("com.segment.analytics"), reg).findings] == ["segment"]
     # No readable bundle id: nothing contradicts the name, so it is kept.
     assert [f.sdk_id for f in match(_ios_app(None), reg).findings] == ["segment"]
+
+
+def test_manifest_lines_without_code_are_only_possible() -> None:
+    """A key or a component left behind by a removed SDK does not show the SDK is in the app."""
+    result = match(
+        app(
+            signals=(
+                Signal(K.DECLARED_COMPONENT, "com.google.android.gms.ads.AdActivity", "m"),
+                Signal(
+                    K.META_DATA, "com.google.android.gms.ads.APPLICATION_ID", "m", "ca-app-pub-1"
+                ),
+            )
+        ),
+        load(),
+    )
+    (finding,) = result.findings
+    assert finding.sdk_id == "google_mobile_ads"
+    assert finding.confidence is Confidence.LOW and finding.set_up_only
+    assert finding.sources == ()

@@ -10,7 +10,12 @@ class SignalKind(StrEnum):
     """What kind of thing was seen."""
 
     CLASS_PREFIX = "class_prefix"  # a Java/Kotlin package or class name in DEX code
-    MANIFEST_COMPONENT = "manifest_component"  # an activity, service, receiver or provider
+    # an activity, service, receiver or provider whose class is in the app's code
+    MANIFEST_COMPONENT = "manifest_component"
+    # the same, but no code that was read defines a class of that name: a line left behind by a
+    # removed SDK, code the scan could not see (a packed app, a feature module that was not
+    # given), or an <activity-alias>, which is only a name
+    DECLARED_COMPONENT = "declared_component"
     META_DATA = "meta_data"  # an Android manifest <meta-data> name
     NATIVE_LIB = "native_lib"  # a native library file (.so)
     VERSION_FILE = "version_file"  # a file that names a library and its version
