@@ -1216,6 +1216,9 @@
         "manifest_components": {
           "type": "integer"
         },
+        "components_without_code": {
+          "type": "integer"
+        },
         "native_libraries": {
           "type": "integer"
         },

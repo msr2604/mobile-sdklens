@@ -71,7 +71,11 @@ def signal_owner(index: SignalIndex, signal: Signal) -> str | None:
         # <queries> names another app (its package id) or a provider the app wants to see, not
         # code in this app: only a name the registry lists as such, never a Java package prefix.
         return index.manifest.get(value)
-    if kind in (SignalKind.MANIFEST_COMPONENT, SignalKind.META_DATA):
+    if kind in (
+        SignalKind.MANIFEST_COMPONENT,
+        SignalKind.DECLARED_COMPONENT,
+        SignalKind.META_DATA,
+    ):
         if value in index.manifest:
             return index.manifest[value]
         if kind is SignalKind.META_DATA and value in index.setting_keys:
@@ -155,7 +159,7 @@ def match(
             continue
         evidence[sdk_id].append(signal)
         used.add(signal)
-    # Info.plist clues alone do not show the native SDK is there.
+    # Set-up clues alone do not show the native SDK is there.
     native_ids = {
         sdk_id for sdk_id, signals in evidence.items() if signals and not set_up_only(signals)
     }

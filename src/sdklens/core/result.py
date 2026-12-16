@@ -69,7 +69,8 @@ class SdkFinding:
 
     @property
     def set_up_only(self) -> bool:
-        """Only Info.plist clues: the app is set up for the SDK; its code was not seen."""
+        """Only set-up clues (Info.plist, or Android manifest lines with no code behind them):
+        the app is set up for the SDK; its code was not seen."""
         return set_up_only(self.finding.evidence)
 
 

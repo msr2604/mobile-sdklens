@@ -75,6 +75,8 @@ class DexSummary:
     packages: dict[str, int]
     # packages whose classes the code uses but does not define (the platform, mostly)
     referenced_packages: frozenset[str]
+    # of the class names asked for (`wanted`), those this code defines
+    found: frozenset[str] = frozenset()
 
 
 def _u32(data: bytes, at: int) -> int:
@@ -114,11 +116,13 @@ def _package(descriptor: bytes) -> str | None:
 
 
 @_guarded
-def read_dex(data: bytes) -> DexSummary:
-    """Reads a DEX file, or every DEX in a version 041 container, and sums them up."""
+def read_dex(data: bytes, wanted: frozenset[str] = frozenset()) -> DexSummary:
+    """Reads a DEX file, or every DEX in a version 041 container, and sums them up. `wanted`
+    are full class names (com.example.Foo) to look for among the defined classes; the names of
+    all other classes are dropped, only their packages are kept."""
     if len(data) < HEADER_SIZE:
         raise DexError(f"too short for a DEX header ({len(data)} bytes)")
-    total = _Totals()
+    total = _Totals({b"L" + n.replace(".", "/").encode() + b";": n for n in wanted})
     pos = 0
     for _ in range(MAX_CONTAINER_ENTRIES):
         size, version = _read_one(data, pos, total)
@@ -138,11 +142,14 @@ def read_dex(data: bytes) -> DexSummary:
         classes=sum(total.defined.values()),
         packages=dict(total.defined),
         referenced_packages=frozenset(total.referenced - set(total.defined)),
+        found=frozenset(total.found),
     )
 
 
 class _Totals:
-    def __init__(self) -> None:
+    def __init__(self, wanted: dict[bytes, str]) -> None:
+        self.wanted = wanted  # type descriptor -> class name
+        self.found: set[str] = set()
         self.version = ""
         self.strings = 0
         self.types = 0
@@ -185,7 +192,10 @@ def _read_one(data: bytes, pos: int, total: _Totals) -> tuple[int, bytes]:
     # package, so each distinct package string is decoded once.
     seen: dict[bytes, str | None] = {}
     type_package: list[str | None] = []
-    for descriptor_idx in struct.unpack_from(f"<{types}I", data, type_ids) if types else ():
+    wanted_types: dict[int, str] = {}  # type index -> the wanted class it names
+    for type_idx, descriptor_idx in enumerate(
+        struct.unpack_from(f"<{types}I", data, type_ids) if types else ()
+    ):
         if descriptor_idx >= strings:
             raise DexError(f"type names string {descriptor_idx}, but there are {strings}")
         start = pos + _u32(data, string_ids + descriptor_idx * _ID_ITEM)
@@ -197,6 +207,8 @@ def _read_one(data: bytes, pos: int, total: _Totals) -> tuple[int, bytes]:
         if raw[:1] != b"L":
             type_package.append(None)  # arrays and primitives have no package
             continue
+        if raw in total.wanted:
+            wanted_types[type_idx] = total.wanted[raw]
         slash = raw.rfind(b"/")
         key = raw[:slash] if slash > 0 else raw  # b"Lcom/example" for b"Lcom/example/Foo;"
         if key not in seen:
@@ -218,6 +230,8 @@ def _read_one(data: bytes, pos: int, total: _Totals) -> tuple[int, bytes]:
         if package is None:
             raise DexError(f"class definition {i} is not a class type")
         total.defined[package] += 1
+        if class_idx in wanted_types:
+            total.found.add(wanted_types[class_idx])
 
     total.strings += strings
     total.types += types

@@ -111,12 +111,15 @@ def detect(paths: Sequence[Path]) -> tuple[InputKind, tuple[Path, ...]]:
             raise UnsupportedInputError(f"{path}: no such file or folder")
     if len(paths) == 1 and paths[0].is_dir():
         folder = paths[0]
-        if folder.suffix.lower() == ".app" or (folder / "Info.plist").is_file():
+        if (folder / "Info.plist").is_file():
             return InputKind.IOS_APP, (folder,)
         try:
             apks = _split_apks(folder)
         except OSError as e:
             raise UnreadableInputError(f"cannot read {folder.name}: {e.strerror or e}") from e
+        # After the APKs: Android package names can end in .app too (com.example.app).
+        if not apks and folder.suffix.lower() == ".app":
+            return InputKind.IOS_APP, (folder,)
         if not apks:
             raise UnsupportedInputError(
                 f"{folder}: no .apk files in this folder (symbolic links are not followed)"
