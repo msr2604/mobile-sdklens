@@ -118,6 +118,7 @@ from sdklens.registry.schema import (
     ControlType,
     CountryList,
     FactField,
+    Hosting,
     ListAuthority,
     PartyList,
 )
@@ -190,6 +191,7 @@ __all__ = [
     "PartyListMatch",
     "party_list_matches",
     "FactField",
+    "Hosting",
     "Report",
     "ReportContext",
     "ReportOutput",

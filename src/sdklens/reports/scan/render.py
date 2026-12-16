@@ -23,6 +23,7 @@ from sdklens.core import (
     DataReach,
     Fact,
     FrameworkResult,
+    Hosting,
     Ownership,
     PackageRoot,
     ReportOutput,
@@ -1096,6 +1097,12 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
     origin = _origin(reports)
     if origin is not None:
         unsure: list[str] = []
+        local: list[str] = []
+        on_device = {
+            f.sdk_id
+            for f in result.findings
+            if f.sdk.hosting and tuple(f.sdk.hosting.modes) == (Hosting.ON_DEVICE,)
+        }
         for statuses, label in _IN_SHORT:
             names = []
             for s in origin.sdks:
@@ -1104,11 +1111,18 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
                     name = md(s.name) + (f" ({md(extra)})" if extra else "")
                     if s.detection == POSSIBLE and statuses[0] in ("listed", "review"):
                         unsure.append(name)  # never a red or orange line without code seen
+                    elif s.sdk_id in on_device and statuses[0] in ("listed", "review"):
+                        local.append(name)
                     else:
                         weak = " (possible only)" if s.detection == POSSIBLE else ""
                         names.append(name + weak)
             if names:
                 out.append(f"- {_DOT[statuses[0]]} **{label}:** {_names(names, 8)}.")
+        if local:
+            out.append(
+                "- 📱 **On-device library, with a listed country in the records:** "
+                f"{_names(local, 8)}. Its docs describe it as keeping data on the phone."
+            )
         if unsure:
             out.append(
                 "- ⚪ **Possible only, with a listed country in the records:** "
