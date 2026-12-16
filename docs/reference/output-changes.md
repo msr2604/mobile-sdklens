@@ -13,6 +13,11 @@ Version 6 writes each piece of ownership data once. The registry's record is in
   `gleif_exception`.
 - `findings[].evidence[].kind`: new value `tracking_domain` (an iOS privacy manifest's tracking
   domain that the registry lists as a vendor's).
+- `findings[].evidence[].kind`: new value `declared_component` (Android: a manifest component whose
+  class is in none of the code read). Like a `<meta-data>` key, it is now a set-up clue: an SDK
+  known only from such lines is `low` with `set_up_only` `true`, where it was `medium`.
+- `findings[].same_name_as_app` and `stats.components_without_code`, `stats.looks_packed`: added.
+- `reports.origin.sdks[].us_lists[].entry.note` can be null.
 - `summary.coverage_note`: also set for an iOS App Store build (any encrypted binary).
 - `reports.origin.sdks[].stakes`: each stake now has `holder`, `holder_type`, `held`,
   `equity_percent`, `votes_percent`, `countries`, `through`, `listed_holder` and

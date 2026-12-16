@@ -18,8 +18,16 @@ sys.path.insert(0, str(ROOT / "tests"))
 from helpers import apk, dex, manifest_tree  # noqa: E402
 
 OWN = ["com.example.weather.MainActivity", "com.example.weather.App"]
-ADMOB = ["com.google.android.gms.ads.MobileAds", "com.google.android.gms.ads.AdView"]
-SENTRY = ["io.sentry.Sentry", "io.sentry.android.core.SentryAndroid"]
+ADMOB = [
+    "com.google.android.gms.ads.MobileAds",
+    "com.google.android.gms.ads.AdView",
+    "com.google.android.gms.ads.AdActivity",
+]
+SENTRY = [
+    "io.sentry.Sentry",
+    "io.sentry.android.core.SentryAndroid",
+    "io.sentry.android.core.SentryInitProvider",
+]
 JPUSH = ["cn.jpush.android.api.JPushInterface"]
 
 

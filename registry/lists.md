@@ -16,13 +16,13 @@ are kept apart because they differ.
 
 US government lists that name companies: the Commerce Entity List (15 CFR Part 744,
 Supplement No. 4), the FCC Covered List (47 CFR 1.50002), the OFAC SDN List and OFAC's non-SDN
-lists (31 CFR Chapter V). They are kept apart from the country lists in `countries.toml`, and
+lists (31 CFR Chapter V), and the Defense Department's Section 1260H list. They are kept apart from the country lists in `countries.toml`, and
 reports show them in their own section; they never change an SDK's owner-country status.
 
 The file holds three kinds of table:
 
 - `[[list]]`: one per list. `id`, `name`, `short_name` (used in report sentences),
-  `authority` (`bis`, `fcc` or `ofac`), `legal_basis`, `about` (what the list is, in plain
+  `authority` (`bis`, `fcc`, `ofac` or `dod`), `legal_basis`, `about` (what the list is, in plain
   words), `source_url`, `source_type`, `retrieved`, and optional `as_of` (the list version read)
   and `note`.
 - `[[entry]]`: one listed party, **only when a link points at it**; never copy a whole list.
@@ -54,7 +54,12 @@ The file holds three kinds of table:
    - `name_and_address`: the listed name and a listed street address match the company's
      published name and registered address;
    - `name_and_city`: the listed name is the company's full legal name and the list gives only a
-     city, which matches the company's published address.
+     city, which matches the company's published address;
+   - `company_statement`: the list gives only names, the listed name is the company's full legal
+     name, and the company itself says in a filing or in court that it is the listed party;
+   - `name_and_group`: the list gives only names but states a parent and its subsidiary (copy it to
+     the entry's `group`), and the companies' own filings give the same names and relation.
+   When a listed company disputes its listing, say so in the entry's `company_response`.
 4. **Never link on a similar name.** If the address or identifier differs, or the entry could
    be a parent, subsidiary or namesake, do not link; say so in a `note` on the SDK fact if it
    helps readers. A wrong link claims that a company is on a government list: that is worse

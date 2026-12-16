@@ -23,9 +23,8 @@ the reasons behind the design, see the [design notes](design.md).
 
 ## Next: first release (0.1.0)
 
-- A second person reviews the remaining registry facts (69 of 243 SDKs are checked).
-- Measure missed SDKs in real apps, and compare with other open tools (findings in 50 store
-  apps are hand-checked).
+- Two people review the registry facts against their sources, slowly and with a log.
+- Measure wrong and missed SDKs in real apps, and compare with other open tools.
 - Better iOS detection for apps from the App Store.
 - Publish to PyPI through trusted publishing and tag `v0.1.0`.
 

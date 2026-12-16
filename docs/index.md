@@ -51,7 +51,7 @@ flowchart LR
 | 📚 [The registry](../registry/README.md) | How SDK and owner facts are stored and checked |
 | ✉️ [Corrections](../CORRECTIONS.md) | Reporting a wrong fact |
 | 🍎 [iOS apps from the App Store](ios-app-store.md) | Why fewer SDKs are found there |
-| 🏛️ [US government lists](us-lists.md) | The four lists that name companies |
+| 🏛️ [US government lists](us-lists.md) | The five lists that name companies |
 | 🧭 [Design notes](design.md) | Why it is built this way |
 | 🗺️ [Roadmap](roadmap.md) · [Changelog](../CHANGELOG.md) | What is built and what is next |
 

@@ -37,8 +37,8 @@ The lists are the DOJ rule's countries of concern and PADFA's foreign adversary 
 
 | Word | It means |
 |---|---|
-| **Found** | The SDK's own code, files or entries are in the app |
-| **Possible** | Only weak hints. Often the app is *set up* for the SDK (its settings name it) but no code was seen. Confirm before you act |
+| **Found** | The SDK's own code or files are in the app |
+| **Possible** | Only weak hints. Often its settings name the SDK but no code was seen. Confirm first |
 
 A status is about the SDK's **owner**. "Possible" is about whether the SDK is **in the app**.
 An SDK can be both 🔴 and only possible.
@@ -47,8 +47,10 @@ An SDK can be both 🔴 and only possible.
 
 - **📊 Recorded stake.** Who holds what share of a company in the owner chain, and where the
   holder is recorded. sdklens follows a stake up through companies that own most of the
-  holder. A share at or above a test, held by a company in a listed country, makes the status
-  "review". Votes are shown, but only shares count toward a test.
+  holder. A share at or above a test, held from a listed country, makes the status "review".
+- **⚪ Possible only.** Settings name the SDK, but its code was not seen. Often a leftover line.
+- **🏠 Maybe the app maker's own code.** App and SDK start with the same name.
+- **🧩 Largest code packages the registry does not know.** Look these up yourself.
 - **🧒 Kids.** Settings that differ from the more protective value in the vendor's docs. A
   vendor's setting does not replace your own notices, consent or contracts.
 - **🔒 App Store build.** The iOS app came from the App Store, so its code is encrypted and

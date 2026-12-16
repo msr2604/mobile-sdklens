@@ -38,7 +38,22 @@ The rules every ownership fact follows, and how facts are reviewed. Back to the 
 - **Two addresses: offices or a dispute?** An address the company itself gives in a current
   filing or a current LEI record is an office. Record each as its own `country_hq` fact and say
   "two offices, not a dispute" in the note. Use `conflicts_with` only when two sources make
-  claims about the same thing at the same date that cannot both be true.
+  claims about the same thing at the same date that cannot both be true. A government or court
+  saying where a company is run from, when the company has not said so itself, is such a claim
+  (ByteDance): both sides are kept, and the status is "review".
+- **What is not a headquarters.** Two kinds of address say where papers are served, not where a
+  company is run: a registered-agent or PO box address, and the "principal place of business in
+  Hong Kong" that a foreign company names because it is registered or listed there. Do not record
+  the second as `country_hq`, even when GLEIF gives it as the headquarters address; mention it in
+  the note. The same rule holds for every company (Tencent, Kuaishou, Mobvista).
+- **"No parent" needs a source that says so.** GLEIF lets a company give a reason for naming no
+  parent. `NATURAL_PERSONS` (people control it, with no company in between) and
+  `NO_KNOWN_PERSON` (nobody controls it) support an `ultimate_parent` fact naming the company
+  itself. `NON_CONSOLIDATING`, `NO_LEI` and `NON_PUBLIC` do not: write
+  `No consolidating parent reported (GLEIF: NON_CONSOLIDATING)`, and the status stays "parent not
+  recorded" until a filing settles it.
+- **Same owner, same parents.** Two SDKs with the same owner company carry the same parent facts;
+  the validator checks this.
 - **Dated.** Every fact has the day it was read. Former owners stay, with `valid_to`, so the
   history is visible and never shown as current.
 - **Corrections.** If a fact is wrong or out of date, see [CORRECTIONS.md](../CORRECTIONS.md).
