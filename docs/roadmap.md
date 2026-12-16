@@ -16,7 +16,7 @@ the reasons behind the design, see the [design notes](design.md).
 - **Reports:** `origin` (owners, parent chain, countries, US country lists and US government
   lists) and `kids` (ad and tracking SDKs, child-related settings, age-signal APIs).
 - **Output:** JSON with a versioned schema, Markdown and SARIF 2.1.0; a GitHub Action.
-- **Registry:** 243 SDKs, each fact with a source, a source type, a date and a confidence
+- **Registry:** 254 SDKs, each fact with a source, a source type, a date and a confidence
   level; a validator that runs in CI.
 - **Accuracy:** measured on synthetic APKs with and without R8, F-Droid apps and iOS bundles
   ([accuracy.md](accuracy.md)).

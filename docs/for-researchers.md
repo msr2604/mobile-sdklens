@@ -21,7 +21,7 @@ In your own code, read `schema_version` in each JSON first
 
 ## Know the limits
 
-- It reports only the SDKs in its registry (243 today).
+- It reports only the SDKs in its registry (254 today).
 - It reads files. It never runs an app, so it cannot see what data is sent.
 - Shrunk Android apps hide some SDKs: 51 of 54 were found in our test apps.
 - iOS App Store apps are encrypted, so far fewer SDKs are found there. Do not compare the two

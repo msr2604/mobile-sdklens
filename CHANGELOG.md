@@ -12,7 +12,7 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.15 (243 SDKs, 1,844 facts).
+Registry 2026.12.15 (254 SDKs, 1,929 facts).
 
 ### Added
 
@@ -25,6 +25,9 @@ Registry 2026.12.15 (243 SDKs, 1,844 facts).
 - Origin report: the Defense Department's Section 1260H list (`--us-lists 1260h`), with what each
   listed company says about its listing.
 - Validator: two SDKs with the same owner company must record the same parents.
+- Registry: Hikvision Device Network SDK, EZVIZ Open SDK, Mitek MiSnap, ID R&D, Socure, FaceTec,
+  Onfido, Incognia, Akamai Bot Manager, iovation and Atomic Transact. Hikvision and its ultimate
+  parent CETC are linked to their Entity List and OFAC entries. Dynatrace's newer package name.
 - Docs: the first hand-check of store apps is no longer given as an accuracy figure; it was too
   quick and asked the wrong question ([why](docs/accuracy-details.md#real-store-apps-the-first-hand-check)).
 - Registry: ownership stakes are structured. Each `ownership_percent` fact names the `holder`
@@ -134,6 +137,17 @@ Registry 2026.12.15 (243 SDKs, 1,844 facts).
   (shipped in the package). The tests check every JSON document they make against it.
 
 ### Changed
+
+- **An Android SDK is "found" only when its code or files are.** A component the manifest declares
+  but no code defines, or a `<meta-data>` key alone, now gives *possible* (low), never *found*.
+- **One rule for headquarters.** A statutory "principal place of business in Hong Kong" is not a
+  headquarters (Tencent, Kuaishou); two offices a company states itself are not a dispute (BIGO Ads
+  is now listed). GLEIF's `NON_CONSOLIDATING` code no longer stands for "no company above", so
+  AppLovin, Braze, Datadog, Microsoft Clarity, Mixpanel and Singular are "parent not recorded".
+- MMKV has an owner and a group (listed), shown on its own line as an on-device library. Verve
+  moved from Sweden to Ireland; Smaato and HyBid have their Verve parent.
+- `sdklens batch` looks in subfolders, and an Android folder named like `com.example.app` is no
+  longer taken for an iOS app.
 
 - Origin report: only the share owned is compared with an ownership test. Votes no longer
   count (JPush's founder holds 76.2% of the votes but not of the shares, and was shown at or

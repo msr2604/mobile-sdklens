@@ -140,6 +140,10 @@ code = "BE"
 name = "Belgium"
 
 [[country]]
+code = "BR"
+name = "Brazil"
+
+[[country]]
 code = "FI"
 name = "Finland"
 
