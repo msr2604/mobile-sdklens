@@ -1006,3 +1006,17 @@ def test_one_company_has_the_same_stakes_in_every_file(tmp_path: Path) -> None:
         tmp_path, {"example_ads": GOOD_SDK + STAKE_FACT, "example_push": other + parent_only}
     )
     assert any("different ownership_percent facts" in m for m in messages(root))
+
+
+def test_one_owner_has_the_same_parents_in_every_file(tmp_path: Path) -> None:
+    good = GOOD_SDK.replace(
+        'value = "Example Ads Inc."\n', 'value = "Example Ads Inc."\nentity_id = "example-ads"\n', 1
+    )
+    other = (
+        good.replace('"example_ads"', '"example_push"')
+        .replace("com.example.ads", "com.example.push")
+        .replace("maven:com.example:ads", "maven:com.example:push")
+    )
+    parent_only = STAKE_FACT.split('\n[[facts]]\nfield = "ownership_percent"')[0]
+    root = make_registry(tmp_path, {"example_ads": good + parent_only, "example_push": other})
+    assert any("different parents in different SDK files" in m for m in messages(root))

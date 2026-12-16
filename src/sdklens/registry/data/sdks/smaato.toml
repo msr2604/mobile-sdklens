@@ -59,3 +59,56 @@ source_url = "https://www.smaato.com/imprint/"
 source_type = "vendor_site"
 retrieved = 2026-12-04
 confidence = "medium"
+
+[[facts]]
+field = "parent"
+value = "Verve Group Media SE"
+statement = "Verve Group SE's 2025 annual report lists Smaato Inc. (San Francisco, CA, USA) with a 100% holding among its group companies."
+scope = "Smaato, Inc."
+entity_id = "391200UIIWMXRLGARB95"
+control_type = "equity"
+note = "Verve Group SE is the previous name of Verve Group Media SE, per its GLEIF record."
+source_url = "https://investors.verve.com/wp-content/uploads/2026/04/Verve_Annual_and_Sustainability_Report_2025_English.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "391200UIIWMXRLGARB95"
+statement = "GLEIF lists LEI 391200UIIWMXRLGARB95 for Verve Group Media SE, jurisdiction IE, headquarters Dublin, IE, registration status ISSUED."
+scope = "Verve Group Media SE"
+entity_id = "391200UIIWMXRLGARB95"
+note = "GLEIF reports parent reporting exception NO_KNOWN_PERSON (direct parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/391200UIIWMXRLGARB95"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-12-09
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "Verve Group Media SE (previously Verve Group SE) is registered in jurisdiction IE per its GLEIF record."
+scope = "Verve Group Media SE"
+entity_id = "391200UIIWMXRLGARB95"
+note = "GLEIF records the change of legal address from Sweden as effective 2026-09-30 and recorded 2026-12-09."
+source_url = "https://api.gleif.org/api/v1/lei-records/391200UIIWMXRLGARB95"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-12-09
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "IE"
+statement = "GLEIF lists Verve Group Media SE's headquarters address as 10 Earlsfort Terrace, Dublin 2, IE."
+scope = "Verve Group Media SE"
+entity_id = "391200UIIWMXRLGARB95"
+note = "GLEIF records the change of legal address from Sweden as effective 2026-09-30 and recorded 2026-12-09."
+source_url = "https://api.gleif.org/api/v1/lei-records/391200UIIWMXRLGARB95"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-12-09
+confidence = "high"

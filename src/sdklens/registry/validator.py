@@ -157,8 +157,8 @@ _PARTY_LIST_KEYS = {
 }  # fmt: skip
 _ENTRY_KEYS = {
     "id", "lists", "listed_name", "source_url", "retrieved", "aliases", "addresses",
-    "identifiers", "listed_under", "citation", "record_id", "programs", "listed_on", "as_of",
-    "note",
+    "identifiers", "group", "company_response", "listed_under", "citation", "record_id",
+    "programs", "listed_on", "as_of", "note",
 }  # fmt: skip
 _CITATION_KEYS = {"kind", "cite", "date", "url", "document"}
 _LINK_KEYS = {"entry", "entity_ids", "basis", "statement", "source_urls", "retrieved"}
@@ -171,6 +171,7 @@ _OFAC_PROGRAM = re.compile(r"^[A-Z0-9][A-Z0-9-]*$")  # RUSSIA-EO14024
 CITATION_FOR: dict[ListAuthority, CitationKind] = {
     ListAuthority.BIS: CitationKind.FEDERAL_REGISTER,
     ListAuthority.FCC: CitationKind.FCC_PUBLIC_NOTICE,
+    ListAuthority.DOD: CitationKind.FEDERAL_REGISTER,
 }
 
 
@@ -969,6 +970,38 @@ def _entity_stakes(sdks: dict[str, tuple[str, dict[str, Any]]], out: _Collector)
         )
 
 
+def _entity_parents(sdks: dict[str, tuple[str, dict[str, Any]]], out: _Collector) -> None:
+    """One company, one answer for parents too: two SDKs with the same single owner company must
+    record the same parents, or one is "parent not recorded" where the other is not."""
+    seen: dict[str, dict[str, frozenset[tuple[str, str]]]] = {}  # owner -> file -> parents
+    for _, (file, data) in sdks.items():
+        facts = [f for f in data.get("facts") or [] if isinstance(f, dict) and _counting(f)]
+        owners = {f.get("entity_id") for f in facts if f.get("field") == FactField.OWNER}
+        owner = next(iter(owners)) if len(owners) == 1 else None
+        if isinstance(owner, str):
+            # a GLEIF exception names no company, so its text is what is compared
+            seen.setdefault(owner, {})[file] = frozenset(
+                (
+                    str(f["field"]),
+                    str(f["value"] if "(GLEIF: " in str(f["value"]) else f.get("entity_id")),
+                )
+                for f in facts
+                if f.get("field") in (FactField.PARENT, FactField.ULTIMATE_PARENT)
+            )
+    for owner, files in sorted(seen.items()):
+        if len(set(files.values())) < 2:
+            continue
+        parts = [
+            f"{Path(file).stem}: {', '.join(f'{f} {v}' for f, v in sorted(found)) or 'none'}"
+            for file, found in sorted(files.items())
+        ]
+        out.error(
+            ", ".join(sorted(files)),
+            f"owner company {owner!r} has different parents in different SDK files "
+            f"({'; '.join(parts)}); give every file the same parent and ultimate_parent facts",
+        )
+
+
 def _entity_ids(sdks: dict[str, tuple[str, dict[str, Any]]]) -> set[str]:
     """Every entity_id an SDK file's facts use."""
     out: set[str] = set()
@@ -1085,9 +1118,9 @@ def _party_entry(
     out.retrieved(file, where, entry)
     _not_after(file, where, entry, "as_of", out)
     _not_after(file, where, entry, "listed_on", out)
-    for key in ("aliases", "addresses", "identifiers"):
+    for key in ("aliases", "addresses", "identifiers", "group"):
         _text_list(file, where, entry, key, out)
-    for key in ("listed_under", "note"):
+    for key in ("listed_under", "company_response", "note"):
         if key in entry:
             out.text(file, where, entry, key)
     named = entry.get("lists")
@@ -1130,10 +1163,12 @@ def _party_entry(
 
 
 # What a link's basis needs the entry to publish: the identifier or address it compares.
-BASIS_NEEDS = {
+BASIS_NEEDS: dict[LinkBasis, str | None] = {
     LinkBasis.IDENTIFIER: "identifiers",
     LinkBasis.NAME_AND_ADDRESS: "addresses",
     LinkBasis.NAME_AND_CITY: "addresses",
+    LinkBasis.COMPANY_STATEMENT: None,  # the company's own statement is in the link's sources
+    LinkBasis.NAME_AND_GROUP: "group",
 }
 
 
@@ -1158,7 +1193,7 @@ def _party_links(
         basis = out.choice(file, where, link, "basis", {b.value for b in LinkBasis})
         if basis and entry in entries:
             needs = BASIS_NEEDS[LinkBasis(basis)]
-            if not entries[entry].get(needs):
+            if needs is not None and not entries[entry].get(needs):
                 out.error(
                     file,
                     f"{where}: basis {basis!r} compares the entry's {needs}, but entry "
@@ -1254,5 +1289,6 @@ def validate(root: Path, today: date | None = None, future_dates: bool = True) -
     _cross_sdk(parsed, allow, out)
     _entity_countries(parsed, out)
     _entity_stakes(parsed, out)
+    _entity_parents(parsed, out)
     _party_lists(root, _entity_ids(parsed), out)
     return ValidationResult(tuple(out.issues))

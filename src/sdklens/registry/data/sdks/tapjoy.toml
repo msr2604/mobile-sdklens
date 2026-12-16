@@ -97,3 +97,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-01-06
 confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Unity Software Inc."
+statement = "GLEIF names no parent for UNITY SOFTWARE INC.: the company reports the exception NATURAL_PERSONS for its direct and ultimate parent."
+entity_id = "549300D1ESJMGNQNG432"
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300D1ESJMGNQNG432/direct-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-01
+as_of = 2026-01-06
+confidence = "high"

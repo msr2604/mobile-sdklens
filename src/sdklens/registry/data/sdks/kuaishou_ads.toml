@@ -151,24 +151,11 @@ value = "CN"
 statement = "Kuaishou's 2025 annual report gives its head office and principal place of business in the PRC as No. 16, Xi'erqi West Street, Haidian District, Beijing, and a separate principal place of business in Hong Kong."
 scope = "Kuaishou Technology"
 entity_id = "300300FCDZBE6UP9ED24"
+note = "Hong Kong requires every foreign company registered there to name a principal place of business there; it is not a head office, so it is not recorded as a headquarters, although GLEIF gives it as the headquarters address."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0424/2026042401899.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
-confidence = "high"
-
-[[facts]]
-id = "hq_gleif"
-field = "country_hq"
-value = "HK"
-statement = "GLEIF lists the headquarters address of 快手科技 (Kuaishou Technology) as Suites 6901 & 16, 69/F, Two IFC, 8 Finance Street, Central, Hong Kong."
-scope = "Kuaishou Technology"
-entity_id = "300300FCDZBE6UP9ED24"
-note = "This is the Hong Kong principal place of business named in the annual report; the report calls the Beijing address the head office. The company states more than one office; this is not a disagreement between sources."
-source_url = "https://api.gleif.org/api/v1/lei-records/300300FCDZBE6UP9ED24"
-source_type = "lei_registry"
-retrieved = 2026-12-01
-as_of = 2026-11-25
 confidence = "high"
 
 [[facts]]

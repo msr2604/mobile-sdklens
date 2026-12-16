@@ -59,6 +59,18 @@ retrieved = 2026-12-02
 as_of = 2026-11-04
 note = "Directive 1 (as amended 2017-09-29, https://ofac.treasury.gov/media/8696/download?inline) and Directive 4 (as amended 2017-10-31, https://ofac.treasury.gov/media/8716/download?inline) under Executive Order 13662, read 2026-12-03."
 
+[[list]]
+id = "dod_1260h"
+authority = "dod"
+name = "Chinese military companies (Defense Department, Section 1260H)"
+short_name = "Section 1260H list"
+legal_basis = "Section 1260H of Pub. L. 116-283, as amended (10 U.S.C. 113 note)"
+about = "A list of companies the Defense Department has determined to be 'Chinese military companies' operating directly or indirectly in the United States. The law requires a new list every year until the end of 2030. Other laws tie limits on what the department itself may buy to this list. It does not by itself forbid anyone from using a listed company's software. Several listed companies dispute their listing, and some have sued."
+source_url = "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies"
+source_type = "government"
+retrieved = 2026-12-15
+as_of = 2026-06-10
+
 # --- Commerce Entity List ------------------------------------------------------------------
 
 [[entry]]
@@ -198,12 +210,98 @@ source_url = "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=32087"
 retrieved = 2026-12-02
 as_of = 2026-11-04
 
+# --- Defense Department, Section 1260H -----------------------------------------------------
+
+[[entry]]
+id = "dod_tencent"
+lists = ["dod_1260h"]
+listed_name = "Tencent Holdings Limited"
+company_response = "Tencent says it is neither a Chinese military company nor a military-civil fusion contributor (announcement of 2025-01-07)."
+source_url = "https://www.federalregister.gov/documents/full_text/text/2026/06/10/2026-11571.txt"
+retrieved = 2026-12-15
+as_of = 2026-06-10
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "91 FR 35189"
+date = 2026-06-10
+document = "2026-11571"
+url = "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies"
+
+[[entry]]
+id = "dod_alibaba"
+lists = ["dod_1260h"]
+listed_name = "Alibaba Group Holding Limited"
+company_response = "Alibaba disputes the listing and is challenging it in court (N.D. Cal., No. 5:26-cv-06227); on 2026-10-26 the court stopped one lobbying rule tied to the list, and did not remove Alibaba from it."
+source_url = "https://www.federalregister.gov/documents/full_text/text/2026/06/10/2026-11571.txt"
+retrieved = 2026-12-15
+as_of = 2026-06-10
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "91 FR 35189"
+date = 2026-06-10
+document = "2026-11571"
+url = "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies"
+
+[[entry]]
+id = "dod_baidu"
+lists = ["dod_1260h"]
+listed_name = "Baidu, Inc."
+company_response = "Baidu says it is neither a Chinese military company nor a military-civil fusion contributor (announcement of 2026-06-09)."
+source_url = "https://www.federalregister.gov/documents/full_text/text/2026/06/10/2026-11571.txt"
+retrieved = 2026-12-15
+as_of = 2026-06-10
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "91 FR 35189"
+date = 2026-06-10
+document = "2026-11571"
+url = "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies"
+
+[[entry]]
+id = "dod_huawei_investment_holding"
+lists = ["dod_1260h"]
+listed_name = "Huawei Investment & Holding Co., Ltd."
+group = ["Huawei Investment & Holding Co., Ltd., with its subsidiary Huawei Technologies Co., Ltd."]
+source_url = "https://www.federalregister.gov/documents/full_text/text/2026/06/10/2026-11571.txt"
+retrieved = 2026-12-15
+as_of = 2026-06-10
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "91 FR 35189"
+date = 2026-06-10
+document = "2026-11571"
+url = "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies"
+
+[[entry]]
+id = "dod_huawei_technologies"
+lists = ["dod_1260h"]
+listed_name = "Huawei Technologies Co., Ltd."
+group = ["Huawei Investment & Holding Co., Ltd., with its subsidiary Huawei Technologies Co., Ltd."]
+source_url = "https://www.federalregister.gov/documents/full_text/text/2026/06/10/2026-11571.txt"
+retrieved = 2026-12-15
+as_of = 2026-06-10
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "91 FR 35189"
+date = 2026-06-10
+document = "2026-11571"
+url = "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies"
+
 # --- Links: registry companies to list entries ---------------------------------------------
 # basis: how identity was shown.
 #   identifier        the list entry publishes a registration number, tax ID or LEI that the
 #                     registry company's own record (GLEIF or a filing) also gives
 #   name_and_address  the listed name and a listed street address match the company's own
 #                     published name and registered address
+#   company_statement the list gives only names; the listed name is the company's full legal name
+#                     and the company itself says in a filing that it is the listed party
+#   name_and_group    the list gives only names, but states a parent and its subsidiary; the
+#                     companies' own filings give the same full names and the same relation
 #   name_and_city     the listed name matches the company's full legal name, and the list gives
 #                     only a city, which matches the company's published address
 
@@ -265,3 +363,54 @@ basis = "identifier"
 statement = "The OFAC record gives Unified Social Credit Code 91440300746645251H and the address Building 1, Area B, Bantian Huawei Base, Shenzhen. GLEIF record 300300FKO0ZSE9WAE939 for 华为投资控股有限公司 (Huawei Investment & Holding Co., Ltd.; registration status LAPSED, last updated 2023-02-21) gives the same code as its registration number and the legal address 深圳市龙岗区坂田华为基地B区1号楼 (the same building)."
 source_urls = ["https://api.gleif.org/api/v1/lei-records/300300FKO0ZSE9WAE939"]
 retrieved = 2026-12-02
+
+[[link]]
+entry = "dod_tencent"
+entity_ids = ["254900N4SLUMW4XUYY11"]
+basis = "company_statement"
+statement = "The 2026 notice names 'Tencent Holdings Limited (Tencent)'. Tencent Holdings Limited's announcement of 7 January 2025 says the Deputy Secretary of Defense included the company in the list of Chinese Military Companies, and links to Federal Register document 2025-00070, the Section 1260H notice of that month."
+source_urls = [
+    "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0107/2025010700555.pdf",
+]
+retrieved = 2026-12-15
+
+[[link]]
+entry = "dod_alibaba"
+entity_ids = ["5493001NTNQJDH60PM02"]
+basis = "company_statement"
+statement = "The notice names 'Alibaba Group Holding Limited (Alibaba)'. Alibaba Group Holding Limited's announcement of 9 June 2026 says the Department of Defense included it in the list of Chinese Military Companies; its complaint in No. 5:26-cv-06227 says the revised 1260H List designated Alibaba."
+source_urls = [
+    "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0609/2026060900235.pdf",
+    "https://storage.courtlistener.com/recap/gov.uscourts.cand.472746/gov.uscourts.cand.472746.1.0.pdf",
+]
+retrieved = 2026-12-15
+
+[[link]]
+entry = "dod_baidu"
+entity_ids = ["254900AL64IANZYI1E02"]
+basis = "company_statement"
+statement = "The notice names 'Baidu, Inc. (Baidu)'. Baidu, Inc.'s announcement of 9 June 2026 says the Deputy Secretary of Defense included the company on the Department of Defense's list of Chinese Military Companies."
+source_urls = [
+    "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0609/2026060900205.pdf",
+]
+retrieved = 2026-12-15
+
+[[link]]
+entry = "dod_huawei_investment_holding"
+entity_ids = ["300300FKO0ZSE9WAE939"]
+basis = "name_and_group"
+statement = "The notice names 'Huawei Investment & Holding Co., Ltd.' with its subsidiary 'Huawei Technologies Co., Ltd.'. Huawei's 2024 annual report is issued by Huawei Investment & Holding Co., Ltd. and lists Huawei Technologies Co., Ltd. as its 100% subsidiary (note 32). Same two full names, same relation."
+source_urls = [
+    "https://www.huawei.com/minisite/annual-report-download/annual_report_2024_en.pdf",
+]
+retrieved = 2026-12-15
+
+[[link]]
+entry = "dod_huawei_technologies"
+entity_ids = ["300300G4NLFHF8PDPY52"]
+basis = "name_and_group"
+statement = "The notice names 'Huawei Technologies Co., Ltd.' as a subsidiary of Huawei Investment & Holding Co., Ltd. Huawei's 2024 annual report (note 32) lists Huawei Technologies Co., Ltd. as a 100% subsidiary of Huawei Investment & Holding Co., Ltd. Same two full names, same relation."
+source_urls = [
+    "https://www.huawei.com/minisite/annual-report-download/annual_report_2024_en.pdf",
+]
+retrieved = 2026-12-15

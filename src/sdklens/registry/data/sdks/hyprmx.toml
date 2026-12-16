@@ -59,14 +59,27 @@ confidence = "medium"
 [[facts]]
 field = "lei"
 value = "391200UIIWMXRLGARB95"
-statement = "GLEIF lists LEI 391200UIIWMXRLGARB95 for Verve Group Media SE, jurisdiction SE, headquarters Stockholm, SE, registration status ISSUED."
+statement = "GLEIF lists LEI 391200UIIWMXRLGARB95 for Verve Group Media SE, jurisdiction IE, headquarters Dublin, IE, registration status ISSUED."
 scope = "Verve Group Media SE"
 entity_id = "391200UIIWMXRLGARB95"
 note = "GLEIF reports parent reporting exception NO_KNOWN_PERSON (direct parent)."
 source_url = "https://api.gleif.org/api/v1/lei-records/391200UIIWMXRLGARB95"
 source_type = "lei_registry"
-retrieved = 2026-12-02
-as_of = 2026-09-11
+retrieved = 2026-12-15
+as_of = 2026-12-09
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "IE"
+statement = "Verve Group Media SE (previously Verve Group SE) is registered in jurisdiction IE per its GLEIF record."
+scope = "Verve Group Media SE"
+entity_id = "391200UIIWMXRLGARB95"
+note = "GLEIF records the change of legal address from Sweden as effective 2026-09-30 and recorded 2026-12-09."
+source_url = "https://api.gleif.org/api/v1/lei-records/391200UIIWMXRLGARB95"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-12-09
 confidence = "high"
 
 [[facts]]
@@ -75,6 +88,8 @@ value = "SE"
 statement = "Verve Group Media SE (previously Verve Group SE) is registered in jurisdiction SE per its GLEIF record."
 scope = "Verve Group Media SE"
 entity_id = "391200UIIWMXRLGARB95"
+valid_to = 2026-09-30
+note = "History: the registered office moved to Ireland, per GLEIF's change-of-address event effective 2026-09-30."
 source_url = "https://api.gleif.org/api/v1/lei-records/391200UIIWMXRLGARB95"
 source_type = "lei_registry"
 retrieved = 2026-12-02
@@ -83,10 +98,25 @@ confidence = "high"
 
 [[facts]]
 field = "country_hq"
+value = "IE"
+statement = "GLEIF lists Verve Group Media SE's headquarters address as 10 Earlsfort Terrace, Dublin 2, IE."
+scope = "Verve Group Media SE"
+entity_id = "391200UIIWMXRLGARB95"
+note = "GLEIF records the change of legal address from Sweden as effective 2026-09-30 and recorded 2026-12-09."
+source_url = "https://api.gleif.org/api/v1/lei-records/391200UIIWMXRLGARB95"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-12-09
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
 value = "SE"
 statement = "GLEIF lists Verve Group Media SE's headquarters address in Stockholm, SE."
 scope = "Verve Group Media SE"
 entity_id = "391200UIIWMXRLGARB95"
+valid_to = 2026-09-30
+note = "History: the registered office moved to Ireland, per GLEIF's change-of-address event effective 2026-09-30."
 source_url = "https://api.gleif.org/api/v1/lei-records/391200UIIWMXRLGARB95"
 source_type = "lei_registry"
 retrieved = 2026-12-02
