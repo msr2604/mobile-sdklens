@@ -255,7 +255,12 @@ def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[s
     found = [f for f in result.findings if detection(f.confidence) != POSSIBLE]
     possible = len(result.findings) - len(found)
     line = f"{name} ({identity.platform}): {_count(len(found), 'SDK')} found"
-    out = [line + (f", {possible} more possible (weak evidence only)" if possible else "")]
+    out = []
+    if dict(result.stats).get("looks_packed"):
+        out.append(
+            "Most of this app's code could not be read (it looks packed): results are incomplete"
+        )
+    out.append(line + (f", {possible} more possible (weak evidence only)" if possible else ""))
     store = store_build_note(result)
     if store is not None:
         out.append(store)
@@ -274,13 +279,14 @@ def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[s
         differ = k.differs_from_documented_value + k.other_settings_differ
         out.append(
             f"Kids: {_count(differ, 'setting')} {'differs' if differ == 1 else 'differ'} from the "
-            "more protective value in the vendor's docs"
+            "more protective value in the vendor's docs, "
+            f"{k.not_visible + k.not_found} could not be read from the build"
         )
     if result.unreadable:
         out.append(
             f"Not read: {_count(len(result.unreadable), 'part')}; SDKs only there are missing"
         )
-    out.append("Evidence for review, not legal advice. SDKs not in the registry are not listed.")
+    out.append("Evidence for review, not legal advice. SDKs not in the registry are not named.")
     return out
 
 
@@ -1047,7 +1053,7 @@ def _count(number: int, noun: str) -> str:
 SHORT_LEGAL = (
     "**Not legal advice; evidence for review.** A scan reads the finished app without running "
     "it. It shows which SDKs from the registry are in the app, not what data is sent. SDKs "
-    "that are not in the registry are not listed."
+    "that are not in the registry are not named."
 )
 
 
@@ -1087,6 +1093,12 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
     possible = len(result.findings) - len(found)
     line = f"- **{_count(len(found), 'SDK')}** from other companies found"
     out = ["## In short", ""]
+    if dict(result.stats).get("looks_packed"):
+        out.append(
+            "- 🔐 **Most of this app's code could not be read: it looks packed (encrypted).** "
+            "The list below is incomplete. SDKs marked possible are named in the app's "
+            "settings, and their code may be in the hidden part."
+        )
     out.append(
         line + (f", {possible} more possible (weak evidence only)" if possible else "") + "."
     )
@@ -1131,7 +1143,11 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
         stakes = [md(s.name) for s in origin.sdks if s.stakes and s.detection != POSSIBLE]
         if stakes:
             out.append(f"- 📊 **Recorded ownership stake to check:** {_names(stakes, 8)}.")
-        us_lists = [md(s.name) for s in origin.sdks if s.us_list_links and s.detection != POSSIBLE]
+        us_lists = [
+            md(s.name) + (" (possible only)" if s.detection == POSSIBLE else "")
+            for s in origin.sdks
+            if s.us_list_links
+        ]
         if us_lists:
             out.append(
                 f"- 🏛️ **A company in its records is linked to a US government list entry:** "

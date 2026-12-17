@@ -129,6 +129,7 @@ class _Scan:
     notes: list[str] = field(default_factory=list)
     dex_files: int = 0
     dex_attempts: int = 0  # every DEX entry tried, read or not: caps the work per app
+    dex_not_read: int = 0  # DEX entries skipped (a cap, or damaged): the packed check is off
     package_chars: int = 0  # of the names in `packages`
     version_files: int = 0
     version_files_skipped: int = 0  # past MAX_VERSION_FILES
@@ -318,6 +319,7 @@ def _manifest(
 def _dex(zf: zipfile.ZipFile, info: zipfile.ZipInfo, where: str, scan: _Scan) -> None:
     scan.dex_attempts += 1
     if scan.dex_attempts > MAX_DEX_FILES:
+        scan.dex_not_read += 1
         if scan.dex_attempts == MAX_DEX_FILES + 1:  # say it once, not once per entry
             scan.unreadable.append(
                 f"{where}: more than {MAX_DEX_FILES} DEX files; the rest not read"
@@ -325,17 +327,20 @@ def _dex(zf: zipfile.ZipFile, info: zipfile.ZipInfo, where: str, scan: _Scan) ->
         return
     data = _read(zf, info, MAX_DEX)
     if data is None:
+        scan.dex_not_read += 1
         scan.unreadable.append(f"{where}: larger than {MAX_DEX >> 20} MiB; not read")
         return
     try:
         summary = read_dex(data, scan.wanted)
     except DexError as e:
+        scan.dex_not_read += 1
         scan.unreadable.append(f"{where}: {e}")
         return
     finally:
         del data
     new = sum(len(name) for name in summary.packages if name not in scan.packages)
     if scan.package_chars + new > MAX_PACKAGE_CHARS:
+        scan.dex_not_read += 1
         scan.unreadable.append(
             f"{where}: the app's package names add up to more than "
             f"{MAX_PACKAGE_CHARS >> 20} MiB; not read"
@@ -514,17 +519,24 @@ def _missing_splits(manifest: Manifest, trees: Sequence[ManifestTree]) -> list[s
 
 
 def _packed(scan: _Scan) -> str | None:
-    """Says so when nearly every class the manifest declares is missing from the code."""
+    """Says so when nearly every class the manifest declares is missing from the code. Not
+    when the scan itself skipped a DEX file: the classes may be in the code it did not read."""
+    if scan.dex_not_read:
+        return None
     missing = len(scan.wanted - scan.found)
     if len(scan.wanted) < PACKED_MIN_COMPONENTS or missing < PACKED_SHARE * len(scan.wanted):
         return None
     classes = sum(p.classes for p in scan.packages.values())
     return (
         f"The app's real code was not seen: {missing} of the {len(scan.wanted)} classes its "
-        f"manifest declares are in none of the code read ({classes} classes). This is what a "
+        f"manifest declares are in none of the code read ({_class_count(classes)}). This is what a "
         "packed app looks like: its code is encrypted and unpacked when it starts. SDKs in that "
         "code are not found."
     )
+
+
+def _class_count(count: int) -> str:
+    return f"{count} class" if count == 1 else f"{count} classes"
 
 
 def _hidden_code(scan: _Scan) -> list[str]:

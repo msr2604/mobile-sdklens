@@ -673,3 +673,10 @@ def test_maker_hint_compares_the_first_names() -> None:
 def test_three_letter_names_are_renamed_code_unless_they_start_like_a_real_name() -> None:
     assert looks_obfuscated("q00") and looks_obfuscated("he3.a")
     assert not looks_obfuscated("com.ibm") and not looks_obfuscated("okio")
+
+
+def test_maker_hint_skips_short_company_names() -> None:
+    """com.my is myTarget's root but also any indie app's (com.my.weather)."""
+    mytarget = sdk("mytarget", packages=("com.my.target",))
+    indie = AppIdentity("android", "com.my.weather", "1", "1", InputKind.APK, ())
+    assert maker_hint(indie, mytarget) is None

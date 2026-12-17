@@ -75,6 +75,9 @@ class SdkFinding:
         return set_up_only(self.finding.evidence)
 
 
+MAKER_HINT_MIN_NAME = 4  # letters in the company part of the root (com.<name>)
+
+
 def maker_hint(app: AppIdentity, sdk: Sdk) -> str | None:
     """The name an app's id and an SDK's own packages both start with (com.example), else None.
     The app and the SDK may then come from the same company, so the SDK may be the maker's own
@@ -82,6 +85,8 @@ def maker_hint(app: AppIdentity, sdk: Sdk) -> str | None:
     if not app.app_id or "." not in app.app_id:
         return None
     root = root_of(app.app_id)
+    if len(root.rsplit(".", 1)[-1]) < MAKER_HINT_MIN_NAME:
+        return None  # com.my, com.qq, com.ss: too short to tell a company from a word
     names = (*sdk.signals.android_packages, *(b.rstrip(".") for b in sdk.signals.ios_bundle_ids))
     return root if any(root_of(name) == root for name in names) else None
 
