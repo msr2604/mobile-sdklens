@@ -1,20 +1,15 @@
 # 📊 How accurate is it?
 
-**Short answer:** when sdklens says an SDK is in an app, it was right in every case checked by
-hand, on Android and iOS. How many SDKs it **misses** in real apps is not measured yet.
+**Short answer:** in test apps with known answers, sdklens named no wrong SDK and found almost
+all of them. On real store apps, neither its mistakes nor its misses are properly measured yet.
 
 ## What was measured
 
 | Test | Result |
 |---|---|
-| 129 findings in 50 real store apps (25 Android, 25 iOS), checked by hand | 129 of 129 right (at least 97% at 95% confidence) |
-| 635 owner facts for 69 SDKs, checked against their sources | 635 of 635 held |
 | 54 SDKs in small Android test apps | 54 of 54 found, no wrong names |
 | The same apps after R8 shrinking | 51 of 54 found, no wrong names |
 | 31 real open-source apps (F-Droid) | 4 findings, all correct; 1 SDK missed |
-
-A second person checked a part of the store-app findings and owner facts on their own, and gave
-the same answer every time.
 
 ```mermaid
 xychart-beta
@@ -27,17 +22,21 @@ xychart-beta
 Measured in December 2026. Method and every table: [full results](accuracy-details.md). To
 rebuild the test apps: [mobile-sdklens-bench](https://github.com/msr2604/mobile-sdklens-bench).
 
-## What these numbers don't show ⚠️
+## Real store apps: the first check does not count ⚠️
 
-- **Missed SDKs in real apps.** The hand-check asked "is this finding real?", not "what did
-  the scan miss?".
-- **The checkers searched the app files for the names the scan reported.** They did not take
-  every app apart, so a finding was checked, not re-discovered.
+In December 2026 two people looked at 129 findings in 50 store apps and at 635 owner facts, and
+answered "yes" every time. **Do not rely on that result.** It took about 25 minutes, a few
+seconds per answer, and it asked whether a name shows up in the app's files, not whether the
+SDK's code is there. Later that month we found Android findings that rested only on leftover
+manifest lines. sdklens now calls those *possible*, not *found*. The check will be done again,
+slower and against the code. [What happened](accuracy-details.md#real-store-apps-the-first-hand-check).
+
+## What these numbers don't show
+
+- **Missed SDKs in real apps.** That needs people to take apps apart. It is being done.
 - **The test apps were built from the same SDK files the registry was written from**, and they
   are tiny. 23 SDKs, many from China-based vendors, have no test app.
-- **Owner facts were checked only for 69 SDKs**, the ones with a listed or review status in the
-  study, not all 243.
-- **13 of the 50 store apps had updated** between the scan and the check.
+- **Owner facts have no careful second review yet.** Open a fact's source before you rely on it.
 
 ## What we see on real apps
 
@@ -49,13 +48,13 @@ stores head to head. See [iOS apps from the App Store](ios-app-store.md).
 
 | Level | Shown as | It means |
 |---|---|---|
-| High | found | Two independent kinds of evidence, for example the app and its lock file |
+| High | found | Two independent sources of evidence, for example the app and its lock file (one library seen several ways counts once) |
 | Medium | found | The SDK's own code or files are in the app |
-| Low | possible | Weak hints only. The SDK may not be in the app |
+| Low | possible | Weak hints only, such as a manifest line with no code behind it. The SDK may not be in the app |
 
 A scan of an Android app alone gives medium at most. Add `--source` to reach high.
 
 ## What is planned
 
-Measuring missed SDKs in real apps, and comparing Android results with other open tools. See
+Redoing the store-app check, measuring missed SDKs in real apps, and comparing Android results with other open tools. See
 the [roadmap](roadmap.md) and [limits](limits.md).

@@ -18,10 +18,12 @@ from typing import Any
 
 from sdklens.core import (
     AdNetworkClue,
+    AppIdentity,
     Confidence,
     DataReach,
     Fact,
     FrameworkResult,
+    Hosting,
     Ownership,
     PackageRoot,
     ReportOutput,
@@ -32,7 +34,9 @@ from sdklens.core import (
     Signal,
     counts,
     gleif_exception,
+    is_open_source,
     json_safe,
+    maker_hint,
     ownership,
     purpose_of,
     signal_counts,
@@ -141,7 +145,7 @@ def _ownership(owned: Ownership) -> dict[str, Any]:
     }
 
 
-def _finding(item: SdkFinding) -> dict[str, Any]:
+def _finding(item: SdkFinding, app: AppIdentity) -> dict[str, Any]:
     sdk = item.sdk
     return {
         "sdk_id": item.sdk_id,
@@ -152,6 +156,8 @@ def _finding(item: SdkFinding) -> dict[str, Any]:
         "confidence": item.confidence.value,
         "detection": detection(item.confidence),
         "set_up_only": item.set_up_only,
+        # the name start the app's id shares with the SDK's own packages: maybe the same maker
+        "same_name_as_app": maker_hint(app, sdk),
         "independent_sources": list(item.sources),
         "signal_counts": signal_counts(item.evidence),
         "owner_known": not sdk.owner_unknown,
@@ -249,7 +255,12 @@ def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[s
     found = [f for f in result.findings if detection(f.confidence) != POSSIBLE]
     possible = len(result.findings) - len(found)
     line = f"{name} ({identity.platform}): {_count(len(found), 'SDK')} found"
-    out = [line + (f", {possible} more possible (weak evidence only)" if possible else "")]
+    out = []
+    if dict(result.stats).get("looks_packed"):
+        out.append(
+            "Most of this app's code could not be read (it looks packed): results are incomplete"
+        )
+    out.append(line + (f", {possible} more possible (weak evidence only)" if possible else ""))
     store = store_build_note(result)
     if store is not None:
         out.append(store)
@@ -268,13 +279,14 @@ def summary_lines(result: ScanResult, reports: Sequence[ReportOutput]) -> list[s
         differ = k.differs_from_documented_value + k.other_settings_differ
         out.append(
             f"Kids: {_count(differ, 'setting')} {'differs' if differ == 1 else 'differ'} from the "
-            "more protective value in the vendor's docs"
+            "more protective value in the vendor's docs, "
+            f"{k.not_visible + k.not_found} could not be read from the build"
         )
     if result.unreadable:
         out.append(
             f"Not read: {_count(len(result.unreadable), 'part')}; SDKs only there are missing"
         )
-    out.append("Evidence for review, not legal advice. SDKs not in the registry are not listed.")
+    out.append("Evidence for review, not legal advice. SDKs not in the registry are not named.")
     return out
 
 
@@ -362,7 +374,7 @@ def next_steps(
     if set_up:
         steps.append(
             f"Confirm in the source whether the code of {_names(set_up)} is in the app: the "
-            f"app is set up for {'it' if len(set_up) == 1 else 'them'} (its Info.plist names "
+            f"app is set up for {'it' if len(set_up) == 1 else 'them'} (a settings file names "
             f"{'it' if len(set_up) == 1 else 'them'}), but no code was seen."
         )
     origin = _origin(reports)
@@ -507,7 +519,7 @@ def to_dict(
             "own_namespaces": list(result.own_namespaces),
         },
         "summary": summary_dict(result, reports),
-        "findings": [_finding(f) for f in result.findings],
+        "findings": [_finding(f, result.identity) for f in result.findings],
         "ad_networks": [_ad_network(a) for a in result.ad_networks],
         "settings": [_setting(s) for s in result.settings],
         "age_signals": [
@@ -659,7 +671,7 @@ def _summary_md(
             f"- **SDKs:** {summary['sdks']} from the registry: {summary['found']} found, "
             f"{summary['possible']} possible (weak evidence only"
             + (
-                f"; {summary['set_up_only']} of them set up only: the Info.plist names them, "
+                f"; {summary['set_up_only']} of them set up only: a settings file names them, "
                 "their code was not seen"
                 if summary["set_up_only"]
                 else ""
@@ -1041,8 +1053,38 @@ def _count(number: int, noun: str) -> str:
 SHORT_LEGAL = (
     "**Not legal advice; evidence for review.** A scan reads the finished app without running "
     "it. It shows which SDKs from the registry are in the app, not what data is sent. SDKs "
-    "that are not in the registry are not listed."
+    "that are not in the registry are not named."
 )
+
+
+UNNAMED_SHOWN = 10  # package names not in the registry, largest first, in the short report
+UNNAMED_MIN_CLASSES = 50  # smaller packages are mostly single open-source helpers
+
+
+def _unnamed_code(result: ScanResult) -> list[str]:
+    """How much code has no name, and the largest packages that are not in the registry."""
+    stats = dict(result.stats)
+    classes, renamed = stats.get("classes", 0), stats.get("renamed_classes", 0)
+    out = []
+    if classes and renamed * 10 >= classes and not stats.get("looks_packed"):
+        out.append(
+            f"- 🌫️ **{100 * renamed // classes}% of the code has no readable names** (a code "
+            "shrinker renamed it). SDKs in that part cannot be seen."
+        )
+    big = [
+        r
+        for r in result.unmatched_roots
+        if r.classes >= UNNAMED_MIN_CLASSES and not is_open_source(r.root)
+    ]
+    if big:
+        shown = ", ".join(f"{code(r.root)} ({r.classes:,})" for r in big[:UNNAMED_SHOWN])
+        more = len(big) - UNNAMED_SHOWN
+        out.append(
+            f"- 🧩 **Largest code packages the registry does not know** (classes): {shown}"
+            + (f", and {more} more" if more > 0 else "")
+            + ". Nothing in this report is about them."
+        )
+    return out
 
 
 def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[str]:
@@ -1051,6 +1093,12 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
     possible = len(result.findings) - len(found)
     line = f"- **{_count(len(found), 'SDK')}** from other companies found"
     out = ["## In short", ""]
+    if dict(result.stats).get("looks_packed"):
+        out.append(
+            "- 🔐 **Most of this app's code could not be read: it looks packed (encrypted).** "
+            "The list below is incomplete. SDKs marked possible are named in the app's "
+            "settings, and their code may be in the hidden part."
+        )
     out.append(
         line + (f", {possible} more possible (weak evidence only)" if possible else "") + "."
     )
@@ -1060,20 +1108,46 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
         out.append(f"- 🔒 **{head}.** {md(rest[0].upper() + rest[1:])}.")
     origin = _origin(reports)
     if origin is not None:
+        unsure: list[str] = []
+        local: list[str] = []
+        on_device = {
+            f.sdk_id
+            for f in result.findings
+            if f.sdk.hosting and tuple(f.sdk.hosting.modes) == (Hosting.ON_DEVICE,)
+        }
         for statuses, label in _IN_SHORT:
             names = []
             for s in origin.sdks:
                 if s.status in statuses:
-                    codes = s.listed_codes
-                    weak = ", possible only" if s.detection == POSSIBLE else ""
-                    extra = ", ".join(codes) + weak if codes else weak.removeprefix(", ")
-                    names.append(md(s.name) + (f" ({md(extra)})" if extra else ""))
+                    extra = ", ".join(s.listed_codes)
+                    name = md(s.name) + (f" ({md(extra)})" if extra else "")
+                    if s.detection == POSSIBLE and statuses[0] in ("listed", "review"):
+                        unsure.append(name)  # never a red or orange line without code seen
+                    elif s.sdk_id in on_device and statuses[0] in ("listed", "review"):
+                        local.append(name)
+                    else:
+                        weak = " (possible only)" if s.detection == POSSIBLE else ""
+                        names.append(name + weak)
             if names:
                 out.append(f"- {_DOT[statuses[0]]} **{label}:** {_names(names, 8)}.")
-        stakes = [md(s.name) for s in origin.sdks if s.stakes]
+        if local:
+            out.append(
+                "- 📱 **On-device library, with a listed country in the records:** "
+                f"{_names(local, 8)}. Its docs describe it as keeping data on the phone."
+            )
+        if unsure:
+            out.append(
+                "- ⚪ **Possible only, with a listed country in the records:** "
+                f"{_names(unsure, 8)}. Their code was not clearly seen in the app."
+            )
+        stakes = [md(s.name) for s in origin.sdks if s.stakes and s.detection != POSSIBLE]
         if stakes:
             out.append(f"- 📊 **Recorded ownership stake to check:** {_names(stakes, 8)}.")
-        us_lists = [md(s.name) for s in origin.sdks if s.us_list_links]
+        us_lists = [
+            md(s.name) + (" (possible only)" if s.detection == POSSIBLE else "")
+            for s in origin.sdks
+            if s.us_list_links
+        ]
         if us_lists:
             out.append(
                 f"- 🏛️ **A company in its records is linked to a US government list entry:** "
@@ -1095,6 +1169,13 @@ def _in_short_md(result: ScanResult, reports: Sequence[ReportOutput]) -> list[st
             f"{_count(len(result.ad_networks), 'ad network')} in the registry. That is setup, "
             "not an SDK finding."
         )
+    same = [f.sdk.name for f in result.findings if maker_hint(result.identity, f.sdk)]
+    if same:
+        out.append(
+            f"- 🏠 **Maybe the app maker's own code:** {_names([md(n) for n in same], 8)}. The "
+            "app's id and these SDKs' packages start with the same name."
+        )
+    out += _unnamed_code(result)
     if result.unreadable:
         out.append(
             f"- ⚠️ **{_count(len(result.unreadable), 'part')} could not be read.** SDKs only "

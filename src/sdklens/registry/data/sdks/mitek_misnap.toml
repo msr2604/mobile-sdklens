@@ -1,0 +1,104 @@
+id = "mitek_misnap"
+name = "Mitek MiSnap SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-15 against:
+#   Android: https://github.com/Mitek-Systems/MiSnap-Android (5.13.0 docs and sample: Maven group
+#            com.miteksystems.misnap, packages com.miteksystems.misnap.*). The AARs need a GitHub token and
+#            were not opened, so no manifest or .so names are listed.
+#   iOS:     https://github.com/Mitek-Systems/MiSnap-iOS (SDKs/*.xcframework; CFBundleIdentifier
+#            com.miteksystems.MiSnap, com.miteksystems.MiSnapCore) and pods MiSnap 5.13.0, MiSnapCore,
+#            MiSnapFacialCapture, MiSnapNFC, MiSnapVoiceCapture.
+# The iOS SDK also ships IADCommon and VoiceSdk, whose bundle ids are net.idrnd.*: see idrnd.
+[signals]
+android_packages = ["com.miteksystems"]
+ios_frameworks = [
+    "MiSnap",
+    "MiSnapCore",
+    "MiSnapCamera",
+    "MiSnapUX",
+    "MiSnapScience",
+    "MiSnapAssetManager",
+    "MiSnapBarcodeScanner",
+    "MiSnapFacialCapture",
+    "MiSnapFacialCaptureUX",
+    "MiSnapNFC",
+    "MiSnapNFCUX",
+    "MiSnapVoiceCapture",
+    "MiSnapVoiceCaptureUX",
+    "MiSnapIAD",
+]
+ios_bundle_ids = ["com.miteksystems."]
+lockfile_names = [
+    "maven:com.miteksystems.misnap:*",
+    "pod:MiSnap",
+    "pod:MiSnapCore",
+    "pod:MiSnapFacialCapture",
+    "pod:MiSnapNFC",
+    "pod:MiSnapVoiceCapture",
+    "spm:MiSnap-iOS",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Mitek Systems, Inc."
+statement = "The licence in Mitek's MiSnap-iOS repository says a contract with Mitek Systems, Inc. ('Mitek') governs use of the SDK and that Mitek and/or its licensors keep all rights in it."
+entity_id = "549300ABZAQ3R25XG118"
+note = "Mitek's Form 10-K for the year ended 2026-09-30 also describes MiSnap as a patented mobile-capture SDK."
+source_url = "https://github.com/Mitek-Systems/MiSnap-iOS/blob/HEAD/LICENSE"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Mitek's Form 10-K for the year ended 2026-09-30 gives the state of incorporation of Mitek Systems, Inc. as Delaware."
+scope = "Mitek Systems, Inc."
+entity_id = "549300ABZAQ3R25XG118"
+source_url = "https://www.sec.gov/Archives/edgar/data/0000807863/000080786326000047/mitk-20260930.htm"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-09-30
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Mitek's Form 10-K for the year ended 2026-09-30 gives its principal executive offices as 770 First Avenue, Suite 425, San Diego, California 92101."
+scope = "Mitek Systems, Inc."
+entity_id = "549300ABZAQ3R25XG118"
+source_url = "https://www.sec.gov/Archives/edgar/data/0000807863/000080786326000047/mitk-20260930.htm"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-09-30
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "549300ABZAQ3R25XG118"
+statement = "GLEIF lists LEI 549300ABZAQ3R25XG118 for Mitek Systems, Inc., jurisdiction US-DE, registered as 2092328, headquarters address 600 B Street, Suite 100, San Diego, US, registration status LAPSED."
+scope = "Mitek Systems, Inc."
+entity_id = "549300ABZAQ3R25XG118"
+lei_status = "lapsed"
+note = "Renewal was due 2023-01-11; the 10-K gives a newer address. GLEIF reports parent reporting exception NON_PUBLIC (direct and ultimate parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/549300ABZAQ3R25XG118"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-07-20
+confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Mitek Systems, Inc."
+statement = "Mitek Systems, Inc. files its own Form 10-K (year ended 2026-09-30) with the SEC as the registrant, with its stock listed on Nasdaq (MITK); the filing names no parent company."
+entity_id = "549300ABZAQ3R25XG118"
+note = "A listed company that files its own annual report and names no parent is its own top company (registry/ownership-rules.md). GLEIF reports NON_PUBLIC, which alone does not settle it."
+source_url = "https://www.sec.gov/Archives/edgar/data/0000807863/000080786326000047/mitk-20260930.htm"
+source_type = "official_filing"
+retrieved = 2026-12-16
+confidence = "high"

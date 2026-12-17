@@ -81,3 +81,14 @@ source_url = "https://www.salesforce.com/en-us/wp-content/uploads/sites/4/docume
 source_type = "vendor_site"
 retrieved = 2026-12-04
 confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Salesforce, Inc."
+statement = "Salesforce, Inc. files its own Form 10-K (fiscal year ended 2026-01-31) with the SEC as the registrant, with its stock listed on the New York Stock Exchange (CRM); the filing names no parent company."
+entity_id = "RCGZFPDMRW58VJ54VR07"
+note = "A listed company that files its own annual report and names no parent is its own top company (registry/ownership-rules.md). GLEIF reports NON_CONSOLIDATING, which alone does not settle it."
+source_url = "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm"
+source_type = "official_filing"
+retrieved = 2026-12-16
+confidence = "high"

@@ -22,7 +22,7 @@ You should see a few lines like these:
 sdklens: com.example.weather (android): 3 SDKs found
 sdklens: Owner countries: 1 SDK with a country on a chosen list (JPush (Jiguang push SDK)); 0 to review; 1 owner or parent not recorded
 sdklens: Kids: 1 setting differs from the more protective value in the vendor's docs
-sdklens: Evidence for review, not legal advice. SDKs not in the registry are not listed.
+sdklens: Evidence for review, not legal advice. SDKs not in the registry are not named.
 sdklens: Report written: report.md
 ```
 

@@ -135,27 +135,13 @@ value = "CN"
 statement = "Tencent's 2025 Annual Report gives the 'Tencent Group Head Office' as Tencent Binhai Towers, No. 33 Haitian 2nd Road, Nanshan District, Shenzhen, the PRC."
 scope = "Tencent Holdings Limited"
 entity_id = "254900N4SLUMW4XUYY11"
-note = "The same report also gives a principal place of business in Hong Kong (Three Pacific Place, Wanchai); the two addresses serve different roles. The company states more than one office; this is not a disagreement between sources."
+note = "The same report gives a principal place of business in Hong Kong (Three Pacific Place, Wanchai). Hong Kong requires every foreign company registered there to name one; it is not a head office, so it is not recorded as a headquarters, although GLEIF gives it as the headquarters address."
 source_url = "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf"
 source_type = "official_filing"
 retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
 id = "hq_head_office"
-
-[[facts]]
-field = "country_hq"
-value = "HK"
-statement = "GLEIF lists 騰訊控股有限公司 (Tencent Holdings Limited) with headquarters address 29/F., Three Pacific Place, No. 1 Queen's Road East, Wanchai, Hong Kong."
-scope = "Tencent Holdings Limited"
-entity_id = "254900N4SLUMW4XUYY11"
-note = "This is the address the annual report calls its principal place of business in Hong Kong. The company states more than one office; this is not a disagreement between sources."
-source_url = "https://api.gleif.org/api/v1/lei-records/254900N4SLUMW4XUYY11"
-source_type = "lei_registry"
-retrieved = 2026-12-01
-as_of = 2026-01-09
-confidence = "high"
-id = "hq_gleif"
 
 [[facts]]
 field = "lei"

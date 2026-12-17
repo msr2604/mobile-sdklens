@@ -1,0 +1,259 @@
+id = "ezviz_open_sdk"
+name = "EZVIZ Open SDK (萤石开放平台 SDK / EZOpenSDK)"
+category = "platform"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-15 against:
+#   Android: Maven Central io.github.ezviz-open:ezviz-sdk 5.34 (email open-team@ezvizlife.com; classes
+#            under com.videogo, com.ezviz and, in libs/EZStreamClient.jar and ERTC.jar, com.ez.*),
+#            com.hikvision.ezviz:ezviz-sdk 4.8.3 and ezuikit 1.4 (com.ezvizuikit.open),
+#            io.github.ezviz-open:streamctrl 1.3.0, videotalk 1.3.0 and eziot-ipc-sdk 1.0.0 (com.eziot.sdk).
+#   iOS:     pod EZOpenSDK 5.34 and https://github.com/Ezviz-OpenBiz/SDK-iOS tag 5.34
+#            (EZOpenSDKFramework.framework, CFBundleIdentifier com.ezviz.EZOpenSDK; EZAICloud.bundle).
+# The AARs also bundle Hikvision's HCNetSDK (com.hikvision.netsdk, libhcnetsdk.so): see hikvision_hcnetsdk.
+# com.videogo and com.ezviz are EZVIZ's own namespaces. Its sample app uses com.videogo.ui.*, and its own
+# apps may use both, so a match in an EZVIZ app is not proof of the packaged SDK.
+[signals]
+android_packages = [
+    "com.videogo",
+    "com.ezviz",
+    "com.ezvizuikit",
+    "com.eziot.sdk",
+    "com.ez.stream",
+    "com.ez.ezrtc",
+]
+android_native_libs = ["libezstreamclient.so", "libEZStreamController.so"]
+ios_frameworks = ["EZOpenSDKFramework"]
+ios_bundles = ["EZAICloud.bundle"]
+ios_bundle_ids = ["com.ezviz.EZOpenSDK"]
+lockfile_names = [
+    "maven:io.github.ezviz-open:ezviz-sdk",
+    "maven:io.github.ezviz-open:streamctrl",
+    "maven:io.github.ezviz-open:videotalk",
+    "maven:io.github.ezviz-open:eziot-ipc-sdk",
+    "maven:com.hikvision.ezviz:ezviz-sdk",
+    "maven:com.hikvision.ezviz:ezuikit",
+    "pod:EZOpenSDK",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "杭州萤石网络股份有限公司 (Hangzhou EZVIZ Network Co., Ltd.)"
+statement = "EZVIZ's 2025 annual report says 公司以萤石开放平台为基础打造了全栈开放的软件生态体系 (the company has built an open software ecosystem on the EZVIZ Open Platform) and that the platform serves developers."
+scope = "EZVIZ Open Platform (萤石开放平台)"
+entity_id = "836800F1C5A55S5F7Q24"
+note = "The report names the platform, not the SDK package. Maven Central describes io.github.ezviz-open:ezviz-sdk as 萤石开放平台SDK."
+source_url = "https://static.cninfo.com.cn/finalpage/2026-04-11/1225095309.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "杭州海康威视数字技术股份有限公司 (Hangzhou Hikvision Digital Technology Co., Ltd.)"
+statement = "EZVIZ's 2025 annual report names 杭州海康威视数字技术股份有限公司 as its direct controlling shareholder (直接控股股东) and parent company (母公司)."
+scope = "杭州萤石网络股份有限公司"
+entity_id = "3003000T24CMHQ382Y71"
+control_type = "equity"
+source_url = "https://static.cninfo.com.cn/finalpage/2026-04-11/1225095309.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "48.00%"
+statement = "EZVIZ's 2025 annual report lists 杭州海康威视数字技术股份有限公司 as its parent company with 48.00% of the shares and 48.00% of the voting rights (378,000,000 shares) at the end of 2025."
+scope = "杭州海康威视数字技术股份有限公司, in 杭州萤石网络股份有限公司"
+holder = "杭州海康威视数字技术股份有限公司"
+holder_type = "company"
+held = "杭州萤石网络股份有限公司"
+held_id = "836800F1C5A55S5F7Q24"
+equity_percent = 48.0
+votes_percent = 48.0
+entity_id = "3003000T24CMHQ382Y71"
+note = "Below 50%: the report calls Hikvision the controlling shareholder, not a majority owner. 杭州阡陌青荷股权投资合伙企业（有限合伙） holds 32.00%."
+source_url = "https://static.cninfo.com.cn/finalpage/2026-04-11/1225095309.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "中电海康集团有限公司 (CETHIK Group Co., Ltd.)"
+statement = "Hikvision's 2026 half-year report defines 中电海康集团有限公司 as 本公司的控股股东 (the company's controlling shareholder) and lists it as the parent company (母公司)."
+scope = "杭州海康威视数字技术股份有限公司"
+entity_id = "cethik-group"
+control_type = "equity"
+note = "The English name is a translation."
+source_url = "https://static.cninfo.com.cn/finalpage/2026-07-25/1225440236.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "ownership_percent"
+value = "37.28%"
+statement = "Hikvision's 2026 half-year report lists 中电海康集团有限公司 as its parent company with 37.28% of the shares and 37.28% of the voting rights (3,416,996,509 shares) at 30 June 2026."
+scope = "中电海康集团有限公司, in 杭州海康威视数字技术股份有限公司"
+holder = "中电海康集团有限公司"
+holder_type = "company"
+held = "杭州海康威视数字技术股份有限公司"
+held_id = "3003000T24CMHQ382Y71"
+equity_percent = 37.28
+votes_percent = 37.28
+entity_id = "cethik-group"
+note = "The same report lists 中电科投资控股有限公司 (2.71%) and 中国电子科技集团公司第五十二研究所 (1.97%) as acting in concert with it (一致行动人)."
+source_url = "https://static.cninfo.com.cn/finalpage/2026-07-25/1225440236.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "中国电子科技集团有限公司 (China Electronics Technology Group Corporation)"
+statement = "Hikvision's 2026 half-year report defines 中国电子科技集团有限公司 (电科) as 本公司的实际控制人 (the company's actual controller) and says 本公司的最终控制方为电科 (its ultimate controlling party is 电科)."
+scope = "杭州海康威视数字技术股份有限公司"
+entity_id = "3003009AR9KGTNNC8E15"
+control_type = "equity"
+note = "The English name is a translation."
+source_url = "https://static.cninfo.com.cn/finalpage/2026-07-25/1225440236.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "EZVIZ's 2025 annual report gives the company's registered address (公司注册地址) as 浙江省杭州市滨江区西兴街道启智东街188号."
+scope = "杭州萤石网络股份有限公司"
+entity_id = "836800F1C5A55S5F7Q24"
+source_url = "https://static.cninfo.com.cn/finalpage/2026-04-11/1225095309.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "EZVIZ's 2025 annual report gives the company's office address (公司办公地址) as 浙江省杭州市滨江区西兴街道启智东街188号."
+scope = "杭州萤石网络股份有限公司"
+entity_id = "836800F1C5A55S5F7Q24"
+source_url = "https://static.cninfo.com.cn/finalpage/2026-04-11/1225095309.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "836800F1C5A55S5F7Q24"
+statement = "GLEIF lists LEI 836800F1C5A55S5F7Q24 for 杭州萤石网络股份有限公司, jurisdiction CN, registered as 913301083417938384, headquarters address 滨江区启智东街188号, 杭州市, CN, registration status LAPSED."
+scope = "杭州萤石网络股份有限公司"
+entity_id = "836800F1C5A55S5F7Q24"
+lei_status = "lapsed"
+note = "GLEIF reports parent reporting exception NON_PUBLIC (direct and ultimate parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/836800F1C5A55S5F7Q24"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2025-10-10
+confidence = "medium"
+
+[[facts]]
+field = "lei"
+value = "3003000T24CMHQ382Y71"
+statement = "GLEIF lists LEI 3003000T24CMHQ382Y71 for 杭州海康威视数字技术股份有限公司, jurisdiction CN, registered as 91330000733796106P, headquarters address 滨江区阡陌路555号, 杭州市, CN, registration status ISSUED."
+scope = "杭州海康威视数字技术股份有限公司"
+entity_id = "3003000T24CMHQ382Y71"
+note = "GLEIF reports parent reporting exception NON_PUBLIC (direct and ultimate parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/3003000T24CMHQ382Y71"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-11-02
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "GLEIF gives 杭州海康威视数字技术股份有限公司's legal jurisdiction as CN."
+scope = "杭州海康威视数字技术股份有限公司"
+entity_id = "3003000T24CMHQ382Y71"
+source_url = "https://api.gleif.org/api/v1/lei-records/3003000T24CMHQ382Y71"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-11-02
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "GLEIF lists 杭州海康威视数字技术股份有限公司's headquarters address as 滨江区阡陌路555号, 杭州市, CN."
+scope = "杭州海康威视数字技术股份有限公司"
+entity_id = "3003000T24CMHQ382Y71"
+source_url = "https://api.gleif.org/api/v1/lei-records/3003000T24CMHQ382Y71"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2026-11-02
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "Hikvision's 2026 half-year report gives the place of registration (注册地) of its parent 中电海康集团有限公司 as 浙江杭州."
+scope = "中电海康集团有限公司"
+entity_id = "cethik-group"
+source_url = "https://static.cninfo.com.cn/finalpage/2026-07-25/1225440236.PDF"
+source_type = "official_filing"
+retrieved = 2026-12-15
+as_of = 2026-06-30
+confidence = "high"
+
+[[facts]]
+field = "lei"
+value = "3003009AR9KGTNNC8E15"
+statement = "GLEIF lists LEI 3003009AR9KGTNNC8E15 for 中国电子科技集团有限公司, jurisdiction CN, registered as 91110000710929498G, headquarters address 北京市海淀区万寿路27号, CN, registration status LAPSED."
+scope = "中国电子科技集团有限公司"
+entity_id = "3003009AR9KGTNNC8E15"
+lei_status = "lapsed"
+note = "GLEIF reports parent reporting exception NON_CONSOLIDATING (direct and ultimate parent)."
+source_url = "https://api.gleif.org/api/v1/lei-records/3003009AR9KGTNNC8E15"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2022-12-27
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "CN"
+statement = "GLEIF gives 中国电子科技集团有限公司's legal jurisdiction as CN."
+scope = "中国电子科技集团有限公司"
+entity_id = "3003009AR9KGTNNC8E15"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/3003009AR9KGTNNC8E15"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2022-12-27
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "CN"
+statement = "GLEIF lists 中国电子科技集团有限公司's headquarters address as 北京市海淀区万寿路27号, CN."
+scope = "中国电子科技集团有限公司"
+entity_id = "3003009AR9KGTNNC8E15"
+lei_status = "lapsed"
+source_url = "https://api.gleif.org/api/v1/lei-records/3003009AR9KGTNNC8E15"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+as_of = 2022-12-27
+confidence = "medium"

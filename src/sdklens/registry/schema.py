@@ -344,6 +344,7 @@ class ListAuthority(StrEnum):
     BIS = "bis"  # Commerce, Bureau of Industry and Security: a Federal Register citation
     FCC = "fcc"  # Federal Communications Commission: an FCC public notice
     OFAC = "ofac"  # Treasury, OFAC: the record number and its programme tags
+    DOD = "dod"  # Defense Department: a Federal Register citation
 
 
 class LinkBasis(StrEnum):
@@ -358,6 +359,15 @@ class LinkBasis(StrEnum):
     # The listed name is the company's full legal name, and the list gives only a city, which
     # matches the company's published address.
     NAME_AND_CITY = "name_and_city"
+    # The list gives only names. The listed name is the company's full legal name, and the
+    # company itself says, in a filing or in court, that it is the listed party.
+    COMPANY_STATEMENT = "company_statement"
+    # The list gives only names, but the entry states a relation between two companies (a
+    # parent and its subsidiary) that the companies' own filings give too, both full legal names.
+    NAME_AND_GROUP = "name_and_group"
+    # The list gives only names. The listed name is, letter for letter (case aside), the name of
+    # another US list entry that is linked to the same company by an identifier.
+    SAME_NAME_AS_LINKED_ENTRY = "same_name_as_linked_entry"
 
 
 @dataclass(frozen=True, slots=True)
@@ -402,6 +412,9 @@ class PartyListEntry:
     aliases: tuple[str, ...] = ()
     addresses: tuple[str, ...] = ()
     identifiers: tuple[str, ...] = ()  # registration numbers, tax IDs, LEIs the entry gives
+    group: tuple[str, ...] = ()  # parent and subsidiary relations the entry states
+    # what the listed company itself says about its listing, when it disputes it
+    company_response: str | None = None
     listed_under: str | None = None  # the country heading the entry sits under, if any
     citations: tuple[ListCitation, ...] = ()
     record_id: str | None = None  # OFAC's record number

@@ -332,6 +332,12 @@
           "confidence": {
             "type": "string"
           },
+          "same_name_as_app": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "detection": {
             "type": "string"
           },
@@ -1214,6 +1220,12 @@
           "type": "integer"
         },
         "manifest_components": {
+          "type": "integer"
+        },
+        "components_without_code": {
+          "type": "integer"
+        },
+        "looks_packed": {
           "type": "integer"
         },
         "native_libraries": {
@@ -2784,7 +2796,10 @@
                               ]
                             },
                             "note": {
-                              "type": "string"
+                              "type": [
+                                "null",
+                                "string"
+                              ]
                             },
                             "source": {
                               "type": "object",

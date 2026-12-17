@@ -3,7 +3,7 @@
   "tool": {
     "name": "sdklens",
     "version": "0.1.0",
-    "registry_sdks": 243,
+    "registry_sdks": 254,
     "data_license": "CC-BY-4.0",
     "data_credit": "sdklens registry, https://github.com/msr2604/mobile-sdklens"
   },
@@ -93,6 +93,7 @@
       "confidence": "medium",
       "detection": "found",
       "set_up_only": false,
+      "same_name_as_app": null,
       "independent_sources": [
         "android_library"
       ],
@@ -362,7 +363,7 @@
           "kind": "class_prefix",
           "value": "com.google.android.gms.ads",
           "location": "classes.dex",
-          "detail": "2 classes in 1 packages"
+          "detail": "3 classes in 1 packages"
         },
         {
           "kind": "manifest_component",
@@ -387,6 +388,7 @@
       "confidence": "medium",
       "detection": "found",
       "set_up_only": false,
+      "same_name_as_app": null,
       "independent_sources": [
         "android_library"
       ],
@@ -702,6 +704,7 @@
       "confidence": "medium",
       "detection": "found",
       "set_up_only": false,
+      "same_name_as_app": null,
       "independent_sources": [
         "android_library"
       ],
@@ -889,7 +892,7 @@
           "kind": "class_prefix",
           "value": "io.sentry",
           "location": "classes.dex",
-          "detail": "2 classes in 2 packages"
+          "detail": "3 classes in 2 packages"
         },
         {
           "kind": "manifest_component",
@@ -1090,10 +1093,12 @@
   "notes": [],
   "stats": {
     "dex_files": 1,
-    "classes": 7,
+    "classes": 9,
     "packages": 5,
     "renamed_classes": 0,
     "manifest_components": 3,
+    "components_without_code": 0,
+    "looks_packed": 0,
     "native_libraries": 0,
     "version_files": 0
   },
@@ -1236,6 +1241,18 @@
           "retrieved": "2026-12-02",
           "as_of": "2026-11-04",
           "note": "Directive 1 (as amended 2017-09-29, https://ofac.treasury.gov/media/8696/download?inline) and Directive 4 (as amended 2017-10-31, https://ofac.treasury.gov/media/8716/download?inline) under Executive Order 13662, read 2026-12-03."
+        },
+        {
+          "id": "dod_1260h",
+          "name": "Chinese military companies (Defense Department, Section 1260H)",
+          "short_name": "Section 1260H list",
+          "authority": "dod",
+          "legal_basis": "Section 1260H of Pub. L. 116-283, as amended (10 U.S.C. 113 note)",
+          "about": "A list of companies the Defense Department has determined to be 'Chinese military companies' operating directly or indirectly in the United States. The law requires a new list every year until the end of 2030. Other laws tie limits on what the department itself may buy to this list. It does not by itself forbid anyone from using a listed company's software. Several listed companies dispute their listing, and some have sued.",
+          "source_url": "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies",
+          "retrieved": "2026-12-15",
+          "as_of": "2026-06-10",
+          "note": null
         }
       ],
       "us_lists_note": "These lists are separate from the country lists and never change the owner-chain country status. sdklens ties a company to a list entry only through a hand-written link in its registry, with sources and a written reason; it never matches names automatically, so a company not shown here may still be on a list. A company is checked when current facts name it as owner, parent, ultimate parent, data controller or publisher. Appearing on a list does not by itself mean that using an SDK is unlawful: what a listing means depends on the list, the facts and the law, which sdklens does not assess. This is evidence for review, not legal advice.",
@@ -2576,22 +2593,22 @@
     "platform": "Darwin arm64",
     "readytoship_version": "0.6.2",
     "registry_path": "(built in)",
-    "registry_version": "2026.12.13",
-    "registry_content_hash": "sha256:c1fa5b4f2ec38276df496209d9443ebf5a321c5d570d5fab4994df37caffbb58",
-    "registry_sdks": 243,
+    "registry_version": "2026.12.16",
+    "registry_content_hash": "sha256:1e05fdb4ae5724a4522079bc2f397051dbc5f22a96d09a1cc3b6977c6f05f54c",
+    "registry_sdks": 254,
     "config_path": null,
     "config_sha256": null,
     "inputs": [
       {
         "name": "example-weather.apk",
         "kind": "file",
-        "size": 1212,
-        "sha256": "dd5c734d5bb236fdab03959f8ab238cbf07858888d8118b8408d39caef26c865"
+        "size": 1240,
+        "sha256": "7bfeb8a1a06362e05bfca7069076bb70e285f02669d0c13b83fe7370360ced1f"
       }
     ],
-    "started_at": "2026-12-14T02:28:11Z",
-    "duration_seconds": 0.203,
-    "peak_rss_bytes": 48562176,
+    "started_at": "2026-12-17T07:20:11Z",
+    "duration_seconds": 0.195,
+    "peak_rss_bytes": 46006272,
     "status": "complete",
     "findings": 3,
     "unreadable": 0

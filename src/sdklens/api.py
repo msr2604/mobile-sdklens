@@ -72,6 +72,7 @@ US_LIST_ALIASES = {
     "fcc": "fcc_covered_list",
     "sdn": "ofac_sdn",
     "non_sdn": "ofac_non_sdn",
+    "1260h": "dod_1260h",
 }
 
 

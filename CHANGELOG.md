@@ -12,14 +12,36 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.13 (243 SDKs, 1,844 facts).
+Registry 2026.12.16 (254 SDKs).
 
 ### Added
 
-- Docs: hand-check of real store apps in [Accuracy](docs/accuracy.md). 129 findings in 50
-  Google Play and App Store apps were all confirmed (95% CI 97.1–100%), and 635 owner facts for
-  69 SDKs held against their sources. A second person checked part of each, with 100%
-  agreement. Missed SDKs in real apps are not measured yet.
+- Batch: a folder holding several different apps is split into one app per base APK (by file
+  name); a folder that cannot be read is skipped with a warning; an Android app one folder deeper
+  (`com.example.app/com.example.app/*.apk`) is no longer read as an iOS app.
+- Short report: a packed app says so on its first line; a US-list link is shown for possible
+  SDKs too, marked "possible only". The terminal kids line says how many settings could not be read.
+- Registry: a link basis for name-only lists, `same_name_as_linked_entry`, checked by the
+  validator. Hikvision and CETC are linked to the Section 1260H list this way.
+- Registry rules: a copyright line is a medium owner fact for every SDK; a listed company that
+  files its own annual report and names no parent is its own top company. Top parents recorded
+  for Akamai, FaceTec, Braze, Datadog, Salesforce, Mitek and ID R&D; Onfido Ltd is the owner of
+  the Onfido SDK.
+
+- Android: packed apps are recognised without a list of packers: nearly every class the manifest
+  declares is missing from the code. The scan then says it could not read the app's real code.
+- Android: `.so` files are judged by content. DEX code under such a name is read, an archive is
+  listed as not read, and a file that is not a library is no evidence.
+- Short report: the largest code packages the registry does not know, how much code is renamed,
+  and SDKs that may be the app maker's own code.
+- Origin report: the Defense Department's Section 1260H list (`--us-lists 1260h`), with what each
+  listed company says about its listing.
+- Validator: two SDKs with the same owner company must record the same parents.
+- Registry: Hikvision Device Network SDK, EZVIZ Open SDK, Mitek MiSnap, ID R&D, Socure, FaceTec,
+  Onfido, Incognia, Akamai Bot Manager, iovation and Atomic Transact. Hikvision and its ultimate
+  parent CETC are linked to their Entity List and OFAC entries. Dynatrace's newer package name.
+- Docs: the first hand-check of store apps is no longer given as an accuracy figure; it was too
+  quick and asked the wrong question ([why](docs/accuracy-details.md#real-store-apps-the-first-hand-check)).
 - Registry: ownership stakes are structured. Each `ownership_percent` fact names the `holder`
   (company or person), the `held` company and its `held_id`, and gives `equity_percent` and/or
   `votes_percent`. The validator checks the numbers against the source wording, that `held_id`
@@ -127,6 +149,21 @@ Registry 2026.12.13 (243 SDKs, 1,844 facts).
   (shipped in the package). The tests check every JSON document they make against it.
 
 ### Changed
+
+- A skipped DEX file (over a size or count cap) no longer makes an app "look packed".
+- "Maybe the app maker's own code" needs a company name of 4 or more letters (not `com.my`).
+- Reports say SDKs outside the registry are "not named" (their largest packages are shown).
+
+- **An Android SDK is "found" only when its code or files are.** A component the manifest declares
+  but no code defines, or a `<meta-data>` key alone, now gives *possible* (low), never *found*.
+- **One rule for headquarters.** A statutory "principal place of business in Hong Kong" is not a
+  headquarters (Tencent, Kuaishou); two offices a company states itself are not a dispute (BIGO Ads
+  is now listed). GLEIF's `NON_CONSOLIDATING` code no longer stands for "no company above", so
+  AppLovin, Braze, Datadog, Microsoft Clarity, Mixpanel and Singular are "parent not recorded".
+- MMKV has an owner and a group (listed), shown on its own line as an on-device library. Verve
+  moved from Sweden to Ireland; Smaato and HyBid have their Verve parent.
+- `sdklens batch` looks in subfolders, and an Android folder named like `com.example.app` is no
+  longer taken for an iOS app.
 
 - Origin report: only the share owned is compared with an ownership test. Votes no longer
   count (JPush's founder holds 76.2% of the votes but not of the shares, and was shown at or

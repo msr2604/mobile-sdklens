@@ -6,9 +6,10 @@ sdklens reads files. It does not run the app. Keep these limits in mind when you
 
 | Why | What happens |
 |---|---|
-| **Not in the registry** | Only the 243 SDKs in the registry are reported. Other code is listed as "not in the registry", with no owner |
+| **Not in the registry** | Only the 254 SDKs in the registry are reported. Other code is listed as "not in the registry", with no owner |
 | **iOS App Store builds** | Their code is encrypted. sdklens finds fewer SDKs there than in the Android app of the same product |
 | **Renamed code** | Android shrinkers (R8) rename code. Most SDKs are still found; some are not |
+| **Packed apps** | Some apps encrypt their own code. sdklens says so when it sees one, and cannot name the SDKs inside |
 | **Code loaded later** | Code an app downloads after install is not in the file |
 | **Game engines and web code** | Unity, .NET and JavaScript-only SDKs are mostly not seen |
 
@@ -22,8 +23,8 @@ So: **finding none is not proof there is none.**
 
 ## Owner facts have limits too
 
-- **One person gathered the facts.** People checked them by hand for 69 of the 243 SDKs, and a
-  second person for 20 of those ([Accuracy](accuracy.md)). The rest are checked by one person.
+- **One person gathered the facts**, with AI tools. They have had no careful second review yet
+  ([Accuracy](accuracy.md)).
 - Each fact is true for its source on the date shown. Companies change.
 - For about a third of the SDKs, no parent company is on record.
 - Stakes are shown as the source states them. They are not added up, and where a person

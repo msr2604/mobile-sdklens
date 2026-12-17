@@ -1,0 +1,110 @@
+id = "incognia"
+name = "Incognia SDK"
+category = "other"
+platforms = ["android", "ios"]
+
+# Signals checked 2026-12-15 against:
+#   Android: https://repo.incognia.com/android com.incognia:incognia 6.34.1 and incognia-core 6.34.1 (classes
+#            under com.incognia and com.incognia.core; LocationReceiver, LocationService in the manifest).
+#   iOS:     pods Incognia 6.37.0, IncogniaBR, IncogniaCore, IncogniaCoreBR and IncogniaTrial (each vendors an
+#            xcframework of its own name where the podspec was read: Incognia, IncogniaBR, IncogniaCore).
+#   npm:     react-native-incognia 7.8.0.
+# Not listed: com.incognia:incognia-api-client (Maven Central), a server library.
+# Lead, not a fact: Incognia Holdings Inc. (Delaware, San Jose, California) filed a Form D on 2024-01-18
+# (https://www.sec.gov/Archives/edgar/data/2000026/000200002624000003/0002000026-24-000003-index.htm); the form
+# does not say it owns the companies below, so no parent fact is recorded.
+# The Brazilian company's country (BR) is not recorded as a fact because countries.toml has no BR entry. Its
+# terms give its seat (sede) as Rua do Brum 455, Recife/PE.
+[signals]
+android_packages = ["com.incognia"]
+android_manifest = [
+    "com.incognia.core.LocationReceiver",
+    "com.incognia.core.LocationService",
+    "com.incognia.core.IncogniaCommonReceiver",
+]
+ios_frameworks = ["Incognia", "IncogniaBR", "IncogniaCore"]
+lockfile_names = [
+    "maven:com.incognia:incognia",
+    "maven:com.incognia:incognia-core",
+    "pod:Incognia",
+    "pod:IncogniaBR",
+    "pod:IncogniaCore",
+    "pod:IncogniaCoreBR",
+    "pod:IncogniaTrial",
+    "spm:incognia-spm",
+    "npm:react-native-incognia",
+]
+
+# Owner facts: one checkable statement each, with its source and the day it was read.
+# See "How we state ownership" in registry/README.md (repository root).
+
+[[facts]]
+field = "owner"
+value = "Incognia US Inc."
+statement = "The English Incognia Services Agreement (updated 2024-05-09) is between Incognia US Inc. and the client, and covers the right to integrate Incognia's SDK."
+scope = "Clients under the English-language terms"
+entity_id = "incognia-us"
+source_url = "https://www.incognia.com/terms-of-use"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+as_of = 2024-05-09
+confidence = "medium"
+
+[[facts]]
+field = "owner"
+value = "Incognia Tecnologia da Informação Ltda."
+statement = "The Portuguese Incognia terms (updated 2024-05-09) cover access to the solutions, including the SDK, of Incognia Tecnologia da Informação Ltda., CNPJ 17.399.938/0001-29, with its seat in Recife/PE."
+scope = "Clients under the Portuguese-language terms"
+entity_id = "incognia-tecnologia-br"
+source_url = "https://www.incognia.com/pt/termos-de-uso"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+as_of = 2024-05-09
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "Incognia's global privacy policy for its solution gives a contact address for 'Incognia Inc.' at 555 Bryant St, Box 423, Palo Alto, CA 94301."
+scope = "Incognia US Inc."
+entity_id = "incognia-us"
+note = "A mailbox address, and the policy writes 'Incognia Inc.', not Incognia US Inc. Reported, not confirmed. The state of incorporation was not found."
+source_url = "https://www.incognia.com/policies/incognia-policy"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+confidence = "low"
+
+[[facts]]
+field = "lei"
+value = "not found"
+statement = "GLEIF searches on 2026-12-15 for 'Incognia' and 'Incognia Tecnologia' returned no LEI record for Incognia US Inc. and Incognia Tecnologia da Informação Ltda.."
+scope = "Incognia US Inc. and Incognia Tecnologia da Informação Ltda."
+entity_id = "incognia-us"
+source_url = "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Incognia"
+source_type = "lei_registry"
+retrieved = 2026-12-15
+confidence = "medium"
+
+[[facts]]
+field = "country_incorporation"
+value = "BR"
+statement = "The Portuguese Incognia terms identify Incognia Tecnologia da Informação Ltda. by its Brazilian company registration number (CNPJ) 17.399.938/0001-29."
+scope = "Incognia Tecnologia da Informação Ltda."
+entity_id = "incognia-tecnologia-br"
+source_url = "https://www.incognia.com/pt/termos-de-uso"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+as_of = 2024-05-09
+confidence = "medium"
+
+[[facts]]
+field = "country_hq"
+value = "BR"
+statement = "The Portuguese Incognia terms give the seat of Incognia Tecnologia da Informação Ltda. as Recife/PE."
+scope = "Incognia Tecnologia da Informação Ltda."
+entity_id = "incognia-tecnologia-br"
+source_url = "https://www.incognia.com/pt/termos-de-uso"
+source_type = "vendor_site"
+retrieved = 2026-12-15
+as_of = 2024-05-09
+confidence = "medium"

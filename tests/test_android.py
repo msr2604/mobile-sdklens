@@ -46,7 +46,9 @@ def test_apk_signals(tmp_path: Path) -> None:
         tree,
         {
             "classes.dex": dex(["com.vendor.sdk.Push", "com.example.app.Main", "a.b"]),
-            "classes2.dex": dex(["com.vendor.sdk.Push2", "com.vendor.sdk.net.Http"]),
+            "classes2.dex": dex(
+                ["com.vendor.sdk.PushService", "com.vendor.sdk.net.Http"], ["com.example.app.Init"]
+            ),
             "lib/arm64-v8a/libvendor.so": b"\x7fELF",
             "lib/x86_64/libvendor.so": b"\x7fELF",
             "META-INF/com.vendor_sdk.version": b"4.5.6\n",
@@ -76,12 +78,14 @@ def test_apk_signals(tmp_path: Path) -> None:
         ("a", 1, ("classes.dex",)),
     }
     components = kinds(app.signals, SignalKind.MANIFEST_COMPONENT)
-    assert set(components) == {
+    assert components == ["com.vendor.sdk.PushService"]
+    # Declared, but no code read defines them (a class the code only uses does not count).
+    assert set(kinds(app.signals, SignalKind.DECLARED_COMPONENT)) == {
         "com.example.app.MainActivity",
-        "com.vendor.sdk.PushService",
         "com.example.app.Boot",
         "com.example.app.Init",
     }
+    assert dict(app.stats)["components_without_code"] == 3
     assert MetaData("com.vendor.sdk.ApiKey", "abc", "AndroidManifest.xml <application>") in (
         app.meta_data
     )
@@ -386,9 +390,69 @@ def test_archives_inside_the_app_are_listed_as_not_read(tmp_path: Path) -> None:
     }
     app = EXTRACT.extract([apk(tmp_path / "a.apk", manifest_tree(), files)], InputKind.APK)
     assert app.unreadable == (
-        "assets/sdk.jar, res/raw/plugin.apk: archives inside the app (.jar, .apk) can hold "
-        "code that the app loads at run time. They were not read.",
+        "assets/sdk.jar, res/raw/plugin.apk: archives inside the app (.jar, .apk, or an archive "
+        "named .so) can hold code that the app loads at run time. They were not read.",
     )
+
+
+def test_so_files_are_judged_by_content(tmp_path: Path) -> None:
+    files = {
+        "classes.dex": dex(["com.example.app.Main"]),
+        "lib/arm64-v8a/libreal.so": b"\x7fELF",
+        "lib/arm64-v8a/libhidden.so": dex(["com.hidden.A"]),
+        "lib/arm64-v8a/libzip.so": b"PK\x03\x04",
+        "lib/arm64-v8a/libfake.so": b"hello",
+        "lib/arm64-v8a/libempty.so": b"",
+    }
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", manifest_tree(), files)], InputKind.APK)
+    assert kinds(app.signals, SignalKind.NATIVE_LIB) == ["libreal.so"]
+    assert [p.name for p in app.packages] == ["com.example.app", "com.hidden"]
+    assert len(app.unreadable) == 1 and app.unreadable[0].startswith("lib/arm64-v8a/libzip.so: ")
+    assert any(
+        "not one: lib/arm64-v8a/libfake.so, lib/arm64-v8a/libempty.so." in n for n in app.notes
+    )
+
+
+def _components(count: int) -> list[tuple[str, str]]:
+    return [("activity", f"com.example.app.A{i}") for i in range(count)]
+
+
+def test_packed_app_is_said(tmp_path: Path) -> None:
+    files = {"classes.dex": dex(["s.h.e.l.l.S"])}
+    tree = manifest_tree(components=_components(9))
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", tree, files)], InputKind.APK)
+    assert len(app.unreadable) == 1
+    assert "10 of the 10 classes its manifest declares are in none of the code" in app.unreadable[0]
+    assert not any("R8" in n for n in app.notes)  # not a shrinker's work
+
+
+def test_normal_app_is_not_called_packed(tmp_path: Path) -> None:
+    tree = manifest_tree(components=_components(9))
+    most_missing = {"classes.dex": dex(["com.example.app.A1", "com.example.app.A2"])}
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", tree, most_missing)], InputKind.APK)
+    assert app.unreadable == ()
+    few = manifest_tree(components=_components(2))  # too few declared classes to judge
+    app = EXTRACT.extract(
+        [apk(tmp_path / "b.apk", few, {"classes.dex": dex(["a.b"])})], InputKind.APK
+    )
+    assert app.unreadable == ()
+
+
+def test_component_code_in_another_split_is_found(tmp_path: Path) -> None:
+    """A base manifest declares the components of its feature splits too."""
+    base = apk(
+        tmp_path / "base.apk",
+        manifest_tree(components=[("service", "com.vendor.sdk.PushService")]),
+        {"classes.dex": dex(["com.example.app.MainActivity"])},
+    )
+    feature = apk(
+        tmp_path / "split_feature.apk",
+        manifest_tree(split="feature"),
+        {"classes.dex": dex(["com.vendor.sdk.PushService"])},
+    )
+    app = EXTRACT.extract([base, feature], InputKind.APK_SET)
+    assert "com.vendor.sdk.PushService" in kinds(app.signals, SignalKind.MANIFEST_COMPONENT)
+    assert kinds(app.signals, SignalKind.DECLARED_COMPONENT) == []
 
 
 def test_app_bundle_code_outside_the_dex_folder(tmp_path: Path) -> None:
@@ -537,3 +601,14 @@ def test_plain_attribute_next_to_the_android_one_is_flagged(tmp_path: Path) -> N
 )
 def test_sdk_index_artifact(inner: str, artifact: str | None) -> None:
     assert sdk_index_artifact(inner) == artifact
+
+
+def test_a_skipped_dex_is_not_called_packed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("sdklens.platforms.android.extract.MAX_DEX", 100)
+    tree = manifest_tree(components=_components(9))
+    big = {"classes.dex": dex([f"com.example.app.A{i}" for i in range(1, 11)])}
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", tree, big)], InputKind.APK)
+    assert any("not read" in u for u in app.unreadable)
+    assert not any("packed" in u for u in app.unreadable)

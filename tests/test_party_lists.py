@@ -38,13 +38,14 @@ from test_registry import COUNTRIES, GOOD_SDK, TODAY, make_registry
 # --- the shipped data ----------------------------------------------------------------------
 
 
-def test_repo_lists_are_the_four_us_lists() -> None:
+def test_repo_lists_are_the_five_us_lists() -> None:
     reg = registry()
     assert [p.id for p in reg.party_lists] == [
         "bis_entity_list",
         "fcc_covered_list",
         "ofac_sdn",
         "ofac_non_sdn",
+        "dod_1260h",
     ]
     assert reg.party_list("bis_entity_list").legal_basis == "15 CFR Part 744, Supplement No. 4"
     assert "47 CFR 1.50002" in reg.party_list("fcc_covered_list").legal_basis
@@ -86,6 +87,8 @@ def test_repo_known_links() -> None:
     entries = {e.id: e for e in reg.party_list_entries}
     assert entries["bis_iflytek"].citations[0].cite == "84 FR 54002"
     assert entries["bis_iflytek"].citations[0].document == "2019-22210"
+    for entry in ("dod_hikvision", "dod_cetc"):  # same name as their OFAC entries
+        assert by_entry[entry].basis is LinkBasis.SAME_NAME_AS_LINKED_ENTRY
     # Megvii and YooMoney are deliberately not linked (see the data file and docs/faq.md).
     names = " ".join(e.listed_name for e in reg.party_list_entries).casefold()
     assert "megvii" not in names and "yoomoney" not in names
@@ -221,6 +224,10 @@ def test_lists_file_counts_in_the_content_hash(tmp_path: Path) -> None:
          "basis 'identifier' compares the entry's identifiers"),
         ('addresses = ["1 Example Road, Example City"]\n', "",
          "basis 'name_and_address' compares the entry's addresses"),
+        # a same-name link needs another entry with that name, linked by an identifier
+        ('entity_ids = ["example-ads-inc"]\nbasis = "identifier"',
+         'entity_ids = ["example-ads-inc"]\nbasis = "same_name_as_linked_entry"',
+         "needs another entry with the same listed name"),
         # citations
         ('cite = "84 FR 22961"', 'cite = "84 Fed. Reg. 22961"', "must look like '84 FR 22961'"),
         ('document = "2019-10616"', 'document = "doc 5"', "must be an FR doc number"),
@@ -409,6 +416,7 @@ def test_report_json_lists_and_matches() -> None:
     assert [(m["role"], m["entry"]["id"]) for m in huawei] == [
         ("owner", "bis_huawei_software_technologies"),
         ("parent", "ofac_huawei_investment_holding"),
+        ("parent", "dod_huawei_investment_holding"),
     ]
     assert huawei[0]["text"] == (
         "The owner, Huawei Software Technologies Co., Ltd., for Chinese-mainland accounts, "
@@ -582,3 +590,25 @@ def test_countries_file_unchanged_by_lists() -> None:
     assert "[[entry]]" not in COUNTRIES
     root = default_root()
     assert "us_lists" not in (root / "countries.toml").read_text(encoding="utf-8")
+
+
+def test_the_defense_department_list_names_companies_by_their_own_statement() -> None:
+    sdks = _by_id(build_data(scan_result(("wechat_open_sdk", "alipay_sdk")), context()))
+    (tencent,) = sdks["wechat_open_sdk"]["us_lists"]
+    assert tencent["lists"] == ["dod_1260h"] and tencent["link"]["basis"] == "company_statement"
+    assert "appears on the Section 1260H list as 'Tencent Holdings Limited'" in tencent["text"]
+    assert "Tencent says it is neither" in tencent["text"]  # the company's side is shown too
+    assert sdks["wechat_open_sdk"]["status"] == "listed"  # from its country, never from the list
+
+
+def test_a_list_of_names_needs_the_company_its_group_or_a_linked_entry_to_confirm() -> None:
+    reg = registry()
+    for link in reg.party_list_links:
+        entry = next(e for e in reg.party_list_entries if e.id == link.entry)
+        if entry.lists == ("dod_1260h",):
+            assert link.basis in (
+                LinkBasis.COMPANY_STATEMENT,
+                LinkBasis.NAME_AND_GROUP,
+                LinkBasis.SAME_NAME_AS_LINKED_ENTRY,
+            )
+            assert (link.basis is LinkBasis.NAME_AND_GROUP) == bool(entry.group)

@@ -10,17 +10,13 @@ grouped by the artifact they come from (their *origin*), and only distinct origi
 Origins (`origins_of`):
 
 - `android_library`: everything a library contributes to an Android build: DEX classes,
-  manifest components and `<meta-data>`, native libraries, version files, and the Google Play
-  SDK Index file (`META-INF/<group path>/<artifact>/verification.properties`, MAVEN_ARTIFACT).
+  manifest components whose class is in that code, native libraries, version files, and the
+  Google Play SDK Index file (`META-INF/<group path>/<artifact>/verification.properties`,
+  MAVEN_ARTIFACT).
   One origin, however many of these were seen. The SDK Index file survives R8 where classes
   do not, but it is packed in the same library jar as the classes, so it is the same artifact
   seen another way, not a second confirmation.
-  `<meta-data>` keys are in this origin too, including keys the *app* adds because the vendor's
-  setup guide says so (`UMENG_APPKEY`, `io.branch.sdk.BranchKey`). Such a key shows the app is
-  set up for the SDK, not that the SDK's code is in the build: an app can keep it after
-  dropping the dependency. They stay strong (the registry cannot yet tell app keys from
-  library entries), but since everything in an Android binary is one origin they never reach
-  HIGH on their own: a finding resting only on such keys is MEDIUM.
+  Manifest lines with no code behind them are not in this origin: see configuration clues.
 - `ios:<name>`: one iOS code or resource bundle: the framework or `.dylib` itself, the app's
   link to it (LC_LOAD_DYLIB), and the Swift modules and Objective-C classes inside its binary.
   A resource bundle (`X.bundle`) is its own origin, as is code in another binary (classes of a
@@ -50,7 +46,7 @@ Levels (docs/design.md, Confidence):
   own resource bundle).
 - MEDIUM: strong evidence from one origin, however many signals or kinds it has. A binary scan
   of a native Android app therefore gives MEDIUM at most: everything in it comes from the
-  library itself. A manifest entry with no classes is MEDIUM too.
+  library itself.
 - LOW: only weak signals (a plain string, a `<queries>` entry, an entitlement), or only
   configuration clues (below).
 - UNKNOWN: no evidence.
@@ -60,7 +56,12 @@ strong evidence is a name the app's own code could carry: a common-word framewor
 no vendor bundle identifier confirms, or class names under a short or word-like Objective-C
 prefix (sdklens.core.ios).
 
-Configuration clues (`CONFIG_KINDS`): an iOS app's own Info.plist names SDKs it is *set up*
+Configuration clues (`CONFIG_KINDS`). On Android: a `<meta-data>` key, which the app or a
+library writes in the manifest (`UMENG_APPKEY`, `com.google.android.gms.ads.APPLICATION_ID`),
+and a component whose class is in none of the code that was read (`DECLARED_COMPONENT`). Both
+stay behind when an app drops an SDK: one large app declares a map SDK's service while none of
+its 114,000 classes belong to that SDK. In a packed app they can be all that is left to see.
+On iOS: an iOS app's own Info.plist names SDKs it is *set up*
 for: setup keys (`GADApplicationIdentifier`, `FacebookAppID`), URL schemes (`fb<app id>`),
 `LSApplicationQueriesSchemes` entries (`fbapi`) and SKAdNetwork identifiers; and a privacy
 manifest's tracking domains (`NSPrivacyTrackingDomains`) that the registry lists as a vendor's.
@@ -95,7 +96,6 @@ STRONG_KINDS: frozenset[SignalKind] = frozenset(
     {
         SignalKind.CLASS_PREFIX,
         SignalKind.MANIFEST_COMPONENT,
-        SignalKind.META_DATA,
         SignalKind.NATIVE_LIB,
         SignalKind.VERSION_FILE,
         SignalKind.MAVEN_ARTIFACT,
@@ -117,9 +117,11 @@ WEAK_KINDS: frozenset[SignalKind] = frozenset(
     {SignalKind.STRING, SignalKind.MANIFEST_QUERY, SignalKind.ENTITLEMENT}
 )
 
-# Info.plist clues that the app is set up for an SDK (see the module docstring). Never strong.
+# Clues that the app is set up for an SDK (see the module docstring). Never strong.
 CONFIG_KINDS: frozenset[SignalKind] = frozenset(
     {
+        SignalKind.META_DATA,
+        SignalKind.DECLARED_COMPONENT,
         SignalKind.PLIST_KEY,
         SignalKind.URL_SCHEME,
         SignalKind.QUERY_SCHEME,
@@ -137,7 +139,6 @@ _ANDROID_KINDS = frozenset(
     {
         SignalKind.CLASS_PREFIX,
         SignalKind.MANIFEST_COMPONENT,
-        SignalKind.META_DATA,
         SignalKind.NATIVE_LIB,
         SignalKind.VERSION_FILE,
         SignalKind.MAVEN_ARTIFACT,

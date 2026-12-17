@@ -21,14 +21,15 @@ In your own code, read `schema_version` in each JSON first
 
 ## Know the limits
 
-- It reports only the SDKs in its registry (231 today).
+- It reports only the SDKs in its registry (254 today).
 - It reads files. It never runs an app, so it cannot see what data is sent.
 - Shrunk Android apps hide some SDKs: 51 of 54 were found in our test apps.
 - iOS App Store apps are encrypted, so far fewer SDKs are found there. Do not compare the two
   stores head to head.
 - A status counts SDKs that are only "possible" too. Use `listed_possible` and `set_up_only`
   to keep weak evidence apart.
-- Ownership facts were checked by hand for 69 of the 243 SDKs, and by a second person for 20.
+- Accuracy on real store apps is not measured yet, and ownership facts have had no careful
+  second review.
 
 Numbers and method: [Accuracy](accuracy.md). To rebuild the test apps:
 the [benchmark repository](https://github.com/msr2604/mobile-sdklens-bench) (mobile-sdklens-bench).
