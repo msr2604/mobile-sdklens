@@ -58,7 +58,10 @@ The file holds three kinds of table:
    - `company_statement`: the list gives only names, the listed name is the company's full legal
      name, and the company itself says in a filing or in court that it is the listed party;
    - `name_and_group`: the list gives only names but states a parent and its subsidiary (copy it to
-     the entry's `group`), and the companies' own filings give the same names and relation.
+     the entry's `group`), and the companies' own filings give the same names and relation;
+   - `same_name_as_linked_entry`: the list gives only names, and the listed name is letter for
+     letter (case aside) the name of another US list entry linked to the same company by
+     `identifier`. The validator checks that such an entry and link exist.
    When a listed company disputes its listing, say so in the entry's `company_response`.
 4. **Never link on a similar name.** If the address or identifier differs, or the entry could
    be a parent, subsidiary or namesake, do not link; say so in a `note` on the SDK fact if it

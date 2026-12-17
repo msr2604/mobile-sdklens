@@ -24,7 +24,9 @@ listed party and the company are the same: for example the OFAC entry gives the 
 registration number or LEI, or the Entity List entry gives the company's registered street
 address. The Section 1260H list gives only names, so there the company's own filing must say it
 is the listed party (Tencent, Alibaba, Baidu), or the entry must state a parent and subsidiary that
-the companies' own report confirms (Huawei). When that is not clear, there is no link, even if the names look alike. For example,
+the companies' own report confirms (Huawei), or the listed name must be letter for letter the
+name of another US list entry already tied to the company by a registration number (Hikvision and
+CETC, by their OFAC entries). When that is not clear, there is no link, even if the names look alike. For example,
 the Entity List entry "Megvii Technology" is not linked to Beijing Megvii Technology Co., Ltd.
 (the listed addresses differ from the company's), and OFAC's "LIMITED LIABILITY COMPANY
 YOOMONEY" entry is not linked to the YooKassa operator NBCO YooMoney LLC (the entry gives a

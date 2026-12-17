@@ -46,12 +46,22 @@ The rules every ownership fact follows, and how facts are reviewed. Back to the 
   Hong Kong" that a foreign company names because it is registered or listed there. Do not record
   the second as `country_hq`, even when GLEIF gives it as the headquarters address; mention it in
   the note. The same rule holds for every company (Tencent, Kuaishou, Mobvista).
+- **A copyright line is a medium owner fact.** A copyright line naming a legal company, in the
+  SDK's own licence file, notice file or official SDK documentation, supports an `owner` fact at
+  `medium`, never `high`. Words added to the name ("a Tencent company") name a brand, not a chain
+  of companies: a parent from them is `medium` at most (see "A brand is not a company"). The same
+  rule holds for every SDK (MMKV, Onfido, Datadog).
+- **A listed company with no parent.** A company that files its own annual report as a listed
+  registrant (an SEC Form 10-K or 20-F, or a stock exchange annual report) and names no parent
+  company is its own top company: an `ultimate_parent` fact naming the company itself, sourced to
+  that report. People who control it by votes (founders) do not change this: there is no company
+  above it.
 - **"No parent" needs a source that says so.** GLEIF lets a company give a reason for naming no
   parent. `NATURAL_PERSONS` (people control it, with no company in between) and
   `NO_KNOWN_PERSON` (nobody controls it) support an `ultimate_parent` fact naming the company
   itself. `NON_CONSOLIDATING`, `NO_LEI` and `NON_PUBLIC` do not: write
   `No consolidating parent reported (GLEIF: NON_CONSOLIDATING)`, and the status stays "parent not
-  recorded" until a filing settles it.
+  recorded" until a filing settles it (see "A listed company with no parent").
 - **Same owner, same parents.** Two SDKs with the same owner company carry the same parent facts;
   the validator checks this.
 - **Dated.** Every fact has the day it was read. Former owners stay, with `valid_to`, so the

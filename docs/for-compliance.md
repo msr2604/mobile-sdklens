@@ -20,7 +20,8 @@ deal. [The rules in plain words](why.md).
 
 ## Checklist ✅
 
-1. Ask the developer for the report of the **release build**, the one users get.
+1. Ask the developer for the report of the **release build**, the one users get. For owner
+   checks only, they can run `sdklens scan app.apk --reports origin` (the kids section is left out).
 2. Read **In short** and **What to do next** first.
 3. 🔴 **On a chosen list** or 🟠 **review**: ask for the full report (`--full`), open the source
    links and check the dates.
@@ -30,7 +31,8 @@ deal. [The rules in plain words](why.md).
 6. Take the **Questions to ask** to your vendors. Each one names its rule section.
 7. Compare the SDK list with your vendor contracts.
 8. To learn what data really leaves the phone, ask for a network traffic test.
-9. Keep the report. Its last line names the tool and registry version.
+9. Keep the report with its JSON. The last line names the tool and registry version; the JSON
+   also has the app file's SHA-256, so you can show which build was checked.
 10. Found a wrong fact? See [Corrections](../CORRECTIONS.md).
 
 New words? See the [glossary](glossary.md) and [How to read a report](read-a-report.md).
