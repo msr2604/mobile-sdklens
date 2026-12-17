@@ -51,8 +51,8 @@ src/sdklens/registry/data/
 
 ## Versions
 
-`registry.toml` holds a version (`YYYY.MM.N`) and the day it was built. Every report prints
-both, with a hash of the data, so a result can be traced to the exact registry it used.
+`registry.toml` holds a version (the date of the data, `YYYY.MM.DD`) and the day it was built.
+Every report prints the version with a hash of the data, so a result can be traced to the exact registry it used.
 
 ## Check the registry
 

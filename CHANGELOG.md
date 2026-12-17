@@ -12,9 +12,21 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.15 (254 SDKs, 1,929 facts).
+Registry 2026.12.16 (254 SDKs).
 
 ### Added
+
+- Batch: a folder holding several different apps is split into one app per base APK (by file
+  name); a folder that cannot be read is skipped with a warning; an Android app one folder deeper
+  (`com.example.app/com.example.app/*.apk`) is no longer read as an iOS app.
+- Short report: a packed app says so on its first line; a US-list link is shown for possible
+  SDKs too, marked "possible only". The terminal kids line says how many settings could not be read.
+- Registry: a link basis for name-only lists, `same_name_as_linked_entry`, checked by the
+  validator. Hikvision and CETC are linked to the Section 1260H list this way.
+- Registry rules: a copyright line is a medium owner fact for every SDK; a listed company that
+  files its own annual report and names no parent is its own top company. Top parents recorded
+  for Akamai, FaceTec, Braze, Datadog, Salesforce, Mitek and ID R&D; Onfido Ltd is the owner of
+  the Onfido SDK.
 
 - Android: packed apps are recognised without a list of packers: nearly every class the manifest
   declares is missing from the code. The scan then says it could not read the app's real code.
@@ -137,6 +149,10 @@ Registry 2026.12.15 (254 SDKs, 1,929 facts).
   (shipped in the package). The tests check every JSON document they make against it.
 
 ### Changed
+
+- A skipped DEX file (over a size or count cap) no longer makes an app "look packed".
+- "Maybe the app maker's own code" needs a company name of 4 or more letters (not `com.my`).
+- Reports say SDKs outside the registry are "not named" (their largest packages are shown).
 
 - **An Android SDK is "found" only when its code or files are.** A component the manifest declares
   but no code defines, or a `<meta-data>` key alone, now gives *possible* (low), never *found*.

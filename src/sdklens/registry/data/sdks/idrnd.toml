@@ -107,3 +107,14 @@ source_type = "lei_registry"
 retrieved = 2026-12-15
 as_of = 2026-07-20
 confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Mitek Systems, Inc."
+statement = "Mitek Systems, Inc. files its own Form 10-K (year ended 2026-09-30) with the SEC as the registrant, with its stock listed on Nasdaq (MITK); the filing names no parent company."
+entity_id = "549300ABZAQ3R25XG118"
+note = "A listed company that files its own annual report and names no parent is its own top company (registry/ownership-rules.md). Mitek is the parent of ID R&D, Inc. (Exhibit 21.1)."
+source_url = "https://www.sec.gov/Archives/edgar/data/0000807863/000080786326000047/mitk-20260930.htm"
+source_type = "official_filing"
+retrieved = 2026-12-16
+confidence = "high"

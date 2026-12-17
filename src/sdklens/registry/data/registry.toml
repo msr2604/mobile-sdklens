@@ -1,9 +1,9 @@
 # Registry identity and validator allow-lists. Data, not code: see registry/README.md.
 #
-# version: YYYY.MM.N, raised whenever data changes in a release. built: the day it was cut.
+# version: YYYY.MM.DD, the date of the data, raised whenever data changes. built: the day it was cut.
 # Scans print both, with a content hash over every data file (sdklens.registry.content_hash).
-version = "2026.12.15"
-built = 2026-12-15
+version = "2026.12.16"
+built = 2026-12-16
 
 # Signal values more than one SDK may claim. Each needs a reason; the validator errors on any
 # other value two SDKs share. (None today.)

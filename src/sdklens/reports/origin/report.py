@@ -203,6 +203,8 @@ LINK_BASIS_TEXT = {
     "and registered address",
     "name_and_city": "the listed name is the company's full legal name, and the listed city "
     "matches its published address",
+    "same_name_as_linked_entry": "the list gives only names; the listed name is letter for letter "
+    "the name of another US list entry that is tied to the same company by a registration number",
 }
 
 

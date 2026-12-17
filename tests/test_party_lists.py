@@ -87,6 +87,8 @@ def test_repo_known_links() -> None:
     entries = {e.id: e for e in reg.party_list_entries}
     assert entries["bis_iflytek"].citations[0].cite == "84 FR 54002"
     assert entries["bis_iflytek"].citations[0].document == "2019-22210"
+    for entry in ("dod_hikvision", "dod_cetc"):  # same name as their OFAC entries
+        assert by_entry[entry].basis is LinkBasis.SAME_NAME_AS_LINKED_ENTRY
     # Megvii and YooMoney are deliberately not linked (see the data file and docs/faq.md).
     names = " ".join(e.listed_name for e in reg.party_list_entries).casefold()
     assert "megvii" not in names and "yoomoney" not in names
@@ -222,6 +224,10 @@ def test_lists_file_counts_in_the_content_hash(tmp_path: Path) -> None:
          "basis 'identifier' compares the entry's identifiers"),
         ('addresses = ["1 Example Road, Example City"]\n', "",
          "basis 'name_and_address' compares the entry's addresses"),
+        # a same-name link needs another entry with that name, linked by an identifier
+        ('entity_ids = ["example-ads-inc"]\nbasis = "identifier"',
+         'entity_ids = ["example-ads-inc"]\nbasis = "same_name_as_linked_entry"',
+         "needs another entry with the same listed name"),
         # citations
         ('cite = "84 FR 22961"', 'cite = "84 Fed. Reg. 22961"', "must look like '84 FR 22961'"),
         ('document = "2019-10616"', 'document = "doc 5"', "must be an FR doc number"),
@@ -595,10 +601,14 @@ def test_the_defense_department_list_names_companies_by_their_own_statement() ->
     assert sdks["wechat_open_sdk"]["status"] == "listed"  # from its country, never from the list
 
 
-def test_a_list_of_names_needs_the_company_or_its_group_to_confirm() -> None:
+def test_a_list_of_names_needs_the_company_its_group_or_a_linked_entry_to_confirm() -> None:
     reg = registry()
     for link in reg.party_list_links:
         entry = next(e for e in reg.party_list_entries if e.id == link.entry)
         if entry.lists == ("dod_1260h",):
-            assert link.basis in (LinkBasis.COMPANY_STATEMENT, LinkBasis.NAME_AND_GROUP)
+            assert link.basis in (
+                LinkBasis.COMPANY_STATEMENT,
+                LinkBasis.NAME_AND_GROUP,
+                LinkBasis.SAME_NAME_AS_LINKED_ENTRY,
+            )
             assert (link.basis is LinkBasis.NAME_AND_GROUP) == bool(entry.group)

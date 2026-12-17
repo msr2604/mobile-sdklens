@@ -34,7 +34,7 @@ from sdklens.api import scan
 
 found = scan(["app-release.apk"], source=".")
 for sdk in found.result.findings:
-    print(sdk.name, sdk.confidence.value)
+    print(sdk.sdk.name, sdk.confidence.value)
 open("report.md", "w").write(found.to_markdown())
 ```
 

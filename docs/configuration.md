@@ -20,7 +20,7 @@ chosen.
 | `-q`, `--quiet` | (a flag) | off | Do not print the short summary after writing report files |
 | `--min-confidence` | `low`, `medium`, `high` | `low` (show all) | Leave out SDKs found with a lower confidence. The JSON still says how many were left out (`display.hidden_findings`), the Kids line says how many are hidden instead of "none found", and sdklens warns on standard error when every SDK is hidden. `high` needs two independent sources (an app plus `--source`, or some iOS apps): **a scan of an Android app alone is `medium` at most, so `high` hides every SDK it finds** |
 | `--country-lists` | `doj`, `padfa` (or the list ids in the registry's `countries.toml`), comma-separated | both | Country lists the `origin` report applies |
-| `--us-lists` | `entity_list`, `fcc`, `sdn`, `non_sdn` (or the list ids in the registry's `us_lists.toml`), comma-separated; `""` for none | all | US government lists that name companies (Commerce Entity List, FCC Covered List, OFAC SDN List, OFAC non-SDN lists) that the `origin` report checks, apart from the country lists ([faq.md](us-lists.md)) |
+| `--us-lists` | `entity_list`, `fcc`, `sdn`, `non_sdn`, `1260h` (or the list ids in the registry's `us_lists.toml`), comma-separated; `""` for none | all | US government lists that name companies (Commerce Entity List, FCC Covered List, OFAC SDN List, OFAC non-SDN lists, Defense Department Section 1260H list) that the `origin` report checks, apart from the country lists ([US lists](us-lists.md)) |
 | `--registry` | a folder | the registry built into sdklens | Another registry folder to use instead |
 | `--config` | a path | see below | The config file to read |
 | `--source` | a folder | none | The app's project folder: read its dependency files and compare them with the app ([source.md](source.md)). Without an app, the scan is of the source alone. A project folder given as the scan path (build files, no APKs) is read the same way |
@@ -48,7 +48,7 @@ More keys, all optional. The three paths must point at things that exist:
 
 ```toml
 country_lists = ["doj", "padfa"]  # doj, padfa, or list ids from the registry's countries.toml
-us_lists = ["entity_list", "fcc", "sdn", "non_sdn"]  # the default: all; [] for none
+us_lists = ["entity_list", "fcc", "sdn", "non_sdn", "1260h"]  # the default: all; [] for none
 registry = "../my-registry"       # another registry folder; relative to this file's folder
 source = "../my-app"              # the project folder; relative to this file's folder
 gradle_deps = "deps.txt"          # a saved `gradlew :app:dependencies` report

@@ -365,6 +365,9 @@ class LinkBasis(StrEnum):
     # The list gives only names, but the entry states a relation between two companies (a
     # parent and its subsidiary) that the companies' own filings give too, both full legal names.
     NAME_AND_GROUP = "name_and_group"
+    # The list gives only names. The listed name is, letter for letter (case aside), the name of
+    # another US list entry that is linked to the same company by an identifier.
+    SAME_NAME_AS_LINKED_ENTRY = "same_name_as_linked_entry"
 
 
 @dataclass(frozen=True, slots=True)

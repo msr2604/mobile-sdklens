@@ -11,8 +11,8 @@ platforms = ["android", "ios"]
 #   npm:     @onfido/react-native-sdk 17.0.0.
 # Not covered: Entrust's successor SDK (v100, January 2026) uses the Maven group and namespace
 # com.entrust.identity.verification.sdk; it was not opened.
-# No owner fact: the public pages that could be read name Onfido Ltd only in a copyright line. Entrust's legal
-# pages refuse automated reading; a person should open them.
+# Owner from a copyright line (medium), the same rule as every SDK (registry/ownership-rules.md). Entrust's
+# legal pages refuse automated reading; a person should open them.
 [signals]
 android_packages = ["com.onfido"]
 android_manifest = [
@@ -33,7 +33,7 @@ lockfile_names = [
 # See "How we state ownership" in registry/README.md (repository root).
 
 [[facts]]
-field = "publisher"
+field = "owner"
 value = "Onfido Ltd"
 statement = "The Android SDK documentation carries the notice 'Copyright 2024 Onfido, Ltd. All rights reserved.'"
 entity_id = "254900KZ4D0BVC9CPW92"

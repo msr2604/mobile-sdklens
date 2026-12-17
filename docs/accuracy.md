@@ -48,7 +48,7 @@ stores head to head. See [iOS apps from the App Store](ios-app-store.md).
 
 | Level | Shown as | It means |
 |---|---|---|
-| High | found | Two independent kinds of evidence, for example the app and its lock file |
+| High | found | Two independent sources of evidence, for example the app and its lock file (one library seen several ways counts once) |
 | Medium | found | The SDK's own code or files are in the app |
 | Low | possible | Weak hints only, such as a manifest line with no code behind it. The SDK may not be in the app |
 

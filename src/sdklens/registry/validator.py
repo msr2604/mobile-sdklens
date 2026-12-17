@@ -1169,7 +1169,46 @@ BASIS_NEEDS: dict[LinkBasis, str | None] = {
     LinkBasis.NAME_AND_CITY: "addresses",
     LinkBasis.COMPANY_STATEMENT: None,  # the company's own statement is in the link's sources
     LinkBasis.NAME_AND_GROUP: "group",
+    LinkBasis.SAME_NAME_AS_LINKED_ENTRY: None,  # checked against the other links below
 }
+
+
+def _same_name(a: object, b: object) -> bool:
+    return (
+        isinstance(a, str)
+        and isinstance(b, str)
+        and " ".join(a.split()).casefold() == (" ".join(b.split()).casefold())
+    )
+
+
+def _check_same_name_links(
+    file: str, links: list[dict[str, Any]], entries: dict[str, dict[str, Any]], out: _Collector
+) -> None:
+    """A `same_name_as_linked_entry` link needs another entry with the same listed name, linked
+    to the same companies by an identifier."""
+    by_identifier = [
+        x
+        for x in links
+        if x.get("basis") == LinkBasis.IDENTIFIER.value and x.get("entry") in entries
+    ]
+    for index, link in enumerate(links):
+        if link.get("basis") != LinkBasis.SAME_NAME_AS_LINKED_ENTRY.value:
+            continue
+        entry = entries.get(link.get("entry"))  # type: ignore[arg-type]
+        if entry is None:
+            continue
+        ids = set(link.get("entity_ids") or ())
+        if not any(
+            other.get("entry") != link.get("entry")
+            and ids <= set(other.get("entity_ids") or ())
+            and _same_name(entries[other["entry"]].get("listed_name"), entry.get("listed_name"))
+            for other in by_identifier
+        ):
+            out.error(
+                file,
+                f"link[{index}]: basis 'same_name_as_linked_entry' needs another entry with the "
+                "same listed name, linked to the same companies by an identifier",
+            )
 
 
 def _party_links(
@@ -1227,6 +1266,9 @@ def _party_links(
                 if (entry, entity) in seen:
                     out.error(file, f"{where}: {entity!r} is linked to {entry!r} twice")
                 seen.add((entry, entity))
+    _check_same_name_links(
+        file, [x for x in data.get("link") or () if isinstance(x, dict)], entries, out
+    )
     return linked
 
 

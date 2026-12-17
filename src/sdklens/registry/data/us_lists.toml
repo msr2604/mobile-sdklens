@@ -260,9 +260,42 @@ retrieved = 2026-12-15
 as_of = 2026-12-15
 
 # --- Defense Department, Section 1260H -----------------------------------------------------
-# The June 2026 notice also names Hangzhou Hikvision Digital Technology Co., Ltd. and China
-# Electronics Technology Group Corporation. They are not linked here: the notice gives only names,
-# and no filing in which either company says it is the listed party was found (2026-12-15).
+# The notice gives only names. Hikvision and CETC are linked by `same_name_as_linked_entry`: the
+# listed name is letter for letter the name of their OFAC entry, which is tied to them by a
+# registration number. No filing in which either company responds to the 2026 notice was found
+# (2026-12-16), so no company_response is given.
+
+[[entry]]
+id = "dod_hikvision"
+lists = ["dod_1260h"]
+listed_name = "Hangzhou Hikvision Digital Technology Co., Ltd."
+note = "The notice says Hikvision is indirectly owned by SASAC."
+source_url = "https://www.federalregister.gov/documents/full_text/text/2026/06/10/2026-11571.txt"
+retrieved = 2026-12-16
+as_of = 2026-06-10
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "91 FR 35189"
+date = 2026-06-10
+document = "2026-11571"
+url = "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies"
+
+[[entry]]
+id = "dod_cetc"
+lists = ["dod_1260h"]
+listed_name = "China Electronics Technology Group Corporation"
+note = "Listed with three CETC research institutes as subsidiaries."
+source_url = "https://www.federalregister.gov/documents/full_text/text/2026/06/10/2026-11571.txt"
+retrieved = 2026-12-16
+as_of = 2026-06-10
+
+[[entry.citation]]
+kind = "federal_register"
+cite = "91 FR 35189"
+date = 2026-06-10
+document = "2026-11571"
+url = "https://www.federalregister.gov/documents/2026/06/10/2026-11571/notice-of-availability-of-designation-of-chinese-military-companies"
 
 [[entry]]
 id = "dod_tencent"
@@ -490,3 +523,25 @@ basis = "identifier"
 statement = "The OFAC record gives Unified Social Credit Code 91110000710929498G. GLEIF record 3003009AR9KGTNNC8E15 for 中国电子科技集团有限公司 gives the same code as its registration number."
 source_urls = ["https://api.gleif.org/api/v1/lei-records/3003009AR9KGTNNC8E15"]
 retrieved = 2026-12-15
+
+[[link]]
+entry = "dod_hikvision"
+entity_ids = ["3003000T24CMHQ382Y71"]
+basis = "same_name_as_linked_entry"
+statement = "The notice names 'Hangzhou Hikvision Digital Technology Co., Ltd. (Hikvision)'. The OFAC entry 'HANGZHOU HIKVISION DIGITAL TECHNOLOGY CO., LTD.' has the same name and is tied to GLEIF record 3003000T24CMHQ382Y71 by its Unified Social Credit Code 91330000733796106P."
+source_urls = [
+    "https://www.federalregister.gov/documents/full_text/text/2026/06/10/2026-11571.txt",
+    "https://api.gleif.org/api/v1/lei-records/3003000T24CMHQ382Y71",
+]
+retrieved = 2026-12-16
+
+[[link]]
+entry = "dod_cetc"
+entity_ids = ["3003009AR9KGTNNC8E15"]
+basis = "same_name_as_linked_entry"
+statement = "The notice names 'China Electronics Technology Group Corporation (CETC)'. The OFAC entry 'CHINA ELECTRONICS TECHNOLOGY GROUP CORPORATION' has the same name and is tied to GLEIF record 3003009AR9KGTNNC8E15 by its Unified Social Credit Code 91110000710929498G."
+source_urls = [
+    "https://www.federalregister.gov/documents/full_text/text/2026/06/10/2026-11571.txt",
+    "https://api.gleif.org/api/v1/lei-records/3003009AR9KGTNNC8E15",
+]
+retrieved = 2026-12-16
