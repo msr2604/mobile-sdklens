@@ -152,9 +152,9 @@ def detect(paths: Sequence[Path]) -> tuple[InputKind, tuple[Path, ...]]:
             raise UnsupportedInputError(f"{path}: no such file or folder")
     if len(paths) == 1 and paths[0].is_dir():
         folder = paths[0]
-        if (folder / "Info.plist").is_file():
-            return InputKind.IOS_APP, (folder,)
         try:
+            if (folder / "Info.plist").is_file():
+                return InputKind.IOS_APP, (folder,)
             apks = _split_apks(folder)
         except OSError as e:
             raise UnreadableInputError(f"cannot read {folder.name}: {e.strerror or e}") from e

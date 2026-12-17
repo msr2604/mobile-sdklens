@@ -214,6 +214,14 @@ def _entries(folder: Path) -> list[Path]:
         return []
 
 
+def _has_info_plist(folder: Path) -> bool:
+    """An iOS app folder. False when the folder cannot be read (older Pythons raise there)."""
+    try:
+        return (folder / "Info.plist").is_file()
+    except OSError:
+        return False
+
+
 def _from_folder(folder: Path, depth: int = 0) -> list[tuple[Path, ...]]:
     """The apps in a folder and the folders inside it. APKs in one folder are grouped into apps
     by name (a base APK and its splits); a folder with an Info.plist is an iOS app."""
@@ -237,7 +245,7 @@ def _from_folder(folder: Path, depth: int = 0) -> list[tuple[Path, ...]]:
         elif entry.is_dir():
             # Info.plist first; a `.app` folder without one is searched like any folder, since
             # Android package names can end in .app too (com.example.app/com.example.app/*.apk).
-            if (entry / "Info.plist").is_file():
+            if _has_info_plist(entry):
                 apps.append((entry,))
             elif depth < MAX_FOLDER_DEPTH:
                 apps += _from_folder(entry, depth + 1)
