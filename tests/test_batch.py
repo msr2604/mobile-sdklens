@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,7 @@ import pytest
 from helpers import apk, dex, manifest_tree
 from sdklens.cli import main
 from sdklens.cli.batch import find_apps
-from sdklens.core import InputKind
+from sdklens.core import InputKind, UnsupportedInputError
 from sdklens.inputs.binary.detect import detect
 
 
@@ -182,3 +183,46 @@ def test_apps_in_subfolders_are_found(tmp_path: Path) -> None:
         "com.example.app",
     ]
     assert detect([tmp_path / "com.example.app"])[0] is InputKind.APK
+
+
+def test_android_app_one_folder_deeper_is_not_read_as_ios(tmp_path: Path) -> None:
+    """Some download tools write <id>.app/<id>.app/*.apk; that is an Android app, not iOS."""
+    main_code = {"classes.dex": dex(["com.example.app.Main"])}
+    inner = tmp_path / "com.example.app" / "com.example.app"
+    inner.mkdir(parents=True)
+    apk(inner / "com.example.app.apk", manifest_tree(), main_code)
+    apk(inner / "com.example.app.config.en.apk", manifest_tree(), {})
+    found = find_apps(tmp_path)
+    assert [p.relative_to(tmp_path).as_posix() for a in found for p in a.paths] == [
+        "com.example.app/com.example.app"
+    ]
+    assert detect([tmp_path / "com.example.app"])[0] is InputKind.APK_SET
+
+
+def test_folder_of_different_apps_is_not_one_split_set(tmp_path: Path) -> None:
+    main_code = {"classes.dex": dex(["com.example.app.Main"])}
+    games = tmp_path / "games"
+    games.mkdir()
+    apk(games / "one.apk", manifest_tree(), main_code)
+    apk(games / "two.apk", manifest_tree(), main_code)
+    apk(games / "two.config.en.apk", manifest_tree(), {})
+    groups = sorted(tuple(p.name for p in a.paths) for a in find_apps(tmp_path))
+    assert groups == [("one.apk",), ("two.apk", "two.config.en.apk")]
+    with pytest.raises(UnsupportedInputError, match="2 different apps"):
+        detect([games])
+
+
+def test_unreadable_subfolder_is_skipped_not_fatal(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    apk(tmp_path / "one.apk", manifest_tree(), {"classes.dex": dex(["com.example.app.Main"])})
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0)
+    try:
+        if os.access(locked, os.R_OK):  # pragma: no cover - running as root
+            pytest.skip("folder permissions are not enforced here")
+        assert [a.paths[0].name for a in find_apps(tmp_path)] == ["one.apk"]
+        assert "skipped" in capsys.readouterr().err
+    finally:
+        locked.chmod(0o755)

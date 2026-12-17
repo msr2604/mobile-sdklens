@@ -44,6 +44,7 @@ from sdklens import __version__
 from sdklens.cli.config import ConfigError, config_registry
 from sdklens.cli.messages import say
 from sdklens.core import run as runinfo
+from sdklens.inputs.binary.detect import group_apks
 from sdklens.registry import RegistryError, default_root, load
 
 PARSER: dict[str, Any] = {
@@ -203,20 +204,40 @@ def _csv_row(row: dict[str, Any]) -> dict[str, Any]:
 MAX_FOLDER_DEPTH = 8  # folders inside folders that are searched for apps
 
 
+def _entries(folder: Path) -> list[Path]:
+    """A folder's entries, or none (with a warning) if it cannot be read: one locked folder
+    must not stop a batch over a large tree."""
+    try:
+        return sorted(folder.iterdir())
+    except OSError as e:
+        print(f"sdklens: skipped {folder}: {e.strerror or e}", file=sys.stderr)
+        return []
+
+
 def _from_folder(folder: Path, depth: int = 0) -> list[tuple[Path, ...]]:
-    """The apps in a folder and the folders inside it. A subfolder that holds APKs is one app
-    (its split APKs)."""
+    """The apps in a folder and the folders inside it. APKs in one folder are grouped into apps
+    by name (a base APK and its splits); a folder with an Info.plist is an iOS app."""
     apps: list[tuple[Path, ...]] = []
-    for entry in sorted(folder.iterdir()):
+    entries = _entries(folder)
+    apks = [e for e in entries if e.is_file() and not e.is_symlink() and e.suffix.lower() == ".apk"]
+    groups = group_apks(apks)
+    if len(groups) == 1 and depth > 0:
+        apps.append((folder,))  # a subfolder of one app's split APKs: named after the folder
+    else:
+        apps += groups
+    for entry in entries:
         if entry.is_symlink():
             continue  # never follow links out of the folder
-        if entry.is_file() and entry.suffix.lower() in APP_SUFFIXES:
+        if (
+            entry.is_file()
+            and entry.suffix.lower() in APP_SUFFIXES
+            and entry.suffix.lower() != ".apk"
+        ):
             apps.append((entry,))
         elif entry.is_dir():
-            # APKs first: Android package names can end in .app too (com.example.app).
-            if any(p.suffix.lower() == ".apk" and p.is_file() for p in entry.iterdir()):
-                apps.append((entry,))  # a folder of split APKs
-            elif entry.suffix.lower() == ".app" or (entry / "Info.plist").is_file():
+            # Info.plist first; a `.app` folder without one is searched like any folder, since
+            # Android package names can end in .app too (com.example.app/com.example.app/*.apk).
+            if (entry / "Info.plist").is_file():
                 apps.append((entry,))
             elif depth < MAX_FOLDER_DEPTH:
                 apps += _from_folder(entry, depth + 1)
