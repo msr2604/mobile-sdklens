@@ -67,6 +67,47 @@ def _split_apks(folder: Path) -> tuple[Path, ...]:
     return tuple(sorted(found))
 
 
+def _is_split_name(apk: Path, stems: set[str]) -> bool:
+    """A split APK by its name: `split_*.apk`, `config.*.apk`, or `<base>.<more>.apk` where
+    `<base>.apk` is in the same folder (the names app stores and download tools use)."""
+    stem = apk.stem
+    if stem.startswith(("split_", "config.")):
+        return True
+    return any(stem.startswith(other + ".") for other in stems if other != stem)
+
+
+def group_apks(apks: Sequence[Path]) -> list[tuple[Path, ...]]:
+    """The apps in a set of APKs from one folder: each base APK with its splits.
+
+    One base (or none that can be told apart): one app. Several bases (a folder of different
+    apps, such as a `games/` folder): one app per base, each with the splits whose names
+    start with its name; a split that matches no base goes with the only base, else alone."""
+    apks = sorted(apks)
+    stems = {a.stem for a in apks}
+    bases = [a for a in apks if not _is_split_name(a, stems)]
+    if len(bases) <= 1:
+        return [tuple(apks)] if apks else []
+    groups: dict[Path, list[Path]] = {b: [b] for b in bases}
+    for apk in apks:
+        if apk in groups:
+            continue
+        owner = next((b for b in bases if apk.stem.startswith(b.stem + ".")), None)
+        if owner is not None:
+            groups[owner].append(apk)
+        # `split_*`/`config.*` with several bases cannot be placed: left out, not guessed.
+    return [tuple(g) for g in groups.values()]
+
+
+def _nested_app_folder(folder: Path) -> Path | None:
+    """The one subfolder that holds APKs, for a download laid out as `<id>/<id>/*.apk`."""
+    try:
+        subs = [d for d in folder.iterdir() if d.is_dir() and not d.is_symlink()]
+    except OSError:
+        return None
+    with_apks = [d for d in subs if _split_apks(d)]
+    return with_apks[0] if len(with_apks) == 1 and len(subs) == 1 else None
+
+
 def _sniff(path: Path) -> InputKind | None:
     """The kind of a zip file whose name does not say, from the entries it holds."""
     try:
@@ -117,12 +158,23 @@ def detect(paths: Sequence[Path]) -> tuple[InputKind, tuple[Path, ...]]:
             apks = _split_apks(folder)
         except OSError as e:
             raise UnreadableInputError(f"cannot read {folder.name}: {e.strerror or e}") from e
-        # After the APKs: Android package names can end in .app too (com.example.app).
+        if not apks:
+            # Android package names can end in .app too (com.example.app), and some download
+            # tools put the APKs one folder deeper (<id>/<id>/*.apk).
+            nested = _nested_app_folder(folder)
+            if nested is not None:
+                return detect((nested,))
         if not apks and folder.suffix.lower() == ".app":
             return InputKind.IOS_APP, (folder,)
         if not apks:
             raise UnsupportedInputError(
                 f"{folder}: no .apk files in this folder (symbolic links are not followed)"
+            )
+        groups = group_apks(apks)
+        if len(groups) > 1:
+            raise UnsupportedInputError(
+                f"{folder}: this folder holds {len(groups)} different apps; scan them one by "
+                "one, or use `sdklens batch`"
             )
         paths = apks
     if any(p.is_dir() for p in paths):
