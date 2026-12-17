@@ -601,3 +601,14 @@ def test_plain_attribute_next_to_the_android_one_is_flagged(tmp_path: Path) -> N
 )
 def test_sdk_index_artifact(inner: str, artifact: str | None) -> None:
     assert sdk_index_artifact(inner) == artifact
+
+
+def test_a_skipped_dex_is_not_called_packed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("sdklens.platforms.android.extract.MAX_DEX", 100)
+    tree = manifest_tree(components=_components(9))
+    big = {"classes.dex": dex([f"com.example.app.A{i}" for i in range(1, 11)])}
+    app = EXTRACT.extract([apk(tmp_path / "a.apk", tree, big)], InputKind.APK)
+    assert any("not read" in u for u in app.unreadable)
+    assert not any("packed" in u for u in app.unreadable)

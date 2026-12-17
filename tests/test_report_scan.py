@@ -20,6 +20,7 @@ from sdklens.reports.common import code, md
 from sdklens.reports.kids import KidsReport
 from sdklens.reports.origin import OriginReport
 from sdklens.reports.scan import render_json, render_markdown, to_dict
+from sdklens.reports.scan.render import summary_lines
 
 ESC = "\x1b"
 # A security review's reproducer: Markdown, HTML, newlines
@@ -196,7 +197,7 @@ def test_short_report_without_findings_still_says_what_it_cannot_show() -> None:
     result = scan_result(())
     text = render_markdown(result, "test", _reports(result), full=False)  # type: ignore[arg-type]
     assert "**0 SDKs** from other companies found." in text
-    assert "SDKs that are not in the registry are not listed" in text
+    assert "SDKs that are not in the registry are not named" in text
     assert "## SDKs to look at" not in text
 
 
@@ -433,3 +434,16 @@ def test_sarif_rule_default_level_matches_its_results() -> None:
         for r in run["tool"]["driver"]["rules"]  # type: ignore[index]
     }
     assert levels == {"x/warned": "warning", "x/noted": "note"}
+
+
+def test_packed_app_says_so_on_the_first_line_and_list_links_stay_for_possible_sdks() -> None:
+    result = scan_result(("tencent_bugly",), confidence={"tencent_bugly": Confidence.LOW})
+    result = dataclasses.replace(result, stats=(("classes", 10), ("looks_packed", 1)))
+    text = render_markdown(result, "test", _reports(result), full=False)  # type: ignore[arg-type]
+    lines = text.splitlines()
+    first = lines[lines.index("## In short") + 2]
+    assert first.startswith("- 🔐") and "packed" in first
+    (us_line,) = [line for line in lines if line.startswith("- 🏛️")]
+    assert "Bugly" in us_line and "(possible only)" in us_line
+    terminal = summary_lines(result, _reports(result))  # type: ignore[arg-type]
+    assert "looks packed" in terminal[0]
