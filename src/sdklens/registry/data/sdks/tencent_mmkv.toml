@@ -50,11 +50,11 @@ value = "Tencent Holdings Limited"
 statement = "MMKV's LICENSE.TXT calls its copyright holder, THL A29 Limited, 'a Tencent company'; the library is published in the Tencent organization on GitHub."
 scope = "THL A29 Limited (brand-level statement)"
 entity_id = "254900N4SLUMW4XUYY11"
-note = "The licence names the brand, not the legal entity; Tencent Holdings Limited is recorded as the head of the Tencent group. MMKV stores data on the device and has no network code of its own."
+note = "The licence names the brand, not the legal entity; Tencent Holdings Limited is recorded as the head of the Tencent group. MMKV stores data on the device and has no network code of its own. Low confidence: a copyright line that names a brand does not show which legal company owns THL A29 Limited, so the SDK is left for review."
 source_url = "https://github.com/Tencent/MMKV/blob/master/LICENSE.TXT"
 source_type = "vendor_site"
 retrieved = 2026-12-15
-confidence = "medium"
+confidence = "low"
 
 [[facts]]
 field = "country_incorporation"
