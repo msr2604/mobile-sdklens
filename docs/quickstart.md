@@ -7,7 +7,7 @@ You need Python 3.12 or newer and one app file: an `.apk`, `.aab` or `.ipa`.
 There is no release on PyPI yet, so install from this repository:
 
 ```sh
-python3 -m pip install git+https://github.com/msr2604/mobile-sdklens
+python3 -m pip install sdklens
 ```
 
 ## 2. Scan

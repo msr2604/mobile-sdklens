@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/msr2604/mobile-sdklens/actions/workflows/ci.yml/badge.svg)](https://github.com/msr2604/mobile-sdklens/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
+[![PyPI](https://img.shields.io/pypi/v/sdklens)](https://pypi.org/project/sdklens/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25501015.svg)](https://doi.org/10.5281/zenodo.25501015)
 ![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)
 ![Data: CC--BY--4.0](https://img.shields.io/badge/data-CC--BY--4.0-lightgrey)
 
@@ -25,7 +27,7 @@ and more. sdklens reads an Android or iOS app and tells you:
 Needs Python 3.12 or newer. There is no PyPI release yet, so install from this repository:
 
 ```sh
-python3 -m pip install git+https://github.com/msr2604/mobile-sdklens
+python3 -m pip install sdklens
 sdklens scan app.apk --format markdown -o report.md
 ```
 
@@ -84,8 +86,8 @@ More: [What a scan cannot see](docs/limits.md).
 - Please scan only apps you have the right to analyse.
 
 **Licence:** code [Apache-2.0](LICENSE) ([NOTICE](NOTICE)); registry data
-[CC-BY-4.0](LICENSE-DATA). **Citing:** use GitHub's "Cite this repository" button
-([CITATION.cff](CITATION.cff)). **Name:** [TRADEMARKS.md](TRADEMARKS.md).
+[CC-BY-4.0](LICENSE-DATA). **Citing:** DOI [10.5281/zenodo.25501015](https://doi.org/10.5281/zenodo.25501015) (all versions),
+or GitHub's "Cite this repository" button ([CITATION.cff](CITATION.cff)). **Name:** [TRADEMARKS.md](TRADEMARKS.md).
 
 sdklens is not affiliated with or endorsed by any SDK vendor or government. Names are used only
 to identify the SDKs.
