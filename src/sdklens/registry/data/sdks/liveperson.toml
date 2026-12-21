@@ -64,3 +64,42 @@ source_type = "lei_registry"
 retrieved = 2026-12-03
 as_of = 2026-08-12
 confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "SoundHound AI, Inc."
+statement = "LivePerson, Inc.'s Form 8-K of 2026-09-04 states that on September 4, 2026 the mergers closed, with LivePerson, Inc. surviving as an indirect wholly owned subsidiary of SoundHound AI, Inc., a Delaware corporation."
+control_type = "equity"
+scope = "LivePerson, Inc."
+entity_id = "529900ANMS9U35DSJX94"
+valid_from = 2026-09-04
+note = "SoundHound AI, Inc. files its own 10-K as a Nasdaq-listed registrant (SOUN) and names no parent. LivePerson filed Form 15 on 2026-09-15 and no longer files its own reports."
+source_url = "https://www.sec.gov/Archives/edgar/data/1102993/000119312526383671/d112155d8k.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2026-09-04
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "SoundHound AI, Inc.'s 10-K for the fiscal year ended 2025-12-31 gives its state of incorporation as Delaware."
+scope = "SoundHound AI, Inc. (Delaware)"
+entity_id = "529900ANMS9U35DSJX94"
+source_url = "https://www.sec.gov/Archives/edgar/data/1840856/000184085626000006/soun-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2025-12-31
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "SoundHound AI, Inc.'s 10-K for the fiscal year ended 2025-12-31 gives its principal executive offices as 5400 Betsy Ross Drive, Santa Clara, CA."
+scope = "SoundHound AI, Inc."
+entity_id = "529900ANMS9U35DSJX94"
+source_url = "https://www.sec.gov/Archives/edgar/data/1840856/000184085626000006/soun-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2025-12-31
+confidence = "high"

@@ -79,3 +79,14 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-10-26
 confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "GB"
+statement = "Companies House lists SUPERAWESOME ANCHOR HOLDINGS LTD (company number 15334099) as an active private limited company incorporated on 7 December 2023, registered office 167-169 Great Portland Street, London."
+scope = "Superawesome Anchor Holdings Ltd"
+note = "Its persons-with-significant-control page states that the company knows or has reasonable cause to believe that there is no registrable person or registrable relevant legal entity. That statement does not rule out a parent outside the UK, so no ultimate_parent fact is drawn from it."
+source_url = "https://find-and-update.company-information.service.gov.uk/company/15334099"
+source_type = "government"
+retrieved = 2026-12-20
+confidence = "high"

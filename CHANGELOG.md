@@ -35,6 +35,9 @@ Registry 2026.12.16 (254 SDKs).
   files its own annual report and names no parent is its own top company. Top parents recorded
   for Akamai, FaceTec, Braze, Datadog, Salesforce, Mitek and ID R&D; Onfido Ltd is the owner of
   the Onfido SDK.
+- Registry: top parents (or a parent's country) for 28 more SDKs, from SEC filings, GLEIF
+  reporting exceptions, company disclosures and Companies House, so fewer show "parent not
+  recorded".
 
 - Android: packed apps are recognised without a list of packers: nearly every class the manifest
   declares is missing from the code. The scan then says it could not read the app's real code.

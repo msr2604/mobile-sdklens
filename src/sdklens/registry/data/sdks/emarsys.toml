@@ -65,3 +65,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-11-30
 confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "SAP SE"
+statement = "GLEIF names no parent for SAP SE: the company reports the exception NO_KNOWN_PERSON for its direct and ultimate parent."
+entity_id = "529900D6BF99LW9R2E68"
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
+source_url = "https://api.gleif.org/api/v1/lei-records/529900D6BF99LW9R2E68/ultimate-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-20
+as_of = 2026-11-30
+confidence = "high"

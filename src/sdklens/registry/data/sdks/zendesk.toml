@@ -86,3 +86,16 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-11-19
 confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "Zendesk's Form 8-K of November 22, 2022 describes Zoro BidCo, Inc. as a Delaware corporation."
+scope = "Zoro BidCo, Inc. (Delaware)"
+entity_id = "zoro-bidco-inc"
+note = "GLEIF reports NO_KNOWN_PERSON for Zendesk, Inc. itself; this 8-K names Zoro BidCo, Inc. as its parent, so the GLEIF exception is not used here."
+source_url = "https://www.sec.gov/Archives/edgar/data/1463172/000114036122042681/brhc10044488_8k.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2022-11-22
+confidence = "high"

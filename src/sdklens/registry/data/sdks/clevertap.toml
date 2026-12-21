@@ -156,3 +156,16 @@ source_url = "https://clevertap.com/privacy-policy/"
 source_type = "vendor_site"
 retrieved = 2026-12-01
 confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "WizRocket Inc."
+statement = "GLEIF names no parent for WIZROCKET INC.: the company reports the exception NO_KNOWN_PERSON for its direct and ultimate parent."
+scope = "WizRocket Inc."
+entity_id = "984500DDEE0EYE8CD124"
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it. This covers WizRocket Inc. only; CleverTap Private Limited (India) reports NON_CONSOLIDATING to GLEIF."
+source_url = "https://api.gleif.org/api/v1/lei-records/984500DDEE0EYE8CD124/ultimate-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-20
+as_of = 2026-05-11
+confidence = "high"

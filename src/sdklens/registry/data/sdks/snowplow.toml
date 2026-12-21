@@ -119,3 +119,16 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-10-25
 confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Snowplow Technologies Inc."
+statement = "Companies House lists Snowplow Technologies Inc (governing law United States (Delaware), C Corporation, 33 Arch Street, Boston) as a person with significant control of Snowplow Analytics Limited (07852221), holding 75% or more of shares and voting rights, notified 7 October 2022."
+control_type = "equity"
+scope = "Snowplow Analytics Limited"
+entity_id = "254900WUASPWFN1K1681"
+note = "GLEIF reports NON_CONSOLIDATING for Snowplow Technologies Inc.'s own parent, so no ultimate parent is recorded."
+source_url = "https://find-and-update.company-information.service.gov.uk/company/07852221/persons-with-significant-control"
+source_type = "government"
+retrieved = 2026-12-20
+confidence = "high"
