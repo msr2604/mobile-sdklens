@@ -2,8 +2,8 @@
 #
 # version: YYYY.MM.DD, the date of the data, raised whenever data changes. built: the day it was cut.
 # Scans print both, with a content hash over every data file (sdklens.registry.content_hash).
-version = "2026.12.16"
-built = 2026-12-16
+version = "2026.12.20"
+built = 2026-12-20
 
 # Signal values more than one SDK may claim. Each needs a reason; the validator errors on any
 # other value two SDKs share. (None today.)

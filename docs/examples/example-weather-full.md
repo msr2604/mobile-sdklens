@@ -182,8 +182,8 @@ These SDKs are not ad, analytics or attribution SDKs, but they are code from oth
 
 ---
 
-Checked: example-weather.apk (sha256 3052718aaa42d6c1b02cab67fda0e50acc2f79580fe63a0871a54a8a5ebb1722).
+Checked: example-weather.apk (sha256 d2642c127d752b0606fbd0e4080b62af895f7fa24eea1b07f59bf46118519179).
 
-sdklens 0.1.0; registry 2026.12.16 (sha256 1e05fdb4ae57, 254 SDKs); scanned 2026-12-21T07:39:43Z in 0.183 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs. Registry data under CC-BY-4.0; credit it as "sdklens registry, https://github.com/msr2604/mobile-sdklens".
+sdklens 0.1.0; registry 2026.12.20 (sha256 2740b21e9504, 254 SDKs); scanned 2026-12-21T07:53:30Z in 0.188 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs. Registry data under CC-BY-4.0; credit it as "sdklens registry, https://github.com/msr2604/mobile-sdklens".
 
 To report a wrong or outdated fact: [CORRECTIONS.md](<https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md>), or open a [registry correction issue](<https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml>).

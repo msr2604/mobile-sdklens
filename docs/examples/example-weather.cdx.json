@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:4f3c829f-1d8b-4cf9-b8d6-94e3ab93660a",
+  "serialNumber": "urn:uuid:3ce7d8d8-76bf-432b-b403-27b5fd7202e6",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-21T07:39:42Z",
+    "timestamp": "2026-12-21T07:53:30Z",
     "tools": {
       "components": [
         {
@@ -29,7 +29,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "3052718aaa42d6c1b02cab67fda0e50acc2f79580fe63a0871a54a8a5ebb1722"
+          "content": "d2642c127d752b0606fbd0e4080b62af895f7fa24eea1b07f59bf46118519179"
         }
       ],
       "properties": [
@@ -54,11 +54,11 @@
     "properties": [
       {
         "name": "sdklens:registry_version",
-        "value": "2026.12.16"
+        "value": "2026.12.20"
       },
       {
         "name": "sdklens:registry_content_hash",
-        "value": "sha256:1e05fdb4ae5724a4522079bc2f397051dbc5f22a96d09a1cc3b6977c6f05f54c"
+        "value": "sha256:2740b21e95049a89ff29e475d12c6e64c20ac9c5aa6018e639e28f57ad3a3c8c"
       },
       {
         "name": "sdklens:note",

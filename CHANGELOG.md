@@ -12,7 +12,9 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.16 (254 SDKs).
+## [0.1.0] - 2026-12-20
+
+First public release. Registry 2026.12.20 (254 SDKs, 1,982 facts).
 
 ### Added
 
@@ -295,11 +297,11 @@ Registry 2026.12.16 (254 SDKs).
 - The release workflow pins `build` and `twine`; CI jobs have time limits. The benchmark's
   Maven resolver accepts only plain coordinates from downloaded POMs.
 
-## [0.1.0] - Unreleased
+### The first build
 
-First public release.
+What the first build held, before the review rounds above.
 
-### Added
+#### Added
 
 - **Foundations.** Package skeleton with strict module boundaries checked by a test in CI; an
   evidence model (signals, findings, confidence); the registry format and its validator
