@@ -14,8 +14,8 @@ chosen.
 | Flag | Values | Default | Meaning |
 |---|---|---|---|
 | `--reports` | `origin`, `kids`, comma-separated | both | Reports to add after the scan summary |
-| `--format` | `json`, `markdown`, `sarif`, comma-separated | `json` | Output format(s). Several formats need `-o` |
-| `-o`, `--output` | a path | standard output | With one format, the file to write. With several, sdklens writes one file per format, replacing the suffix: `-o out` gives `out.json`, `out.md`, `out.sarif` |
+| `--format` | `json`, `markdown`, `sarif`, `cyclonedx`, comma-separated | `json` | Output format(s). Several formats need `-o` |
+| `-o`, `--output` | a path | standard output | With one format, the file to write. With several, sdklens writes one file per format, replacing the suffix: `-o out` gives `out.json`, `out.md`, `out.sarif`, `out.cdx.json` |
 | `--full` | (a flag) | off | Markdown only: the full report, with every fact's source, the evidence for each SDK and the rule text. The default is a short report |
 | `-q`, `--quiet` | (a flag) | off | Do not print the short summary after writing report files |
 | `--min-confidence` | `low`, `medium`, `high` | `low` (show all) | Leave out SDKs found with a lower confidence. The JSON still says how many were left out (`display.hidden_findings`), the Kids line says how many are hidden instead of "none found", and sdklens warns on standard error when every SDK is hidden. `high` needs two independent sources (an app plus `--source`, or some iOS apps): **a scan of an Android app alone is `medium` at most, so `high` hides every SDK it finds** |
@@ -40,7 +40,7 @@ A small file that works as it is:
 ```toml
 # sdklens.toml
 reports = ["origin", "kids"]      # or ["origin"], ["kids"], []
-formats = ["markdown"]            # json, markdown, sarif
+formats = ["markdown"]            # json, markdown, sarif, cyclonedx
 min_confidence = "low"            # low (default: shows everything), medium, high
 ```
 

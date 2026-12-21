@@ -56,9 +56,10 @@ def main() -> None:
         app = Path(tmp) / "example-weather.apk"
         apk(app, tree, {"classes.dex": dex(ADMOB + SENTRY + JPUSH + OWN)})
         scan = [sys.executable, "-m", "sdklens", "scan", str(app), "--quiet"]
-        # the short report (the default), JSON and SARIF; then the full Markdown report
+        # the short report (the default), JSON, SARIF and a CycloneDX SBOM; then the full report
+        out = here / "example-weather.json"
         subprocess.run(
-            [*scan, "--format", "markdown,json,sarif", "-o", str(here / "example-weather.json")],
+            [*scan, "--format", "markdown,json,sarif,cyclonedx", "-o", str(out)],
             check=True,
             cwd=tmp,
         )

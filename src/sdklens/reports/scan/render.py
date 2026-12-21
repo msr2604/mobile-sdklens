@@ -1013,9 +1013,13 @@ def _footer(result: ScanResult, tool_version: str) -> list[str]:
             f"open a {link(CORRECTION_ISSUE_URL, 'registry correction issue')}.",
         ]
     digest = (run.registry_content_hash or "").removeprefix("sha256:")[:12] or "no hash"
+    checked = [
+        f"{md(i.name)} (sha256 {md(i.sha256)})" if i.sha256 else md(i.name) for i in run.inputs
+    ]
     return [
         "---",
         "",
+        *([f"Checked: {', '.join(checked)}.", ""] if checked else []),
         f"sdklens {md(run.sdklens_version)}; registry {md(run.registry_version or 'unversioned')}"
         f" (sha256 {md(digest)}, {run.registry_sdks} SDKs); scanned {md(run.started_at)} in "
         f"{run.duration_seconds} s; scan {md(run.status)}. Facts reflect their sources as of the "

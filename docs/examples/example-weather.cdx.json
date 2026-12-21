@@ -1,0 +1,280 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:4f3c829f-1d8b-4cf9-b8d6-94e3ab93660a",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-21T07:39:42Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "sdklens",
+          "version": "0.1.0",
+          "externalReferences": [
+            {
+              "type": "website",
+              "url": "https://github.com/msr2604/mobile-sdklens"
+            }
+          ]
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app",
+      "name": "com.example.weather",
+      "version": "1.2.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3052718aaa42d6c1b02cab67fda0e50acc2f79580fe63a0871a54a8a5ebb1722"
+        }
+      ],
+      "properties": [
+        {
+          "name": "sdklens:platform",
+          "value": "android"
+        },
+        {
+          "name": "sdklens:input_kind",
+          "value": "apk"
+        },
+        {
+          "name": "sdklens:files",
+          "value": "example-weather.apk"
+        },
+        {
+          "name": "sdklens:sdks_found",
+          "value": "3"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "sdklens:registry_version",
+        "value": "2026.12.16"
+      },
+      {
+        "name": "sdklens:registry_content_hash",
+        "value": "sha256:1e05fdb4ae5724a4522079bc2f397051dbc5f22a96d09a1cc3b6977c6f05f54c"
+      },
+      {
+        "name": "sdklens:note",
+        "value": "Owners and countries are sourced registry facts, not legal advice."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "sdklens:google_mobile_ads",
+      "name": "Google Mobile Ads SDK (AdMob)",
+      "manufacturer": {
+        "name": "Google LLC",
+        "address": {
+          "country": "US"
+        }
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 0.6,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.6,
+                "value": "com.google.android.gms.ads"
+              },
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.6,
+                "value": "com.google.android.gms.ads.AdActivity"
+              },
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.6,
+                "value": "com.google.android.gms.ads.APPLICATION_ID"
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "sdklens:sdk_id",
+          "value": "google_mobile_ads"
+        },
+        {
+          "name": "sdklens:category",
+          "value": "ads"
+        },
+        {
+          "name": "sdklens:confidence",
+          "value": "medium"
+        },
+        {
+          "name": "sdklens:detection",
+          "value": "found"
+        },
+        {
+          "name": "sdklens:ultimate_parents",
+          "value": "Alphabet Inc."
+        },
+        {
+          "name": "sdklens:countries",
+          "value": "US"
+        },
+        {
+          "name": "sdklens:origin_status",
+          "value": "not_listed"
+        },
+        {
+          "name": "sdklens:origin_status_text",
+          "value": "no listed country recorded (not a clearance)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "sdklens:jpush",
+      "name": "JPush (Jiguang push SDK)",
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 0.6,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.6,
+                "value": "cn.jpush.android.api"
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "sdklens:sdk_id",
+          "value": "jpush"
+        },
+        {
+          "name": "sdklens:category",
+          "value": "push"
+        },
+        {
+          "name": "sdklens:confidence",
+          "value": "medium"
+        },
+        {
+          "name": "sdklens:detection",
+          "value": "found"
+        },
+        {
+          "name": "sdklens:owners",
+          "value": "深圳市和讯华谷信息技术有限公司 (Shenzhen Hexun Huagu Information Technology Co., Ltd.), Aurora Mobile Limited"
+        },
+        {
+          "name": "sdklens:ultimate_parents",
+          "value": "Aurora Mobile Limited"
+        },
+        {
+          "name": "sdklens:countries",
+          "value": "CN, KY"
+        },
+        {
+          "name": "sdklens:origin_status",
+          "value": "listed"
+        },
+        {
+          "name": "sdklens:origin_status_text",
+          "value": "on a chosen list"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "sdklens:sentry",
+      "name": "Sentry SDK",
+      "manufacturer": {
+        "name": "Functional Software, Inc.",
+        "address": {
+          "country": "US"
+        }
+      },
+      "evidence": {
+        "identity": [
+          {
+            "field": "name",
+            "confidence": 0.6,
+            "methods": [
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.6,
+                "value": "io.sentry"
+              },
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.6,
+                "value": "io.sentry.android.core.SentryInitProvider"
+              },
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.6,
+                "value": "io.sentry.auto-init"
+              },
+              {
+                "technique": "binary-analysis",
+                "confidence": 0.6,
+                "value": "io.sentry.send-default-pii"
+              }
+            ]
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "sdklens:sdk_id",
+          "value": "sentry"
+        },
+        {
+          "name": "sdklens:category",
+          "value": "crash"
+        },
+        {
+          "name": "sdklens:confidence",
+          "value": "medium"
+        },
+        {
+          "name": "sdklens:detection",
+          "value": "found"
+        },
+        {
+          "name": "sdklens:countries",
+          "value": "US"
+        },
+        {
+          "name": "sdklens:origin_status",
+          "value": "parent_unknown"
+        },
+        {
+          "name": "sdklens:origin_status_text",
+          "value": "parent not recorded"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app",
+      "dependsOn": [
+        "sdklens:google_mobile_ads",
+        "sdklens:jpush",
+        "sdklens:sentry"
+      ]
+    }
+  ]
+}

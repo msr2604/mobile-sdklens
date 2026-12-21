@@ -15,6 +15,7 @@ Errors: `InputError` (and its `UnsupportedInputError`, `UnreadableInputError`) f
 from __future__ import annotations
 
 import dataclasses
+import json
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -49,7 +50,13 @@ from sdklens.platforms.ios import IosExtractor
 from sdklens.registry import Registry, RegistryError, default_root, load
 from sdklens.reports.kids import KidsReport
 from sdklens.reports.origin import OriginReport
-from sdklens.reports.scan import render_json, render_markdown, render_sarif, summary_lines
+from sdklens.reports.scan import (
+    render_cyclonedx,
+    render_json,
+    render_markdown,
+    render_sarif,
+    summary_lines,
+)
 
 __all__ = [
     "LIST_ALIASES",
@@ -131,6 +138,10 @@ class Scan:
     def to_sarif(self) -> str:
         artifacts = [display_path(p) for p in self.inputs]
         return render_sarif(self.result, __version__, self.reports, artifacts, self.hidden)
+
+    def to_cyclonedx(self) -> str:
+        """A CycloneDX 1.6 SBOM: the app, its SHA-256, and each SDK with its owner and country."""
+        return render_cyclonedx(json.loads(self.to_json()))
 
     def summary(self) -> list[str]:
         """A few plain lines: how many SDKs, which to look at."""

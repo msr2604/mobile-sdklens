@@ -20,8 +20,8 @@ from sdklens.api import LIST_ALIASES, US_LIST_ALIASES
 from sdklens.core import Confidence
 
 CONFIG_NAME = "sdklens.toml"
-FORMATS = ("json", "markdown", "sarif")
-EXTENSIONS = {"json": ".json", "markdown": ".md", "sarif": ".sarif"}
+FORMATS = ("json", "markdown", "sarif", "cyclonedx")
+EXTENSIONS = {"json": ".json", "markdown": ".md", "sarif": ".sarif", "cyclonedx": ".cdx.json"}
 MIN_CONFIDENCE = ("low", "medium", "high")
 KEYS = (
     "reports",

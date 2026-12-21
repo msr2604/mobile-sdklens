@@ -19,6 +19,7 @@ app only. Output in OUT:
 - `findings.csv` and `findings.jsonl`: one row per (app, SDK found).
 - `errors.jsonl`: one line per app that failed: exit code, timeout, the end of its stderr.
 - `batch.json`: what ran (versions, options, counts).
+- `summary.md`: one page: apps scanned, the most common SDKs, apps with a listed-country SDK.
 
 `--resume` skips apps whose `apps/<name>.json` is already complete, so an interrupted batch
 can go on where it stopped; failed apps are tried again. The tables are rebuilt from every
@@ -35,6 +36,7 @@ import re
 import subprocess
 import sys
 import time
+from collections import Counter
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -46,6 +48,7 @@ from sdklens.cli.messages import say
 from sdklens.core import run as runinfo
 from sdklens.inputs.binary.detect import group_apks
 from sdklens.registry import RegistryError, default_root, load
+from sdklens.reports.common.markdown import md
 
 PARSER: dict[str, Any] = {
     "help": "scan many apps (a folder or a list file), each in its own process",
@@ -80,6 +83,12 @@ FINDING_COLUMNS = (
     "independent_sources",
     "signal_kinds",
     "countries",
+    "detection",
+    "owners",
+    "ultimate_parents",
+    "origin_status",
+    "us_lists",
+    "kids_settings",
 )
 APP_COLUMNS = (
     "app",
@@ -87,6 +96,8 @@ APP_COLUMNS = (
     "sha256",
     "app_id",
     "platform",
+    "app_version",
+    "registry_version",
     "status",
     "findings",
     "unreadable",
@@ -393,10 +404,22 @@ def _first_input(doc: dict[str, Any]) -> dict[str, Any]:
     return first if isinstance(first, dict) else {}
 
 
+def _kids_settings(entry: dict[str, Any] | None) -> str:
+    """The kids report's settings for one SDK, as `key=status` pairs."""
+    return ";".join(
+        f"{s.get('key')}={s.get('status')}" for s in (entry or {}).get("settings") or []
+    )
+
+
 def _finding_rows(app: App, doc: dict[str, Any]) -> Iterator[dict[str, Any]]:
     first = _first_input(doc)
     identity = doc.get("app") or {}
+    reports = doc.get("reports") or {}
+    origin = {s["sdk_id"]: s for s in (reports.get("origin") or {}).get("sdks", [])}
+    kids = {s["sdk_id"]: s for s in (reports.get("kids") or {}).get("sdks", [])}
     for f in doc.get("findings") or []:
+        o = origin.get(f.get("sdk_id"), {})
+        ownership = f.get("ownership") or {}
         yield {
             "app": app.name,
             "input": first.get("name"),
@@ -411,7 +434,16 @@ def _finding_rows(app: App, doc: dict[str, Any]) -> Iterator[dict[str, Any]]:
             "set_up_only": bool(f.get("set_up_only")),
             "independent_sources": len(f.get("independent_sources") or []),
             "signal_kinds": ";".join(sorted((f.get("signal_counts") or {}).keys())),
-            "countries": ";".join((f.get("ownership") or {}).get("countries") or []),
+            "countries": ";".join(ownership.get("countries") or []),
+            "detection": f.get("detection"),
+            "owners": ";".join(ownership.get("owners") or []),
+            "ultimate_parents": ";".join(ownership.get("ultimate_parents") or []),
+            "origin_status": o.get("status"),
+            "us_lists": ";".join(
+                f"{m.get('entity')}: {','.join(m.get('lists') or [])}"
+                for m in o.get("us_lists") or []
+            ),
+            "kids_settings": _kids_settings(kids.get(f.get("sdk_id"))),
         }
 
 
@@ -427,6 +459,8 @@ def _app_row(app: App, doc: dict[str, Any] | None, outcome: _Outcome | None) -> 
             sha256=first.get("sha256"),
             app_id=identity.get("id"),
             platform=identity.get("platform"),
+            app_version=identity.get("version_name"),
+            registry_version=run.get("registry_version"),
             status=run.get("status"),
             findings=run.get("findings"),
             unreadable=run.get("unreadable"),
@@ -486,6 +520,63 @@ def _tables(batch: _Batch, apps: Sequence[App]) -> tuple[int, int]:
             }
             errors.write(json.dumps(record, ensure_ascii=False) + "\n")
     return scanned, failed
+
+
+TOP_SDKS = 15
+
+
+def _read_csv(path: Path) -> list[dict[str, str]]:
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            return list(csv.DictReader(handle))
+    except OSError:
+        return []
+
+
+def summary_markdown(out: Path, summary: dict[str, Any]) -> str:
+    """A one-page view of a batch, from apps.csv and findings.csv."""
+    apps = _read_csv(out / "apps.csv")
+    findings = _read_csv(out / "findings.csv")
+    by_status = Counter(a.get("status") or "" for a in apps)
+    sdk_apps: dict[str, set[str]] = {}
+    names: dict[str, str] = {}
+    flagged: dict[str, set[str]] = {"listed": set(), "review": set()}
+    unknown: set[str] = set()
+    for f in findings:
+        sdk_apps.setdefault(f["sdk_id"], set()).add(f["app"])
+        names[f["sdk_id"]] = f["sdk_name"]
+        if f.get("origin_status") in flagged:
+            flagged[f["origin_status"]].add(f["app"])
+        if f.get("origin_status") in ("parent_unknown", "owner_unknown"):
+            unknown.add(f["app"])
+    lines = [
+        "# Batch summary",
+        "",
+        f"sdklens {md(summary['sdklens_version'])}, registry "
+        f"{md(summary['registry_version'] or 'unversioned')}, started {md(summary['started_at'])}.",
+        "",
+        f"- Apps: {summary['apps']}; scanned {summary['scanned']}, failed {summary['failed']}"
+        + (" (see errors.jsonl)" if summary["failed"] else ""),
+        f"- Scanned completely: {by_status.get(COMPLETE, 0)}; with unreadable parts: "
+        f"{by_status.get(INCOMPLETE, 0)}",
+        f"- SDK rows: {len(findings)}, {len(sdk_apps)} different SDKs",
+        f"- Apps with an SDK whose owner chain has a country on a chosen list: "
+        f"{len(flagged['listed'])}",
+        f"- Apps with an SDK to review (stake or other reason): {len(flagged['review'])}",
+        f"- Apps with an SDK whose owner or parent is not recorded: {len(unknown)}",
+        "",
+        "These counts are evidence for review, not a legal finding. Each app's report is in "
+        "`apps/`.",
+    ]
+    if sdk_apps:
+        lines += ["", f"## Most common SDKs (top {min(TOP_SDKS, len(sdk_apps))})", ""]
+        lines += ["| SDK | Apps |", "|---|---|"]
+        top = sorted(sdk_apps.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:TOP_SDKS]
+        lines += [f"| {md(names[i])} | {len(a)} |" for i, a in top]
+    if flagged["listed"]:
+        lines += ["", "## Apps with a listed-country SDK", ""]
+        lines += [f"- {md(a)}" for a in sorted(flagged["listed"])]
+    return "\n".join(lines) + "\n"
 
 
 def run(args: argparse.Namespace) -> int:
@@ -554,6 +645,7 @@ def run(args: argparse.Namespace) -> int:
         "failed": failed,
     }
     (out / "batch.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (out / "summary.md").write_text(summary_markdown(out, summary), encoding="utf-8")
     with contextlib.suppress(OSError):
         (out / ".work").rmdir()
     say(

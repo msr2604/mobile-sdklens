@@ -16,6 +16,14 @@ Registry 2026.12.16 (254 SDKs).
 
 ### Added
 
+- Output: `--format cyclonedx`, a CycloneDX 1.6 SBOM with the app's SHA-256 and each SDK's
+  owner and country.
+- `sdklens diff OLD.json NEW.json`: SDKs added and removed, and changes in version, owner,
+  country and origin status (exit 1 when something changed).
+- `sdklens registry show <sdk>` and `sdklens registry list`.
+- Batch: `summary.md`, one page per batch; findings.csv adds detection, owners, top parents,
+  origin status, US lists and kids settings; apps.csv adds app and registry version.
+- Markdown reports name each scanned file with its SHA-256.
 - Batch: a folder holding several different apps is split into one app per base APK (by file
   name); a folder that cannot be read is skipped with a warning; an Android app one folder deeper
   (`com.example.app/com.example.app/*.apk`) is no longer read as an iOS app.
