@@ -29,7 +29,7 @@ The whole layout is also a JSON Schema file,
 package too). It is strict: it allows no keys it does not name, so the tests catch any change.
 To check output from a newer sdklens against an older schema file, allow unknown keys.
 
-SARIF output and exit codes: [reference](reference/sarif.md). Many apps at once:
+SARIF output and exit codes: [reference](reference/sarif.md). SBOM: [CycloneDX](reference/cyclonedx.md). Many apps at once:
 [batch](batch.md).
 
 ## Three rules you can rely on

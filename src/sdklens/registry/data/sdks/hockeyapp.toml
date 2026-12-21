@@ -78,3 +78,15 @@ source_url = "https://learn.microsoft.com/en-us/archive/blogs/somasegar/microsof
 source_type = "vendor_site"
 retrieved = 2026-12-04
 confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Microsoft Corporation"
+statement = "Microsoft Corporation files its own Form 10-K (fiscal year ended 2026-06-30) with the SEC as the registrant, with its stock listed on Nasdaq (MSFT); the filing names no parent company."
+entity_id = "INR2EJN1ERAN0W5ZP974"
+note = "A listed company that files its own annual report and names no parent is its own top company (registry/ownership-rules.md)."
+source_url = "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2026-06-30
+confidence = "high"

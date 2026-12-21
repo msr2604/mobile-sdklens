@@ -60,3 +60,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-02
 as_of = 2026-06-19
 confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Freshworks Inc."
+statement = "Freshworks Inc. files its own Form 10-K (fiscal year ended 2025-12-31) with the SEC as the registrant, with its stock listed on Nasdaq (FRSH); the filing names no parent company."
+entity_id = "254900ULRGCUEIK0K191"
+note = "A listed company that files its own annual report and names no parent is its own top company (registry/ownership-rules.md)."
+source_url = "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2025-12-31
+confidence = "high"

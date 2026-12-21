@@ -83,3 +83,41 @@ source_type = "lei_registry"
 retrieved = 2026-12-03
 as_of = 2026-06-06
 confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "SoftBank Group Corp."
+statement = "LY Corporation's notice 'Matters Concerning Controlling Shareholder, Etc.' (June 30, 2026, English translation) names SoftBank Group Corp., SoftBank Group Japan Corporation, SoftBank Corp. and A Holdings Corporation as its parent companies, holding 62.4% of its voting rights as of March 31, 2026; A Holdings is the direct parent and SoftBank Group Corp. is the parent of SoftBank Group Japan."
+control_type = "equity"
+scope = "LY Corporation"
+entity_id = "5493003BZYYYCDIO0R13"
+note = "The notice says SoftBank Corp. and NAVER and others each hold 50% of A Holdings, which is a consolidated subsidiary of SoftBank Corp.; SoftBank Corp. is named as the parent with the greatest influence. GLEIF reports NO_KNOWN_PERSON for SoftBank Group Corp."
+source_url = "https://www.lycorp.co.jp/en/ir/news/auto_20260629583101/pdfFile.pdf"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2026-03-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "JP"
+statement = "GLEIF lists LEI 5493003BZYYYCDIO0R13 for ソフトバンクグループ株式会社 (SoftBank Group Corp.), jurisdiction JP, registered as 0104-01-056795."
+scope = "SoftBank Group Corp."
+entity_id = "5493003BZYYYCDIO0R13"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493003BZYYYCDIO0R13"
+source_type = "lei_registry"
+retrieved = 2026-12-20
+as_of = 2026-10-17
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "JP"
+statement = "GLEIF lists the headquarters address of ソフトバンクグループ株式会社 (SoftBank Group Corp.) in Minato-ku, Tokyo, JP."
+scope = "SoftBank Group Corp."
+entity_id = "5493003BZYYYCDIO0R13"
+source_url = "https://api.gleif.org/api/v1/lei-records/5493003BZYYYCDIO0R13"
+source_type = "lei_registry"
+retrieved = 2026-12-20
+as_of = 2026-10-17
+confidence = "high"

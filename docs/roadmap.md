@@ -15,7 +15,8 @@ the reasons behind the design, see the [design notes](design.md).
   Manager, Carthage, pub and npm/yarn/pnpm, plus an app-versus-source comparison.
 - **Reports:** `origin` (owners, parent chain, countries, US country lists and US government
   lists) and `kids` (ad and tracking SDKs, child-related settings, age-signal APIs).
-- **Output:** JSON with a versioned schema, Markdown and SARIF 2.1.0; a GitHub Action.
+- **Output:** JSON with a versioned schema, Markdown, SARIF 2.1.0 and a CycloneDX 1.6 SBOM; a
+  GitHub Action; `sdklens diff` between two scans; `sdklens registry show`.
 - **Registry:** 254 SDKs, each fact with a source, a source type, a date and a confidence
   level; a validator that runs in CI.
 - **Accuracy:** measured on synthetic APKs with and without R8, F-Droid apps and iOS bundles
@@ -31,7 +32,6 @@ the reasons behind the design, see the [design notes](design.md).
 ## Later
 
 - A web page per SDK in the registry, so anyone can look an SDK up.
-- An export of the SDK list and owner facts as a vendor due-diligence record.
 - More frameworks: Unity, Kotlin Multiplatform and .NET MAUI.
 - More reports, for example for health-data SDKs.
 - An optional run-time module that observes real network traffic, kept separate from the

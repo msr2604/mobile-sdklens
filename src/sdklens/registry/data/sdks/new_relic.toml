@@ -123,3 +123,26 @@ source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2025-12-19
 confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "US"
+statement = "GLEIF lists CREWLINE TOPCO, L.P. (LEI 254900QNADMPYHZ7QP42) with legal jurisdiction US-DE, registered as 7587657."
+scope = "Crewline TopCo, L.P."
+note = "GLEIF also reports the exception NO_KNOWN_PERSON for Crewline TopCo, L.P.; the 10-K fact above names the investment funds behind it."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900QNADMPYHZ7QP42"
+source_type = "lei_registry"
+retrieved = 2026-12-20
+as_of = 2026-12-09
+confidence = "high"
+
+[[facts]]
+field = "country_hq"
+value = "US"
+statement = "GLEIF lists the headquarters address of CREWLINE TOPCO, L.P. (LEI 254900QNADMPYHZ7QP42) in San Francisco, US."
+scope = "Crewline TopCo, L.P."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900QNADMPYHZ7QP42"
+source_type = "lei_registry"
+retrieved = 2026-12-20
+as_of = 2026-12-09
+confidence = "high"

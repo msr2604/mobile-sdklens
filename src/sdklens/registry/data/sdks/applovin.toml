@@ -117,3 +117,15 @@ source_type = "official_filing"
 retrieved = 2026-12-01
 as_of = 2025-12-31
 confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "AppLovin Corporation"
+statement = "AppLovin Corporation files its own Form 10-K (fiscal year ended 2025-12-31) with the SEC as the registrant, with its stock listed on Nasdaq (APP); the filing names no parent company. It describes itself as a \"controlled company\" under Nasdaq rules because of voting control held by people under a voting agreement, not by a company."
+entity_id = "549300LLVXMUAOL3SQ07"
+note = "A listed company that files its own annual report and names no parent is its own top company (registry/ownership-rules.md)."
+source_url = "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000010/app-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2025-12-31
+confidence = "high"

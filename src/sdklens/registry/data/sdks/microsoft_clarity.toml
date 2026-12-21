@@ -135,3 +135,17 @@ source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-04-07
 confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Microsoft Corporation"
+statement = "Microsoft Corporation's Exhibit 21 (Subsidiaries of Registrant) to its 10-K for the fiscal year ended 2026-06-30 lists Microsoft Ireland Operations Limited, incorporated in Ireland."
+control_type = "equity"
+scope = "Microsoft Ireland Operations Limited"
+entity_id = "INR2EJN1ERAN0W5ZP974"
+note = "Microsoft Corporation files its own 10-K as a Nasdaq-listed registrant and names no parent. Exhibit 21 does not state the ownership percentage."
+source_url = "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-ex21.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2026-06-30
+confidence = "high"

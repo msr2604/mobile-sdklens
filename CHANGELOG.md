@@ -12,10 +12,20 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
-Registry 2026.12.16 (254 SDKs).
+## [0.1.0] - 2026-12-20
+
+First public release. Registry 2026.12.20 (254 SDKs, 1,982 facts).
 
 ### Added
 
+- Output: `--format cyclonedx`, a CycloneDX 1.6 SBOM with the app's SHA-256 and each SDK's
+  owner and country.
+- `sdklens diff OLD.json NEW.json`: SDKs added and removed, and changes in version, owner,
+  country and origin status (exit 1 when something changed).
+- `sdklens registry show <sdk>` and `sdklens registry list`.
+- Batch: `summary.md`, one page per batch; findings.csv adds detection, owners, top parents,
+  origin status, US lists and kids settings; apps.csv adds app and registry version.
+- Markdown reports name each scanned file with its SHA-256.
 - Batch: a folder holding several different apps is split into one app per base APK (by file
   name); a folder that cannot be read is skipped with a warning; an Android app one folder deeper
   (`com.example.app/com.example.app/*.apk`) is no longer read as an iOS app.
@@ -27,6 +37,9 @@ Registry 2026.12.16 (254 SDKs).
   files its own annual report and names no parent is its own top company. Top parents recorded
   for Akamai, FaceTec, Braze, Datadog, Salesforce, Mitek and ID R&D; Onfido Ltd is the owner of
   the Onfido SDK.
+- Registry: top parents (or a parent's country) for 28 more SDKs, from SEC filings, GLEIF
+  reporting exceptions, company disclosures and Companies House, so fewer show "parent not
+  recorded".
 
 - Android: packed apps are recognised without a list of packers: nearly every class the manifest
   declares is missing from the code. The scan then says it could not read the app's real code.
@@ -284,11 +297,11 @@ Registry 2026.12.16 (254 SDKs).
 - The release workflow pins `build` and `twine`; CI jobs have time limits. The benchmark's
   Maven resolver accepts only plain coordinates from downloaded POMs.
 
-## [0.1.0] - Unreleased
+### The first build
 
-First public release.
+What the first build held, before the review rounds above.
 
-### Added
+#### Added
 
 - **Foundations.** Package skeleton with strict module boundaries checked by a test in CI; an
   evidence model (signals, findings, confidence); the registry format and its validator

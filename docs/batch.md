@@ -9,7 +9,7 @@ flowchart LR
     A["📁 A folder of apps<br/>or a list file"] --> B["sdklens batch<br/>one process per app"]
     B --> C["apps/&lt;name&gt;.json<br/>one full result per app"]
     B --> D["findings.csv · findings.jsonl<br/>one row per app and SDK"]
-    B --> E["apps.csv · errors.jsonl · batch.json"]
+    B --> E["apps.csv · errors.jsonl · batch.json · summary.md"]
 ```
 
 ## What goes in
@@ -24,10 +24,11 @@ flowchart LR
 | File | What is inside |
 |---|---|
 | `apps/<name>.json` | The full scan result for one app, same as `sdklens scan` |
-| `findings.csv`, `findings.jsonl` | One row per app and SDK: `app`, `input`, `sha256`, `app_id`, `platform`, `sdk_id`, `sdk_name`, `category`, `version`, `confidence`, `set_up_only`, `independent_sources`, `signal_kinds`, `countries` |
-| `apps.csv` | One row per app: `status`, `findings`, `unreadable`, `exit_code`, `duration_seconds`, `peak_rss_bytes` |
+| `findings.csv`, `findings.jsonl` | One row per app and SDK: `app`, `input`, `sha256`, `app_id`, `platform`, `sdk_id`, `sdk_name`, `category`, `version`, `confidence`, `set_up_only`, `independent_sources`, `signal_kinds`, `countries`, `detection`, `owners`, `ultimate_parents`, `origin_status`, `us_lists`, `kids_settings` (`key=status` pairs) |
+| `apps.csv` | One row per app: `app_version`, `registry_version`, `status`, `findings`, `unreadable`, `exit_code`, `duration_seconds`, `peak_rss_bytes` |
 | `errors.jsonl` | Apps that failed, and why |
 | `batch.json` | Tool version, registry version and hash, the options used, and totals |
+| `summary.md` | One page: apps scanned and failed, the most common SDKs, how many apps have a listed-country SDK, one to review, or an owner not recorded |
 
 An app's `status` is `complete`, `incomplete` (some parts were unreadable), `error` or
 `timeout`. A failed app is never counted as "no SDKs".

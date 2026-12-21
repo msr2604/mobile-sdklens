@@ -42,7 +42,8 @@ A short report that starts like this ([full example](docs/examples/example-weath
 > - 🧒 **Kids:** 1 ad SDK. 1 setting differs from the more protective value.
 
 Then: what to do next, the SDKs to look at, and questions to ask, each with its rule section.
-Add `--full` for every fact and its source. JSON and SARIF are there for tools.
+Add `--full` for every fact and its source. JSON, SARIF and a CycloneDX SBOM
+(`--format cyclonedx`) are there for tools; `sdklens diff` compares two builds.
 
 ## 👋 Start here
 

@@ -81,3 +81,15 @@ source_type = "lei_registry"
 retrieved = 2026-12-01
 as_of = 2026-02-06
 confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Airship Group, Inc."
+statement = "GLEIF names no parent for AIRSHIP GROUP, INC.: the company reports the exception NO_KNOWN_PERSON for its direct and ultimate parent."
+entity_id = "254900B47YHDWK85HP13"
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it."
+source_url = "https://api.gleif.org/api/v1/lei-records/254900B47YHDWK85HP13/ultimate-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-20
+as_of = 2026-02-06
+confidence = "high"

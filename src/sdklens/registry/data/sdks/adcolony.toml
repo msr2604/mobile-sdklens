@@ -55,3 +55,55 @@ source_type = "official_filing"
 retrieved = 2026-12-04
 as_of = 2026-03-31
 confidence = "high"
+
+[[facts]]
+field = "parent"
+value = "Affle International Pte. Ltd."
+statement = "Affle MEA FZ-LLC's audited financial statements for the year ended 31 March 2026 state that it is wholly owned by Affle International Pte Ltd, Singapore, which is a wholly owned subsidiary of Affle (India) Limited."
+control_type = "equity"
+scope = "Affle MEA FZ LLC"
+entity_id = "984500V0B8G6DABCFE53"
+note = "Affle (India) Limited is now named Affle 3i Limited; the same statements call it the intermediate parent."
+source_url = "https://affle.com/hubfs/affle-investor-relation/financial-details/fy2026/subsidiary-financials/Affle-MEA-FZ-LLC-AMEA.pdf?hsLang=en"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2026-03-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "SG"
+statement = "Affle MEA FZ-LLC's audited financial statements for the year ended 31 March 2026 describe its parent company as Affle International Pte Ltd, Singapore."
+scope = "Affle International Pte. Ltd."
+entity_id = "984500V0B8G6DABCFE53"
+source_url = "https://affle.com/hubfs/affle-investor-relation/financial-details/fy2026/subsidiary-financials/Affle-MEA-FZ-LLC-AMEA.pdf?hsLang=en"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2026-03-31
+confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Affle Holdings Pte. Ltd."
+statement = "Affle MEA FZ-LLC's audited financial statements for the year ended 31 March 2026 state: 'The ultimate parent of the Company is Affle Holdings Pte Ltd, an entity incorporated in Singapore.'"
+control_type = "equity"
+scope = "Affle MEA FZ LLC"
+entity_id = "9845005A7MC2D7FDQ742"
+note = "GLEIF reports Affle Holdings Pte. Ltd. as ultimate parent of Affle 3i Limited, and the exception NO_KNOWN_PERSON for Affle Holdings itself."
+source_url = "https://affle.com/hubfs/affle-investor-relation/financial-details/fy2026/subsidiary-financials/Affle-MEA-FZ-LLC-AMEA.pdf?hsLang=en"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2026-03-31
+confidence = "high"
+
+[[facts]]
+field = "country_incorporation"
+value = "SG"
+statement = "Affle MEA FZ-LLC's audited financial statements for the year ended 31 March 2026 describe Affle Holdings Pte Ltd as an entity incorporated in Singapore."
+scope = "Affle Holdings Pte. Ltd."
+entity_id = "9845005A7MC2D7FDQ742"
+source_url = "https://affle.com/hubfs/affle-investor-relation/financial-details/fy2026/subsidiary-financials/Affle-MEA-FZ-LLC-AMEA.pdf?hsLang=en"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2026-03-31
+confidence = "high"

@@ -20,7 +20,7 @@ from sdklens.api import (
     reports,
     scan,
 )
-from sdklens.cli import batch
+from sdklens.cli import batch, diff
 from sdklens.cli.config import (
     EXTENSIONS,
     FORMATS,
@@ -140,9 +140,10 @@ def _parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         help="write to this file; with several formats, each gets its own extension "
-        "(.json, .md, .sarif)",
+        "(.json, .md, .sarif, .cdx.json)",
     )
     batch.add_arguments(sub.add_parser("batch", **batch.PARSER))
+    diff.add_arguments(sub.add_parser("diff", **diff.PARSER))
     registry = sub.add_parser("registry", help="work with the SDK registry")
     registry_command.add_arguments(registry)
     return parser
@@ -151,6 +152,8 @@ def _parser() -> argparse.ArgumentParser:
 def _render(fmt: str, found: Scan, full: bool) -> str:
     if fmt == "sarif":
         return found.to_sarif()
+    if fmt == "cyclonedx":
+        return found.to_cyclonedx()
     if fmt == "json":
         return found.to_json()
     return found.to_markdown(full)
@@ -290,4 +293,6 @@ def main(argv: list[str] | None = None) -> int:
         return _scan(args)
     if args.command == "batch":
         return batch.run(args)
+    if args.command == "diff":
+        return diff.run(args)
     return registry_command.run(args)

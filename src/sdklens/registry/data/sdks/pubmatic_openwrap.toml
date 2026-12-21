@@ -41,3 +41,15 @@ source_type = "official_filing"
 retrieved = 2026-12-03
 as_of = 2025-12-31
 confidence = "high"
+
+[[facts]]
+field = "ultimate_parent"
+value = "PubMatic, Inc."
+statement = "PubMatic, Inc. files its own Form 10-K (fiscal year ended 2025-12-31) with the SEC as the registrant, with its stock listed on the Nasdaq Global Market (PUBM); the filing names no parent company."
+entity_id = "pubmatic-inc"
+note = "A listed company that files its own annual report and names no parent is its own top company (registry/ownership-rules.md)."
+source_url = "https://www.sec.gov/Archives/edgar/data/1422930/000142293026000010/pubm-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2025-12-31
+confidence = "high"

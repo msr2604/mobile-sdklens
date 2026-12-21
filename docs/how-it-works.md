@@ -112,6 +112,10 @@ Two reports follow the scan summary. Pick them with `--reports origin,kids` (def
 | JSON | Tools and pipelines; versioned schema ([output-schema.md](output-schema.md)) | `--format json` (default) |
 | Markdown | People | `--format markdown` |
 | SARIF 2.1.0 | GitHub code scanning and other SARIF viewers | `--format sarif` |
+| CycloneDX 1.6 | An SBOM for supply-chain and vendor reviews: the app and its SHA-256, each SDK with its owner and country ([details](reference/cyclonedx.md)) | `--format cyclonedx` |
+
+`sdklens diff old.json new.json` compares two scans; `sdklens registry show <sdk>` prints one
+SDK's facts.
 
 Options can also live in a `sdklens.toml` file ([configuration.md](configuration.md)).
 Exit codes: `0` scan ran, `1` registry errors, `2` usage error, `3` the app could not be read.

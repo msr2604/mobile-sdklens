@@ -91,3 +91,15 @@ source_url = "https://onesignal.com/privacy_policy"
 source_type = "vendor_site"
 retrieved = 2026-12-01
 confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "OneSignal, Inc."
+statement = "GLEIF names no parent for ONESIGNAL, INC.: the company reports the exception NO_KNOWN_PERSON for its direct and ultimate parent."
+entity_id = "984500C0487DC79DA566"
+note = "A reporting exception is the company's own report to GLEIF; it is not proof that no company stands above it. Medium, not high: the record is LAPSED and was last updated more than 12 months ago (2025-03-11)."
+source_url = "https://api.gleif.org/api/v1/lei-records/984500C0487DC79DA566/ultimate-parent-reporting-exception"
+source_type = "lei_registry"
+retrieved = 2026-12-20
+as_of = 2025-03-11
+confidence = "medium"

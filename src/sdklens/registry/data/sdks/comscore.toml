@@ -58,3 +58,15 @@ source_url = "https://www.comscore.com/About/Privacy"
 source_type = "vendor_site"
 retrieved = 2026-12-02
 confidence = "medium"
+
+[[facts]]
+field = "ultimate_parent"
+value = "Comscore, Inc."
+statement = "Comscore, Inc. files its own Form 10-K (fiscal year ended 2025-12-31) with the SEC as the registrant, with its stock listed on the Nasdaq Global Select Market (SCOR); the filing names no parent company."
+entity_id = "comscore-inc"
+note = "A listed company that files its own annual report and names no parent is its own top company (registry/ownership-rules.md)."
+source_url = "https://www.sec.gov/Archives/edgar/data/1158172/000115817226000009/scor-20251231.htm"
+source_type = "official_filing"
+retrieved = 2026-12-20
+as_of = 2025-12-31
+confidence = "high"
