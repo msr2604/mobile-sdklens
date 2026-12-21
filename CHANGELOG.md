@@ -16,6 +16,8 @@ Three things are versioned separately:
 
 - BIGO Ads is now `review`, not `listed`: JOYY's LEI record puts its headquarters in China and
   its 2025 Form 20-F puts it in Singapore, so the two facts are marked as disagreeing.
+- MMKV is now `review`, not `listed`: its only link to Tencent is a copyright line that names the
+  brand ("a Tencent company"), so that fact is now low confidence.
 
 ## [0.1.0] - 2026-12-20
 
