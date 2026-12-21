@@ -12,6 +12,11 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
+### Changed
+
+- BIGO Ads is now `review`, not `listed`: JOYY's LEI record puts its headquarters in China and
+  its 2025 Form 20-F puts it in Singapore, so the two facts are marked as disagreeing.
+
 ## [0.1.0] - 2026-12-20
 
 First public release. Registry 2026.12.20 (254 SDKs, 1,982 facts).
