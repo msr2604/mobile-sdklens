@@ -56,7 +56,7 @@ inputs:
     description: >-
       What to pip-install. Empty (the default) installs sdklens from the action's own checkout,
       so the version is the one you pinned in `uses:`. Or name a package, for example
-      `sdklens==0.1.0` once it is on PyPI.
+      `sdklens==0.1.1`.
     required: false
     default: ""
 

@@ -22,12 +22,11 @@ the reasons behind the design, see the [design notes](design.md).
 - **Accuracy:** measured on synthetic APKs with and without R8, F-Droid apps and iOS bundles
   ([accuracy.md](accuracy.md)).
 
-## Next: first release (0.1.0)
+## Next
 
 - Two people review the registry facts against their sources, slowly and with a log.
 - Measure wrong and missed SDKs in real apps, and compare with other open tools.
 - Better iOS detection for apps from the App Store.
-- Publish to PyPI through trusted publishing and tag `v0.1.0`.
 
 ## Later
 

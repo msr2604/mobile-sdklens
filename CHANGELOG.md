@@ -12,12 +12,18 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
+Registry 2026.12.22 (254 SDKs, 1,982 facts).
+
 ### Changed
 
 - BIGO Ads is now `review`, not `listed`: JOYY's LEI record puts its headquarters in China and
   its 2025 Form 20-F puts it in Singapore, so the two facts are marked as disagreeing.
 - MMKV is now `review`, not `listed`: its only link to Tencent is a copyright line that names the
   brand ("a Tencent company"), so that fact is now low confidence.
+- The release workflow publishes only a commit on `main` that passes lint, types, tests and the
+  registry check.
 
 ## [0.1.0] - 2026-12-20
 
@@ -346,5 +352,6 @@ What the first build held, before the review rounds above.
   and Code of Conduct; issue forms; a GitHub Action that uploads SARIF to code scanning; a
   release workflow for PyPI trusted publishing; example reports.
 
-[Unreleased]: https://github.com/msr2604/mobile-sdklens/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/msr2604/mobile-sdklens/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/msr2604/mobile-sdklens/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/msr2604/mobile-sdklens/releases/tag/v0.1.0

@@ -2,7 +2,7 @@
   "schema_version": 6,
   "tool": {
     "name": "sdklens",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "registry_sdks": 254,
     "data_license": "CC-BY-4.0",
     "data_credit": "sdklens registry, https://github.com/msr2604/mobile-sdklens"
@@ -2588,13 +2588,13 @@
   "comparison": null,
   "frameworks": [],
   "run": {
-    "sdklens_version": "0.1.0",
+    "sdklens_version": "0.1.1",
     "python_version": "3.15.3",
     "platform": "Darwin arm64",
     "readytoship_version": "0.6.2",
     "registry_path": "(built in)",
-    "registry_version": "2026.12.20",
-    "registry_content_hash": "sha256:2740b21e95049a89ff29e475d12c6e64c20ac9c5aa6018e639e28f57ad3a3c8c",
+    "registry_version": "2026.12.22",
+    "registry_content_hash": "sha256:c1b2fa0874fd988d8c1d0ed8b7c0cc58af16e263e0c6bbf94dc8a3c386306195",
     "registry_sdks": 254,
     "config_path": null,
     "config_sha256": null,
@@ -2603,12 +2603,12 @@
         "name": "example-weather.apk",
         "kind": "file",
         "size": 1240,
-        "sha256": "d2642c127d752b0606fbd0e4080b62af895f7fa24eea1b07f59bf46118519179"
+        "sha256": "2d10434695f5f7aa71522f7896707585be1718871c62102d9d31bb97922f8d6f"
       }
     ],
-    "started_at": "2026-12-21T07:53:30Z",
-    "duration_seconds": 0.186,
-    "peak_rss_bytes": 45449216,
+    "started_at": "2026-12-22T19:47:16Z",
+    "duration_seconds": 0.2,
+    "peak_rss_bytes": 45547520,
     "status": "complete",
     "findings": 3,
     "unreadable": 0
