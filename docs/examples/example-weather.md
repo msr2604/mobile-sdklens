@@ -75,8 +75,8 @@ For your counsel and your vendors. They follow from what the scan found; they ar
 
 ---
 
-Checked: example-weather.apk (sha256 d2642c127d752b0606fbd0e4080b62af895f7fa24eea1b07f59bf46118519179).
+Checked: example-weather.apk (sha256 2d10434695f5f7aa71522f7896707585be1718871c62102d9d31bb97922f8d6f).
 
-sdklens 0.1.0; registry 2026.12.20 (sha256 2740b21e9504, 254 SDKs); scanned 2026-12-21T07:53:30Z in 0.186 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs. Registry data under CC-BY-4.0; credit it as "sdklens registry, https://github.com/msr2604/mobile-sdklens".
+sdklens 0.1.1; registry 2026.12.22 (sha256 c1b2fa0874fd, 254 SDKs); scanned 2026-12-22T19:47:16Z in 0.2 s; scan complete. Facts reflect their sources as of the dates shown; a source last checked more than 12 months before the scan is marked. sdklens is not affiliated with or endorsed by any SDK vendor or government; names are used only to identify the SDKs. Registry data under CC-BY-4.0; credit it as "sdklens registry, https://github.com/msr2604/mobile-sdklens".
 
 To report a wrong or outdated fact: [CORRECTIONS.md](<https://github.com/msr2604/mobile-sdklens/blob/main/CORRECTIONS.md>), or open a [registry correction issue](<https://github.com/msr2604/mobile-sdklens/issues/new?template=registry-correction.yml>).

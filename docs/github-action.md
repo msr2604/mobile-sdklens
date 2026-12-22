@@ -75,7 +75,7 @@ SHA so a new release never changes your results without a pull request.
 | `upload` | `true` | Upload the SARIF to code scanning. Set to `false` if code scanning is not available for the repository, and keep the file as an artifact instead |
 | `sarif-file` | `sdklens.sarif` | Where to write the SARIF file |
 | `python-version` | `3.13` | Python used to run sdklens (3.12 or newer) |
-| `install` | empty | What to `pip install`. Empty: sdklens from the action's own checkout (the version in `uses:`). Or a package spec, such as `sdklens==0.1.0` once it is on PyPI |
+| `install` | empty | What to `pip install`. Empty: sdklens from the action's own checkout (the version in `uses:`). Or a package spec, such as `sdklens==0.1.1` |
 
 ### Outputs
 

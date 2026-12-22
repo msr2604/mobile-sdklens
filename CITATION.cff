@@ -7,8 +7,8 @@ authors:
     given-names: Mayuresh
     affiliation: Independent Researcher
     orcid: "https://orcid.org/0009-0009-4209-4029"
-version: 0.1.0
-date-released: 2026-12-20
+version: 0.1.1
+date-released: 2026-12-22
 doi: 10.5281/zenodo.25501015
 repository-code: "https://github.com/msr2604/mobile-sdklens"
 url: "https://github.com/msr2604/mobile-sdklens"
@@ -36,6 +36,6 @@ references:
       - family-names: Raut
         given-names: Mayuresh
         orcid: "https://orcid.org/0009-0009-4209-4029"
-    version: "2026.12.20"
+    version: "2026.12.22"
     license: CC-BY-4.0
     url: "https://github.com/msr2604/mobile-sdklens/tree/main/src/sdklens/registry/data"
