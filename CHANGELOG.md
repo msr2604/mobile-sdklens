@@ -12,6 +12,10 @@ Three things are versioned separately:
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: `docs/why.md` describes the DOJ example, PADFA and COPPA more exactly.
+
 ## [0.1.1] - 2026-12-22
 
 Registry 2026.12.22 (254 SDKs, 1,982 facts).
