@@ -14,6 +14,10 @@ Three things are versioned separately:
 
 ### Changed
 
+- Docs: the accuracy pages now say that 200 of the 254 SDKs have no test app (not 23), that the
+  result after R8 came after a Facebook fix found by the same test, and that most of the gap to
+  Exodus-style matching comes from four outdated signatures. All tables were measured again with
+  0.1.1; no count changed.
 - Docs: `docs/why.md` describes the DOJ example, PADFA and COPPA more exactly.
 
 ## [0.1.1] - 2026-12-22

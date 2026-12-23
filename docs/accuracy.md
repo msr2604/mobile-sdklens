@@ -19,13 +19,13 @@ xychart-beta
     bar [100, 94]
 ```
 
-Measured in December 2026. Method and every table: [full results](accuracy-details.md). To
-rebuild the test apps: [mobile-sdklens-bench](https://github.com/msr2604/mobile-sdklens-bench).
+It was 50 of 54 until we fixed Facebook, which this test had missed. Measured in December 2026.
+Every table: [full results](accuracy-details.md). To rebuild the apps: [mobile-sdklens-bench](https://github.com/msr2604/mobile-sdklens-bench).
 
 ## Real store apps: the first check does not count ⚠️
 
 In December 2026 two people looked at 129 findings in 50 store apps and at 635 owner facts, and
-answered "yes" every time. **Do not rely on that result.** It took about 25 minutes, a few
+answered "yes" every time. **Do not rely on that result.** It took a few
 seconds per answer, and it asked whether a name shows up in the app's files, not whether the
 SDK's code is there. Later that month we found Android findings that rested only on leftover
 manifest lines. sdklens now calls those *possible*, not *found*. The check will be done again,
@@ -33,9 +33,9 @@ slower and against the code. [What happened](accuracy-details.md#real-store-apps
 
 ## What these numbers don't show
 
-- **Missed SDKs in real apps.** That needs people to take apps apart. It is being done.
+- **Missed SDKs in real apps.** People must take apps apart to find them.
 - **The test apps were built from the same SDK files the registry was written from**, and they
-  are tiny. 23 SDKs, many from China-based vendors, have no test app.
+  are tiny. 200 of the 254 SDKs have no test app.
 - **Owner facts have no careful second review yet.** Open a fact's source before you rely on it.
 
 ## What we see on real apps

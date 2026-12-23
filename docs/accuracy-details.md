@@ -2,7 +2,7 @@
 
 The short version is in [Accuracy](accuracy.md). This page has every table and how each number was made.
 
-> **In short** (registry 2026.12.15, measured 2026-12-15)
+> **In short** (sdklens 0.1.1, registry 2026.12.22, measured 2026-12-23)
 >
 > | Test set | Precision | Recall |
 > |---|---|---|
@@ -11,12 +11,16 @@ The short version is in [Accuracy](accuracy.md). This page has every table and h
 > | 31 real F-Droid apps (false-positive control) | **100%** (4/4; 0 false positives) | 4 of 5 shipped SDKs |
 > | Real store apps | not measured yet ([why](#real-store-apps-the-first-hand-check)) | not measured yet |
 >
+> The R8 figure includes Facebook, which this benchmark first missed and whose signals were then
+> added ([issue 1](#issues-found)). Before that it was 50/54 (93%).
+>
 > Synthetic apps are not real apps, and the intervals below are indicative. Every limit is at
 > the [end of this page](#limits-of-these-numbers).
 
 How often sdklens finds the SDKs that are really in an app, and how often it names SDKs that
-are not. Measured on 2026-12-15 with registry 2026.12.15 (APKs built 2026-12-04). Findings are the
-same as on 2026-12-13, before manifest lines without code became *possible* only.
+are not. Measured on 2026-12-23 with sdklens 0.1.1 and registry 2026.12.22 (APKs built 2026-12-02).
+Every table here was made again that day; the counts are the same as on 2026-12-15. The lock-file
+table had been older than this page said: its scans were from 2026-12-02. Its numbers did not change.
 
 Two ground truths are used, because neither is enough alone:
 
@@ -52,7 +56,7 @@ app that calls each SDK's init method, `aapt2`, D8 or R8 9.5.34, `apksigner`. 17
 SDKs covered, by registry category: ads 14 (AdMob, UMP, AppLovin, Unity Ads, ironSource/LevelPlay,
 Yandex Mobile Ads, myTarget, Pangle, Mintegral, Tencent GDT, Liftoff/Vungle, InMobi, Chartboost,
 DT FairBid), analytics 13, crash 8, push 7, attribution 5, payments 2, other 2, auth, social and
-platform 1 each. With registry 2026.12.15, 19 of the 54 have a country on the DOJ list (28 CFR
+platform 1 each. With registry 2026.12.22, 19 of the 54 have a country on the DOJ list (28 CFR
 202.601) somewhere in their registry facts, for any company, date, confidence or source. For 18
 of them that country is in the owner chain and sets the origin report's status (`listed` or
 `review`). For the other one it does not: Mintegral's is only in companies outside the owner
@@ -128,9 +132,14 @@ what was built, so they confirm the levels rather than test them.
 ### SDKs in the build that were not declared
 
 Some SDKs bring other registry SDKs as dependencies, or compile one into their own library: ad
-SDKs ship IAB Open Measurement as `com.iab.omid.library.<partner>`. The benchmark counts an SDK
-as in the build when its Maven coordinates are resolved, or when a resolved library holds 20 or
-more of its classes. Finding these is correct, but they were not asked for.
+SDKs ship IAB Open Measurement as `com.iab.omid.library.<partner>`. The benchmark lists these by
+hand (`in_build.toml`), from the pinned files and not from the registry. Finding these is
+correct, but they were not asked for.
+
+30 of the 430 findings are IAB Open Measurement copies of this kind. Until 2026-12-13 the
+benchmark counted them as false positives, which would make precision 400/430 = 0.930. From then
+until 2026-12-23 it used the registry's own package names to decide what was in an app, so a wrong
+registry entry could have been scored as right. With the hand-made list the counts are the same.
 
 | SDK | variant | found / in build |
 |---|---|---|
@@ -283,11 +292,22 @@ This is a check of one matching rule, not of Exodus. The comparison uses our own
 re-implementation of Exodus's code-signature matching, not the Exodus tool, which also uses
 network signatures. The decoy apps were written for this test, to probe string-prefix matching.
 
-| variant | declared SDKs with an Exodus tracker | sdklens recall | Exodus-style recall |
-|---|---|---|---|
-| plain | 119 | 119/119 = 1.000 [0.97, 1.00] | 106/119 = 0.891 [0.82, 0.94] |
-| r8 | 119 | 110/119 = 0.924 [0.86, 0.96] | 93/119 = 0.782 [0.70, 0.85] |
-| r8agg | 16 | 15/16 = 0.938 [0.72, 0.99] | 14/16 = 0.875 [0.64, 0.97] |
+**Most of the gap comes from old signatures.** For four SDKs (AppMetrica, Liftoff/Vungle, Braze and
+Kochava) the Exodus list names older packages than the versions built here use. The benchmark
+builds only recent versions, so it cannot show where those signatures still work. Without these
+four, both find every SDK in plain apps, and the difference after R8 is small.
+
+| SDKs | variant | declared SDKs with an Exodus tracker | sdklens recall | Exodus-style recall |
+|---|---|---|---|---|
+| all | plain | 119 | 119/119 = 1.000 [0.97, 1.00] | 106/119 = 0.891 [0.82, 0.94] |
+| all | r8 | 119 | 110/119 = 0.924 [0.86, 0.96] | 93/119 = 0.782 [0.70, 0.85] |
+| all | r8agg | 16 | 15/16 = 0.938 [0.72, 0.99] | 14/16 = 0.875 [0.64, 0.97] |
+| without the four | plain | 106 | 106/106 = 1.000 [0.97, 1.00] | 106/106 = 1.000 [0.97, 1.00] |
+| without the four | r8 | 106 | 97/106 = 0.915 [0.85, 0.95] | 93/106 = 0.877 [0.80, 0.93] |
+| without the four | r8agg | 16 | 15/16 = 0.938 [0.72, 0.99] | 14/16 = 0.875 [0.64, 0.97] |
+
+Ten of the 54 SDKs have no tracker in the list and are not compared: Alipay, ByteDance AppLog,
+Datadog, Getui, Google UMP, Microsoft Clarity, PostHog, RevenueCat, Tencent GDT and WeChat.
 
 Exodus-style trackers named in single-SDK apps that are not the SDK in the build (APKs, all
 variants). IAB Open Measurement, which Exodus names in many ad SDK apps, is no longer here: its
@@ -304,7 +324,8 @@ Exodus-style hits on negative/decoy apps: decoy-prefix-plain: Adjust, AppLovin (
 
 ## F-Droid corpus (31 FOSS apps): false-positive control
 
-`fdroid_eval.py` (benchmark repository). The corpus is 31 F-Droid packages, listed in the corpus's
+`fdroid_eval.py` (benchmark repository). The corpus itself is not published, so others cannot
+repeat this test exactly. It is 31 F-Droid packages, listed in the corpus's
 `manifest.json`, which the script reads; this page gives totals only, not findings per named
 app. Expected SDKs are the registry SDKs whose `lockfile_names` match a
 dependency the app ships (runtime or transitive, not removed by the F-Droid recipe).
@@ -319,7 +340,7 @@ dependency the app ships (runtime or transitive, not removed by the F-Droid reci
 | Declared and shipped, not found | 2, see below |
 
 Precision on this corpus: 4/4 = 1.00 [0.51, 1.00]. The interval is wide because there are only
-4 true positives; it is a check that sdklens does not invent SDKs in ordinary apps (15 of the
+4 true positives; it is a check that sdklens does not invent SDKs in ordinary apps (14 of the
 31 have more than 40% of their classes renamed by R8), not a precision estimate for commercial
 SDKs.
 
@@ -477,8 +498,8 @@ whether they are caught.
    myTarget) from look-alike packages such as `com.applovinx.core`; sdklens named none. It also
    names Pangle in ByteDance AppLog apps (signature `com.bytedance`) and Firebase Analytics in an
    AdMob app (`com.google.android.gms.measurement.`, which AdMob depends on). Its "IAB Open
-   Measurement" hits in 9 ad SDKs are real: those SDKs bundle the OM SDK, which the registry does
-   not list.
+   Measurement" hits in 9 ad SDKs are real: those SDKs bundle the OM SDK, which the registry now
+   lists too.
 8. **Benchmark-side bug found and fixed:** the first manifest merger kept only the first copy of a
    component declared by several libraries, losing Firebase's per-library registrar meta-data
    (Crashlytics then had no manifest evidence). 71 APKs were rebuilt; all numbers above are from
