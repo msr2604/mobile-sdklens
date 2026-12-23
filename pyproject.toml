@@ -11,7 +11,7 @@ license = "Apache-2.0 AND CC-BY-4.0"  # code: Apache-2.0; registry data: CC-BY-4
 license-files = ["LICENSE", "LICENSE-DATA", "NOTICE"]
 authors = [{ name = "Mayuresh Raut" }]
 requires-python = ">=3.12"
-dependencies = ["readytoship~=0.6.2"]  # standard library otherwise; all use goes through platforms/_rts.py
+dependencies = ["readytoship>=0.6.2,<0.10.0"]  # standard library otherwise; all use goes through platforms/_rts.py
 keywords = ["android", "ios", "sdk", "apk", "ipa", "static analysis", "privacy", "coppa"]
 classifiers = [
     "Development Status :: 3 - Alpha",
