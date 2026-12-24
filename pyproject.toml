@@ -33,7 +33,7 @@ Issues = "https://github.com/msr2604/mobile-sdklens/issues"
 Documentation = "https://github.com/msr2604/mobile-sdklens/tree/main/docs"
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff==0.17.7", "mypy==2.4.1"]  # pinned: new lint rules should land in a PR, not break CI
+dev = ["pytest>=8", "ruff==0.17.7", "mypy==2.5.0"]  # pinned: new lint rules should land in a PR, not break CI
 
 [project.scripts]
 sdklens = "sdklens.cli:main"
