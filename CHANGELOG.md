@@ -19,10 +19,12 @@ Three things are versioned separately:
   Exodus-style matching comes from four outdated signatures. All tables were measured again with
   0.1.1; no count changed.
 - Docs: `docs/why.md` describes the DOJ example, PADFA and COPPA more exactly.
+- Docs: the 0.1.0 and 0.1.1 notes gave 1,982 registry facts; the right count is 1,970. The data did
+  not change.
 
 ## [0.1.1] - 2026-12-22
 
-Registry 2026.12.22 (254 SDKs, 1,982 facts).
+Registry 2026.12.22 (254 SDKs, 1,970 facts).
 
 ### Changed
 
@@ -35,7 +37,7 @@ Registry 2026.12.22 (254 SDKs, 1,982 facts).
 
 ## [0.1.0] - 2026-12-20
 
-First public release. Registry 2026.12.20 (254 SDKs, 1,982 facts).
+First public release. Registry 2026.12.20 (254 SDKs, 1,970 facts).
 
 ### Added
 
